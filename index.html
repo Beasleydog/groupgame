@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#fff6e5" />
+    <title>Group Game</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='4' y='6' width='24' height='24' rx='8' fill='%23ff5d5d'/><circle cx='13' cy='16' r='3'/><circle cx='22' cy='16' r='3'/></svg>"
+    />
+  </head>
+  <body>
+    <main id="home">
+      <section>
+        <div class="art" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <h1>Group Game</h1>
+      </section>
+      <div class="choices">
+        <form>
+          <label for="code">Room code</label>
+          <input
+            id="code"
+            maxlength="4"
+            autocapitalize="characters"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="••••"
+            enterkeyhint="next"
+            aria-describedby="error"
+          />
+          <div id="error" role="alert"></div>
+          <label for="name">Your name</label>
+          <input
+            id="name"
+            maxlength="10"
+            autocomplete="nickname"
+            placeholder="Player"
+            enterkeyhint="go"
+          />
+          <button id="join">Join game</button>
+        </form>
+        <a href="/host"
+          ><svg
+            viewBox="0 0 28 24"
+            width="26"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.6"
+            stroke-linecap="round"
+          >
+            <rect x="2" y="2" width="24" height="16" rx="3" />
+            <path d="M14 18v4m-5 0h10" /></svg
+          >Host a game on this screen</a
+        >
+      </div>
+    </main>
+    <main hidden id="pad">
+      <header>
+        <div id="badge"><span></span><b></b></div>
+        <div id="note"></div>
+        <button aria-label="Laugh">😂</button><button aria-label="Angry">😡</button
+        ><button aria-label="Clap">👏</button><button aria-label="Skull">💀</button>
+        <button id="menu" aria-label="Menu">☰</button>
+      </header>
+      <div class="buttons">
+        <div id="left"><strong aria-label="Left"></strong></div>
+        <div id="right"><strong aria-label="Right"></strong></div>
+        <div id="action"><strong>Action</strong></div>
+        <div id="jump"><strong>Jump</strong></div>
+      </div>
+    </main>
+    <script type="module" src="/src/controller/main.ts"></script>
+  </body>
+</html>

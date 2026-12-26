@@ -1,0 +1,244 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #1d1a2b;
+  --paper: #fff6e5;
+  --gold: #ffc531;
+  --face: 'Darumadrop One', sans-serif;
+  color: var(--ink);
+  font:
+    800 min(1.5vw, 2.65vh) 'M PLUS Rounded 1c',
+    sans-serif;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+body {
+  overflow: hidden;
+  user-select: none;
+  background: var(--paper);
+}
+canvas,
+#ui,
+.overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+h1,
+h2,
+strong,
+footer,
+button {
+  font: 3em/1.05 var(--face);
+}
+h2 {
+  font-size: 2em;
+}
+.lobby {
+  display: flex;
+  justify-content: space-between;
+  padding: 3vh 5vw;
+  gap: 4vw;
+}
+.lobby section:first-child {
+  min-width: 34vw;
+}
+.lobby section:last-child {
+  max-width: 49vw;
+  text-align: right;
+}
+.lobby p {
+  margin-top: 1em;
+}
+.invite,
+.person,
+button,
+#hint,
+.hud b,
+footer,
+.overlay section {
+  background: var(--paper);
+  border: 0.18em solid var(--ink);
+  border-radius: 1em;
+}
+.invite {
+  display: flex;
+  gap: 1em;
+  align-items: center;
+  padding: 0.6em 1em;
+  margin-top: 0.45em;
+  text-align: center;
+  width: fit-content;
+}
+.invite img {
+  width: 7.5em;
+  border-radius: 0.4em;
+}
+.invite strong {
+  display: block;
+  font-size: 4.2em;
+  letter-spacing: 0.06em;
+  line-height: 0.95;
+  margin-bottom: 0.12em;
+}
+#roster {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.45em;
+  margin-top: 0.8em;
+}
+.person {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.32em 0.68em;
+  font-size: 0.9em;
+}
+.person i,
+.levels i {
+  display: grid;
+  place-items: center;
+  border: 0.14em solid;
+  border-radius: 0.36em;
+  width: 1.3em;
+  height: 1.3em;
+  font-style: normal;
+}
+small {
+  font-size: 0.7em;
+}
+footer {
+  position: absolute;
+  bottom: 3vh;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.5em;
+  padding: 0.35em 1em 0.5em;
+  border-width: 0.13em;
+}
+footer span {
+  font: 800 0.6em 'M PLUS Rounded 1c';
+  margin-left: 0.5em;
+}
+.hud {
+  display: flex;
+  position: absolute;
+  top: 3vh;
+  left: 2vw;
+  right: 2vw;
+  gap: 0.5em;
+}
+.hud b,
+#pause {
+  padding: 0.4em 0.9em;
+  font-size: 1em;
+  font-family: inherit;
+}
+#pause {
+  margin-left: auto;
+}
+#hint,
+#banner {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 14%;
+  text-align: center;
+  padding: 0.65em 1.5em 1em;
+}
+#hint h2 {
+  margin-bottom: 0.3em;
+}
+#banner {
+  background: var(--ink);
+  color: var(--paper);
+  font: 2em var(--face);
+  width: 100%;
+  top: 35%;
+}
+.overlay {
+  display: grid;
+  place-items: center;
+  background: #1d1a2b80;
+}
+.overlay section {
+  text-align: center;
+  padding: 1.25em 2em;
+  max-width: 95vw;
+}
+.overlay h1 {
+  margin-bottom: 0.35em;
+}
+.choices {
+  display: grid;
+  gap: 0.42em;
+  margin: 0.7em auto;
+  min-width: 21em;
+}
+button {
+  cursor: pointer;
+  color: inherit;
+  font-size: 1.33em;
+  border-radius: 0.6em;
+  border-width: 0.13em;
+  padding: 0.28em 0.9em 0.46em;
+  background: white;
+}
+button:hover {
+  background: #ffe99a;
+}
+button.selected {
+  background: var(--gold);
+}
+.guide {
+  font-size: 0.8em;
+}
+.levels {
+  grid-template-columns: repeat(3, 1fr);
+}
+.levels button {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.6em;
+  font-size: 1.16em;
+}
+.levels i {
+  width: 2em;
+  height: 2em;
+  padding-bottom: 0.25em;
+}
+.row {
+  display: flex;
+  justify-content: center;
+}
+.levels small {
+  display: block;
+  text-align: left;
+  font: 800 0.62em 'M PLUS Rounded 1c';
+  margin-top: 0.4em;
+}
+.levels button:has(small) {
+  text-align: left;
+}
+.awards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5em;
+  margin: 1em 0;
+  font-size: 0.94em;
+  text-align: left;
+}
+.awards b {
+  display: inline-block;
+  border: 2px solid;
+  border-radius: 1em;
+  padding: 0.2em 0.65em;
+}

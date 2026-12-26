@@ -1,0 +1,27 @@
+[Unit]
+Description=Group Game relay
+After=network.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/groupgame/current
+ExecStart=/home/ubuntu/.nvm/versions/node/v22.20.0/bin/node dist/server.mjs
+Environment=PORT=3230
+Environment=HOST=127.0.0.1
+Environment=PUBLIC_URL=https://groupgame.samschneider.dev
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

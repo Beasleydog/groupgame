@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "groupgame", "runtimeExecutable": "cmd", "runtimeArgs": ["/c", "set PORT=5190&& npx tsx src/server/main.ts --dev"], "port": 5190 }
+  ]
+}

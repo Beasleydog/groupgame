@@ -1,0 +1,47 @@
+# Group Game
+
+A couch co-op puzzle platformer. One browser on the big screen runs the game; everyone else joins from a phone, keyboard or gamepad. Built for 2–7 players, and up to 12 phones can connect.
+
+Live: https://groupgame.samschneider.dev (open **Host a game** on the big screen, then join with the code or QR on phones).
+
+## Run it
+
+```
+npm install
+npm run dev
+```
+
+Host at http://localhost:5180/host. Phones on the same wifi use the address on the lobby screen.
+
+| Command | Does |
+| --- | --- |
+| `npm test` | Unit tests, plus bots finishing every level with 2 to 7 players |
+| `npm run typecheck` | Types |
+| `npx tsx tests/game/report.ts [level] [players]` | How bots did, level by level |
+| `npx tsx tests/party.ts <url>` | A real host page and three phone pages playing together |
+| `bash deploy/deploy.sh` | Tests, builds and releases to the server set in `.env.deploy` (`GROUPGAME_TARGET`, `GROUPGAME_SSH_KEY`) |
+
+## Trying things alone
+
+- `/host?level=yeet&n=5&bots` starts a level with five bots. Press **W** to take over the first one. Add `&speed=3` to go faster.
+- `/host?level=yeet&n=4` starts it with four dummies you move yourself.
+- **N** adds a dummy, **Shift+N** removes one, **Tab** switches who you control, **F** makes them all copy you, **R** goes back to the checkpoint.
+
+## Controls
+
+| | Move | Jump (also joins) | Action |
+| --- | --- | --- | --- |
+| Keyboard 1 | A D | W | E |
+| Keyboard 2 | ← → | ↑ | Right Shift or / |
+| Keyboard 3 | J L | I | O |
+
+Gamepads join by pressing a button. Pressing both shoulder buttons splits one pad between two people. In dev, `/src/host/input/bench.html` shows what a pad is sending.
+
+## How it fits together
+
+- `src/game` is the whole game, with no DOM. It runs at a fixed 60 steps a second and gives the same result for the same input.
+- `src/host` is the big screen: drawing, sound, menus, saves (localStorage), input.
+- `src/controller` is the phone pad. `src/server` only passes messages and hands out room codes.
+- `src/shared/protocol.ts` is what phones and host say to each other.
+
+To add levels, rooms or mechanics, read [docs/building.md](docs/building.md). For things worth adding, [docs/ideas.md](docs/ideas.md).
