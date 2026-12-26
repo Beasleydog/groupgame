@@ -6,6 +6,7 @@ import { THEMES } from '../../src/game/levels/themes.ts';
 import { ACTS, LEVELS } from '../../src/game/levels/index.ts';
 import * as R from '../../src/game/rooms/index.ts';
 import { DanceFloor } from '../../src/game/entities/dance-floor.ts';
+import { Sign } from '../../src/game/entities/sign.ts';
 import { ROOMS, tryRoom } from './lab.ts';
 
 const JUMP: Input = { ...NO_INPUT, jump: true, jumpPressed: true }, RIGHT: Input = { ...NO_INPUT, right: true };
@@ -31,6 +32,18 @@ describe('mechanics that need everybody', () => {
     expect(top(JUMP, JUMP, JUMP).y).toBeLessThan(-360);
     const alone = top(JUMP);
     expect(alone.y).toBeGreaterThan(-140); expect(alone.still).toBe(true);
+  });
+  it('keeps every sign clear of the screen over a dance floor', () => {
+    for (const def of LEVELS) for (const n of [2, 7]) {
+      const w = new World(def, n);
+      for (const club of w.entities.filter((e) => e instanceof DanceFloor)) for (const sign of w.entities.filter((e) => e instanceof Sign)) {
+        const screen = club.props.x + club.props.w / 2 - 58;
+        if (sign.props.x > screen || sign.props.x < screen - 700) continue;
+        // A letter is about 12 pixels wide; 13 leaves some air.
+        const longest = Math.max(...sign.props.text.split('\n').map((l) => l.length));
+        expect(sign.props.x + longest * 13, `${def.id} for ${n}: ${sign.props.text}`).toBeLessThan(screen);
+      }
+    }
   });
   it('opens the club only for a full floor doing the right move', () => {
     const w = room(R.danceFloor({ rounds: 1 }), 3), club = w.entities.find((e): e is DanceFloor => e instanceof DanceFloor)!;

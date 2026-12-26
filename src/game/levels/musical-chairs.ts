@@ -17,7 +17,7 @@ export const musicalChairs = defineLevel({
     checkpoint(),
     hoist(),
     checkpoint(),
-    danceFloor({ secret: true, sign: 'You knew the move a second ago.' }),
+    danceFloor({ secret: true, sign: 'You knew the move\na second ago.' }),
     exit(),
   ],
 });

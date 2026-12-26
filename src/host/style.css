@@ -153,6 +153,10 @@ footer span {
   text-align: center;
   padding: 0.65em 1.5em 1em;
 }
+/* Above the first sign, between the clock and the code. */
+#hint {
+  top: 2vh;
+}
 #hint h2 {
   margin-bottom: 0.3em;
 }

@@ -12,7 +12,7 @@ export const whispers = defineLevel({
     scales(),
     codeLock(),
     checkpoint(),
-    danceFloor({ secret: true, sign: 'One of you knows the move.\nCopy that person.' }),
+    danceFloor({ secret: true, sign: 'One of you knows\nthe move. Copy them.' }),
     checkpoint(),
     towerWallRoom({ max: 2 }),
     checkpoint(),

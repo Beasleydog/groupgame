@@ -14,7 +14,7 @@ export const trustIssues = defineLevel({
     fakeExit({ sign: 'You made it!\nFirst one in gets a prize.' }),
     trustBridge({ sign: 'Last trust exercise.\nWe promise.' }),
     checkpoint(),
-    danceFloor({ sign: 'No entry without dancing. All of you, same move.\nUse the faces on your phone, or press down.' }),
+    danceFloor({ sign: 'Dance to get in.\nEverybody, same move.\nPhone: tap a face.\nPad: press down.' }),
     checkpoint(),
     guardedKey(),
     exit({ locked: true }),

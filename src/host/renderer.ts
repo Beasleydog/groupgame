@@ -126,8 +126,12 @@ export class Renderer {
       c.stroke();
     }
     const swap = w.modifiers.find((m) => m instanceof Swap);
-    if (swap && swap.countdown <= 3)
-      new Gfx(c, w.def.theme, w.time).text('SWAP IN ' + Math.ceil(swap.countdown), W / 2, H * 0.28, H * 0.085);
+    if (swap && swap.countdown <= 3) {
+      // In the row of the clock, where the level never paints words.
+      const g = new Gfx(c, w.def.theme, w.time), h = H * 0.1;
+      g.box(W / 2 - h * 2.1, H * 0.025, h * 4.2, h, GOLD, h * 0.3, 4);
+      g.text('SWAP IN ' + Math.ceil(swap.countdown), W / 2, H * 0.025 + h * 0.53, h * 0.68);
+    }
   }
   /** One dimension, in the strip of screen from `top` down. */
   private view(
