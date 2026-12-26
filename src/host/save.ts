@@ -1,4 +1,5 @@
 import type { DeathMode } from '../game/core/world';
+import { PRIZES, wear } from './wardrobe';
 export interface LevelRecord {
   cleared: boolean;
   best: Partial<Record<number, number>>;
@@ -26,6 +27,8 @@ export class Save {
     deaths: 0,
     blamed: Object.create(null),
   };
+  /** What everybody is wearing, by name: ids from the wardrobe. */
+  private outfits = new Map<string, string[]>();
   constructor(private store?: Storage) {
     try {
       this.store ??= localStorage;
@@ -39,6 +42,11 @@ export class Save {
       if (record(data.totals?.blamed))
         for (const n of Object.keys(data.totals.blamed))
           this.totals.blamed[n] = count(data.totals.blamed[n]);
+      if (record(data.outfits))
+        for (const name of Object.keys(data.outfits)) {
+          const worn = data.outfits[name];
+          if (Array.isArray(worn)) this.outfits.set(name, worn.filter((id: unknown) => typeof id === 'string' && Object.hasOwn(PRIZES, id)));
+        }
       if (record(data.levels))
         for (const id of Object.keys(data.levels)) {
           const r = data.levels[id];
@@ -54,6 +62,15 @@ export class Save {
     } catch {
       /* Storage can be unavailable in private windows. */
     }
+  }
+  outfit(name: string): string[] {
+    return this.outfits.get(name.trim().toLowerCase()) ?? [];
+  }
+  /** There is only one of each in the room, so winning it again takes it off whoever had it. */
+  award(name: string, id: string, others: readonly string[]) {
+    for (const o of others) this.outfits.set(o.trim().toLowerCase(), this.outfit(o).filter((x) => x !== id));
+    this.outfits.set(name.trim().toLowerCase(), wear(this.outfit(name), id));
+    this.saveSettings();
   }
   level(id: string) {
     if (!this.levels.has(id))
@@ -90,6 +107,7 @@ export class Save {
           settings: this.settings,
           levels: Object.fromEntries(this.levels),
           totals: this.totals,
+          outfits: Object.fromEntries(this.outfits),
         }),
       );
     } catch {}
@@ -97,6 +115,7 @@ export class Save {
   reset() {
     this.settings = defaults();
     this.levels.clear();
+    this.outfits.clear();
     this.totals = { deaths: 0, blamed: Object.create(null) };
     this.saveSettings();
   }

@@ -5,6 +5,7 @@ import type { GameEvent } from './events.ts';
 import { dirOf, NO_INPUT, type Input } from './input.ts';
 import { Physics } from './physics.ts';
 import { Player } from './player.ts';
+import type { Power } from './powers.ts';
 import { Rng } from './rng.ts';
 import { Signals } from './signals.ts';
 import { LevelBuilder, slotX } from '../level/builder.ts';
@@ -18,7 +19,7 @@ import type { BuiltLevel, LevelDef, Modifier } from '../level/types.ts';
 export type DeathMode = 'together' | 'brutal' | 'gentle';
 
 export interface PlayerStats { deaths: number; kills: number; jumps: number; shoves: number; throws: number; coins: number }
-interface Snapshot { center: { x: number; y: number }; states: Map<number, object>; coins: number[] }
+interface Snapshot { center: { x: number; y: number }; states: Map<number, object>; coins: number[]; powers: (Power | null)[] }
 
 /** Something that needs `need` people behind it before it moves. Implemented by Box. */
 export interface Heavy { heavy: number; pushers: number }
@@ -57,7 +58,7 @@ export class World {
   private respawnIn = 0;
   private soloRespawns: { slot: number; at: number }[] = [];
 
-  constructor(readonly def: LevelDef, readonly n: number, readonly mode: DeathMode = 'together', seed = 1) {
+  constructor(readonly def: LevelDef, readonly n: number, readonly mode: DeathMode = 'together', readonly seed = 1) {
     this.rng = new Rng(seed);
     this.modifiers = def.modifiers?.(n) ?? [];
     this.controls = Array.from({ length: n }, (_, i) => i);
@@ -93,6 +94,7 @@ export class World {
       ? new Player(i, slotX(i, this.n, at.x), at.y)
       : new Player(i, this.level.spawn.x + i * (PLAYER.w + 6), this.level.spawn.y));
 
+    if (snap) this.players.forEach((p, i) => { p.power = snap.powers[i]; });
     for (const e of this.entities) e.init(this);
     if (snap) for (const e of this.entities) {
       const s = snap.states.get(e.id);
@@ -104,6 +106,9 @@ export class World {
     this.phase = 'play';
     this.soloRespawns = [];
   }
+
+  /** Who wore what when the last checkpoint was reached. */
+  get savedPowers(): readonly (Power | null)[] { return this.snapshot?.powers ?? []; }
 
   /** Everybody goes back to the last checkpoint (or the start). */
   respawn(fromStart = false) {
@@ -119,7 +124,7 @@ export class World {
   saveCheckpoint(x: number, y: number) {
     const states = new Map<number, object>();
     for (const e of this.entities) if (e.persistent) states.set(e.id, structuredClone(e.state));
-    this.snapshot = { center: { x, y }, states, coins: this.stats.map((s) => s.coins) };
+    this.snapshot = { center: { x, y }, states, coins: this.stats.map((s) => s.coins), powers: this.players.map((p) => p.power) };
     this.emit({ type: 'checkpoint', x, y });
   }
 
@@ -181,14 +186,15 @@ export class World {
   /** How many people are leaning on b in direction s, counting those leaning on each other. */
   private pushersOn(b: Body, s: number): number {
     const seen = new Set<Body>([b]);
+    let count = 0;
     const visit = (x: Body) => {
       for (const o of this.physics.beside(x, -s)) {
         if (seen.has(o) || !(o.owner instanceof Player) || o.owner.dir !== s) continue;
-        seen.add(o); visit(o);
+        seen.add(o); count += o.owner.weight; visit(o);
       }
     };
     visit(b);
-    return seen.size - 1;
+    return count;
   }
 
   private moveBodies() {
@@ -259,6 +265,7 @@ export class World {
 
   private checkFalls() {
     for (const p of this.players) if (p.present && p.body.y > this.killLine(p.body.cx)) this.kill(p, 'fell');
+      else if (p.present && p.body.bottom < this.level.bounds.top - 500) this.kill(p, 'fell into the sky');
   }
   /** Falling out of the world is judged from the ground nearby, so a pit at the top of a tall level is still a pit. */
   private killLine(x: number): number {
@@ -279,6 +286,7 @@ export class World {
       const old = this.players[r.slot];
       this.physics.remove(old.body);
       const p = new Player(r.slot, slotX(r.slot, this.n, at.x), at.y);
+      p.power = old.power;
       this.players[r.slot] = p;
       this.physics.add(p.body);
     }

@@ -1,4 +1,4 @@
-import { checkpoint, crateButton, crateShield, crateStep, defineLevel, exit, start } from '../rooms/index.ts';
+import { PUZZLES, bully, checkpoint, crateButton, crateShield, crateStep, defineLevel, exit, start } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
 /** Crates: a step, a weight, a shield. */
@@ -9,11 +9,13 @@ export const heaveHo = defineLevel({
     start(),
     crateStep(),
     checkpoint(),
-    crateButton({ sign: 'Push the crate onto the pad.\nIt stays down.' }),
+    crateButton(),
     checkpoint(),
-    crateShield({ sign: 'Stay behind it.\nNo, further behind it.' }),
+    crateShield(),
     checkpoint(),
-    crateButton({ fraction: 1 }),
+    bully(),
+    checkpoint(),
+    PUZZLES.goBack(),
     exit(),
   ],
 });

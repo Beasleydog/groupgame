@@ -155,7 +155,16 @@ a {
   padding: 13px 0;
   border-width: 0;
 }
+#try {
+  margin-top: -12px;
+  background: white;
+  border-width: 3px;
+  padding: 9px 0;
+}
 @media (min-width: 850px) and (pointer: fine) {
+  #try {
+    order: -1;
+  }
   #home {
     flex-direction: row;
     gap: 9vw;
@@ -198,6 +207,10 @@ a {
   }
   a {
     padding: 7px 0;
+  }
+  #try {
+    margin: 0;
+    padding: 4px 0;
   }
 }
 .playing,
@@ -327,14 +340,15 @@ header > #menu {
 }
 #stick {
   /* Moved with `translate` from the top left of the pad while a thumb is on it. */
+  --size: min(250px, 66vmin);
   position: fixed;
   left: 0;
   top: 0;
-  width: 150px;
-  height: 150px;
-  margin: -75px;
-  translate: calc(24vmax + var(--l)) 62vmin;
-  border: 5px solid var(--ink);
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2);
+  translate: calc(25vmax + var(--l) / 2) 59vmin;
+  border: 6px solid var(--ink);
   border-radius: 50%;
   background: color-mix(in srgb, var(--paper) 78%, transparent);
   display: grid;
@@ -342,29 +356,36 @@ header > #menu {
   pointer-events: none;
 }
 #stick::before,
-#stick::after {
+#stick::after,
+#stick u {
   content: '';
   position: absolute;
-  width: 20px;
-  height: 26px;
-  left: 9px;
+  width: 24px;
+  height: 32px;
+  left: 10px;
   background: var(--ink);
   clip-path: polygon(0 50%, 100% 0, 100% 100%);
   opacity: 0.35;
 }
 #stick::after {
   left: auto;
-  right: 9px;
+  right: 10px;
   transform: rotate(180deg);
 }
-#stick[data-go='left']::before,
-#stick[data-go='right']::after {
+#stick u {
+  left: auto;
+  top: 6px;
+  transform: rotate(90deg);
+}
+#stick[data-go~='left']::before,
+#stick[data-go~='right']::after,
+#stick[data-go~='up'] u {
   opacity: 1;
 }
 #knob {
-  width: 78px;
-  height: 78px;
-  border: 5px solid var(--ink);
+  width: 46%;
+  height: 46%;
+  border: 6px solid var(--ink);
   border-radius: 50%;
   background: var(--player);
   z-index: 1;
@@ -372,50 +393,35 @@ header > #menu {
 .held #knob {
   background: var(--ink);
 }
-#jump,
 #action {
+  /* The whole half counts, wherever the finger lands. */
   position: absolute;
+  inset: 14px max(14px, var(--r)) calc(14px + var(--bottom)) 51%;
   display: grid;
   place-items: center;
   pointer-events: none;
-}
-#jump {
-  right: max(2.5vmax, var(--r));
-  bottom: calc(5vmin + var(--bottom));
-  width: min(25vmax, 58vmin);
-}
-#action {
-  right: calc(max(2.5vmax, var(--r)) + min(25vmax, 58vmin) + 1.5vmax);
-  bottom: calc(5vmin + var(--bottom));
-  width: min(17vmax, 40vmin);
 }
 strong {
   display: grid;
   place-items: center;
   width: 100%;
-  aspect-ratio: 1;
-  border: clamp(4px, 0.65vmax, 9px) solid var(--ink);
-  border-radius: 50%;
-  background: var(--paper);
-  font: 5vmax/1 var(--face);
-  text-transform: uppercase;
-  padding-bottom: 1vmax;
-}
-#jump strong {
+  height: 100%;
+  border: clamp(5px, 0.75vmax, 10px) solid var(--ink);
+  border-radius: 48px;
   background: var(--player);
   color: var(--text);
-}
-#action strong {
-  font-size: 2.8vmax;
+  font: 7vmax/1 var(--face);
+  text-transform: uppercase;
+  text-align: center;
+  padding-bottom: 1vmax;
 }
 .off strong {
   background: #dedbd5;
   color: #777481;
   border-color: #777481;
 }
-.down strong,
-#jump.down strong {
-  transform: scale(0.88);
+.down strong {
+  transform: scale(0.95);
   background: var(--ink);
   color: white;
 }
@@ -441,4 +447,16 @@ strong {
 }
 #secret span {
   font-size: clamp(19px, 3.6vmax, 34px);
+}
+/* Scanned the code: ask for the name first. */
+.invited form {
+  display: flex;
+  flex-direction: column;
+}
+.invited form label[for='name'],
+.invited #name {
+  order: -1;
+}
+.invited #error {
+  order: -1;
 }

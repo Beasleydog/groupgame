@@ -6,14 +6,14 @@ export const parallelLives = defineLevel({
   id: 'parallel-lives', name: 'Parallel Lives', hint: 'Two worlds, one bomb.',
   theme: THEMES.lagoon, ability: 'shove', otherSide: THEMES.rift,
   rooms: () => [
-    start({ sign: 'Line up across worlds.\nPass to gold arrows.' }),
+    start(),
     rift([shared(hotPotato([terrain((b) => b.flat(14).rise(1).flat(12).gap(2).flat(12).rise(-1).flat(20))]))]),
     checkpoint(),
-    rift([shared(danceFloor({ secret: true }))], { sign: 'The one who knows\nmight be over there.' }),
+    rift([shared(danceFloor({ secret: true }))]),
     checkpoint(),
-    rift([shared(watched([terrain((b) => b.flat(9).gap(2.4).flat(4))]))], { sign: 'It has an eye in each.' }),
+    rift([shared(watched([terrain((b) => b.flat(9).gap(2.4).flat(4))]))]),
     checkpoint(),
-    rift([apiece(flipBridge(), headwind({ tiles: 9 })), shared(overbooked())], { sign: 'Same time, different problem.' }),
+    rift([apiece(flipBridge(), headwind({ tiles: 9 })), shared(overbooked())]),
     exit(),
   ],
 });

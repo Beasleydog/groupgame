@@ -30,8 +30,12 @@ export const ferry = (o: { tiles?: number } = {}): Room => ({
     b.mark(r('shore')).flat(2);
   },
   *solve(bot, r) {
-    yield* bot.go(bot.spread(r('raft')));
-    yield* bot.until(() => Math.abs((bot.w.physics.groundUnder(bot.b)?.right ?? 0) - bot.at(r('shore'))) < 8);
+    // Once it sails, stop shuffling about: that holds the people behind against the shore.
+    // Any order will do: from the left, whoever is there.
+    const rank = () => bot.w.players.filter((p) => p.present && (p.body.cx < bot.b.cx || (p.body.cx === bot.b.cx && p.slot < bot.slot))).length;
+    const place = bot.go(() => bot.spread(r('raft'), rank())), under = () => bot.w.physics.groundUnder(bot.b), sailing = () => under()?.owner instanceof Mover && Math.abs(under()!.movedX) > 0;
+    while (!sailing() && !place.next().done) yield;
+    yield* bot.until(() => Math.abs((under()?.right ?? 0) - bot.at(r('shore'))) < 8);
   },
 });
 
@@ -44,12 +48,13 @@ export const seesaw = (o: { sign?: string } = {}): Room => {
   return {
     lay(b, r) {
       if (b.n < 3) {
-        b.sign('One of you is a ladder.', 0, 6).flat(3);
+        b.flat(3);
         b.add(Mover, { x: b.x + 2, y: b.y - 58, w: 80, h: 58, dx: -82, when: r('stairs'), stay: true, look: 'platform' });
         b.mark(r('ledge')).risePx(112).flat(1);
       } else {
         const w = Math.max(220, crowd(heavies(b.n))), up = 5 * TILE, steps = r('stairs');
-        b.sign(o.sign ?? 'Heavy side goes down.', -6, 5).flat(1);
+        if (o.sign) b.sign(o.sign, -6, 5);
+        b.flat(1);
         b.add(Balance, { x1: b.x, x2: b.x + w + 40, y: b.y, w, range: up, pulley: b.y - 9 * TILE, lock: steps, speed: 80, wake: b.n });
         b.mark(r('heavy'), w / 2).mark(r('light'), w * 1.5 + 40).x += Math.round(2 * w + 44);
         b.add(Mover, { x: b.x + 2, y: b.y - 1.7 * TILE, w: 90, h: 44, dx: -190, when: steps, stay: true, look: 'platform' });

@@ -6,12 +6,12 @@ export const sunAndMoon = defineLevel({
   id: 'sun-and-moon', name: 'Sun and Moon', hint: 'Half of you are sun. Half are moon. Check your badge.',
   theme: THEMES.noon, ability: 'shove', teams: true,
   rooms: () => [
-    start({ sign: 'Orange is only real for sun.\nBlue is only real for moon.' }),
+    start(),
     teamSteps(),
     checkpoint(),
     teamWalls(),
     checkpoint(),
-    piggyback({ sign: 'One moon per sun.\nRide across the gold line.' }),
+    piggyback(),
     exit(),
   ],
 });

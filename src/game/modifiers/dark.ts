@@ -19,6 +19,8 @@ export class Dark implements Modifier {
   radius(w: World, slot: number) {
     const a = w.players[slot].body;
     const friends = w.players.filter((p) => p.present && p.slot !== slot && Math.hypot(p.body.cx - a.cx, p.body.cy - a.cy) < this.near).length;
+    // A hat that is on fire is a lantern for whoever stands near it.
+    if (w.players[slot].power === 'fire') return 340;
     return 95 + 235 * (w.n < 2 ? 1 : Math.min(1, friends / Math.min(3, w.n - 1)));
   }
   draw(g: Gfx, w: World) {

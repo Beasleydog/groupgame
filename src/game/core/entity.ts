@@ -1,5 +1,7 @@
 import type { World } from './world.ts';
-import { Body, type BodyOptions, type Dim } from './body.ts';
+import { Body, type BodyOptions, type Dim, type Rect } from './body.ts';
+import type { Player } from './player.ts';
+import type { Power } from './powers.ts';
 import type { Gfx } from './gfx.ts';
 
 /**
@@ -39,6 +41,12 @@ export abstract class Entity<P extends object = object, S extends object = objec
   move(_w: World): void {}
   /** After players move: triggers, hazards, timers. */
   update(_w: World): void {}
+  /** Poked even by people wearing a hat, who would otherwise use that. */
+  readonly always?: boolean;
+  /** Somebody pressed action with a finger in `reach`. Say true if that did anything here. */
+  poke?(reach: Rect, p: Player, w: World): boolean;
+  /** Somebody used a hat over `area`. */
+  struck?(kind: Power, area: Rect, p: Player, w: World): void;
   /** Put bodies where `state` says, after a checkpoint restore. */
   restored(_w: World): void {}
   draw(_g: Gfx, _w: World): void {}

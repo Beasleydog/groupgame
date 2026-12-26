@@ -1,11 +1,13 @@
 import { apart, ghosts, overlaps, type Body, type Rect } from '../core/body.ts';
 import { PLAYER, TICK } from '../core/constants.ts';
+import type { GameEvent } from '../core/events.ts';
 import type { Input } from '../core/input.ts';
 import { Player } from '../core/player.ts';
 import type { World } from '../core/world.ts';
 import { Button } from '../entities/button.ts';
 import { Checkpoint } from '../entities/checkpoint.ts';
 import { Exit } from '../entities/exit.ts';
+import { Grump } from '../entities/grump.ts';
 import { Key } from '../entities/key.ts';
 import { Laser } from '../entities/laser.ts';
 import { Spikes } from '../entities/spikes.ts';
@@ -80,10 +82,11 @@ export class Bot {
   }
   tick(): Input {
     this.left = this.right = this.jump = this.action = this.queued = false;
-    if (this.p.present && this.w.phase === 'play' && this.stage < this.solver.length) {
+    if (this.p.present && this.w.phase === 'play' && this.stage < this.solver.length && !this.frozen) {
       this.script ??= this.attempt();
       if (this.script.next().done) { this.script = null; this.stage++; }
     } else this.queued = false;
+    this.perform();
     if (this.w.caller === this.slot) this.action = !this.before.action;
     const i = {
       left: this.left, right: this.right, jump: this.jump, action: this.action,
@@ -93,6 +96,14 @@ export class Bot {
     return i;
   }
 
+  // --- for bots with more of a character, see human.ts ----------------------------
+  /** Not reacting at all right now. */
+  protected get frozen() { return false; }
+  /** A last change to the buttons, once the script has decided. */
+  protected perform() {}
+  /** About to start on a room of the level. */
+  *enter(_room: string): Script {}
+
   /** After a death, everybody is a little quicker or slower than last time, as people are. */
   private *attempt(): Script {
     if (this.tries) yield* this.idle(((this.tries * 7 + this.slot * 3) % 5) * 0.07);
@@ -100,15 +111,15 @@ export class Bot {
   }
 
   // --- things a script can do ---------------------------------------------------
-  *until(cond: () => boolean): Script { while (!cond()) { this.offHeads(); yield; } }
+  *until(cond: () => boolean): Script { while (!cond()) { this.idling(); yield; } }
   /** Stand at x until `cond`, going back if somebody shoves us off it. */
   *hold(x: number, cond: () => boolean): Script {
-    while (!cond()) { if (Math.abs(x - this.b.cx) > 14) yield* this.go(x); this.offHeads(); yield; }
+    while (!cond()) { if (Math.abs(x - this.b.cx) > 14) yield* this.go(x); this.idling(); yield; }
   }
   /** Wait for everybody to get to this same line of their script, so what follows happens together. */
   *sync(all = !this.squad): Script {
     const k = all ? 'all' : 'squad', mine = ++this.syncs[k], who = all ? this.peers : this.peers.filter((p) => this.squad!.includes(p.slot));
-    while (who.some((p) => p.syncs[k] < mine)) { this.offHeads(); yield; }
+    while (who.some((p) => p.syncs[k] < mine)) { this.idling(); yield; }
   }
   private votes = new Map<string, unknown>();
   /**
@@ -156,9 +167,9 @@ export class Bot {
   *together(x: number, tol = 6): Script { yield* this.go(x, { tol }); yield* this.settle(); yield* this.sync(); yield* this.hop(); }
   /** Until nobody is in the air. */
   *settle(): Script { yield* this.until(() => this.w.players.every((p) => !p.present || p.grounded)); }
-  *idle(s: number): Script { for (let t = 0; t < s; t += TICK) { this.offHeads(); yield; } }
-  /** Do not stand around on somebody's head unless told to. */
-  private offHeads() {
+  *idle(s: number): Script { for (let t = 0; t < s; t += TICK) { this.idling(); yield; } }
+  /** Every tick spent waiting. Do not stand around on somebody's head unless told to. */
+  protected idling() {
     const under = this.w.physics.groundUnder(this.b);
     if (!this.perched && !this.p.heldBy && under?.owner instanceof Player) this.steer(this.offTo ||= this.wayDown());
     else this.offTo = 0;
@@ -250,7 +261,7 @@ export class Bot {
   }
   steer(s: number) { if (s > 0) this.right = true; else if (s < 0) this.left = true; }
 
-  private look(s: number, dist: number): 'walk' | 'jump' | 'wait' {
+  protected look(s: number, dist: number): 'walk' | 'jump' | 'wait' {
     const { b, w } = this, feet = b.bottom;
     const ahead = (d: number, width = b.w): Rect => ({ x: s > 0 ? b.right + d : b.x - d - width, y: b.y, w: width, h: b.h });
 
@@ -267,6 +278,11 @@ export class Bot {
       if (e instanceof Spring && !w.physics.isFree({ x: s > 0 ? e.props.x + 48 : e.props.x - 90, y: feet - 130, w: 90, h: 120 })) continue;
       const near = s > 0 ? e.props.x - b.right : b.x - (e.props.x + 48);
       if (near > -4 && near < 14 && near < dist) return 'jump';
+    }
+    // Take off so as to come down behind it.
+    for (const e of this.near) if (e instanceof Grump && e.awake && Math.abs(e.props.y - feet) < 4) {
+      const near = s > 0 ? e.area.x - b.right : b.x - e.area.x - e.area.w, closing = e.dir === -s;
+      if (near > -20 && near < (closing ? 58 : 34) && near < dist) return 'jump';
     }
     const beam = this.near.some((e) => e instanceof Laser && (e.props.x - b.cx) * s > 0 && (e.props.x - b.cx) * s < 190 && !this.clear(e, 1));
     let wall = feet;
@@ -362,12 +378,25 @@ export class Bot {
 /** Everything needed to have bots play a level, one tick at a time. */
 export class BotCrew {
   readonly bots: Bot[];
-  constructor(readonly w: World, solver: Solver) { this.bots = w.players.map((_, i) => new Bot(w, i, solver)); for (const b of this.bots) b.peers = this.bots; }
+  /** When we last got anywhere. */
+  private since = 0;
+  /** Longer than any one stretch between checkpoints takes. */
+  patience = 90;
+  constructor(readonly w: World, solver: Solver, make = (i: number) => new Bot(w, i, solver)) {
+    this.bots = w.players.map((_, i) => make(i));
+    for (const b of this.bots) b.peers = this.bots;
+  }
+  /** Tangled up for so long that people would pick "Back to checkpoint". */
+  get stuck() { return this.w.phase === 'play' && this.w.time - this.since > this.patience; }
   /** A bot always knows which body it is in, so its input goes to whichever pad drives that body. */
   inputs(): Input[] {
     const out: Input[] = [];
     this.bots.forEach((b, i) => { out[this.w.controls[i]] = b.tick(); });
     return out;
   }
-  respawned() { for (const b of this.bots) b.restart(); }
+  /** Tell them everything the world announces. */
+  event(e: GameEvent) {
+    if (e.type === 'checkpoint' || e.type === 'death' || e.type === 'respawn') this.since = this.w.time;
+    if (e.type === 'respawn') for (const b of this.bots) b.restart();
+  }
 }

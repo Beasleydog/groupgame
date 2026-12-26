@@ -8,7 +8,7 @@ export const standOnMe = defineLevel({
   id: 'stand-on-me', name: 'Stand On Me', hint: 'Heads are floors.',
   theme: THEMES.mint, ability: 'shove',
   rooms: (n) => [
-    start({ sign: 'Too high to jump.\nYou are all very tall together.' }),
+    start(),
     towerWallRoom({ max: 1 }),
     checkpoint(),
     relay({ sign: n > 3 ? 'Trade places.\nThen build a taller tower.' : 'Trade places.\nThen reach the key.' }),

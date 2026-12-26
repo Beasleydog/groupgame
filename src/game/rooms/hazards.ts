@@ -77,7 +77,7 @@ export const beams = (o: { count?: number } = {}): Room => ({
 /** The key is behind a beam, which is off only while somebody stays behind on the button. */
 export const guardedKey = (o: { sign?: string } = {}): Room => ({
   lay(b, r) {
-    b.sign(o.sign ?? 'One gets the key.\nThe rest hold here.', 0, 5);
+    if (o.sign) b.sign(o.sign, 0, 5);
     button(b, r('safe'), Math.max(1, b.n - 1), { stop: true }).flat(3).flatPx(crowd(b.n));
     b.mark(r('beam'), 20).add(Laser, { x: b.x + 20, y: b.y - 7 * TILE, aim: 'down', off: `${r('safe')} | ${r('done')}` }).flat(4);
     b.add(Button, { x: b.x, y: b.y, emits: r('done'), latch: true }).add(Key, { x: b.x + 24, y: b.y - 50 }).mark(r('done'), 24).flat(3);

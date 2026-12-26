@@ -3,3 +3,4 @@ dist/
 *.log
 *.key
 .env*
+videos/

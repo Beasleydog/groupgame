@@ -30,6 +30,7 @@ export function layRooms(rooms: Room[], b: LevelBuilder, prefix = '') {
 }
 export function* solveRooms(rooms: Room[], bot: Bot, prefix = '', from = 0): Script {
   for (let i = from; i < rooms.length; i++) {
+    if (!prefix && rooms[i].solve) yield* bot.enter(String(i));
     yield* rooms[i].solve?.(bot, refFor(`${prefix}${i}`)) ?? [];
     if (rooms[i].checkpoint) return;
   }

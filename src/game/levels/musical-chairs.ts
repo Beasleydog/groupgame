@@ -7,7 +7,7 @@ export const musicalChairs = defineLevel({
   id: 'musical-chairs', name: 'Musical Chairs', hint: 'You will not be who you were.',
   theme: THEMES.bile, ability: 'shove', teams: true, modifiers: () => [new Swap(14)],
   rooms: () => [
-    start({ sign: 'Your badge moves when you do.', room: 3 }),
+    start({ room: 3 }),
     teamWalls(),
     checkpoint(),
     scales(),
@@ -16,7 +16,7 @@ export const musicalChairs = defineLevel({
     checkpoint(),
     hoist(),
     checkpoint(),
-    danceFloor({ secret: true, sign: 'You knew the move\na second ago.' }),
+    danceFloor({ secret: true }),
     exit(),
   ],
 });

@@ -11,7 +11,9 @@ export const everyone = (o: { sign?: string; gate?: Partial<MoverProps> } = {}):
     gate(b, r('all'), r('gate'), { stay: true, ...o.gate }).flat(1);
   },
   *solve(bot, r) {
-    yield* bot.hold(bot.spread(r('all')), () => bot.on(r('all')));
+    // Fussy about the exact spot at first, and then not: two people who both insist never stand still.
+    const x = bot.spread(r('all')), on = () => bot.on(r('all')), since = bot.w.time;
+    while (!on()) { if (Math.abs(x - bot.b.cx) > (bot.w.time - since > 8 ? 60 : 14)) yield* bot.go(x, { max: 3 }); yield* bot.idle(0.05); }
     yield* bot.idle(0.3);
   },
 });
@@ -53,7 +55,8 @@ export const trustBridge = (o: { tiles?: number; fraction?: number; sign?: strin
   const holders = (n: number) => share(n, o.fraction ?? 0.34);
   return {
     lay(b, r) {
-      b.sign(o.sign ?? 'Trust exercise.', 0, 4).flat(1);
+      if (o.sign) b.sign(o.sign, 0, 4);
+      b.flat(1);
       button(b, r('hold'), holders(b.n)).flat(1).flatPx(crowd(b.n)).mark(r('edge'));
       bridge(b, o.tiles ?? 9, `${r('hold')} | ${r('safe')}`).flat(2);
       button(b, r('safe'), Math.max(1, b.n - holders(b.n)),  { latch: true }).flat(3);

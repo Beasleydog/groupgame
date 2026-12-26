@@ -10,7 +10,9 @@ import { Exit } from '../game/entities/exit';
 import { Button } from '../game/entities/button';
 import { RIFT } from '../game/entities/rift';
 import { apart, type Dim } from '../game/core/body';
-import { drawHero } from './hero';
+import { drawHero, Rig } from './hero';
+import { POWERS } from '../game/core/powers';
+import { backdrop, ground } from './scenery';
 
 /** One camera. The screen has two while the group is in two dimensions. */
 interface View {
@@ -35,7 +37,7 @@ export const colors = [
 ];
 export const color = (i: number) => colors[i % colors.length];
 const clamp = (n: number, a: number, b: number) => Math.max(a, Math.min(b, n));
-type Particle = { x: number; y: number; vx: number; vy: number; life: number; color: string };
+type Particle = { x: number; y: number; vx: number; vy: number; life: number; color: string; /** Falls this much each tick. */ g?: number; size?: number };
 export class Renderer {
   private world?: World;
   private views: View[] = [
@@ -50,6 +52,7 @@ export class Renderer {
   private landed = new Map<number, number>();
   private ghosts = new Map<number, { x: number; y: number; time: number }>();
   private particles: Particle[] = [];
+  private rigs = new Map<number, Rig>();
   private shake = 0;
   private showUntil = 4;
   constructor(private canvas: HTMLCanvasElement) {}
@@ -65,7 +68,7 @@ export class Renderer {
     for (const p of this.particles) {
       p.x += p.vx;
       p.y += p.vy;
-      p.vy += 0.21;
+      p.vy += p.g ?? 0.21;
       p.life--;
     }
     if (this.particles.length) this.particles = this.particles.filter((p) => p.life > 0);
@@ -76,6 +79,16 @@ export class Renderer {
     if (e.type === 'death') this.ghosts.set(e.player, { ...e, time: w.time });
     if (e.type === 'sound' && e.name === 'swap') this.showUntil = w.time + 4;
     if (e.type === 'shake') this.shake = e.amount;
+    if (e.type === 'step' && Math.random() < 0.5) this.particles.push({ x: e.x, y: e.y - 2, vx: Math.random() - 0.5, vy: -0.5, life: 11, color: '#ffffff', g: 0.01 });
+    if (e.type === 'land') for (const s of [-1, 1]) this.particles.push({ x: e.x + s * 8, y: e.y - 2, vx: s * 1.3, vy: -0.6, life: 13, color: '#ffffff', g: 0.02 });
+    if (e.type === 'power') {
+      const { color, glow, reach, tall } = POWERS[e.kind], n = e.kind === 'wind' ? 26 : 20;
+      for (let i = 0; i < n; i++) {
+        const life = 14 + Math.random() * 12, up = (Math.random() - 0.5) * tall;
+        this.particles.push({ x: e.x, y: e.y + up * 0.25, vx: (e.dir * reach * (0.4 + Math.random() * 0.7)) / life, vy: (up * 0.8) / life, life,
+          color: i % 3 ? color : glow, g: e.kind === 'fire' ? -0.09 : e.kind === 'water' ? 0.16 : 0, size: e.kind === 'spark' ? 3 : 7 });
+      }
+    }
     if (e.type === 'burst')
       for (let i = 0; i < e.n; i++)
         this.particles.push({
@@ -86,6 +99,9 @@ export class Renderer {
         });
   }
   /** `whisper`: what somebody without a private screen should be told, shown over their head. */
+  /** What each person has won so far, by slot: ids from the wardrobe. */
+  outfits: string[][] = [];
+
   draw(w: World, names: string[], alpha: number, dt: number, whisper: (slot: number) => string | undefined = () => undefined) {
     const canvas = this.canvas,
       W = innerWidth,
@@ -102,6 +118,7 @@ export class Renderer {
       this.showUntil = 4;
       this.particles = [];
       this.landed.clear();
+      this.rigs.clear();
       this.ghosts.clear();
     }
     const alive = w.players.filter((p) => p.present);
@@ -156,8 +173,6 @@ export class Renderer {
     c.rect(0, top, W, H);
     c.clip();
     c.translate(0, top);
-    c.fillStyle = theme.sky;
-    c.fillRect(0, 0, W, H);
     const lobby = w.def.id === 'lobby';
     const here = (p: Player) => p.body.dim === cam.dim;
     const alive = w.players.filter((p) => p.present && here(p));
@@ -195,15 +210,7 @@ export class Renderer {
     }
     if (!cam.width) Object.assign(cam, this.views[1 - cam.dim], { dim: cam.dim });
     const scale = W / cam.width;
-    c.fillStyle = theme.far;
-    const offset = 0.1 * W - cam.x * 0.22 * scale;
-    const first = Math.floor(-offset / (0.24 * W)) - 1;
-    for (let i = first; i < first + 7; i++) {
-      const x = i * 0.24 * W + offset;
-      c.beginPath();
-      c.roundRect(x, H * (0.45 + 0.09 * Math.sin(i * 4)) - cam.y * 0.06 * scale, W * 0.32, H, H * 0.24);
-      c.fill();
-    }
+    backdrop(c, theme, W, H, cam, scale, w.time);
     c.save();
     c.translate(W / 2 + this.shake * (Math.random() - 0.5), H / 2 + this.shake * (Math.random() - 0.5));
     c.scale(scale, scale);
@@ -247,8 +254,7 @@ export class Renderer {
         g.box(s.x, s.y, s.w, s.h, theme.trim, 8);
         continue;
       }
-      g.box(s.x, s.y, s.w, s.h, theme.ground, 4, 4);
-      g.box(s.x, s.y, s.w, Math.min(13, s.h), theme.trim, 4, 3);
+      ground(c, theme, s, minX, maxX);
     }
     // Seal vertical seams where adjacent floor slabs meet at different heights.
     for (const s of solids)
@@ -312,7 +318,9 @@ export class Renderer {
         }
         c.save();
         c.translate(x, y);
-        drawHero(g, w, p, color(p.slot), this.landed.get(p.slot) ?? -1);
+        let rig = this.rigs.get(p.slot);
+        if (!rig) this.rigs.set(p.slot, (rig = new Rig()));
+        drawHero(g, w, p, color(p.slot), this.landed.get(p.slot) ?? -1, rig, this.outfits[p.slot]);
         c.restore();
         const secret = whisper(p.slot);
         if (secret) whispers.push({ x, y, text: secret });
@@ -323,7 +331,7 @@ export class Renderer {
       }
     layer(50, Infinity);
     for (const m of w.modifiers) m.draw?.(g, w);
-    for (const p of this.particles) g.circle(p.x, p.y, Math.min(5, p.life * 0.42), p.color, 1);
+    for (const p of this.particles) g.circle(p.x, p.y, Math.min(p.size ?? 5, p.life * 0.42), p.color, p.g === undefined ? 1 : 0);
     const placed = alive.map((p) => ({ x: p.body.cx, y: p.body.cy, w: p.body.w }));
     for (const l of labels) {
       c.font = '800 13px "M PLUS Rounded 1c"';

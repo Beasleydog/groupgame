@@ -14,7 +14,7 @@ export const snackRun = defineLevel({
   id: 'snack-run', name: 'Snack Run', hint: 'Bring everyone.',
   theme: THEMES.candy, ability: 'grab',
   rooms: (n) => [
-    start({ sign: 'Hungry?' }),
+    start(),
     everyone(),
     checkpoint(),
     ...(n > 3 ? [relay()] : []),

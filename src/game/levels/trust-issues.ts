@@ -1,20 +1,21 @@
-import { belt, checkpoint, danceFloor, defineLevel, exit, fakeExit, guardedKey, lies, start, trustBridge } from '../rooms/index.ts';
+import { PUZZLES, belt, checkpoint, danceFloor, defineLevel, exit, fakeExit, guardedKey, lies, start, thicket } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
 /** Everything here can be done politely. It will not be. */
 export const trustIssues = defineLevel({
-  id: 'trust-issues', name: 'Trust Issues', hint: 'Every red button here is a choice.',
+  id: 'trust-issues', name: 'Trust Issues', hint: 'Every red button here is a choice. Pull a face to answer one.',
   theme: THEMES.bile, ability: 'shove',
   rooms: () => [
-    start({ sign: 'The red button makes\nthe belt go backwards.' }),
+    start(),
     belt(),
     checkpoint(),
-    lies({ count: 2, sign: 'Step over it.' }),
+    lies({ count: 2 }),
     checkpoint(),
     fakeExit({ sign: 'You made it!\nFirst one in gets a prize.' }),
-    trustBridge({ sign: 'Last trust exercise.\nWe promise.' }),
+    PUZZLES.breakIn(),
+    thicket(),
     checkpoint(),
-    danceFloor({ sign: 'Everyone, same move!\nPhone: tap a face.\nKeys: S, Down or K.\nPad: Down.' }),
+    danceFloor(),
     checkpoint(),
     guardedKey(),
     exit({ locked: true }),

@@ -10,6 +10,8 @@ import { chainGang } from './chain-gang.ts';
 import { hotPotatoLevel } from './hot-potato.ts';
 import { nope } from './nope.ts';
 import { identityCrisis } from './identity-crisis.ts';
+import { snackTime } from './snack-time.ts';
+import { hatShop } from './hat-shop.ts';
 import { flipOut } from './flip-out.ts';
 import { blowingOver } from './blowing-over.ts';
 import { bigGuyLevel } from './big-guy.ts';
@@ -43,6 +45,7 @@ import type { RoomLevel } from '../rooms/index.ts';
 export const ACTS: { name: string; levels: RoomLevel[] }[] = [
   { name: 'First Steps', levels: [babySteps, standOnMe, onThree, heaveHo, holdTheDoor, goingUp] },
   { name: 'Bad Ideas', levels: [trustIssues, yeet, chainGang, hotPotatoLevel, nope, identityCrisis] },
+  { name: 'Dress Up', levels: [hatShop, snackTime] },
   { name: 'As One', levels: [flipOut, blowingOver, bigGuyLevel, nobodyMove, jumpBudget] },
   { name: 'Better Halves', levels: [sunAndMoon, deadWeight, longWayDown, bodyguardLevel, theClimb] },
   { name: 'Elsewhere', levels: [whispers, otherSide, secondTake, togetherApart, twoPlaces] },

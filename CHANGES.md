@@ -2,6 +2,21 @@ STATUS: DONE
 
 # Changes
 
+## Hats, snacks, enemies and puzzles
+
+- **Real puzzles.** Rooms where you picked something up and used it on the spot are gone. In their place are rows of sheds you can see into: each is shut in its own way and holds what opens another, usually one you already walked past. The longest takes five steps.
+- **No explaining signs.** Nothing on the walls tells you what to do. The only words left are lies.
+- **Four hats and four snacks**, spread through the campaign, and two new levels: Hat Shop and Snack Time.
+- **Four enemies**: Grumps, a Bully, a Shy ghost and a hat-stealing Magpie.
+- **Prizes.** Each level gives one thing to wear to whoever presses action first. The host remembers who wears what.
+- **Join any time.** New people get in at the next flag or death, and somebody leaving no longer restarts the level.
+- **A simpler phone pad.** One big stick, where up is jump, and one big Action button. Each takes half the screen.
+- **Try the controller** from the front page, without a game.
+- **Names.** Phones ask for one. Deaths show who, and whose fault, in their colours.
+- **New characters** with arms, legs and animations for shoving, carrying, throwing and poking.
+- **Bots that play like people** (`?bots=people`), and `tests/film.ts` to film them, faster than real time.
+- **Smoother.** Drawing no longer uses clipping masks, which took a small graphics card below 60 frames a second with seven players.
+
 ## Summary
 
 The game was audited level by level with one question on top: at seven players, does everyone have something to do?

@@ -12,7 +12,7 @@ const tape = (bot: Bot, r: Ref) => bot.w.entities.find((e): e is Echo => e insta
 /** Everybody onto the record plate at once, then off it. */
 function* film(bot: Bot, r: Ref): Script {
   yield* bot.lineUp(bot.at(r('rec')) - 30 - bot.n * 18);
-  yield* bot.hold(bot.spread(r('rec')), () => tape(bot, r).mode !== 'idle');
+  yield* bot.hold(bot.spread(r('rec')), () => tape(bot, r).mode === 'rec');
 }
 
 /**
@@ -34,12 +34,23 @@ export const standIn = (o: { sign?: string; tiles?: number } = {}): Room => ({
   },
   *solve(bot, r) {
     const t = tape(bot, r), gate = bot.at(r('gate')), far = gate + 60 + bot.slot * 33;
-    yield* film(bot, r);
-    yield* bot.hold(bot.spread(r('hold')), () => t.mode === 'play');
-    yield* bot.go(gate - 40 - bot.role * 33);
+    const free = () => bot.on(r('release'));
     while (bot.b.x < gate + 20) {
-      yield* bot.until(() => bot.on(r('release')) || (bot.on(r('hold')) && t.left > 1.3));
-      yield* bot.go(far, { max: 1.5 });
+      // Again from the top if the film ran out before anybody was through.
+      if (!free()) {
+        yield* film(bot, r);
+        yield* bot.hold(bot.spread(r('hold')), () => t.mode === 'play' || free());
+        yield* bot.go(gate - 40 - bot.role * 33, { max: 4 });
+      }
+      // It plays round and round. Once round without the gate opening means nobody was filmed on the plate.
+      let seen = bot.w.time;
+      const dud = () => !free() && (t.mode !== 'play' || bot.w.time - seen > 13);
+      while (bot.b.x < gate + 20 && !dud()) {
+        if (bot.on(r('hold'))) seen = bot.w.time;
+        yield* bot.until(() => free() || dud() || (bot.on(r('hold')) && t.left > 1.3));
+        yield* bot.go(far, { max: 1.5 });
+      }
+      yield;
     }
     yield* bot.go(far);
   },

@@ -2,6 +2,7 @@
 import { World } from '../../src/game/core/world.ts';
 import { run } from '../../src/game/bots/play.ts';
 import * as R from '../../src/game/rooms/index.ts';
+import { nest } from '../../src/game/rooms/room.ts';
 import { THEMES } from '../../src/game/levels/themes.ts';
 import type { AbilityId } from '../../src/game/abilities/index.ts';
 
@@ -9,6 +10,15 @@ const { terrain, blocked, mirages, splitCode, shared, apiece } = R;
 export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: AbilityId }> = {
   walk: { room: () => terrain(b => b.flat(10)) },
   everyone: { room: () => R.everyone() },
+  grumps: { room: () => R.grumps({ count: 3 }) },
+  bully: { room: () => R.bully() },
+  shyGhost: { room: () => R.shyGhost() },
+  magpie: { room: () => nest([R.hat('fire', 0), R.magpie(), R.thicket()]) },
+  blaze: { room: () => nest([R.hat('water', 0), R.blaze()]) },
+  steamLift: { room: () => nest([R.hat('fire', 0), R.hat('water', 1), R.steamLift()]) },
+  ballShot: { room: () => nest([R.hat('wind', 0), R.ballShot()]) },
+  liveWire: { room: () => nest([R.hat('water', 1), R.hat('spark', 0), R.liveWire()]) },
+  jellyLedge: { room: () => R.jellyLedge() },
   relay: { room: () => R.relay() },
   latchedRelay: { room: () => R.relay({ latch: true }) },
   trustBridge: { room: () => R.trustBridge() },
@@ -100,6 +110,7 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   sharedStandIn: { room: () => R.rift([shared(R.standIn())]) },
   sharedRation: { room: () => R.rift([shared(R.ration({ hurdles: ['gap', 'wall'] }))]) },
   sharedWatched: { room: () => R.rift([shared(R.watched([terrain((b) => b.flat(9).gap(2.4).flat(4))]))]) },
+  ...Object.fromEntries(Object.entries(R.PUZZLES).map(([k, room]) => ['puzzle-' + k, { room }])),
   riftCode: { room: () => R.rift([splitCode()]) },
 };
 
@@ -109,9 +120,9 @@ export function fixture(name: string) {
   return R.defineLevel({ id: name, name, hint: '', theme: THEMES.mango, ability, teams: true, rooms: (k) => [R.start(), room(k), ...(key ? [] : [R.checkpoint()]), R.exit({ locked: key })] });
 }
 
-export function tryRoom(name: string, n: number, seconds = 130) {
+export function tryRoom(name: string, n: number, seconds = 200) {
   const def = fixture(name);
-  return run(new World(def, n), R.solverFor(def, n), seconds, 40);
+  return run(new World(def, n), R.solverFor(def, n), seconds, 75);
 }
 
 if (process.argv[1]?.endsWith('lab.ts')) {

@@ -80,7 +80,7 @@ try {
     }));
     net.start();
     setInterval(() => {
-      for (const s of net.phones) if (s.read().jumpPressed) window.counts[s.id][s.link!.via]++;
+      for (const s of net.phones) if (s.read().actionPressed) window.counts[s.id][s.link!.via]++;
     }, 1000 / 60);
   });
   await host.waitForFunction(() => window.code);

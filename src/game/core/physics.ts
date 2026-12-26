@@ -147,6 +147,11 @@ export class Physics {
     return best;
   }
 
+  /** Is there something above b to stand on, for somebody the wrong way up? */
+  ceilingOver(b: Body): boolean {
+    return this.bodies.some((o) => o !== b && o.active && o.solid && !o.oneWay && o.bottom === b.y && o.x < b.right && o.right > b.x && !ghosts(b, o));
+  }
+
   /** Solid bodies touching b's side in direction s. */
   beside(b: Body, s: number): Body[] {
     const probe = { x: s > 0 ? b.right : b.x - 1, y: b.y, w: 1, h: b.h };

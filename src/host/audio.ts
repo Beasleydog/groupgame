@@ -26,12 +26,29 @@ export const effects = {
   pass: [440, 700, 70],
   fuse: [1500, 1180, 45],
   stomp: [74, 34, 300],
+  growl: [95, 60, 420],
+  boo: [330, 150, 520],
+  caw: [920, 520, 170],
+  squeak: [820, 1500, 150],
+  munch: [520, 210, 110],
+  burp: [150, 62, 260],
+  fire: [240, 90, 260],
+  splash: [900, 260, 220],
+  gust: [320, 140, 420],
+  spark: [1700, 240, 160],
+  hat: [520, 1040, 220],
+  boing: [180, 420, 140],
+  crank: [360, 300, 60],
+  kick: [240, 90, 120],
+  hiss: [1200, 700, 500],
+  light: [500, 900, 200],
   creak: [180, 260, 420],
   stare: [880, 440, 260],
   clap: [1400, 300, 60],
   rewind: [300, 1500, 380],
 } satisfies Record<SoundName, number[]>;
 export const uiSounds = {
+  prize: [660, 1320, 320],
   move: [410, 500, 60],
   pick: [550, 840, 100],
   back: [380, 240, 130],
@@ -176,6 +193,12 @@ export class Audio {
           for (let i = 1; i < 5; i++) this.tone(130 + i * 17, 65, 80, pan, i * 0.042);
         break;
       }
+      case 'power':
+        if (e.kind === 'fire') { this.tone(180, 70, 260, pan, 0, 0.14, 'sawtooth'); this.noise(900, 300, 320, pan, 0.6); }
+        if (e.kind === 'water') this.noise(2600, 700, 240, pan, 0.55);
+        if (e.kind === 'wind') this.noise(500, 1500, 420, pan, 0.75);
+        if (e.kind === 'spark') { this.tone(1900, 180, 130, pan, 0, 0.14, 'square'); this.tone(900, 1700, 60, pan, 0.05, 0.1, 'square'); }
+        break;
       case 'jump': {
         const f = [262, 330, 392, 494, 523, 659, 784][e.player % 7];
         this.tone(f, f * 1.72, 195, pan, 0, 0.28);

@@ -1,5 +1,8 @@
 import { Entity } from '../core/entity.ts';
 import { TICK } from '../core/constants.ts';
+import { overlaps, type Rect } from '../core/body.ts';
+import type { Power } from '../core/powers.ts';
+import type { Player } from '../core/player.ts';
 import { DANGER, GOLD, INK, PAPER, type Gfx } from '../core/gfx.ts';
 import type { World } from '../core/world.ts';
 
@@ -17,6 +20,16 @@ export class Ember extends Entity<{ x: number; y: number; fuse: number; goalX: n
   passes = 0;
   private x = this.props.x;
   private y = this.props.y;
+
+  /** Nobody gets it doused twice while holding it, or it would never have to be passed on. */
+  doused = false;
+
+  /** A splash on whoever has it buys them a whole new fuse. */
+  override struck(kind: Power, area: Rect, _p: Player, w: World) {
+    if (kind !== 'water' || this.by === null || this.doused || this.state.done || !overlaps(area, w.players[this.by].body)) return;
+    this.doused = true; this.left = this.props.fuse;
+    w.emit({ type: 'sound', name: 'splash', x: this.x, y: this.y }); w.emit({ type: 'burst', x: this.x, y: this.y, color: '#c5ecff', n: 16 });
+  }
 
   /** May this player take it right now? */
   ready(slot: number, w: World) {
@@ -70,7 +83,7 @@ export class Ember extends Entity<{ x: number; y: number; fuse: number; goalX: n
     }
   }
   private take(slot: number, w: World) {
-    this.by = slot;
+    this.by = slot; this.doused = false;
     w.emit({ type: 'sound', name: 'pass', x: this.x, y: this.y });
     w.emit({ type: 'buzz', player: slot, ms: 50 });
   }

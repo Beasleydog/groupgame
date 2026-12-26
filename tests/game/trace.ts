@@ -8,7 +8,7 @@ const def = LEVELS.find((l) => l.id === id)!, w = new World(def, +n), crew = new
 while (w.time < +to && w.phase !== 'won') {
   const i = crew.inputs();
   w.step(i);
-  for (const e of w.drainEvents()) { if (e.type === 'respawn') crew.respawned(); if (e.type === 'death' && w.time > +from) console.log('  death', e.player, e.cause); }
+  for (const e of w.drainEvents()) { crew.event(e); if (e.type === 'death' && w.time > +from) console.log('  death', e.player, e.cause); }
   if (w.time < +from || w.ticks % +every) continue;
   if (slot === 'all') { console.log(w.time.toFixed(2), w.players.map((p) => `${Math.round(p.body.cx)},${Math.round(p.body.bottom)}${i[p.slot].left ? 'L' : ''}${i[p.slot].right ? 'R' : ''}${i[p.slot].jump ? 'J' : ''}/${Object.values((crew.bots[p.slot] as any).syncs).join('.')}`).join('  ')); continue; }
   const p = w.players[+slot], k = i[+slot], g = w.physics.groundUnder(p.body);

@@ -22,3 +22,6 @@ export * from './watched.ts';
 export * from './rations.ts';
 export * from './echoes.ts';
 export * from './dances.ts';
+export * from './hats.ts';
+export * from './grumps.ts';
+export * from './errands.ts';

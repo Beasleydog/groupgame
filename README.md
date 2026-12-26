@@ -22,7 +22,12 @@ Host at http://localhost:5180/host. Phones on the same wifi use the address on t
 | `npx tsx tests/map.ts <outdir> <url> [players] [level]` | A picture of each whole level |
 | `npx tsx tests/sheet.ts <outdir> <url> [players] [level...]` | Eight real-screen moments of each level in one picture |
 | `npx tsx tests/party.ts <url>` | A real host page and three phone pages playing together |
+| `npx tsx tests/film.ts <outdir> <url> [players] [at-once] [level...]` | A video of each level, with sound, played by bots that act like people. Films faster than real time |
 | `bash deploy/deploy.sh` | Tests, builds and releases to the server set in `.env.deploy` (`GROUPGAME_TARGET`, `GROUPGAME_SSH_KEY`) |
+
+## Joining, names and prizes
+
+Phones ask for a name, and deaths are announced by it. Anyone can join at any time: they come in at the next flag, the next death or the next level. Each finished level puts up one thing to wear, and whoever presses Action first gets it. The host's browser remembers what each name wears.
 
 ## Trying things alone
 
@@ -35,14 +40,14 @@ Host at http://localhost:5180/host. Phones on the same wifi use the address on t
 
 | | Move | Jump (also joins) | Action |
 | --- | --- | --- | --- |
-| Phone | Thumb anywhere on the left half | Jump | Action |
+| Phone | Thumb anywhere on the left half | Push up | Anywhere on the right half |
 | Keyboard 1 | A D | W | E |
 | Keyboard 2 | ← → | ↑ | Right Shift or / |
 | Keyboard 3 | J L | I | O |
 
 **Code locks** give everyone a turn. Read your clue on your phone or above your character if you use a keyboard or gamepad. When you see **Action!**, tap Action to arm a symbol. Anyone who can reach it can jump into the block. Secret dances use the same clue locations.
 
-**STOP** plates count you when you release movement. **STONE** plates count statues. Gold arrows mark available bomb catchers. Pass by touching after half a second. Used carriers sit out until everyone has had a turn. On a flip bridge or drop, the up arrows show who still needs to jump.
+Plates that only count people standing still light up when you let go of movement. **STONE** plates count statues. Gold arrows mark available bomb catchers. Pass by touching after half a second. Used carriers sit out until everyone has had a turn. On a flip bridge or drop, the up arrows show who still needs to jump.
 
 **Reactions** are acted out by your character, and some doors ask for them. Phones have a face for each. On a keyboard, S, ↓ or K goes through them, and 1 to 6 picks one for keyboard 1; on a gamepad, down does, or hold a shoulder button and press a face button. On a split pad the right half uses B.
 

@@ -31,6 +31,9 @@ export const hotPotato = (rooms: Room[], o: { fuse?: number; sign?: string } = {
         const b = bot.b, floor = bot.w.physics.groundUnder(b);
         bot.right = b.cx < goal + 34;
         bot.jump = bot.p.grounded ? !!floor && floor.right - b.cx < 39 && floor.right < goal : b.vy < 0;
+        // Splash whoever is about to go off, if they are just ahead.
+        const at = bomb.by === null ? null : bot.w.players[bomb.by].body;
+        bot.action = bot.p.power === 'water' && !!at && !bomb.doused && bomb.left < 0.7 && at.x > b.cx && at.x - b.cx < 110;
         yield;
       }
       yield* bot.idle(0.5 + bot.role * 0.1);

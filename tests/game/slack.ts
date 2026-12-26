@@ -16,7 +16,7 @@ for (const l of LEVELS) {
     const took = new Map<number, { from: number; to: number; speed: number; start: number; end: number }>();
     while (w.phase !== 'won' && w.time < 200) {
       w.step(crew.inputs());
-      for (const e of w.drainEvents()) if (e.type === 'respawn') crew.respawned();
+      for (const e of w.drainEvents()) crew.event(e);
       for (const e of w.entities) if (e instanceof Chaser) {
         const xs = w.players.filter((p) => p.present).map((p) => p.body.x), t = took.get(e.id);
         if (!t && e.x > e.props.x) took.set(e.id, { from: w.time, to: 0, speed: e.props.speed, start: e.props.x, end: e.props.endAt });

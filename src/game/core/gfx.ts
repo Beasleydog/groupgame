@@ -9,6 +9,21 @@ export const GOLD = '#ffc531';
 export const TEAM = ['#ffa51f', '#7c8cff'];
 export const TEAM_NAME = ['sun', 'moon'];
 
+const shades = new Map<string, string>();
+/** A colour moved towards another: mix('#ff0000', INK, 0.5). Keeps any alpha it had. */
+export function mix(from: string, to: string, k: number) {
+  const key = from + to + k;
+  let out = shades.get(key);
+  if (!out) {
+    const at = (s: string, i: number) => parseInt(s.slice(1 + i * 2, 3 + i * 2), 16);
+    out = `#${[0, 1, 2].map((i) => Math.round(at(from, i) + (at(to, i) - at(from, i)) * k).toString(16).padStart(2, '0')).join('')}${from.slice(7)}`;
+    shades.set(key, out);
+  }
+  return out;
+}
+/** The outline that goes with a fill: a deep shade of it, never plain black. */
+export const edge = (fill: string) => (/^#[0-9a-f]{6}/i.test(fill) ? mix(fill, '#3b2350', 0.62).slice(0, 7) : INK);
+
 /** The drawing surface handed to entities: a canvas context plus the shapes this game is made of. */
 export class Gfx {
   constructor(readonly c: CanvasRenderingContext2D, public theme: Theme, public time: number) {}
@@ -24,19 +39,26 @@ export class Gfx {
     const c = this.c;
     c.beginPath(); c.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2));
     c.fillStyle = fill; c.fill();
-    if (line) { c.lineWidth = line; c.strokeStyle = INK; c.stroke(); }
+    // A soft shine along the top of anything big enough to have one.
+    if (line && w > 16 && h > 10) {
+      const q = Math.min(r, w / 2, h / 2), low = Math.min(9, h * 0.2);
+      c.fillStyle = '#ffffff33'; c.beginPath(); c.roundRect(x + 2, y + 1, w - 4, Math.min(7, h * 0.3), Math.min(q, 4)); c.fill();
+      if (h > 22) { c.fillStyle = '#3b235018'; c.beginPath(); c.roundRect(x, y + h - low, w, low, [0, 0, Math.min(q, low), Math.min(q, low)]); c.fill(); }
+      c.beginPath(); c.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2));
+    }
+    if (line) { c.lineWidth = line; c.strokeStyle = edge(fill); c.stroke(); }
   }
   circle(x: number, y: number, r: number, fill: string, line = 3) {
     const c = this.c;
     c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2);
     c.fillStyle = fill; c.fill();
-    if (line) { c.lineWidth = line; c.strokeStyle = INK; c.stroke(); }
+    if (line) { c.lineWidth = line; c.strokeStyle = edge(fill); c.stroke(); }
   }
   poly(points: [number, number][], fill: string, line = 3) {
     const c = this.c;
     c.beginPath(); points.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath();
     c.fillStyle = fill; c.fill();
-    if (line) { c.lineWidth = line; c.lineJoin = 'round'; c.strokeStyle = INK; c.stroke(); }
+    if (line) { c.lineWidth = line; c.lineJoin = 'round'; c.strokeStyle = edge(fill); c.stroke(); }
   }
   text(s: string, x: number, y: number, size: number, fill = INK, align: CanvasTextAlign = 'center') {
     const c = this.c;

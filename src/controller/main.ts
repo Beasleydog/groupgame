@@ -20,18 +20,18 @@ const form = document.querySelector('form')!;
 let link: ReturnType<typeof connect> | undefined;
 let line = '',
   online = false;
-const buttons = [null, null, get('jump'), get('action')];
 const stick = get('stick'),
   knob = get('knob'),
   secret = get('secret');
 const clear = bind(pad, document.querySelector('header')!, (bits) => {
   link?.change(bits);
-  buttons.forEach((el, i) => el?.classList.toggle('down', !!(bits & (1 << i))));
-  stick.dataset.go = bits & 1 ? 'left' : bits & 2 ? 'right' : '';
+  if (trying()) say(['Left', 'Right', 'Jump', 'Action'].filter((_, i) => bits & (1 << i)).join(' + '));
+  get('action').classList.toggle('down', !!(bits & 8));
+  stick.dataset.go = [bits & 1 && 'left', bits & 2 && 'right', bits & 4 && 'up'].filter(Boolean).join(' ');
 }, (s) => {
   stick.classList.toggle('held', !!s);
   stick.style.translate = s ? `${s.x}px ${s.y}px` : '';
-  knob.style.translate = s ? s.dx + 'px' : '';
+  knob.style.translate = s ? `${s.dx}px ${s.dy}px` : '';
 });
 const faces = get('faces');
 REACTIONS.forEach((r, id) => {
@@ -43,10 +43,34 @@ REACTIONS.forEach((r, id) => {
   c.scale(3, 3);
   face(new Gfx(c, {} as never, 0), id, 64 / 3, 64 / 3, 19, 0.06);
   button.append(canvas);
-  button.onclick = () => link?.relay({ t: 'emote', id });
+  button.onclick = () => (trying() ? say(r.label) : link?.relay({ t: 'emote', id }));
   faces.append(button);
 });
-get('menu').onclick = () => link?.relay({ t: 'menu' });
+get('menu').onclick = () => (trying() ? (location.hash = '') : link?.relay({ t: 'menu' }));
+/** The pad on its own, with no game behind it: #controller. A hash, so the back button leaves it too. */
+function trying() {
+  return !link && location.hash === '#controller';
+}
+function say(what: string) {
+  line = what || 'Just trying it out';
+  showNote();
+}
+function practise() {
+  if (link) return;
+  const on = trying();
+  if (!on) clear();
+  home.hidden = on;
+  pad.hidden = !on;
+  document.body.classList.toggle('playing', on);
+  get('menu').textContent = on ? '✕' : '☰';
+  get('menu').setAttribute('aria-label', on ? 'Leave' : 'Menu');
+  if (!on) return;
+  badge.querySelector('b')!.textContent = player.value.trim() || 'You';
+  online = true;
+  say('');
+  void wake();
+}
+addEventListener('hashchange', practise);
 async function wake() {
   if (!document.hidden && !pad.hidden) {
     try {
@@ -93,9 +117,14 @@ function start() {
     code.focus();
     return;
   }
+  const name = player.value.trim();
+  if (!name) {
+    get('error').textContent = 'What do we call you? It goes on the big screen.';
+    player.focus();
+    return;
+  }
   join.disabled = true;
   join.textContent = 'Joining…';
-  const name = player.value.trim() || 'Player';
   localStorage.setItem('name', name);
   badge.querySelector('b')!.textContent = name;
   link = connect(room, name, {
@@ -142,6 +171,12 @@ function start() {
 player.maxLength = MAX_NAME;
 player.value = localStorage.getItem('name') ?? '';
 code.value = location.pathname.slice(1).toUpperCase();
+// Arrived by scanning the code: the only thing left to say is who you are.
+if (code.value.length === CODE_LENGTH) {
+  document.body.classList.add('invited');
+  if (!player.value) player.focus();
+}
+player.oninput = () => (get('error').textContent = '');
 code.oninput = () => {
   code.value = code.value.toUpperCase();
   get('error').textContent = '';
@@ -157,3 +192,4 @@ form.onsubmit = (e) => {
   if (!join.disabled) start();
 };
 if (sessionStorage.getItem('seat:' + code.value)) start();
+else practise();

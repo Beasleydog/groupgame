@@ -35,7 +35,8 @@
             id="name"
             maxlength="10"
             autocomplete="nickname"
-            placeholder="Player"
+            aria-describedby="error"
+            placeholder="So they know who to blame"
             enterkeyhint="go"
           />
           <button id="join">Join game</button>
@@ -53,6 +54,7 @@
             <path d="M14 18v4m-5 0h10" /></svg
           >Host a game on this screen</a
         >
+        <a id="try" href="#controller">Try the controller</a>
       </div>
     </main>
     <main hidden id="pad">
@@ -63,10 +65,9 @@
         <button id="menu" aria-label="Menu">☰</button>
       </header>
       <div class="buttons">
-        <div id="stick" aria-label="Move"><div id="knob"></div></div>
+        <div id="stick" aria-label="Move, and up to jump"><u></u><div id="knob"></div></div>
         <div id="secret" hidden><small>Only you can see this. Tell them.</small><span></span></div>
         <div id="action"><strong>Action</strong></div>
-        <div id="jump"><strong>Jump</strong></div>
       </div>
     </main>
     <script type="module" src="/src/controller/main.ts"></script>

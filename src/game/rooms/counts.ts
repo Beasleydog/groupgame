@@ -29,7 +29,7 @@ export const scales = (o: { sign?: string } = {}): Room => ({
     let pad = 0, seat = bot.slot;
     while (seat >= pads[pad]) seat -= pads[pad++];
     yield* bot.lineUp(bot.at(r('scale0')) - pads[0] * 19 - 30);
-    yield* bot.hold(bot.spread(r(`scale${pad}`), seat, pads[pad]), () => pads.every((_, i) => bot.on(r(`scale${i}`))));
+    yield* bot.hold(bot.spread(r(`scale${pad}`), seat, pads[pad]), () => pads.every((_, i) => bot.on(r(`scale${i}`))) || bot.w.players.some((p) => p.body.x > bot.at(r('gate')) - 40));
     yield* bot.idle(0.7);
   },
 });

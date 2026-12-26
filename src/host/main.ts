@@ -5,8 +5,10 @@ import QRCode from 'qrcode';
 import { World } from '../game/core/world';
 import { NO_INPUT, dirOf } from '../game/core/input';
 import { ACTS, LEVELS, lobby } from '../game/levels';
+import { POWERS } from '../game/core/powers';
 import { abilities } from '../game/abilities';
 import { BotCrew } from '../game/bots/bot';
+import { HumanCrew } from '../game/bots/human';
 import { SOLVERS } from '../game/bots/solvers';
 import { Net } from './net';
 import { Keyboard } from './input/keyboard';
@@ -14,6 +16,9 @@ import { Gamepads } from './input/gamepads';
 import { Audio } from './audio';
 import { Save } from './save';
 import { awards } from './awards';
+import { Prize } from './prize';
+import { PRIZES, wear } from './wardrobe';
+import { resume } from '../game/core/resume';
 import { Renderer, color } from './renderer';
 import type { PlayerSource, SourceEvents } from './source';
 
@@ -31,7 +36,7 @@ const all: PlayerSource[] = [];
 let team: PlayerSource[] = [];
 let world = new World(lobby, 1),
   crew: BotCrew | undefined;
-type Screen = 'lobby' | 'select' | 'play' | 'pause' | 'lost' | 'results';
+type Screen = 'lobby' | 'select' | 'play' | 'pause' | 'lost' | 'prize' | 'results';
 let screen: Screen = 'lobby',
   previous: Screen = 'play',
   cursor = 0,
@@ -45,6 +50,9 @@ let copy = false,
   serial = 0,
   buttons: string[] = [],
   lastDir = 0;
+let prize: Prize | undefined,
+  /** What bots have on. Not worth saving. */
+  costumes = new Map<string, string[]>();
 let banner = '',
   until = 0;
 const save = new Save(),
@@ -63,6 +71,8 @@ document.body.append(mute);
 setInterval(() => (mute.hidden = !audio.muted || save.settings.volume === 0), 400);
 let best = false,
   told = '';
+/** ?bots=people: bots that fumble and mess about, instead of ones that know what they are doing. */
+const people = options.get('bots') === 'people';
 const practice = () => options.has('bots') || team.some(dummy);
 function playable(i: number) {
   const ids = LEVELS.map((d) => d.id);
@@ -82,13 +92,18 @@ function addDummy() {
     drop() {},
   });
 }
+/** Which of the seven gets each level's prize, when bots play the whole game. */
+const lucky = (level: number, n: number) => (level * 5 + ((level * level) % 3) + 2) % n;
+const outfitOf = (s: PlayerSource) => (dummy(s) ? (costumes.get(s.id) ?? []) : save.outfit(s.label));
+const dressUp = () => (view.outfits = team.map(outfitOf));
 const names = () => team.map((s) => s.label);
 const deaths = () => world.stats.reduce((n, s) => n + s.deaths, 0);
 function tell() {
   all.forEach((s, i) => {
     const slot = team.indexOf(s),
       waiting = slot < 0 && screen !== 'select';
-    const active = screen === 'lobby' || screen === 'play';
+    const active = screen === 'lobby' || screen === 'play',
+      grab = screen === 'prize' && !waiting;
     const hero = world.controls.indexOf(slot);
     s.send({
       t: 'you',
@@ -100,6 +115,8 @@ function tell() {
       t: 'state',
       phase: waiting
         ? 'wait'
+        : grab
+          ? 'play'
         : screen === 'results'
           ? 'done'
           : !active
@@ -109,9 +126,13 @@ function tell() {
               : world.phase === 'dying'
                 ? 'dead'
                 : 'play',
-      action: active && !waiting ? (world.caller === hero ? 'ACTION' : abilities[world.def.ability].label) : null,
+      action: grab ? (prize!.open ? 'GRAB IT' : null) : active && !waiting ? (world.caller === hero ? 'ACTION' : world.players[hero]?.power ? POWERS[world.players[hero].power!].label : abilities[world.def.ability].label) : null,
       note: waiting
-        ? 'Joining next level'
+        ? screen === 'play'
+          ? 'You are in at the next flag'
+          : 'Joining next level'
+        : grab
+          ? prize!.item.name
         : screen === 'lost'
           ? 'Waiting for a player'
           : !active
@@ -147,6 +168,7 @@ function refreshLobby() {
     } else b.y -= 210;
   });
   crew = undefined;
+  dressUp();
   show('lobby');
 }
 function start(i: number) {
@@ -159,14 +181,52 @@ function start(i: number) {
   drive = 0;
   const def = LEVELS[index];
   // A new seed each time, so codes and paths cannot be learned by heart.
-  world = new World(def, team.length, save.settings.mode, (Math.random() * 2 ** 31) | 0);
+  const seed = Number(options.get('seed')) || (Math.random() * 2 ** 31) | 0;
+  world = new World(def, team.length, save.settings.mode, seed);
   audio.ui('start');
   if (!practice()) save.played(def.id);
+  hire(seed);
+  until = 0;
+  show('play');
+}
+/** Bots for the seats nobody has taken. */
+function hire(seed: number) {
+  const def = world.def;
   crew =
     options.has('bots') && SOLVERS[def.id]
-      ? new BotCrew(world, SOLVERS[def.id](team.length))
+      ? people
+        ? new HumanCrew(world, SOLVERS[def.id](team.length), seed)
+        : new BotCrew(world, SOLVERS[def.id](team.length))
       : undefined;
-  until = 0;
+  if (crew instanceof HumanCrew) crew.names.forEach((label, i) => dummy(team[i]) && Object.assign(team[i], { label }));
+  // Whoever won something in the levels before this one is wearing it.
+  if (people) {
+    costumes = new Map();
+    LEVELS.slice(0, index).forEach((d, i) => {
+      const s = team[lucky(i, team.length)];
+      if (dummy(s) && PRIZES[d.id]) costumes.set(s.id, wear(costumes.get(s.id) ?? [], d.id));
+    });
+  }
+  dressUp();
+}
+/** Somebody came or went halfway: the same level, from the last flag, built for however many we are now. */
+function regroup() {
+  if (!all.length) {
+    refreshLobby();
+    return;
+  }
+  const before = team;
+  team = [...all];
+  world = resume(world, team.map((s) => (before.includes(s) ? before.indexOf(s) : null)));
+  drive = 0;
+  hire(world.seed);
+  crew?.event({ type: 'respawn' });
+  const fresh = team.filter((s) => !before.includes(s)).map((s, i) => chip(s, before.length + i));
+  if (fresh.length) {
+    banner = fresh.join(' and ') + (fresh.length > 1 ? ' join in!' : ' joins in!');
+    until = world.time + 1.8;
+    audio.ui('join');
+  }
   show('play');
 }
 function change() {
@@ -201,7 +261,7 @@ const events: SourceEvents = {
     if (i < 0) return;
     audio.ui('leave');
     all.splice(i, 1);
-    if (team.includes(s) && ['play', 'pause', 'lost'].includes(screen)) start(index);
+    if (team.includes(s) && ['play', 'pause', 'lost'].includes(screen)) regroup();
     else change();
   },
   menu,
@@ -273,7 +333,7 @@ function choose(i: number) {
       if (j >= 0) all.splice(j, 1);
       s.drop();
     }
-    start(index);
+    regroup();
   } else if (screen === 'results') {
     if (i === 0 && index + 1 < LEVELS.length) start(index + 1);
     else if (i === 1) start(index);
@@ -363,6 +423,8 @@ function awardList() {
     '</div>'
   );
 }
+/** Somebody's name in their own colour. */
+const chip = (s: PlayerSource, i: number) => '<b style="background:' + color(i) + '">' + escapeText(s.label) + '</b>';
 function render() {
   const join = online ? code : 'Offline';
   let html = '';
@@ -388,7 +450,7 @@ function render() {
       deaths() +
       (deaths() === 1 ? ' death' : ' deaths') +
       '</b>' +
-      (waiting ? '<b>' + waiting + ' joining next level</b>' : '') +
+      (waiting ? '<b>' + waiting + ' joining at the next flag</b>' : '') +
       '<button id="pause">' +
       join +
       '　Ⅱ</button></div><section id="hint"><h2>' +
@@ -396,6 +458,8 @@ function render() {
       '</h2>' +
       world.def.hint +
       '</section><div id="banner"></div>';
+  } else if (screen === 'prize') {
+    html = '<canvas id="prize"></canvas>';
   } else {
     let title = '',
       content = '';
@@ -434,6 +498,7 @@ function render() {
         '　' +
         deaths() +
         (deaths() === 1 ? ' death</p>' : ' deaths</p>') +
+        (prize?.by != null ? '<p>' + chip(team[prize.by], prize.by) + ' won the ' + prize.item.name + '</p>' : '') +
         awardList() +
         list([index + 1 < LEVELS.length ? 'Next level' : 'All levels', 'Retry', 'Level select'], 'row');
     }
@@ -455,7 +520,10 @@ function hud() {
   document.getElementById('hint')!.hidden = world.time > 2.5;
   const strip = document.getElementById('banner')!;
   strip.hidden = world.time >= until;
-  if (!strip.hidden && strip.textContent !== banner) strip.textContent = banner;
+  if (!strip.hidden && strip.dataset.text !== banner) {
+    strip.dataset.text = banner;
+    strip.innerHTML = banner;
+  }
 }
 ui.onclick = (e) => {
   const b = (e.target as HTMLElement).closest('button');
@@ -494,6 +562,34 @@ function tick() {
     show(previous);
     return;
   }
+  if (screen === 'prize') {
+    const p = prize!,
+      closed = !p.open;
+    p.t += 1 / 60;
+    if (closed && p.open) {
+      audio.ui('start');
+      tell();
+    }
+    if (p.open) {
+      // In turn, so that nobody wins every tie.
+      const order = team.map((_, i) => (i + Math.floor(p.t * 60)) % team.length);
+      const quick = order.find((i) => reads.get(team[i])?.actionPressed);
+      const bot = crew && p.t > 2.4 ? order.find((i) => dummy(team[i]) && (!people || i === lucky(index, team.length))) : undefined;
+      const seat = quick ?? bot;
+      if (seat !== undefined) {
+        p.claim(seat);
+        const s = team[seat];
+        if (dummy(s)) costumes.set(s.id, wear(outfitOf(s), p.level));
+        else save.award(s.label, p.level, team.filter((o) => !dummy(o) && o !== s).map((o) => o.label));
+        dressUp();
+        s.send({ t: 'buzz', ms: [60, 60, 60, 60, 200] });
+        audio.ui('prize');
+        tell();
+      }
+    }
+    if (p.over) show('results');
+    return;
+  }
   if (screen !== 'lobby' && screen !== 'play') {
     const dir = [...reads.values()].map(dirOf).find(Boolean) ?? 0;
     if (dir && dir !== lastDir) {
@@ -519,36 +615,38 @@ function tick() {
       if (s === first && target && !copy) inputs[i] = NO_INPUT;
     });
   }
+  if (people && crew?.stuck) world.respawn();
   view.before(world);
   world.step(inputs);
-  const now = [...world.secrets].join();
+  const now = [...world.secrets].join() + world.players.map((p) => p.power).join();
   if (now !== told) {
     told = now;
     tell();
   }
+  let again = false;
   for (const e of world.drainEvents()) {
     audio.event(e, 'x' in e ? Math.max(-1, Math.min(1, (2 * e.x) / world.level.bounds.right - 1)) : 0);
     view.event(e, world);
     if (e.type === 'buzz') team[world.controls[e.player]]?.send({ t: 'buzz', ms: e.ms });
-    if (e.type === 'respawn') {
-      crew?.respawned();
-      tell();
-    }
+    crew?.event(e);
+    if (e.type === 'respawn') tell();
+    if ((e.type === 'respawn' || e.type === 'checkpoint') && screen === 'play') again = all.some((s) => !team.includes(s));
     if (e.type === 'sound' && e.name === 'swap') tell();
     if (e.type === 'death') {
       team[world.controls[e.player]]?.send({ t: 'buzz', ms: 200 });
       if (world.lastDeath?.player === e.player) {
-        const victim = team[world.controls[e.player]].label;
-        const blamed = e.blame === null ? null : team[world.controls[e.blame]].label;
+        const seat = world.controls[e.player],
+          culprit = e.blame === null ? null : world.controls[e.blame];
+        const blamed = culprit === null ? null : team[culprit].label;
         if (!practice() && screen === 'play') save.addDeath(blamed);
         banner =
-          victim +
+          chip(team[seat], e.player) +
           ' ' +
           e.cause +
           '.' +
           (blamed === null
             ? ''
-            : ' ' + blamed + (deaths() % 2 ? ' did this.' : ' has some explaining to do.'));
+            : '<br>' + chip(team[culprit!], e.blame!) + (deaths() % 2 ? ' did this.' : ' has some explaining to do.'));
         until = world.time + 1.65;
         render();
         tell();
@@ -558,9 +656,15 @@ function tick() {
       if (screen === 'play')
         best = !practice() && save.finish(world.def.id, team.length, world.time, deaths()).newBest;
       team.forEach((s) => s.send({ t: 'buzz', ms: [70, 70, 140] }));
-      show(screen === 'lobby' ? 'select' : 'results');
+      if (screen === 'lobby') show('select');
+      else {
+        prize = PRIZES[world.def.id] && new Prize(world.def.id, team.length);
+        show(prize ? 'prize' : 'results');
+      }
     }
   }
+  // Not while the world is still telling us what happened in it.
+  if (again) regroup();
 }
 let then = performance.now(),
   acc = 0;
@@ -578,6 +682,8 @@ function frame(now: number) {
       team[world.controls[slot]]?.kind === 'phone' ? undefined : world.secrets.get(slot),
     );
     hud();
+    const stage = screen === 'prize' && document.querySelector<HTMLCanvasElement>('#prize');
+    if (stage) prize!.draw(stage, world, names(), view.outfits);
   }
   requestAnimationFrame(frame);
 }

@@ -7,6 +7,7 @@ export const shove: Ability = {
   use(p, w) {
     if (p.cooldown > 0 || p.stun > 0) return;
     p.cooldown = 0.55;
+    p.act = { kind: 'shove', at: w.time };
     const b = p.body, d = p.facing;
     const reach = { x: d > 0 ? b.right - 4 : b.x - 28, y: b.y - 4, w: 32, h: b.h + 8 };
     const hit = w.physics.query(reach, (o) => o !== b && o.owner instanceof Player);

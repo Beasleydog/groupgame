@@ -13,6 +13,7 @@ export const grab: Ability = {
       const o = p.holding, v = o.owner;
       release(p);
       p.cooldown = 0.3;
+      p.act = { kind: 'throw', at: w.time };
       if (v instanceof Player) {
         v.launch(d * THROW.vx, -THROW.vy);
         v.thrown = 0.4;
@@ -36,6 +37,7 @@ export const grab: Ability = {
     if (!w.physics.isFree({ x, y, w: o.w, h: o.h }, [o, b])) return;
     o.x = x; o.y = y; o.rx = o.ry = 0; o.vx = o.vy = 0;
     const v = o.owner as Player;
+    p.act = { kind: 'grab', at: w.time };
     p.holding = o; v.heldBy = p; v.escape = 0;
     w.emit({ type: 'sound', name: 'grab', x: b.cx, y: b.y });
     w.emit({ type: 'buzz', player: v.slot, ms: 40 });

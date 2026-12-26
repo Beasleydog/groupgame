@@ -1,7 +1,9 @@
-import { Body } from './body.ts';
+import { apart, Body } from './body.ts';
 import { PLAYER, TICK } from './constants.ts';
 import { dirOf, NO_INPUT, type Input } from './input.ts';
 import { REACTIONS } from './reactions.ts';
+import { usePower, type Power } from './powers.ts';
+import { digest, HOT, SNACKS, type Snack } from './snacks.ts';
 import type { World } from './world.ts';
 import { abilities } from '../abilities/index.ts';
 
@@ -35,6 +37,12 @@ export class Player {
   /** The reaction being acted out, an index into REACTIONS. Moving ends it. */
   emote: { id: number; from: number; until: number } | null = null;
   pushing = false;
+  /** The hat it is wearing. */
+  power: Power | null = null;
+  /** What it last ate, until it wears off. */
+  snack: { kind: Snack; until: number } | null = null;
+  /** The last thing its hands did, for drawing. */
+  act: { kind: 'shove' | 'grab' | 'throw' | 'poke' | 'power'; at: number } | null = null;
   /** Turned to stone: cannot move, be moved, or be hurt. */
   stone = false;
   /** World time of the last jump. Mechanics about jumping together read this. */
@@ -61,22 +69,33 @@ export class Player {
   get present(): boolean { return !this.dead && !this.exited; }
   get dir(): number { return this.stone || this.stun > 0 || this.heldBy || this.thrown > 0 ? 0 : dirOf(this.input); }
 
+  /** Falls up, and walks on ceilings. */
+  get upside(): boolean { return this.snack?.kind === 'cake'; }
+  /** How many people it counts as on a button or behind a crate. */
+  get weight(): number { return this.snack ? SNACKS[this.snack.kind].weight : 1; }
+
   /** Decide on speeds. Movement itself happens in World, in an order that keeps groups smooth. */
   think(w: World) {
     const b = this.body, i = this.input;
+    digest(this, w);
     this.stun = Math.max(0, this.stun - TICK);
     this.cooldown = Math.max(0, this.cooldown - TICK);
     this.thrown = this.grounded && this.thrown < 0.3 ? 0 : Math.max(0, this.thrown - TICK);
 
     if (this.heldBy) { this.thinkHeld(w); return; }
 
-    if (w.caller !== this.slot && i.actionPressed) abilities[w.def.ability].use?.(this, w);
-    abilities[w.def.ability].hold?.(this, w, i.action);
+    if (w.caller !== this.slot && i.actionPressed) {
+      if (this.power) { if (!this.poke(w, true)) usePower(this, w); }
+      else if (!this.poke(w)) abilities[w.def.ability].use?.(this, w);
+    }
+    abilities[w.def.ability].hold?.(this, w, i.action && !this.power);
 
-    const dir = this.dir;
+    // A mouth on fire does not stop to think.
+    const dir = this.dir || (this.snack?.kind === 'chili' && !this.stone && this.stun <= 0 && this.thrown <= 0 ? this.facing : 0);
     if (this.emote && (this.emote.until < w.time || dir || i.jumpPressed)) this.emote = null;
     if (dir) this.facing = dir;
-    const top = PLAYER.speed * (this.holding ? 0.8 : 1);
+    const hot = this.snack?.kind === 'chili' && !this.stone, fall = this.upside ? -1 : 1;
+    const top = PLAYER.speed * (this.holding ? 0.8 : 1) * (hot ? HOT : 1);
     // Already going faster than running (thrown, bounced): steering that way must not slow you down.
     if (dir && b.vx * dir > top) b.vx = approach(b.vx, dir * top, (this.grounded ? PLAYER.friction : PLAYER.airFriction * 0.3) * TICK);
     else if (dir) b.vx = approach(b.vx, dir * top, (this.grounded ? PLAYER.accelGround : PLAYER.accelAir) * TICK);
@@ -85,20 +104,31 @@ export class Player {
     this.coyote = this.grounded ? PLAYER.coyote : this.coyote - TICK;
     this.buffer = i.jumpPressed ? PLAYER.jumpBuffer : this.buffer - TICK;
     if (this.buffer > 0 && this.coyote > 0 && this.stun <= 0 && !this.stone) this.jump(w);
-    if (this.rising && !i.jump && b.vy < 0) { b.vy *= PLAYER.jumpCut; this.rising = false; }
-    if (b.vy >= 0) this.rising = false;
-    b.vy = Math.min(PLAYER.maxFall, b.vy + PLAYER.gravity * TICK);
+    if (this.rising && !i.jump && b.vy * fall < 0) { b.vy *= PLAYER.jumpCut; this.rising = false; }
+    if (b.vy * fall >= 0) this.rising = false;
+    b.vy = fall * Math.min(PLAYER.maxFall, b.vy * fall + PLAYER.gravity * TICK);
   }
 
   jump(w: World, scale = 1) {
     const load = Math.min(3, w.physics.loadOn(this.body).size);
-    this.body.vy = -PLAYER.jumpVelocity * PLAYER.loadedJump[load] * scale;
+    this.body.vy = -PLAYER.jumpVelocity * PLAYER.loadedJump[load] * scale * (this.upside ? -1 : 1);
     this.coyote = this.buffer = 0;
     this.rising = true;
     this.grounded = false;
     this.jumpedAt = w.time;
     w.stats[this.slot].jumps++;
     w.emit({ type: 'jump', x: this.body.cx, y: this.body.bottom, player: this.slot });
+  }
+
+  /** Prod whatever is in front of us. False if there is nothing that minds. */
+  private poke(w: World, hatted = false): boolean {
+    if (this.stun > 0 || this.holding || this.cooldown > 0) return false;
+    const b = this.body, reach = { x: this.facing > 0 ? b.right - 8 : b.x - 26, y: b.y - 6, w: 34, h: b.h + 8 };
+    const thing = w.entities.find((e) => e.poke && (!hatted || e.always) && !apart(e, b) && e.poke(reach, this, w));
+    if (!thing) return false;
+    this.cooldown = 0.12;
+    this.act = { kind: 'poke', at: w.time };
+    return true;
   }
 
   /** Laugh, stamp, dance and so on. */
@@ -147,9 +177,9 @@ export class Player {
     const fell = b.vy;
     if (!okY) b.vy = 0;
     const was = this.grounded;
-    this.grounded = b.vy >= 0 && w.physics.groundUnder(b) !== null;
+    this.grounded = this.upside ? b.vy <= 0 && w.physics.ceilingOver(b) : b.vy >= 0 && w.physics.groundUnder(b) !== null;
     this.walk(w, was);
-    if (this.grounded && !was && fell > 200) w.emit({ type: 'land', x: b.cx, y: b.bottom, player: this.slot });
+    if (this.grounded && !was && Math.abs(fell) > 200) w.emit({ type: 'land', x: b.cx, y: b.bottom, player: this.slot });
   }
 }
 

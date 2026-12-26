@@ -38,6 +38,19 @@ await shot('party-lobby'); if (out) await phones[0].screenshot({ path: `${out}/p
 await host.keyboard.press('Enter'); await host.waitForTimeout(500); await shot('party-select');
 await phones[1].keyboard.press('Space', { delay: 80 }); await host.waitForTimeout(800);
 ok('a phone starts a level', (await host.locator('.hud').count()) === 1);
+// Somebody turns up halfway. First without a name, which will not do.
+const late = await (await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true })).newPage(); watch(late, 'Dee');
+await late.goto(`${base}/${code!.toLowerCase()}`);
+await late.locator('#name').press('Enter'); await late.waitForTimeout(500);
+ok('a phone has to say who it is', (await late.locator('#error').textContent())!.length > 5 && await late.locator('#home').isVisible());
+if (out) await late.screenshot({ path: `${out}/party-name.png` });
+await late.locator('#name').fill('Dee'); await late.locator('#name').press('Enter');
+await host.waitForFunction(() => document.querySelector('#ui')?.textContent?.includes('1 joining at the next flag'), undefined, { timeout: 8000 }).then(() => ok('somebody new waits for the next flag', true), () => ok('somebody new waits for the next flag', false));
+// Running straight into the first hole gets everybody back to the start, and Dee in.
+await phones[2].keyboard.down('ArrowRight');
+for (let i = 0; i < 2; i++) { await host.waitForTimeout(350); await phones[2].keyboard.press('ArrowUp', { delay: 260 }); }
+await host.waitForFunction(() => document.querySelector('#banner')?.textContent?.includes('Dee'), undefined, { timeout: 20000 }).then(() => ok('and is in after the next death', true), () => ok('and is in after the next death', false));
+await phones[2].keyboard.up('ArrowRight'); await shot('party-late');
 await phones[0].context().setOffline(true); await phones[0].close();
 await host.waitForFunction(() => document.querySelector('#ui')?.textContent?.includes('disconnected'), undefined, { timeout: 25000 }).then(() => ok('game waits for a lost phone', true), () => ok('game waits for a lost phone', false));
 await shot('party-lost');

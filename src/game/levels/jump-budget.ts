@@ -6,12 +6,12 @@ export const jumpBudget = defineLevel({
   id: 'jump-budget', name: 'Jump Budget', hint: 'There are not enough jumps for everybody.',
   theme: THEMES.bile, ability: 'shove',
   rooms: () => [
-    start({ sign: 'One jumps. The rest\nhold the wide pad.' }),
+    start(),
     ration({ hurdles: ['gap', 'wall'] }),
     checkpoint(),
-    ration({ hurdles: ['wall', 'gap', 'wall'], spare: 0, sign: 'Exactly enough.' }),
+    ration({ hurdles: ['wall', 'gap', 'wall'], spare: 0 }),
     checkpoint(),
-    oneEach({ sign: 'Now you get your own.\nTake turns on the shelves.' }),
+    oneEach(),
     exit(),
   ],
 });
