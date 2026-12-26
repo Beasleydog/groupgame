@@ -20,8 +20,14 @@ export interface ButtonProps {
   exact?: boolean;
   /** Echoes do not count. */
   live?: boolean;
+  /** Only statues weigh enough. */
+  stone?: boolean;
+  /** Let go of horizontal input to be counted. */
+  stop?: boolean;
   /** A box counts as everybody. */
   boxes?: boolean;
+  /** Extra people already across an obstacle substitute for missing counterweights. */
+  across?: number;
   /** Red, and looks like a bad idea. */
   evil?: boolean;
 }
@@ -43,11 +49,15 @@ export class Button extends Entity<ButtonProps, { down: boolean }> {
     for (const b of w.physics.query({ x: x + 2, y: y - 6, w: this.width - 4, h: 6 }, (o) => o.dynamic || o.person)) {
       if (b.bottom !== y) continue;
       for (const o of [b, ...w.physics.loadOn(b)]) {
+        if (this.props.stop && o.owner instanceof Player && o.owner.dir !== 0) continue;
+        if (this.props.stone && (!(o.owner instanceof Player) || !o.owner.stone)) continue;
         if (o.person && !(live && !(o.owner instanceof Player))) people.add(o);
         else if (boxes) box = true;
       }
     }
-    this.have = box ? need : people.size;
+    const far = this.props.across;
+    const extra = far === undefined ? 0 : Math.max(0, w.players.filter(p => p.body.cx >= far).length - 1);
+    this.have = box ? need : people.size + extra;
     const pressed = exact ? this.have === need : this.have >= need;
     this.left = pressed ? linger : this.left - TICK;
     const down = pressed || this.left > 0 || (!!latch && this.state.down);
@@ -66,6 +76,8 @@ export class Button extends Entity<ButtonProps, { down: boolean }> {
     const { x, y, need = 1, evil } = this.props, w = this.width, h = 14 - this.sink * 9;
     g.box(x + 4, y - h, w - 8, h + 2, evil ? DANGER : this.state.down ? '#7be08a' : '#ffffff', 5);
     g.c.fillStyle = INK; g.c.fillRect(x - 2, y - 3, w + 4, 5);
+    if (this.props.stop && !this.state.down) g.text('STOP', x + w / 2, y - 126, 18, INK);
+    if (this.props.stone && !this.state.down) g.text('STONE', x + w / 2, y - 126, 18, INK);
     if (this.props.exact) g.exactly(this.have, need, x + w / 2, y - 92);
     else if (need > 1 && !(this.props.latch && this.state.down)) g.count(this.have, need, x + w / 2, y - 92);
   }

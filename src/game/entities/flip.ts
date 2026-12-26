@@ -7,13 +7,14 @@ import type { World } from '../core/world.ts';
 export const FLIP_DELAY = 0.22;
 const DEAF = 0.16;
 
-/** Every jump inside its area turns `emits` on or off. People who jump together count as one jump. */
-export class Flipper extends Entity<{ x: number; y: number; w: number; h: number; emits: string }> {
+/** Collect distinct jumps inside the area, then swap once. Towers only need one vote. */
+export class Flipper extends Entity<{ x: number; y: number; w: number; h: number; need?: number; emits: string }> {
   override z = 1;
   on = false;
   private fuse = 0;
   private deaf = 0;
   private flash = 0;
+  readonly voted = new Set<number>();
   /** A flip is coming; the ground shakes. */
   get due() { return this.fuse > 0; }
 
@@ -25,10 +26,26 @@ export class Flipper extends Entity<{ x: number; y: number; w: number; h: number
         this.on = !this.on; this.deaf = DEAF; this.flash = 1;
         w.emit({ type: 'sound', name: 'flip', x: this.props.x + this.props.w / 2, y: this.props.y });
       }
-    } else if (this.deaf <= 0 && w.playersIn(this.props).some((p) => p.jumpedAt === w.time)) this.fuse = FLIP_DELAY;
+    } else if (this.deaf <= 0) {
+      for (const p of w.playersIn(this.props)) if (p.jumpedAt === w.time) this.voted.add(p.slot);
+      if (this.voted.size >= (this.props.need ?? 1)) {
+        this.voted.clear();
+        this.fuse = FLIP_DELAY;
+      }
+    }
     if (this.on) w.signals.emit(this.props.emits);
   }
-  override draw(g: Gfx) {
+  override draw(g: Gfx, world: World) {
+    if (this.props.need && !this.due && this.deaf <= 0) {
+      const inside = world.players.filter(p => p.present && (this.dim === undefined || this.dim === p.body.dim)
+        && p.body.cx >= this.props.x && p.body.cx < this.props.x + this.props.w
+        && p.body.bottom >= this.props.y && p.body.y < this.props.y + this.props.h);
+      for (const p of inside) if (!this.voted.has(p.slot)) {
+        const x = p.body.cx, y = p.body.y - 22;
+        g.poly([[x - 8, y + 6], [x, y - 5], [x + 8, y + 6]], '#ffc531', 2);
+      }
+      if (inside.length) g.count(this.voted.size, this.props.need, inside[0].body.cx, inside[0].body.y - 66);
+    }
     if (this.flash < 0.03) return;
     const { x, y, w, h } = this.props;
     g.c.save(); g.c.globalAlpha = this.flash * 0.22; g.c.fillStyle = '#ffffff'; g.c.fillRect(x, y, w, h); g.c.restore();

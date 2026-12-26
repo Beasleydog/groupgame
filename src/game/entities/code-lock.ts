@@ -28,6 +28,7 @@ export class CodeLock extends Entity<{ xs: number[]; y: number; zone: { x: numbe
   readonly blocks = this.props.xs.map((x) => this.body({ x, y: this.props.y - 44, w: RUNE_W, h: 44 }));
   code: number[] = [];
   at = 0;
+  armed = false;
   private bump = [0, 0, 0, 0];
   private wrongAt = -9;
 
@@ -42,17 +43,26 @@ export class CodeLock extends Entity<{ xs: number[]; y: number; zone: { x: numbe
     const { zone, y, emits } = this.props;
     if (this.state.done) { w.signals.emit(emits); return; }
     const near = w.players.some((p) => p.present && p.body.cx > zone.x && p.body.cx < zone.x + zone.w);
-    for (const p of w.players) {
-      if (near) {
-        const mine = this.code.map((k, i) => ({ k, i })).filter(({ i }) => i % w.n === p.slot);
-        w.secrets.set(p.slot, mine.map(({ k, i }) => `${ordinal(i)} ${RUNES[k]}`).join('   '));
-      } else w.secrets.delete(p.slot);
+    const caller = w.players[this.at % w.n];
+    if (near && !this.armed && caller.input.actionPressed) {
+      this.armed = true;
+      w.emit({ type: 'sound', name: 'press', x: caller.body.cx, y });
     }
+    if (near) {
+      if (!this.armed) w.caller = caller.slot;
+      for (const p of w.players) {
+        const mine = this.code.map((k, i) => ({ k, i })).filter(({ i }) => i % w.n === p.slot);
+        w.secrets.set(p.slot, (w.caller === p.slot ? 'Action! ' : '') + mine.map(({ k, i }) => `${ordinal(i)} ${RUNES[k]}`).join('   '));
+      }
+    }
+    if (!this.armed) return;
     this.blocks.forEach((b, i) => {
+      if (!this.armed) return;
       const hit = w.players.find((p) => p.present && !apart(p.body, b) && p.body.y === y && p.body.x < b.right && p.body.right > b.x && w.time - p.jumpedAt < 0.4 && !p.grounded
         && Math.min(p.body.right, b.right) - Math.max(p.body.x, b.x) > PART);
       if (!hit || this.bump[i] > 0.05) return;
       this.bump[i] = 1;
+      this.armed = false;
       if (this.code[this.at] === i) {
         this.at++;
         w.emit({ type: 'sound', name: 'rune', x: b.cx, y }); w.emit({ type: 'burst', x: b.cx, y: b.y, color: TINT[i], n: 8 });
@@ -79,7 +89,8 @@ export class CodeLock extends Entity<{ xs: number[]; y: number; zone: { x: numbe
     g.box(cx - n * 17 - 10, py - 20, n * 34 + 20, 40, bad ? DANGER : INK, 12, 0);
     for (let i = 0; i < n; i++) {
       const x = cx + (i - (n - 1) / 2) * 34;
-      if (i < this.at) rune(g, this.code[i], x, py, 10, 0); else g.circle(x, py, 5, '#6f6888', 0);
+      if (i < this.at) rune(g, this.code[i], x, py, 10, 0);
+      else g.circle(x, py, 5, i === this.at ? (this.armed ? '#7be08a' : GOLD) : '#6f6888', 0);
     }
   }
 }

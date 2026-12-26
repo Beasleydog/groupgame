@@ -12,9 +12,6 @@ export const longWayDown = defineLevel({
     flipDrop({ floors: 4 }),
     checkpoint(),
     sieve({ sign: 'Some of you fall.\nSome of you wait.' }),
-    checkpoint(),
-    slalom(),
-    sieve({ floors: 2 }),
     exit(),
   ],
 });

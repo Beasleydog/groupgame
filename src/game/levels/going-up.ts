@@ -1,4 +1,4 @@
-import { checkpoint, defineLevel, drumLedge, exit, gong, lift, seesaw, start, towerWallRoom } from '../rooms/index.ts';
+import { checkpoint, defineLevel, drumLedge, exit, ferry, lift, seesaw, start } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
 /** Three ways up, all of them needing everybody. */
@@ -12,10 +12,9 @@ export const goingUp = defineLevel({
     seesaw(),
     checkpoint(),
     drumLedge({ up: 8 }),
-    towerWallRoom({ max: 2 }),
     checkpoint(),
     lift({ tiles: 11 }),
-    gong(),
+    ferry(),
     exit(),
   ],
 });

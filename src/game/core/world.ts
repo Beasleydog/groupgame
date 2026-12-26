@@ -46,7 +46,9 @@ export class World {
   lastDeath: { player: number; cause: string; blame: number | null } | null = null;
   /** Which player slot each input drives. Changed by modifiers. */
   controls: number[];
-  /** What only one person knows, by slot. Phones show it privately; see CodeLock. */
+  /** Slot asked to arm the next symbol with Action instead of using its ability. */
+  caller: number | null = null;
+  /** What only one person knows, by slot. Phones show it privately. */
   readonly secrets = new Map<number, string>();
   /** Somebody is held up at the edge of the pack, waiting for `behind`. */
   waiting: { slot: number; behind: number; at: number } | null = null;
@@ -82,6 +84,7 @@ export class World {
     this.entities.forEach((e, i) => { e.id = i; });
     this.signals.clear();
     this.secrets.clear();
+    this.caller = null;
     this.waiting = null;
 
     const snap = this.snapshot;
@@ -142,6 +145,9 @@ export class World {
     for (const p of this.players) if (p.present) { this.physics.view = p.body; p.think(this); }
     this.physics.view = {};
     this.moveBodies();
+    // Only active puzzles publish clues. A distant room must never erase an earlier one.
+    this.secrets.clear();
+    this.caller = null;
     for (const e of this.entities) { this.physics.view = e; e.update(this); }
     this.physics.view = {};
     for (const m of this.modifiers) m.update?.(this);

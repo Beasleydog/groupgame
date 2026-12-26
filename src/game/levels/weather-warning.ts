@@ -1,4 +1,4 @@
-import { checkpoint, defineLevel, exit, headwind, start, statues, steppingStones, terrain, watched } from '../rooms/index.ts';
+import { checkpoint, defineLevel, exit, headwind, start, statues, steppingStones, stormCrate } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
 /** Stone against wind. */
@@ -13,8 +13,7 @@ export const weatherWarning = defineLevel({
     checkpoint(),
     headwind({ tiles: 12, spikes: true }),
     checkpoint(),
-    watched([terrain((b) => b.flat(5).gap(2.4).flat(6))]),
-    statues({ with: 'wind', tiles: 24 }),
+    stormCrate({ sign: 'This gust never stops.\nBring your own shelter.' }),
     exit(),
   ],
 });

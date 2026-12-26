@@ -7,7 +7,7 @@ export const nobodyMove = defineLevel({
   theme: THEMES.night, ability: 'shove',
   rooms: () => [
     start({ sign: 'Run when it sleeps.\nWhen it looks, do not even blink.' }),
-    watched([terrain((b) => b.flat(14))]),
+    watched([terrain((b) => b.flat(14))], { shut: 2 }),
     checkpoint(),
     watched([terrain((b) => b.flat(4).gap(2.4).flat(5).rise(1).flat(5).gap(2.4).flat(4))]),
     checkpoint(),

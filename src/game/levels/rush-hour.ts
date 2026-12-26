@@ -25,14 +25,14 @@ export const rushHour = defineLevel({
       terrain((b) => b.sign('Dance for your lives.', 0, 5).flat(6)),
       danceFloor({ rounds: 2 }),
       terrain((b) => b.flat(3).gap(2.4).flat(3)),
-    ], { speed: () => 70 }),
+    ], { speed: () => 85 }),
     checkpoint(),
     chase([
       terrain((b) => b.flat(5)),
       flipBridge(),
       terrain((b) => b.flat(3)),
       scales(),
-    ], { speed: () => 68 }),
+    ], { speed: () => 83 }),
     exit(),
   ],
 });

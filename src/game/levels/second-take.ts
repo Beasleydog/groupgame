@@ -11,10 +11,7 @@ export const secondTake = defineLevel({
     checkpoint(),
     ownShoulders({ sign: 'Too high, even from a friend.\nWho else could you stand on?' }),
     checkpoint(),
-    standIn({ tiles: 8 }),
-    checkpoint(),
     overbooked({ sign: 'Count the number. Count yourselves.\nCount again.' }),
-    ownShoulders(),
     exit(),
   ],
 });

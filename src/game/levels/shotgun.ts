@@ -13,7 +13,7 @@ export const shotgun = defineLevel({
     checkpoint(),
     umbrella({ count: 3 }),
     checkpoint(),
-    chase([terrain((b) => b.sign('He is not fast.', 0, 5).flat(6)), bigGuy({ tiles: 24, walls: [6, 16] })], { speed: () => 50 }),
+    chase([terrain((b) => b.sign('He is not fast.', 0, 5).flat(6)), bigGuy({ tiles: 24, walls: [6, 16] })], { speed: (n) => Math.max(50, 99 - 7 * n) }),
     exit(),
   ],
 });

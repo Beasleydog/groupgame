@@ -57,12 +57,16 @@ export class Watcher extends Entity<{ x: number; y: number; w: number; h: number
       this.look.x += (dx / k - this.look.x) * 0.2; this.look.y += (dy / k - this.look.y) * 0.2;
     }
   }
-  override draw(g: Gfx, w: World) {
-    const c = g.c, { x, w: width, y, h, off } = this.props, gone = !!off && w.signals.test(off);
-    // One eye for the whole zone, hanging over wherever the group is.
+  /** The warning and its timer need to stay visible even in dark rooms. */
+  position(w: World) {
+    const { x, w: width, y, h } = this.props;
     const people = w.players.filter((p) => p.present && p.body.cx > x && p.body.cx < x + width);
     const at = people.length ? people.reduce((s, p) => s + p.body.cx, 0) / people.length : x + width / 2;
-    const ex = Math.max(x + 90, Math.min(x + width - 90, at)), ey = y + h - 318, lid = this.lid, R = 74;
+    return { ex: Math.max(x + 90, Math.min(x + width - 90, at)), ey: y + h - 318 };
+  }
+  override draw(g: Gfx, w: World) {
+    const c = g.c, { x, w: width, y, h, off } = this.props, gone = !!off && w.signals.test(off);
+    const { ex, ey } = this.position(w), lid = this.lid, R = 74;
     if (this.active && !gone) { c.save(); c.globalAlpha = 0.13; c.fillStyle = DANGER; c.fillRect(x, y, width, h); c.restore(); }
     c.save(); c.translate(ex, ey);
     g.poly([[-R - 22, 0], [-R * 0.4, -R * 0.62], [R * 0.4, -R * 0.62], [R + 22, 0], [R * 0.4, R * 0.62], [-R * 0.4, R * 0.62]], g.theme.ground, 4);

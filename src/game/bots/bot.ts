@@ -84,6 +84,7 @@ export class Bot {
       this.script ??= this.attempt();
       if (this.script.next().done) { this.script = null; this.stage++; }
     } else this.queued = false;
+    if (this.w.caller === this.slot) this.action = !this.before.action;
     const i = {
       left: this.left, right: this.right, jump: this.jump, action: this.action,
       jumpPressed: this.jump && !this.before.jump, actionPressed: this.action && !this.before.action,

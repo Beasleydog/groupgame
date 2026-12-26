@@ -1,5 +1,5 @@
 import { Coin } from '../entities/coin.ts';
-import { checkpoint, defineLevel, drumLedge, exit, gong, start, terrain, towerWallRoom } from '../rooms/index.ts';
+import { checkpoint, defineLevel, drumLedge, exit, gong, start, terrain } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
 /** Counting to three. Everything after this assumes you can. */
@@ -12,9 +12,8 @@ export const onThree = defineLevel({
     checkpoint(),
     drumLedge({ up: 5, sign: 'Land on it together.' }),
     terrain((b) => b.add(Coin, { x: b.x + 48, y: b.y - 100 }).gap(2.5).flat(3)),
-    gong(),
     checkpoint(),
-    towerWallRoom({ max: 1 }),
+    drumLedge({ up: 7 }),
     drumLedge({ up: 9 }),
     exit(),
   ],

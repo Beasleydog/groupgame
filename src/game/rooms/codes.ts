@@ -11,7 +11,7 @@ export const codeLock = (o: { length?: number; sign?: string } = {}): Room => ({
     b.flatPx(crowd(b.n, 2));
     const xs = [0, 1, 2, 3].map((i) => b.x + (1 + i * 3) * TILE);
     xs.forEach((x, i) => b.mark(r(`rune${i}`), x - b.x + RUNE_W / 2));
-    b.add(CodeLock, { xs, y: b.y - 86, zone: { x: b.x - crowd(b.n, 2), w: crowd(b.n, 2) + 13 * TILE }, length: o.length ?? Math.max(4, b.n), emits: r('open') });
+    b.add(CodeLock, { xs, y: b.y - 86, zone: { x: b.x - crowd(b.n, 2), w: crowd(b.n, 2) + 13 * TILE }, length: Math.max(o.length ?? 4, b.n), emits: r('open') });
     b.flat(12);
     gate(b, r('open'), r('gate'), { stay: true }).flat(1.5);
   },
@@ -24,7 +24,7 @@ export const codeLock = (o: { length?: number; sign?: string } = {}): Room => ({
       yield* bot.go(spot(mine)); yield* bot.settle();
       while (!lock.state.done) {
         const next = lock.code[lock.at], owner = next % hands;
-        if (owner === mine) {
+        if (lock.armed && owner === mine) {
           yield* bot.go(spot(next), { tol: 9 });
           const before = lock.at;
           yield* bot.hop(); yield* bot.idle(0.15);

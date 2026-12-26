@@ -7,14 +7,13 @@ import { THEMES } from './themes.ts';
 export const standOnMe = defineLevel({
   id: 'stand-on-me', name: 'Stand On Me', hint: 'Heads are floors.',
   theme: THEMES.mint, ability: 'shove',
-  rooms: () => [
+  rooms: (n) => [
     start({ sign: 'Too high to jump.\nYou are all very tall together.' }),
     towerWallRoom({ max: 1 }),
     checkpoint(),
-    towerWallRoom(),
+    relay({ sign: n > 3 ? 'Trade places.\nThen build a taller tower.' : 'Trade places.\nThen reach the key.' }),
     checkpoint(),
-    relay({ latch: true }),
-    keyShelf({ sign: 'Somebody has to be at the bottom.' }),
+    keyShelf({ sign: n > 2 ? 'Hold the pad under the tower.' : 'Somebody has to be at the bottom.' }),
     terrain((b) => b.add(Coin, { x: b.x + 24, y: b.y - 240 }).add(Spring, { x: b.x, y: b.y, power: 1020 }).flat(2)),
     exit({ locked: true }),
   ],

@@ -5,7 +5,7 @@ import type { World } from '../core/world.ts';
 import { Exit } from './exit.ts';
 
 /** Follows whoever touched it last. Bumping into the holder steals it. Opens every locked exit. */
-export class Key extends Entity<{ x: number; y: number }, { by: number | null; used: boolean }> {
+export class Key extends Entity<{ x: number; y: number; when?: string }, { by: number | null; used: boolean }> {
   override state = { by: null as number | null, used: false };
   override persistent = true;
   override z = 60;
@@ -27,6 +27,7 @@ export class Key extends Entity<{ x: number; y: number }, { by: number | null; u
       return;
     }
     if (!holder) {
+      if (this.props.when && !w.signals.test(this.props.when)) return;
       const p = w.playersIn({ x: this.x - 16, y: this.y - 16, w: 32, h: 32 })[0];
       if (p) this.take(p.slot, w, 'key');
       return;

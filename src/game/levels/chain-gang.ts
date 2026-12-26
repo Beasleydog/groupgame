@@ -18,7 +18,7 @@ export const chainGang = defineLevel({
     }),
     gong(),
     checkpoint(),
-    terrain((b) => b.spikes(1.6).flat(3).spikes(1.6).flat(3).rise(2).flat(3).rise(-2).flat(2)),
+    terrain((b) => b.spikes(1.4).flat(5).spikes(1.4).flat(4).rise(2).flat(3).rise(-2).flat(2)),
     everyone(),
     terrain((b) => b.block(1, 2, 2, 0.5, true).add(Coin, { x: b.x + 80, y: b.y - 110 }).flat(4).gap(2.5)),
     exit(),

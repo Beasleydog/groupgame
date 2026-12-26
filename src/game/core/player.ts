@@ -63,7 +63,7 @@ export class Player {
 
     if (this.heldBy) { this.thinkHeld(w); return; }
 
-    if (i.actionPressed) abilities[w.def.ability].use?.(this, w);
+    if (w.caller !== this.slot && i.actionPressed) abilities[w.def.ability].use?.(this, w);
     abilities[w.def.ability].hold?.(this, w, i.action);
 
     const dir = this.dir;

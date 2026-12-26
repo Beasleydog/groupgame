@@ -1,16 +1,14 @@
-import { bigGuy, blocked, checkpoint, defineLevel, drumLedge, exit, fakeExit, flipTower, gong, hotPotato, piggyback, rift, sieve, splitCode, standIn, start, statues, steppingStones, terrain } from '../rooms/index.ts';
+import { bigGuy, blocked, checkpoint, defineLevel, drumLedge, exit, fakeExit, flipTower, piggyback, rift, sieve, splitCode, standIn, start, steppingStones } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
-/** One room from every act, and one last lie. */
+/** One last lie before the graduation photo and launch. */
 export const graduation = defineLevel({
-  id: 'graduation', name: 'Graduation', hint: 'Everything. All of it. Together.',
+  id: 'graduation', name: 'Graduation', hint: 'One last ride. Leave nobody behind.',
   theme: THEMES.mango, ability: 'stone', teams: true, otherSide: THEMES.rift,
   rooms: () => [
     start({ sign: 'You know all of this.' }),
-    gong(),
     piggyback({ tiles: 9 }),
     checkpoint(),
-    statues({ tiles: 14 }),
     flipTower({ floors: 4 }),
     checkpoint(),
     rift([blocked(0, 'bridge'), blocked(1, 'gate'), splitCode()]),
@@ -18,12 +16,10 @@ export const graduation = defineLevel({
     sieve({ floors: 2 }),
     steppingStones(),
     checkpoint(),
-    hotPotato([terrain((b) => b.flat(3).rise(2).flat(6).gap(2.2).flat(6))]),
-    checkpoint(),
     fakeExit({ sign: 'Congratulations, graduates!' }),
-    standIn(),
+    standIn({ sign: 'Class photo!\nEveryone on the plate.' }),
     checkpoint(),
-    bigGuy({ tiles: 22, walls: [6, 15], beams: [11] }),
+    bigGuy({ tiles: 16, walls: [8] }),
     checkpoint(),
     drumLedge({ up: 14 }),
     exit(),

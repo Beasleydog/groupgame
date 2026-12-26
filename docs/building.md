@@ -38,7 +38,7 @@ export const snackRun = defineLevel({
 | crates | `crateStep` `crateButton` `crateShield` |
 | lifts | `lift` `ferry` `seesaw` |
 | hazards | `belt` `crumbles` `lies` `beams` `guardedKey` |
-| throws | `throwGap` `throwForKey` (need `grab`) |
+| throws | `throwGap` `throwForKey` `airlift` (need `grab`) |
 | keys | `floatingKey` |
 | together | `gong` `drumLedge` `flipTower` `flipBridge` |
 | teams | `teamSteps` `teamWalls` `piggyback` `bodyguard` `umbrella` (need `teams`) |
@@ -46,7 +46,7 @@ export const snackRun = defineLevel({
 | weather | `headwind` `stormCrate` `statues` (needs `stone`) |
 | stones | `steppingStones` (needs `stone`) |
 | rides | `bigGuy` |
-| codes | `codeLock` (split between the phones) |
+| codes | `codeLock` (each step needs its owner's Action) |
 | dances | `danceFloor` (`secret`: only one phone knows the move) |
 | shafts | `flipDrop` `sieve` `slalom` going down, `rungs` going up |
 | rations | `ration` `oneEach` |
@@ -65,7 +65,7 @@ This is where most of the variety comes from. Any of these can go round rooms yo
 | `rift([apiece(a, b)])` | A different room for each side, at the same time |
 | `rift([blocked(0, 'gate'), mirages(1), splitCode()])` | Stretches where one side opens the way for the other |
 
-So `chase([danceFloor()])` and `watched([codeLock()])` need no new code. Try a combination in `tests/game/lab.ts` first: `npx tsx tests/game/lab.ts name` runs it alone with 2 to 7 players.
+So `chase([danceFloor()])` and `watched([codeLock()])` need no new code. Add a fixture and a two-leader case in `tests/game/coast.test.ts` for a new main room. Try a combination in `tests/game/lab.ts` first: `npx tsx tests/game/lab.ts name` runs it alone with 2 to 7 players.
 
 ### How the campaign is put together
 
@@ -118,7 +118,15 @@ Place it with `b.add(Spring, { ... })`, then wrap it in a room.
 
 **Dimensions:** `body.dim` and `entity.dim` say which one something is in; leaving it out means both. Use `apart(a, b)` before letting two things touch. The screen splits by itself when the group does.
 
-**Secrets:** `w.secrets.set(slot, text)` tells one person something. It goes to their phone, or over their head on the big screen if they have none.
+### Designing jobs for the whole group
+
+- A Button with `stop` counts players who release movement. Use `stone` for statues and `live` to ignore echoes. `across` is the far edge of an obstacle. Each extra crosser after the first replaces one helper on the near side. This lets a team recover if it throws two people over. Latch the result after both sides have helped.
+- A trip platform needs the full party for its first boarding. Once it empties and returns, one rider can use it. Give echo gates a release on the far side. Test the last person separately.
+- Flipper with `need` collects different players' jumps in any order. Include the landing in the zone so early arrivals can help. Towers use one jump. An Escort line assigns a different sun to each moon. Set `teams: true` for these rooms.
+- Ember grants a fresh fuse per catch. After 0.5 seconds it can pass to a nearby eligible player. The gold arrows show who can catch this round, across both dimensions for a shared bomb. Delivery only checks position. A runner covers about 15 tiles on the default 2.25 seconds. Allow for forward reach on each pass and leave the hard jumps for later in the route.
+- CodeLock gives everyone at least one clue. The current caller taps Action to arm the next block. A player in reach jumps into it. Keep the symbols and watcher timer readable in darkness.
+
+**Secrets:** `w.secrets.set(slot, text)` tells one person something. It goes to their phone, or over their head on the big screen if they have none. The world clears clues at the start of each tick. Publish active clues every update and leave other rooms' entries alone. The host maps the slot to the current controller after a swap.
 
 ## Keep it fair
 

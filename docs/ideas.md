@@ -1,6 +1,6 @@
 # Mechanic ideas
 
-Already in: stacking, shoving, carrying and throwing, group buttons, trust bridges, crates, lifts, see-saws, belts, crumbling and fake floors, fake exits, lasers, chases, keys, rope, swapped controls, jumping in time (gong, drum, flip floors), sun and moon, exact scales, counterweights, wind, statues, the big guy, bombs, split codes, dance floors, shafts, jump budgets, the eye, echoes, darkness, and a second dimension.
+Already in: stacking, shoving, carrying and throwing, group buttons, trust bridges, crates, lifts, see-saws, belts, crumbling and fake floors, fake exits, lasers, chases, keys, rope, swapped controls, jumping in time (gong, drum), individual jump votes, sun and moon escort pairs, exact scales, counterweights, wind, statues, the big guy, bomb relays in rounds, owner-armed split codes, dance floors, shafts, jump budgets, the eye, echoes, darkness, and a second dimension.
 
 ## Worth trying next
 - **Cheap, by wrapping:** `watched([throwGap()])`, `chase([ownShoulders()])`, `rift([apiece(sieve(), flipDrop())])`.

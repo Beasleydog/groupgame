@@ -92,7 +92,7 @@ export const flipBridge = (o: { count?: number; sign?: string } = {}): Room => {
       const s = span(b.n), on = r('flip'), all = (count + 1) * s;
       if (o.sign) b.sign(o.sign, -1, 4.4);
       b.flat(4).mark(r('near'));
-      b.add(Flipper, { x: b.x - 30, y: b.y - 200, w: all + 30, h: 220, emits: on });
+      b.add(Flipper, { x: b.x - 30, y: b.y - 200, w: all + 30 + crowd(b.n, 1), h: 220, need: b.n, emits: on });
       for (let i = 0; i < count; i++) {
         b.add(FlipBlock, { x: b.x + i * s, y: b.y, w: 2 * s, h: 24, when: i % 2 ? on : `!${on}`, tone: i % 2 ? 1 : 0 });
       }

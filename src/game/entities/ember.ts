@@ -5,24 +5,26 @@ import type { World } from '../core/world.ts';
 
 /**
  * A lit bomb. Whoever carries it has `fuse` seconds to touch somebody else, who starts afresh.
- * Hands that just held it are too hot to take it back for `cool` seconds, so it has to go round the
- * group. Bring it to `goalX` and it blows a hole in whatever listens to `emits`.
+ * Each present player gets a turn before a previous carrier can catch it again. Bring it to `goalX` and it blows a hole in whatever listens to `emits`.
  */
-export class Ember extends Entity<{ x: number; y: number; fuse: number; cool: number; goalX: number; goalY: number; emits: string }, { done: boolean }> {
+export class Ember extends Entity<{ x: number; y: number; fuse: number; goalX: number; goalY: number; emits: string }, { done: boolean }> {
   override state = { done: false };
   override persistent = true;
   override z = 60;
   by: number | null = null;
   left = this.props.fuse;
-  private hot = new Map<number, number>();
+  private readonly used = new Set<number>();
+  passes = 0;
   private x = this.props.x;
   private y = this.props.y;
 
   /** May this player take it right now? */
-  ready(slot: number, w: World) { return (this.hot.get(slot) ?? -9) <= w.time; }
+  ready(slot: number, w: World) {
+    return slot !== this.by && w.players[slot].present && !this.used.has(slot);
+  }
 
   override update(w: World) {
-    const { fuse, cool, goalX, goalY, emits } = this.props;
+    const { fuse, goalX, goalY, emits } = this.props;
     if (this.state.done) { w.signals.emit(emits); return; }
     if (this.by === null) {
       const p = w.playersIn({ x: this.x - 18, y: this.y - 18, w: 36, h: 36 })[0];
@@ -30,7 +32,16 @@ export class Ember extends Entity<{ x: number; y: number; fuse: number; cool: nu
       return;
     }
     const p = w.players[this.by], b = p.body;
-    if (!p.present) return;
+    if (!p.present) {
+      // A missing carrier cannot strand the bomb in midair or take it to an exit.
+      const next = w.players.find(o => this.ready(o.slot, w)) ?? w.players.find(o => o.present);
+      if (next) {
+        if (this.used.has(next.slot)) this.used.clear();
+        this.left = fuse;
+        this.take(next.slot, w);
+      }
+      return;
+    }
     this.x = b.cx; this.y = b.y - 20;
     const before = Math.ceil(this.left * 2);
     this.left -= TICK;
@@ -46,9 +57,17 @@ export class Ember extends Entity<{ x: number; y: number; fuse: number; cool: nu
       w.kill(p, 'was still holding it');
       return;
     }
-    const reach = { x: b.x - 10, y: b.y - 4, w: b.w + 20, h: b.h + 8 };
-    const next = w.playersIn(reach).find((o) => o !== p && this.ready(o.slot, w));
-    if (next) { this.hot.set(p.slot, w.time + cool); this.left = fuse; this.take(next.slot, w); }
+    // At the end of a round the current carrier starts the next chain.
+    if (!w.players.some(o => this.ready(o.slot, w))) this.used.clear();
+    if (fuse - this.left < 0.5 - 1e-9) return;
+    const reach = { x: b.x - 22, y: b.y - 16, w: b.w + 44, h: b.h + 32 };
+    const next = w.playersIn(reach).find(o => this.ready(o.slot, w));
+    if (next) {
+      this.used.add(p.slot);
+      this.left = fuse;
+      this.passes++;
+      this.take(next.slot, w);
+    }
   }
   private take(slot: number, w: World) {
     this.by = slot;
@@ -62,9 +81,10 @@ export class Ember extends Entity<{ x: number; y: number; fuse: number; cool: nu
       c.beginPath(); c.arc(goalX, goalY - 34, 30, 0, 7); c.stroke(); c.restore();
       g.poly([[goalX - 10, goalY - 84], [goalX + 10, goalY - 84], [goalX, goalY - 70]], DANGER, 2.5);
     } else return;
-    for (const [slot, until] of this.hot) {
-      const p = w.players[slot];
-      if (until > w.time && p?.present) for (const s of [-1, 1]) g.circle(p.body.cx + s * 17, p.body.cy + 5, 4.5, DANGER, 2);
+    if (this.by !== null) for (const p of w.players) {
+      if (!this.ready(p.slot, w) || (g.dim !== undefined && p.body.dim !== g.dim)) continue;
+      const x = p.body.cx, y = p.body.y - 17;
+      g.poly([[x - 10, y - 6], [x + 10, y - 6], [x, y + 6]], GOLD, 2.5);
     }
     const k = this.by === null ? 1 : Math.max(0, this.left / fuse), beat = 1 + (k < 0.5 ? Math.sin(g.time * (30 - 30 * k)) * 0.13 : 0);
     const y = this.y + (this.by === null ? Math.sin(g.time * 3) * 4 : 0), r = 14 * beat;

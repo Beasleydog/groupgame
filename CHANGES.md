@@ -1,0 +1,392 @@
+STATUS: DONE
+
+# Changes
+
+## Summary
+
+The game was audited level by level with one question on top: at seven players, does everyone have something to do?
+
+- **The bomb goes round.** Once you have held it, you cannot again until the others have. The routes have steps, gaps and late spikes, so it has to be passed many times. Nothing at the end checks who held it.
+- **Fewer people can carry the rest.** Flips need everyone's jump, codes need each owner to act, teams move in pairs, far pads want the whole crossing crew, statues need everyone to turn to stone, and throws need half the group in the air.
+- **Less repetition.** Drums went from 15 uses to 10 and gongs from 12 to 5. Tower walls appear once. Third helpings of the same room are gone.
+- **Bugs fixed.** Secret clues were being wiped, the crate gate could split a group for good, the class photo door could shut people out, and the lift had a lip that stalled boarding.
+- **The end screen gives everyone a different title.** Before, nearly everybody got "Never stopped jumping".
+
+## Baseline
+
+- npx tsc --noEmit passed. Concurrent Vitest had a worker timeout. Isolated npx vitest run passed 387/387 in 95 seconds.
+- bash tests/game/all.sh reported no STUCK, RESET or CRASH. Four deaths in Chain Gang (5), three in Hot Potato (4), Graduation 152/179 seconds (6/7).
+
+## Campaign map
+
+| Act | Levels | What it adds |
+| --- | --- | --- |
+| First Steps | Baby Steps, Stand On Me, On Three, Heave Ho, Hold The Door, Going Up | Hold for others, climb each other, count to three, push, trust, ride |
+| Bad Ideas | Trust Issues, Yeet, Chain Gang, Hot Potato, Nope, Identity Crisis | Ways to betray or be stuck with each other: lies, throws, ropes, a bomb, a chase, swapped bodies |
+| As One | Flip Out, Blowing Over, Big Guy, Nobody Move, Jump Budget | The group acts as one body: jump, huddle, lean, freeze, ration |
+| Better Halves | Sun And Moon, Dead Weight, Long Way Down, Bodyguard, The Climb | Two teams that need each other, and splitting by number |
+| Elsewhere | Whispers, The Other Side, Second Take, Together Apart, Two Places | Things you know, places you are, and copies of yourselves |
+| All At Once | Stone Cold, Lights Out, Tied Up, Rush Hour, Air Mail, Weather Warning, Shotgun | Old rooms under a new condition |
+| Finals | Bomb Squad, Musical Chairs, Eclipse, Parallel Lives, Graduation | Three or more ideas at once, then a goodbye |
+
+The order was kept.
+
+## Levels
+
+First pass for every entry used tests/map.ts at 2 and 7 and sampled Chromium host play at four. I stepped the host to 3.5, 8.5 and 14.5 seconds, then took over seat one with W, left and action for 49 ticks via Playwright. This samples early play and disruption, not continuous human play. Bot runs cover the full routes. Changes and rechecks are grouped below.
+### baby-steps
+- Best moment: The first runner has to return the favour.
+- At 2 and 7: Both swap jobs. Seven split four holders and three runners then all pile on.
+- Review: Good safe introduction to a latch before a live relay. Keep.
+- As a player: At two I can see my partner release the door, then I have to return the favour. At seven the first crowd obscures badges briefly but the plate counter tells the back row to come forward. A safe first negotiation.
+- Changed and checked: Latched relay now needs all runners on the far pad. Both sizes got through, no deaths.
+
+### stand-on-me
+- Best moment: The bottom player sees the climber come back with the key.
+- At 2 and 7: Base and climber. At seven the tall build uses three bases, a step and climber, leaving two spare.
+- Review: The second wall repeats the shelf build, especially at two. Give the spare players a group job.
+- As a player: At two the second player gets to open the wall from behind. At seven I see the base counter climbing as the tower forms. The key is the first big payoff for the climber, with a quieter job for the base.
+- Changed and checked: Swapped the second wall for the full relay, added a base pad and checkpoint before the key. The duo sign no longer promises a taller tower.
+
+### on-three
+- Best moment: The first big launch after ringing the gong.
+- At 2 and 7: Both, or all seven, time every takeoff and landing. No room here can be done by part of the group.
+- Review: Second gong repeats the first without a new demand.
+- As a player: The gong going green tells us we jumped together. The first drum teaches that landing together is a different thing. Then two drums in a row, the second taller: we have just got the count right and have to do it again straight away.
+- Changed and checked: Cut the repeated gong. The tower wall is gone too: at seven, four people stood on a plate while three climbed, and Stand On Me had just done it. A second drum takes its place, running straight into the tall one. All sizes finish, 16s to 24s, no deaths.
+
+### heave-ho
+- Best moment: Walking a crate into a live beam.
+- At 2 and 7: Both push the step. At seven five can push, four can shield, everyone pushes the last crate.
+- Review: A full crew can overshoot a plate and split across a closing gate. Drum unrelated.
+- As a player: Two have to lean the same way immediately. At seven the early push has slack, then the beam demands cover and the last box wants every shoulder. Five seconds was the longest still stretch for the rear bot.
+- Changed and checked: Removed the intervening drum and latched the pad. The last crate still needs everyone.
+
+### hold-the-door
+- Best moment: Dropping the bridge just before a friend lands.
+- At 2 and 7: One holds for one. Seven split 4/3 at door and 3/4 at bridge, then reverse.
+- Review: Trust escalation works. Two-player map capture showed the lobby, recapture needed.
+- As a player: At two stepping off early is a very visible betrayal. At seven waiting for a count on the other side builds suspense. The red trap gives the holders a chance to be the pranksters.
+- Changed and checked: Full far pad on bridges. Kept the flag before the long crossing so a prank has a short replay.
+
+### going-up
+- Best moment: Weight on one platform sends friends up on the other.
+- At 2 and 7: Two improvise a ladder. Seven split four heavy and three light. Everyone boards lifts.
+- Review: Gong adds little after a second ride. A horizontal trip fits better.
+- As a player: The lift waits for all of us, so whoever is late hears about it. At seven the pulley is the real puzzle: four go down so three go up, and people walking the wrong way tip it. A big launch, then two rides that will not leave without everyone.
+- Changed and checked: Replaced the gong with a ferry. Traced a 21s still stretch to the one-pixel boarding lip, made it flush and lined up arrivals. Retest 29s with two. Later cut the tower wall for the same reason as in On Three. Seven now take 43s, down from 54s.
+
+### trust-issues
+- Best moment: The fake finish catches the greedy runner.
+- At 2 and 7: Two alternate bait and rescue. Seven dodge traps, split the bridge, all dance, one guards the key.
+- Review: First dance sign omits keyboard controls. Backtracking into the trap killed the test group.
+- As a player: Two see a tempting coin and then a lying door. Seven have a good reason to yell before the belt reverses. The dance makes a welcome change after the betrayal, with the key as a last favour.
+- Changed and checked: Shortened the keyboard and pad instructions to avoid the dance display. Everyone except the collector now holds the laser switch.
+
+### yeet
+- Best moment: A throw lands a friend on the key.
+- At 2 and 7: Two throw and fly. At seven five follow over the bridge and get a job at the relay.
+- Review: Second landing is narrower. Gong breaks the throwing rhythm.
+- As a player: At two I fly, then my friend crosses. In the second room the far pad wants half of us, so the thrower has to keep throwing and we argue about who stays behind. Then one last throw for the key.
+- Changed and checked: Duo-specific sign, counterweight for larger crews. Removed the crush relay after its six-player queue needed a reset. Retested every size. The second throw is a new room, airlift: half the group has to be thrown over, one after another. Before, five of seven only held a plate. All sizes finish without deaths.
+
+### chain-gang
+- Best moment: Getting pulled out of a missed jump.
+- At 2 and 7: Both ends manage slack. At seven the five middle links have two neighbours to watch.
+- Review: Five-player deaths clustered on the second spike stretch, two pairs within 0.2s.
+- As a player: At two a taut rope shows exactly who is rushing. Seven make a ridiculous wave over the gaps, then have to agree on the gong. The back seat rarely rests.
+- Changed and checked: More landing room between spikes. The five-player double deaths disappeared.
+
+### hot-potato
+- Best moment: The fuse resets just as someone catches up.
+- At 2 and 7: Two trade back and forth. Seven can rotate while hot hands cool. Short runs can be solo carried.
+- Review: Four-player report shows two falls at x4262 and a spike death, all in the final leg. No fuse failures.
+- As a player: The first leg has steps, so nobody gets through on one fuse. The second has two gaps, and I start calling for the next catcher before I jump. The last is long and rough with spikes near the end: whoever wasted their turn early cannot help there.
+- Changed and checked: Rounds, gold arrows and short holds replace the exit quota. Then all three legs got steps and gaps, because flat ground needed no thought. The spikes come last. All sizes finish in 33s to 42s with no deaths. The sign now says there are no repeats until all have held it.
+
+### nope
+- Best moment: Waiting for the last person with teeth closing in.
+- At 2 and 7: Both or all seven have to run the planks and assemble before the spring.
+- Review: Second chase leaves only eight seconds extra at seven. Keep.
+- As a player: Two barely stop running. Seven bunch up on the crumbling section and get a moment of panic waiting at the door. The spring brings relief.
+- Changed and checked: Kept both chases. The seven-player rear seat never stood idle for a full second.
+
+### identity-crisis
+- Best moment: Control switches while everyone is on the same raft.
+- At 2 and 7: Both exchange bodies. Seven redistribute the relay then regroup on the boat and match moves.
+- Review: Two sync jumps make similar demands under swap. Keep one.
+- As a player: Two swap just as the door needs a holder. Seven see a countdown and scramble to recognise a new badge. The raft gives everyone a chance to find themselves again before dancing.
+- Changed and checked: Kept the gong as an early regroup and cut the drum. Both sizes cleared without dying.
+
+### flip-out
+- Best moment: One stray jump drops the whole column.
+- At 2 and 7: Either player or any of seven can change the floor. All must reposition before each flip.
+- Review: The second tower adds floors after a longer bridge. Cut the extra ascent.
+- As a player: At two one premature jump undoes progress on the tower. At seven the arrows on the bridge let the last person set the pace. The downward reversal surprised me more than another tower would.
+- Changed and checked: Bridges and drops remember separate jumps, with arrows for outstanding votes. Shortened the last section. Clarified the tower sign.
+
+### blowing-over
+- Best moment: The huddle fails until someone brings the crate.
+- At 2 and 7: Both stay close. Seven move as a pack with five needed on the crate.
+- Review: Drum interrupts the wind lesson. Chase gives 25-33 seconds for 9-12 of running.
+- As a player: At two a small separation is enough to lose ground. Seven make a compact line and have to preserve it through the dip. When the crate appears I would call to get behind it.
+- Changed and checked: Removed the drum break, tightened the chase to 21-27s and retained a recovery flag.
+
+### big-guy
+- Best moment: Everyone has to brake together for the beam.
+- At 2 and 7: Both lean and jump. Seven board in order then steer by average position with five jumpers.
+- Review: Three separate boarding queues. First wall lacks a jump prompt.
+- As a player: At two a little lean starts the ride and I have to ask my partner to jump. Seven take longer just getting on. The back seat can see the beam and call for brakes, though nine still seconds is a long boarding wait.
+- Changed and checked: Folded three rides into two, taught jumping before braking. Seven finished in 51s with one fewer boarding queue.
+
+### nobody-move
+- Best moment: Being carried past an open eye is legal.
+- At 2 and 7: Both or all seven freeze, push, jump, ride and finally dance.
+- Review: Airborne warning is useful. Keep the reversal into dancing.
+- As a player: Two can almost dash through the introduction before the eye opens. Seven bunch up behind the first person to stop, which makes shoving tempting. The crate and drum punish a late stop. The long ride finally lets me move while it looks, then the dance lets everyone misbehave.
+- Changed and checked: A two-second opening sleep makes the first freeze visible. Kept the ride despite a 16s still interval because the riders have to steer and can travel under the open eye.
+
+### jump-budget
+- Best moment: Pass the jumper role along the line.
+- At 2 and 7: Two get two personal turns each. Seven get one each. Shared rooms allow one leader.
+- Review: Shared finale can sideline six. Teach shared first, finish with individual responsibility.
+- As a player: The counter above the pair gives me permission to spend one, then I worry about wasting the exact allowance. At seven I can hold down the lift even if I hate jumping. Personal triangles turn the last shelves into a roll call.
+- Changed and checked: Added counterweights, removed the extra shared ending and let the personal jumps finish it. Checked a missing helper and staggered arrivals.
+
+### sun-and-moon
+- Best moment: Moon discovers a walking floor.
+- At 2 and 7: One pair or three pairs and one spare sun. Everyone uses their own steps and teams release each other.
+- Review: Replaying steps and walls after the carry weakens the ending. End on the carry.
+- As a player: At two I can match the badge to the floor and my partner opens my wall. At seven the other team is visible through its walls. The gold line turns the last bridge into a question of who rides whom.
+- Changed and checked: Finished on the carry. The marked crossing assigns a different sun to each moon. Tested a repeat escort.
+
+### dead-weight
+- Best moment: An extra helper sends the lift into danger.
+- At 2 and 7: One each or 2/4/1 at scales. One or four on the balcony lift the rest.
+- Review: Second identical hoist follows a two-person diversion. Replace with seesaw to contrast ratios.
+- As a player: Two learn to divide evenly. Seven have to count out loud because one generous volunteer can ruin the split. The balcony makes the ratio physical, then the eye makes me hold still after sorting it out.
+- Changed and checked: Used watched scales after the hoist. A seesaw would have repeated the two-player ladder. Checked both sizes under the eye.
+
+### long-way-down
+- Best moment: A trapped team falls past its rescuers.
+- At 2 and 7: Both or all seven steer, flip together and take turns releasing the other colour.
+- Review: The short initial slalom and final paired descent justify the reprise.
+- As a player: At two the first turn has just enough space to read the spikes below. Seven stretch the view vertically and the rear player watches the first few land. The jump arrows reunite us before the two colours fall past one another.
+- Changed and checked: Removed a second long descent after a 15s still stretch. The shorter seven-player route took 49s. The bottom of the shaft accepts recovery jumps.
+
+### bodyguard
+- Best moment: A partner becomes a walking roof.
+- At 2 and 7: One sun covers one moon. Four suns cover three moons and one can lead.
+- Review: Backing out during takeover killed the group. Teach which colour goes on top.
+- As a player: Two can see the safe shadow and then have to swap who is on top. With seven, finding a partner in the crowd is the hard part. It ends on the long walk under five beams.
+- Changed and checked: Named the stacking order. Kept the five beams for a sustained walk, with separate escorts at the gold line. Three formation tests reject reusing one sun. Cut the last escort. It repeated the first room and made this the slowest level of its act. Seven now take 68s, down from 81s.
+
+### the-climb
+- Best moment: Separate ladders meet at one plate.
+- At 2 and 7: One per ladder or 4/3. All regroup for flips and the final launch.
+- Review: Opening and closing drums bookend several similar climbs. Keep the high finish.
+- As a player: Two bounce up, pick separate ladders and decide who works the balcony. Seven used to wait for the entire ladder to clear. I can now set off while another pair is climbing. The final launch gives a clear view of how far we came.
+- Changed and checked: Staggered starts by three rungs and cut the extra ascent. Seven went from 81s to 43s and the longest still stretch halved to 8s.
+
+### whispers
+- Best moment: One player has to teach everyone the secret move.
+- At 2 and 7: Two share several positions. At seven the first four-symbol code leaves three silent. All dance.
+- Review: Later entities erase earlier clues. No keyboard guidance. Last chase gives 42-52 seconds.
+- As a player: Two get several clues each. A phone makes me look down to read, then up to aim. Seven bubbles are crowded at spawn but they spread along the four blocks. The dance changes who speaks and the chase forces shorter calls.
+- Changed and checked: Fixed erased clues, made each owner arm a step, added instructions and tightened the chase. Tested touch, keyboard and emulated pad together.
+
+### other-side
+- Best moment: The other half sees which floor is real.
+- At 2 and 7: One per side or groups of four and three take turns holding and calling.
+- Review: The first safe gate pair earns its repeat because the opener switches.
+- As a player: At two I follow my colour through the portal and have to ask the person below to open my gate. Seven become two small queues. Switching the danger from gaps to spikes keeps giving the other half a reason to look up. The fake route needs a caller.
+- Changed and checked: Kept the safe gate swap and the final mirage. Verified both views rejoin before the exit.
+
+### second-take
+- Best moment: Standing next to your own recording doubles the group.
+- At 2 and 7: Both record or all seven make fourteen. One echo can serve as a step.
+- Review: Second long stand-in adds waiting before the strongest double-count puzzle.
+- As a player: At two the plate and progress bar give me time to wonder who can stay behind. The replay answers it. At seven the duplicates crowd the wall but the double count finally explains why we recorded everybody.
+- Changed and checked: Removed repeat recordings. The first person through can save a slow friend. Tested the rescue beyond the end of a loop.
+
+### together-apart
+- Best moment: Steering a shared creature across two screens.
+- At 2 and 7: One or 4/3 on each side. All ring, flip and steer but climb different obstacles.
+- Review: Shared and separate drums are close together. The separate ascent is the more interesting one.
+- As a player: At two a jump on one screen changes both. Seven need to call out missing arrows, then the drum side can see the tower side still climbing. The split ride looks like two creatures until both respond to one lean.
+- Changed and checked: Cut the redundant shared launch. Kept the shared drop as a chance to regroup. The last ride remains slow for seven.
+
+### two-places
+- Best moment: Calling a route for people you cannot reach.
+- At 2 and 7: Both or 4/3 swap instructions then record together and divide rune duties.
+- Review: Two long mirages and a third in the last checkpoint. Later code clears first clues.
+- As a player: At two my partner might have the block for my clue. We have to trade directions again over the false floors. Seven have enough people to cover both sets of blocks, yet every owner still has to speak or tap. Recording together is a welcome pause.
+- Changed and checked: Shortened both false routes and cut the third. Rechecked the split clues and the final gate sequence.
+
+### stone-cold
+- Best moment: The stepping stone is a friend who still needs rescuing.
+- At 2 and 7: One stands and one crosses. Seven can use two stones, the rest run for the switch or shelter.
+- Review: At two the second crossing is identical. Add a stop-and-go twist to the crossing.
+- As a player: At two I have to trust the other person to get me off the spikes. Seven can take turns being scenery, but a timid stone may spend eleven seconds holding still. The beam asks everyone to freeze together before the last crossing adds a second reason to stay still.
+- Changed and checked: Gave the beam a stone-only release and gate. Watched stones end the level. Checked a lone statue and a full plate.
+
+### lights-out
+- Best moment: Separate lights converge to read a code.
+- At 2 and 7: Both or all seven pool light, flip and read clues then steer down.
+- Review: Another gong at the bottom adds little.
+- As a player: The pair separate and the route almost vanishes. Seven make a much bigger pool until the bridge spreads us along it. Calling a symbol from outside that pool used to be a guess. The short drop lets us leave in the dark.
+- Changed and checked: Lit the lock independently and removed the last gong. Checked the display with two separated lights.
+
+### tied-up
+- Best moment: The whole rope drops at once.
+- At 2 and 7: Both ends or all seven manage tension through flips and wind.
+- Review: Gong after the drop repeats the opening rhythm.
+- As a player: At two the drum stretches the rope, then leaning away can ruin a tower jump. Seven get a visible chain through the wind. I would call a halt before the shaft so the last link can see the arrows.
+- Changed and checked: Ended on the fall and cut the gong. Both sizes kept moving, with only one second of continuous stillness.
+
+### rush-hour
+- Best moment: Stopping to dance while teeth approach.
+- At 2 and 7: Both or all seven jump, land, dance and divide 1/1 or 2/4/1.
+- Review: Dance has 24-30 seconds for 6-10 seconds of bot work. Leave time to cycle reactions.
+- As a player: A pair has to leave room for the second jumper before the drum. Seven bunch up at the stop plate, and the dance asks me to take my thumb off movement while the teeth approach. The split counts after the bridge make a good final scramble.
+- Changed and checked: Tightened the dance and closing chase, kept a flag before each. Checked the time available to cycle through faces.
+
+### air-mail
+- Best moment: A passenger becomes the courier for the key.
+- At 2 and 7: Both throw and carry. Seven split 4/3 for walls and pairs, five can watch each throw.
+- Review: The throw sequence closely copies Yeet. Let the two teams protect the key instead.
+- As a player: Two throw, trade walls and pair up before the last person goes for the key. Seven have to collect the thrower at the launch pad, then find partners again at the gold line. A troll can grab the courier but the last flag is close.
+- Changed and checked: Replaced the repeat key throw with the guarded retrieval and cut the drum. Rechecked the launch and hold with two and seven. Its second throw is now airlift, with teams in the mix.
+
+### weather-warning
+- Best moment: The wind dies and the statues sprint.
+- At 2 and 7: One shields one or a leader shields six. Everyone huddles and freezes.
+- Review: Last gusts repeat the opener. Bring back the crate as shelter.
+- As a player: Two can shelter in line, then have to cross spikes. Seven can see a row of grey statues as the gust arrives. The pack works until the last stretch, when the crate becomes the only way to make progress.
+- Changed and checked: Cut the long human wind shadow and brought back stormCrate. The held-right probe needed at least five actual pushers.
+
+### shotgun
+- Best moment: A sun passenger shields a moving bus.
+- At 2 and 7: Sun leads moon. Four suns protect three moons. All steer the chase.
+- Review: Small groups get 50 seconds for 12 of riding. Large groups need boarding time.
+- As a player: Two practise leading before steering under the beam. Seven have time to argue over the front seat. The umbrella swaps the roles, then the chase makes a slow boarding call dangerous. Riding means a lot of still time even while moving.
+- Changed and checked: Scaled chase speed to party size and kept the flag before boarding. Seven have 60s for 32s of bot travel.
+
+### bomb-squad
+- Best moment: A fuse keeps running through the freeze.
+- At 2 and 7: Both or all seven navigate by light, flip, share a code and pass under observation.
+- Review: Strong reversal of the freeze rule. Keep.
+- As a player: At two the bright circle shrinks around the runner who falls behind. The tower breaks up the sprint before the eye and symbols compete for attention. Seven get more light but have to watch the arrows while the fuse runs through the freeze.
+- Changed and checked: Backlit the eye and code, lengthened both runs and gave the watched fuse 2.6s. Checked actual passes on both courses. Tried steps and gaps in the watched leg: five layouts, and each left at least one group size stuck, because the eye freezes the line on both sides of an obstacle while the fuse runs. Kept that leg flat. The eye is its obstacle. The first leg already has steps and a gap.
+
+### musical-chairs
+- Best moment: The secret changes hands with the controls.
+- At 2 and 7: Both or 4/3 follow badges and redistribute at scales and hoist. All copy the dancer.
+- Review: Gong duplicates Identity Crisis.
+- As a player: At two I expect to trade walls, then suddenly have the other job. Seven can recognise the countdown before splitting for the scales and hoist. The final secret dance is the best reason to find my badge quickly.
+- Changed and checked: Removed the extra gong. Confirmed that the host routes clues by current controller and sends an update on swap.
+
+### eclipse
+- Best moment: Lights vanish down the sieve in two waves.
+- At 2 and 7: One pair or four suns and three moons descend, climb, cover and carry.
+- Review: Darkness alone reprises Better Halves. Give the final pair crossing a stop signal.
+- As a player: Two lights split as one partner falls through the sieve. At seven the ladders break up the pool of light, then the beam demands pairs again. I would call the last stop for my passenger because the open eye is much easier to see than the edge.
+- Changed and checked: Added the watched carry and lit eye. Rechecked the shortened ladder sequence at both sizes.
+
+### parallel-lives
+- Best moment: Passing a bomb through a dimension boundary.
+- At 2 and 7: One or 4/3 per world dance, freeze, tackle different obstacles, double up and take personal jumps.
+- Review: Strong distinct split demands. Short bomb can be carried straight through.
+- As a player: A pair trades the fuse between screens and the next call is a dance move. At seven it takes a moment to find the other possible catchers. Both halves freeze, then solve different routes and finally have to count fourteen bodies. Another queue after that felt like a restart.
+- Changed and checked: Lengthened the shared relay and cut the repeat personal jumps. Seven now finish in 108s instead of 149s. The shared bomb route has a step up, a gap and a step down instead of 62 flat tiles. All sizes finish, no deaths.
+
+### graduation
+- Best moment: The graduation door lies, then the class has to pose together.
+- At 2 and 7: One pair or three plus a spare, then 4/3 split, record, ride and launch together.
+- Review: Too much repeated terrain and a third bomb in the act. Preserve the fake finish and huge launch.
+- As a player: Two carry, climb, trade a code and rescue each other before the door lies. At seven the class photo is a rare moment to see everyone together again. One last steering argument and then the tallest launch feels like a sendoff.
+- Changed and checked: Cut a third bomb in the act and shortened the ride. The photo gate now rescues latecomers. Checked the large-party split and the last jump.
+
+
+## Mechanics and engine
+
+1. In Whispers and Two Places, walk up to the first lock. Later inactive locks deleted each clue every tick, and an empty secret floor cleared them too. Bots read the answer directly. The world now clears clues once before updates and active rooms publish them. The dance passes the clue immediately on a correct move. Whispers gives everyone a symbol. The active clues test failed before and passed after, including leaving the zone and reaching the secret floor.
+2. Push past the crate plate in Heave Ho. The gate closed again and a divided group could lack the strength to reverse the push. The plate now latches like the shield plate. The full crew overshoot test failed before and passed after.
+
+3. The first draft counted distinct carriers at the exit. Removed that draft when the brief changed. Ember now locks out previous carriers, rotates through present players, and waits half a second between handoffs. Gold arrows show available catchers. The route and fuse force passes. A shoulder-to-shoulder running line cleared all six sizes of Hot Potato, Bomb Squad and Parallel Lives. The last hazards come after the first turns.
+4. Graduation at six and seven split the class behind the echo door. Added a latched rescue pad on the far side of standIn. The late-arrivals test holds it open through another recording cycle. All three echo levels cleared without manual resets.
+5. A solo light extends 95 pixels and the eye hangs 318 above the floor. The darkness mask now leaves a halo over the eye and timer. Map export reads the drawn canvas directly and skips padding rows without ground. Previously a lobby could leak through empty map images.
+6. Stone Cold ends with watched stones. Bots hold their stone action through freezes. Eclipse ends with a watched carry. Both combinations passed at sizes 2-7 in the lab.
+7. Added `airlift` in `rooms/throws.ts`: the far pad wants half the group, and nobody can throw themselves. Used in Yeet and Air Mail.
+8. Added `tests/sheet.ts`: eight moments of a level on the real screen, in one picture.
+9. `host/awards.ts` picks one title each. Only whoever did the most of something gets its title.
+
+## Nobody coasts
+
+What each room asks for, read from the built rooms. "Acting" means doing something on purpose, and holding a plate is listed apart.
+
+| Room | 2 players | 4 players | 7 players |
+| --- | --- | --- | --- |
+| `gong`, `drumLedge`, `flipBridge`, `flipDrop`, `headwind` | 2 | 4 | 7 |
+| `danceFloor`, and being aboard `lift`, `ferry` or the big guy | 2 | 4 | 7 |
+| `codeLock` | each owner taps for their own step | same | same, with at least one step each |
+| `statues` with the beam | 2 | 4 | 7 turn to stone |
+| `relay`, `trustBridge` | 1 holds, 1 crosses | 2 and 2 | 4 and 3, or 3 and 4 |
+| `teamWalls`, `sieve` | 1 and 1 | 2 and 2 | 4 suns, 3 moons |
+| `scales` | 1, 1 | 1, 2, 1 | 2, 4, 1 |
+| `hoist` | 1 up, 1 down | 2 and 2 | 4 and 3 |
+| `airlift` | 1 thrown | 2 thrown | 3 thrown, 1 thrower, 3 watch |
+| `crateButton` | 2 push | 4 push | 6 push |
+| `crateStep`, `stormCrate` | 2 push | 3 push | 5 push |
+| `crateShield` | 1 pushes | 2 push | 4 push, the rest must stay in cover |
+| `overbooked` | 2 plus copies | 4 plus copies | 7 plus copies |
+| `throwGap`, `throwForKey` | 2 | 2, the rest hold | 2, the thrower and five others hold |
+| `keyShelf` | 2 | 3 build, 1 holds | 5 build, 2 hold |
+| `towerWallRoom({ max: 1 })` | 2 | 2, the rest hold | 2, the rest hold |
+| `guardedKey` | 1 fetches, 1 holds | 1 and 3 | 1 and 6 |
+| `ration` | 1 or more jump | 1 or more jump | 1 or more jump, all must fit on the plates |
+
+`tests/game/coast.test.ts` also puts two bots in charge of five people who only walk right, in 51 rooms. It fails if they get through without the five. That is one strategy, not proof against every one.
+
+The weak rows are the last five. They stay because each is short, is a first lesson or a punchline, and is followed by a room that needs everyone.
+
+## Leads
+
+- **Overused rooms: confirmed.** Drums 15 to 10, gongs 12 to 5. Rifts 17 to 16: they wrap different rooms, so they do not feel alike.
+- **Barely used rooms: partly.** `ferry`, `stormCrate` and `guardedKey` got a second use. `belt`, `crumbles`, `crateStep` and `seesaw` are one-off jokes or lessons and work as that.
+- **One idea made longer: confirmed.** Big Guy went from three rides to two, with beams in the second. Stone Cold ends under the eye. Hot Potato keeps three legs, each asking something different.
+- **The last act is a remix: partly.** Eclipse now ends with carrying partners while an eye watches in the dark. Graduation dropped its third bomb: 142s with seven instead of 179s.
+- **More players means more waiting: partly.** Stand On Me with seven went from 60s to 38s, Big Guy from 70s to 51s, Two Places from 126s to 110s. Some lining up remains with seven.
+- **Chases too gentle: rejected.** They give roughly 1.6 to 3.3 times what bots need. Whispers gives up to 5.4 times, on purpose: people have to talk.
+- **"Nobody can finish alone" is thinly tested: confirmed.** Added the two-leader test and direct tests for the rules that matter.
+- **Bots die in places: fixed or gone.** The final run had no level with three or more deaths.
+- **No phone: fine.** Clues, codes and secret moves also show over each head on the big screen. A group sharing one screen can read each other's, so phones keep secrets better.
+
+## Considered and left alone
+
+- **Making everybody hold the bomb before the wall opens.** It turns a scramble into a checklist.
+- **A different jumper for each hurdle in `ration`.** People are solid, so changing places costs a jump. `oneEach` already does turns.
+- **Obstacles in the watched bomb run.** See Bomb Squad.
+- **Fewer rifts.** Each one is set up differently.
+- **Crates needing every last person.** One goofing off would stall six.
+
+## Needs real people
+
+- Does a group of seven understand "no repeats" on the bomb within one or two explosions?
+- Is Whispers fun or stressful when people really talk over each other?
+- Does finding a partner in Bodyguard feel like teamwork or like queueing at six and seven?
+- Is throwing a friend by accident funny for the whole of Yeet?
+- Are two drums in a row in On Three a satisfying repeat, or one too many?
+
+Everything here was judged from bots, pictures and code. Nobody has played this version with people yet.
+
+## Final checks
+
+Run on the final code:
+
+- `npx tsc --noEmit`: clean.
+- `npx vitest run`: 482 of 482 passed, 10 files.
+- `bash tests/game/all.sh`: every room and level at 2 to 7 players, nothing stuck, reset or crashed.
+- `npm run build`: built.
+- `npx tsx tests/party.ts`: a host page and three phone pages joined, played, lost a phone and carried on.
+- Screens: all 39 levels were photographed at 7 and at 2 players. All of the 7-player set was looked at, and 18 levels of the 2-player set. The levels changed after that were checked by bots, and On Three and Hot Potato were photographed again.

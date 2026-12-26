@@ -50,7 +50,8 @@ export class Gale extends Entity<{ x: number; y: number; w: number; h: number; n
   private blowing(w: World) { return this.calmFor(w) <= 0; }
   /** Something solid close by on the windward side, at chest height. */
   sheltered(w: World, p: Player): boolean {
-    const b = p.body, r = { x: b.right, y: b.y + 8, w: LEE, h: 16 };
+    // Gusts curl around a statue. A crate in a steady storm shelters the whole line.
+    const b = p.body, r = { x: b.right, y: b.y + 8, w: this.props.on ? 24 : LEE, h: 16 };
     return w.physics.query(r, (o) => o !== b && o.solid && !o.oneWay && (!('slot' in (o.owner as object ?? {})) || (o.owner as Player).stone)).length > 0;
   }
   /** Everybody joined to p by touching somebody who touches somebody. */

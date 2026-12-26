@@ -9,7 +9,7 @@ export const babySteps = defineLevel({
   rooms: () => [
     start({ sign: 'Jump. If one person dies,\neverybody goes back.' }),
     terrain((b) => b.rise(1).flat(3).rise(1).flat(4).add(Coin, { x: b.x + 50, y: b.y - 110 }).gap(2.5).flat(3)),
-    everyone({ sign: 'All of you. On the button.' }),
+    everyone({ sign: 'All stop on the button.' }),
     checkpoint(),
     terrain((b) => b.spikes(2).flat(2)),
     relay({ latch: true, sign: 'Some hold it.\nSome go through.' }),

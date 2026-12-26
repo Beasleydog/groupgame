@@ -6,15 +6,14 @@ export const bodyguardLevel = defineLevel({
   id: 'bodyguard', name: 'Bodyguard', hint: 'Orange light does nothing to sun. It does plenty to moon.',
   theme: THEMES.noon, ability: 'shove', teams: true,
   rooms: () => [
-    start({ sign: 'Moon, stay behind somebody.' }),
+    start({ sign: 'One sun ahead of each moon.' }),
     bodyguard(),
     checkpoint(),
-    umbrella({ sign: 'Now it comes from above.' }),
+    umbrella({ sign: 'Sun on top.\nMoon walks underneath.' }),
     checkpoint(),
     piggyback({ tiles: 9 }),
     checkpoint(),
     umbrella({ count: 5 }),
-    bodyguard({ tiles: 18 }),
     exit(),
   ],
 });

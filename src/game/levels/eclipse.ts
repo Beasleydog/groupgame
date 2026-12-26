@@ -1,5 +1,5 @@
 import { Dark } from '../modifiers/dark.ts';
-import { bodyguard, checkpoint, defineLevel, exit, piggyback, rungs, sieve, start, teamSteps, umbrella } from '../rooms/index.ts';
+import { bodyguard, checkpoint, defineLevel, exit, piggyback, rungs, sieve, start, teamSteps, umbrella, watched } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
 /** Better Halves, in the dark. */
@@ -17,7 +17,7 @@ export const eclipse = defineLevel({
     bodyguard(),
     umbrella({ count: 3 }),
     checkpoint(),
-    piggyback({ tiles: 9 }),
+    watched([piggyback({ tiles: 9 })], { sign: 'Carry moon.\nFreeze together.' }),
     exit(),
   ],
 });

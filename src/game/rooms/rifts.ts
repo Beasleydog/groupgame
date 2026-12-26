@@ -98,7 +98,7 @@ export const splitCode = (): Stretch => {
       if (place > 0) yield* bot.go(bot.at(r('rune0')) - 60 - place * 33);
       else while (!lock.state.done) {
         const next = lock.code[lock.at];
-        if (next % 2 === d) { yield* bot.go(bot.at(r(`rune${next}`)), { tol: 9 }); yield* bot.hop(); yield* bot.idle(0.15); } else yield;
+        if (next % 2 === d) { yield* bot.go(bot.at(r(`rune${next}`)), { tol: 9 }); yield* bot.until(() => lock.armed); yield* bot.hop(); yield* bot.idle(0.15); } else yield;
       }
       yield* bot.until(() => bot.on(r('code')));
       yield* bot.idle(0.5);

@@ -24,11 +24,13 @@ export const standIn = (o: { sign?: string; tiles?: number } = {}): Room => ({
     if (o.sign) b.sign(o.sign, 0, 7);
     b.flat(3).flatPx(crowd(b.n));
     const x = b.x - 40, y = b.y;
-    button(b, r('rec'), b.n, { live: true }).flat(3.5);
+    button(b, r('rec'), b.n, { live: true, stop: true }).flat(3.5);
     button(b, r('hold'), b.n).flat(o.tiles ?? 4).block(0, 30, 0.8, 27);
-    b.add(Mover, { x: b.x, y: b.y - 120, w: 32, h: 120, dy: -114, when: r('hold'), look: 'gate', speed: 380, returnSpeed: 160 }).mark(r('gate'), 16);
+    b.add(Mover, { x: b.x, y: b.y - 120, w: 32, h: 120, dy: -114, when: `${r('hold')} | ${r('release')}`, look: 'gate', speed: 380, returnSpeed: 160 }).mark(r('gate'), 16);
     b.add(Echo, { x, y: y - 330, w: b.x - x - 10, h: 340, seconds: lerpN(b.n, 7, 9), rec: r('rec') });
-    b.flat(4).flatPx(crowd(b.n, 0));
+    // One successful crossing rescues the stragglers even if the recording ends.
+    b.flat(1);
+    button(b, r('release'), 1, { latch: true }).flatPx(72 + crowd(b.n, 0));
   },
   *solve(bot, r) {
     const t = tape(bot, r), gate = bot.at(r('gate')), far = gate + 60 + bot.slot * 33;
@@ -36,7 +38,7 @@ export const standIn = (o: { sign?: string; tiles?: number } = {}): Room => ({
     yield* bot.hold(bot.spread(r('hold')), () => t.mode === 'play');
     yield* bot.go(gate - 40 - bot.role * 33);
     while (bot.b.x < gate + 20) {
-      yield* bot.until(() => bot.on(r('hold')) && t.left > 1.3);
+      yield* bot.until(() => bot.on(r('release')) || (bot.on(r('hold')) && t.left > 1.3));
       yield* bot.go(far, { max: 1.5 });
     }
     yield* bot.go(far);

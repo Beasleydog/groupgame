@@ -23,7 +23,7 @@ function sink(b: LevelBuilder, w: number, depth: number, inside: () => void) {
   b.rise(-depth).flatPx(w).flat(3);
 }
 
-/** Down through floors that swap when anyone jumps. Everybody drops together, or lands on each other. */
+/** Down through floors that swap once everyone has jumped. Everybody drops together, or lands on each other. */
 export const flipDrop = (o: { floors?: number; sign?: string } = {}): Room => {
   const floors = o.floors ?? 4, GAP = 4;
   return {
@@ -32,7 +32,7 @@ export const flipDrop = (o: { floors?: number; sign?: string } = {}): Room => {
       if (o.sign) b.sign(o.sign, 0, 5);
       b.flat(4).mark(r('shaft'), w / 2);
       sink(b, w, floors * GAP, () => {
-        b.add(Flipper, { x: b.x, y: b.y - 170, w, h: floors * GAP * TILE + 100, emits: on });
+        b.add(Flipper, { x: b.x, y: b.y - 170, w, h: floors * GAP * TILE + 180, need: b.n, emits: on });
         for (let i = 0; i < floors; i++) b.add(FlipBlock, { x: b.x + 1, y: b.y + i * GAP * TILE, w: w - 2, h: 22, when: i % 2 ? on : `!${on}`, tone: i % 2 ? 1 : 0 });
       });
       b.mark(r('out'));
@@ -43,7 +43,7 @@ export const flipDrop = (o: { floors?: number; sign?: string } = {}): Room => {
       while (!(yield* bot.agree(() => bot.mates.every((p) => p.body.bottom >= bottom - 2)))) {
         yield* bot.walk(bot.spread(r('shaft')));
         yield* bot.settle(); yield* bot.sync();
-        if (bot.b.bottom < bottom - 2) yield* bot.hop();
+        yield* bot.hop(); // Even early arrivals can vote from the bottom.
         yield* bot.idle(0.5); yield* bot.settle();
       }
     },
@@ -107,9 +107,9 @@ export const slalom = (o: { ledges?: number; sign?: string } = {}): Room => {
     },
     *solve(bot, r) {
       const y0 = bot.floorAt(r('lip')), x0 = bot.at(r('lip')), y = (i: number) => y0 + ((i + 1) * GAP - 1) * TILE;
-      yield* bot.go(x0 - 24 - bot.role * 33);
+      yield* bot.lineUp(x0 - 40);
       // Or if somebody has already pushed us off.
-      yield* bot.until(() => bot.b.bottom > y0 + 40 || bot.w.players.every((p, i) => i <= bot.slot || p.body.bottom > y(1) - 2));
+      yield* bot.until(() => bot.b.bottom > y0 + 40 || bot.w.players.every((p, i) => i <= bot.slot || p.body.bottom > y(0) - 2));
       for (let i = 0; i <= ledges; i++) {
         const right = i % 2 === 0, s = right ? 1 : -1;
         while (bot.p.grounded) { bot.steer(s); yield; }
@@ -126,8 +126,7 @@ export const slalom = (o: { ledges?: number; sign?: string } = {}): Room => {
 };
 
 /**
- * A ladder where every rung is for one team. Sun and moon climb side by side, and both have to be
- * on the plate at the top before the way on opens.
+ * A ladder where every rung is for one team. Sun and moon climb side by side, then meet on one ledge.
  */
 export const rungs = (o: { count?: number; sign?: string } = {}): Room => {
   const count = o.count ?? 5, UP = 1.95, RUNG = 2.6;
@@ -150,7 +149,7 @@ export const rungs = (o: { count?: number; sign?: string } = {}): Room => {
       const x = (i: number) => bot.at(r('foot')) + (team * 2 + ((i + team) % 2) + 0.5) * RUNG * TILE;
       yield* bot.go(bot.at(r('foot')) - 20 - bot.role * 33);
       const mates = bot.w.players.filter((p) => p.team === team && p.slot > bot.slot);
-      yield* bot.until(() => mates.every((p) => bot.w.players[p.slot].body.cx > bot.at(r('top')) - 6));
+      yield* bot.until(() => mates.every((p) => p.body.cx > bot.at(r('top')) - 6 || p.body.bottom < y0 - 2.5 * UP * TILE));
       yield* bot.idle(0.1 + place * 0.1);
       yield* bot.go(x(1), { tol: 10 });
       // Always from where we really are: a neighbour's elbow can cost a rung.

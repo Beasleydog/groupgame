@@ -20,6 +20,7 @@ Host at http://localhost:5180/host. Phones on the same wifi use the address on t
 | `npx tsx tests/game/report.ts [level] [players]` | How bots did, level by level |
 | `bash tests/game/all.sh` | Every room and level at every size, about 20 seconds, printing only problems |
 | `npx tsx tests/map.ts <outdir> <url> [players] [level]` | A picture of each whole level |
+| `npx tsx tests/sheet.ts <outdir> <url> [players] [level...]` | Eight real-screen moments of each level in one picture |
 | `npx tsx tests/party.ts <url>` | A real host page and three phone pages playing together |
 | `bash deploy/deploy.sh` | Tests, builds and releases to the server set in `.env.deploy` (`GROUPGAME_TARGET`, `GROUPGAME_SSH_KEY`) |
 
@@ -38,6 +39,10 @@ Host at http://localhost:5180/host. Phones on the same wifi use the address on t
 | Keyboard 1 | A D | W | E |
 | Keyboard 2 | ← → | ↑ | Right Shift or / |
 | Keyboard 3 | J L | I | O |
+
+**Code locks** give everyone a turn. Read your clue on your phone or above your character if you use a keyboard or gamepad. When you see **Action!**, tap Action to arm a symbol. Anyone who can reach it can jump into the block. Secret dances use the same clue locations.
+
+**STOP** plates count you when you release movement. **STONE** plates count statues. Gold arrows mark available bomb catchers. Pass by touching after half a second. Used carriers sit out until everyone has had a turn. On a flip bridge or drop, the up arrows show who still needs to jump.
 
 **Reactions** are acted out by your character, and some doors ask for them. Phones have a face for each. On a keyboard, S, ↓ or K goes through them; on a gamepad, down does, or hold a shoulder button and press a face button. On a split pad the right half uses B.
 

@@ -4,7 +4,7 @@ import { Gale } from '../entities/gale.ts';
 import { Laser } from '../entities/laser.ts';
 import { crowd, share } from '../level/scale.ts';
 import { heave } from './crates.ts';
-import { button } from './parts.ts';
+import { button, gate } from './parts.ts';
 import type { Room } from './room.ts';
 
 /** A headwind nobody can walk into alone. Shoulder to shoulder, the group can. */
@@ -56,8 +56,9 @@ export const statues = (o: { with?: 'beam' | 'wind'; tiles?: number; sign?: stri
         return;
       }
       b.flat(2).flatPx(crowd(b.n, 2)).mark(r('line')).flat(tiles).mark(r('end'));
-      button(b, r('off'), b.n, { latch: true }).flat(1.2);
-      b.block(0, 1.7, 1, 1.7).add(Laser, { x: b.x - 6, y: b.y - 20, aim: 'left', range: b.x - bAt(x0, b.n) - 6, on: ON, pause: PAUSE, phase: ON, off: r('off') }).flat(2);
+      button(b, r('off'), b.n, { latch: true, stone: true }).flat(1.2);
+      b.add(Laser, { x: b.x - 6, y: b.y - 20, aim: 'left', range: b.x - bAt(x0, b.n) - 6, on: ON, pause: PAUSE, phase: ON, off: r('off') });
+      gate(b, r('off'), r('gate'), { stay: true }).flat(2);
     },
     *solve(bot, r) {
       const end = bot.at(r('end')), lead = bot.w.players[bot.n - 1], cycle = ON + PAUSE;
@@ -67,6 +68,8 @@ export const statues = (o: { with?: 'beam' | 'wind'; tiles?: number; sign?: stri
       const goal = o.with === 'wind' ? end + 230 - bot.role * 33 : bot.spread(r('off'));
       const done = () => (o.with === 'wind' ? bot.b.cx > end + 20 && lead.body.cx > end + 200 : bot.on(r('off')));
       while (!done()) {
+        if (o.with !== 'wind' && Math.abs(bot.b.cx - goal) < 12) { bot.action = true; yield; continue; }
+        if (o.with === 'wind' && quiet() < 0.25 && bot.b.x < end) { bot.action = true; yield; continue; }
         if (bot.role === 0) {
           if (quiet() < 0.3) bot.action = o.with === 'wind' ? bot.b.x < end : true;
           else if (bot.b.cx < goal) bot.right = true;

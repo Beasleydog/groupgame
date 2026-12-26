@@ -1,5 +1,5 @@
 import { Dark } from '../modifiers/dark.ts';
-import { checkpoint, codeLock, defineLevel, exit, flipBridge, gong, slalom, start, terrain } from '../rooms/index.ts';
+import { checkpoint, codeLock, defineLevel, exit, flipBridge, slalom, start, terrain } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
 /** Everyone carries a little light, and it adds up. */
@@ -15,7 +15,6 @@ export const lightsOut = defineLevel({
     codeLock(),
     checkpoint(),
     slalom({ ledges: 2 }),
-    gong(),
     exit(),
   ],
 });

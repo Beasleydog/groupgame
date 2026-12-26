@@ -5,6 +5,15 @@ import type { AbilityId } from '../../src/game/abilities/index.ts';
 import { THEMES } from '../../src/game/levels/themes.ts';
 import { ACTS, LEVELS } from '../../src/game/levels/index.ts';
 import * as R from '../../src/game/rooms/index.ts';
+import { play } from '../../src/game/bots/play.ts';
+import { Button } from '../../src/game/entities/button.ts';
+import { Escort } from '../../src/game/entities/escort.ts';
+import { Flipper } from '../../src/game/entities/flip.ts';
+import { CodeLock } from '../../src/game/entities/code-lock.ts';
+import { Hoist } from '../../src/game/entities/hoist.ts';
+import { Mover } from '../../src/game/entities/mover.ts';
+import { Ember } from '../../src/game/entities/ember.ts';
+import { Box } from '../../src/game/entities/box.ts';
 import { DanceFloor } from '../../src/game/entities/dance-floor.ts';
 import { Sign } from '../../src/game/entities/sign.ts';
 import { ROOMS, tryRoom } from './lab.ts';
@@ -17,6 +26,262 @@ const place = (w: World, x: number) => { w.players.forEach((p, i) => { p.body.x 
 const steps = (w: World, ticks: number, ...inputs: Input[]) => { for (let i = 0; i < ticks; i++) w.step(inputs); };
 
 describe('mechanics that need everybody', () => {
+  it('wants half the group thrown before the airlift bridge comes', () => {
+    for (const [n, half] of [[2, 1], [4, 2], [7, 3]]) {
+      const w = room(R.airlift(), n, 'grab');
+      const pad = w.entities.find((e): e is Button => e instanceof Button && e.props.emits === '1/over')!;
+      expect(pad.props.need).toBe(half);
+      const flyTo = (k: number) => { w.players.slice(0, k).forEach((p, i) => { p.body.x = pad.props.x + i * 32; p.body.y = pad.props.y - 40; }); steps(w, 40); };
+      flyTo(half - 1);
+      expect(w.signals.test('1/over')).toBe(false);
+      flyTo(half);
+      expect(w.signals.test('1/over')).toBe(true);
+    }
+  });
+  it('keeps active clues through later locks and dance floors, then clears them on departure', () => {
+    for (const id of ['whispers', 'two-places']) for (const n of [2, 7]) {
+      const w = new World(LEVELS.find(l => l.id === id)!, n);
+      const lock = w.entities.find(e => e instanceof CodeLock)!;
+      const home = w.players.map(p => p.body.x);
+      place(w, lock.props.xs[1]);
+      w.step([]);
+      expect([...w.secrets.values()].filter(Boolean), id).toHaveLength(n);
+      w.players.forEach((p, i) => { p.body.x = home[i]; });
+      w.step([]);
+      expect(w.secrets.size).toBe(0);
+    }
+    const w = new World(LEVELS.find(l => l.id === 'whispers')!, 4);
+    const club = w.entities.find(e => e instanceof DanceFloor)!;
+    place(w, club.props.x + club.props.w / 2);
+    w.players.forEach(p => { p.body.y = club.props.y - p.body.h; });
+    w.step([]);
+    expect(w.secrets.get(club.dancer)).toContain('copy you');
+  });
+
+  it('keeps the gate open if a full crew pushes the crate past its plate', () => {
+    const w = room(R.crateButton({ fraction: 1 }), 7);
+    const box = w.entities.find(e => e instanceof Box)!.crate;
+    box.x = w.level.marks['1/open'] - 30;
+    steps(w, 30);
+    box.x += 100;
+    steps(w, 40);
+    expect(w.signals.test('1/open')).toBe(true);
+  });
+
+  it('keeps the fuse running when only two of a larger crew trade it', () => {
+    for (const n of [4, 7]) {
+      const w = room(R.hotPotato([R.terrain(b => b.flat(31))]), n);
+      const bomb = w.entities.find(e => e instanceof Ember)!;
+      const x = bomb.props.x;
+      w.players[0].body.x = x - 14;
+      w.players[1].body.x = x + 17;
+      steps(w, 30);
+      expect(bomb.passes).toBe(0);
+      steps(w, 1);
+      expect(bomb.passes).toBe(1);
+      steps(w, 140);
+      expect(w.lastDeath?.cause).toBe('was still holding it');
+      expect(bomb.state.done).toBe(false);
+    }
+  });
+
+  it('alternates with two present and forgets the turn order after death', () => {
+    const w = room(R.hotPotato([R.terrain(b => b.flat(31))]), 4);
+    const bomb = w.entities.find(e => e instanceof Ember)!;
+    w.enterExit(w.players[2]); w.enterExit(w.players[3]);
+    w.players[0].body.x = bomb.props.x - 14;
+    w.players[1].body.x = bomb.props.x + 17;
+    steps(w, 181);
+    expect(bomb.passes).toBe(6);
+    expect(bomb.by).toBe(0);
+    w.respawn();
+    expect(w.entities.find(e => e instanceof Ember)!.passes).toBe(0);
+  });
+
+  it('requires handoffs on the route, with no delivery quota', () => {
+    for (const n of [2, 4, 7]) {
+      const w = new World(LEVELS.find(l => l.id === 'hot-potato')!, n);
+      const bombs = w.entities.filter(e => e instanceof Ember);
+      // Even a running start and maximum forward reach on each pass cannot skip these turns.
+      for (const [i, bomb] of bombs.entries()) {
+        const { x, goalX, fuse } = bomb.props;
+        const minimum = [2, 3, 4][i];
+        expect(goalX - x - 76).toBeGreaterThan(minimum * fuse * 265 + (minimum - 1) * 50);
+      }
+      const first = bombs[0];
+      w.players[n - 1].body.x = first.props.x - 14;
+      steps(w, 145, ...w.players.map(() => RIGHT));
+      expect(first.state.done).toBe(false);
+      expect(w.lastDeath?.cause).toBe('was still holding it');
+    }
+  });
+
+  it('lets the first person through an echo gate release late arrivals permanently', () => {
+    const w = room(R.standIn(), 7);
+    const gate = w.entities.find(e => e instanceof Mover)!;
+    const start = gate.slab.y;
+    steps(w, 20);
+    expect(gate.slab.y).toBe(start);
+    const p = w.players[0];
+    p.body.x = w.level.marks['1/release'] - 14;
+    steps(w, 30);
+    p.body.x += 100;
+    steps(w, 120);
+    expect(gate.slab.y).toBe(start - 114);
+  });
+
+  it('passes on the actual routes including the eye and the other dimension', () => {
+    for (const [id, minima] of Object.entries({ 'hot-potato': [2, 3, 4], 'bomb-squad': [4, 4], 'parallel-lives': [4] })) {
+      const { w, deaths, won } = play(LEVELS.find(l => l.id === id)!, 7);
+      expect(won, id).toBe(true);
+      expect(deaths, id).toBe(0);
+      const bombs = w.entities.filter(e => e instanceof Ember);
+      expect(bombs).toHaveLength(minima.length);
+      bombs.forEach((bomb, i) => expect(bomb.passes, id).toBeGreaterThanOrEqual(minima[i]));
+    }
+  }, 30000);
+
+  it('can recover the bomb when the current carrier leaves', () => {
+    const w = room(R.hotPotato([R.terrain(b => b.flat(31))]), 4);
+    const bomb = w.entities.find(e => e instanceof Ember)!;
+    w.players[0].body.x = bomb.props.x - 14;
+    w.step([]);
+    expect(bomb.by).toBe(0);
+    w.enterExit(w.players[0]);
+    w.step([]);
+    expect(bomb.by).toBe(1);
+  });
+
+  it('only the owner can arm a step, even if one person does all the jumping', () => {
+    const w = room(R.codeLock({ length: 4 }), 7);
+    const lock = w.entities.find(e => e instanceof CodeLock)!;
+    place(w, lock.props.xs[1]);
+    const tap = { ...NO_INPUT, action: true, actionPressed: true };
+    w.step([]);
+    expect(lock.code).toHaveLength(7);
+    w.step([NO_INPUT, tap]);
+    expect(lock.armed).toBe(false);
+    w.step([tap]);
+    expect(lock.armed).toBe(true);
+    const p = w.players[6];
+    p.body.x = lock.props.xs[lock.code[0]] + 6;
+    p.body.y = lock.props.y;
+    p.jumpedAt = w.time;
+    p.grounded = false;
+    lock.update(w);
+    expect(lock.at).toBe(1);
+    w.step([tap]);
+    expect(w.caller).toBe(1);
+    expect(lock.armed).toBe(false);
+  });
+
+  it('collects a distinct jump from each player and lets early arrivals help from below', () => {
+    for (const r of [R.flipBridge(), R.flipDrop()]) {
+      const w = room(r, 7);
+      const flip = w.entities.find(e => e instanceof Flipper)!;
+      place(w, flip.props.x + 150);
+      for (const p of w.players) p.jumpedAt = -1;
+      for (const i of [0, 0, 1, 2, 3, 4, 5]) {
+        w.players[i].jumpedAt = w.time;
+        flip.update(w);
+        expect(flip.due).toBe(false);
+      }
+      const last = w.players[6];
+      if (flip.props.h > 300) last.body.y = 4 * 4 * 40 - last.body.h;
+      last.jumpedAt = w.time;
+      flip.update(w);
+      expect(flip.due).toBe(true);
+    }
+  });
+
+  it('rejects a second moon trying to use the same sun in all three formations', () => {
+    for (const r of [R.piggyback(), R.umbrella(), R.bodyguard()]) {
+      const w = room(r, 4);
+      const line = w.entities.find(e => e instanceof Escort)!;
+      const sun = w.players[0].body;
+      sun.x = line.props.x + 1;
+      for (const i of [1, 3]) {
+        const moon = w.players[i].body;
+        moon.x = line.props.x;
+        moon.y = sun.y + (line.props.mode === 'ride' ? -moon.h : sun.h);
+        line.update(w);
+        if (i === 1) expect(w.lastDeath).toBeNull();
+      }
+      expect(w.lastDeath?.player).toBe(3);
+    }
+  });
+
+  it('counts only stone on the shelter switch and actually locks the passage', () => {
+    const w = room(R.statues(), 7, 'stone');
+    const plate = w.entities.find(e => e instanceof Button)!;
+    const gate = w.entities.find(e => e instanceof Mover)!;
+    place(w, w.level.marks['1/off']);
+    const hold = { ...NO_INPUT, action: true };
+    steps(w, 4, hold);
+    expect(plate.state.down).toBe(false);
+    expect(gate.state.gone).toBe(false);
+    steps(w, 4, ...w.players.map(() => hold));
+    expect(gate.state.gone).toBe(true);
+  });
+
+  it('needs the supporting crew and credits a second successful crossing', () => {
+    for (const r of [R.throwGap(), R.throwForKey(), R.towerWallRoom({ max: 1 }), R.keyShelf(), R.ration()]) {
+      const w = room(r, 7);
+      const pad = w.entities.find(e => e instanceof Button && e.props.across !== undefined) as Button;
+      const far = pad.props.across!;
+      w.players.forEach((p, i) => {
+        p.body.x = i < 5 ? pad.props.x + i * 32 : i === 5 ? far + 40 : pad.props.x - 55;
+        p.body.y = pad.props.y - p.body.h;
+      });
+      pad.update(w);
+      expect(pad.state.down).toBe(false);
+      w.players[6].body.x = far + 80;
+      pad.update(w);
+      expect(pad.state.down).toBe(true);
+    }
+  });
+
+  it('sends a returned platform back for a straggler after the whole crew boards', () => {
+    for (const r of [R.lift(), R.ferry()]) {
+      const w = room(r, 7);
+      const mover = w.entities.find(e => e instanceof Mover)!;
+      const { slab, props } = mover;
+      const start = [slab.x, slab.y];
+      const board = (i: number) => {
+        const b = w.players[i].body;
+        b.x = slab.x + 8 + i * 32;
+        b.y = slab.y - b.h;
+      };
+      board(0);
+      mover.move(w);
+      expect([slab.x, slab.y]).toEqual(start);
+      w.players.forEach(p => board(p.slot));
+      for (let i = 0; i < 250; i++) mover.move(w);
+      expect(slab.x).toBe(props.x + (props.dx ?? 0));
+      expect(slab.y).toBe(props.y + (props.dy ?? 0));
+      w.players.forEach(p => { p.body.x = slab.right + 50 + p.slot * 32; });
+      for (let i = 0; i < 360; i++) mover.move(w);
+      expect([slab.x, slab.y]).toEqual(start);
+      board(0);
+      mover.move(w);
+      expect([slab.x, slab.y]).not.toEqual(start);
+    }
+  });
+
+  it('brings the last rider up after the balcony team has already climbed', () => {
+    const w = room(R.hoist(), 7);
+    const h = w.entities.find(e => e instanceof Hoist)!;
+    const y = h.deck.y;
+    w.players.forEach((p, i) => {
+      p.body.x = i ? h.deck.right + i * 32 : h.deck.x + 20;
+      p.body.y = y - p.body.h - (i ? 321 : 0);
+    });
+    w.signals.emit(h.props.auto!);
+    w.signals.flip();
+    h.move(w);
+    expect(h.deck.y).toBeLessThan(y);
+  });
+
   it('rings the gong only when all of them jump together', () => {
     const w = room(R.gong(), 3); place(w, w.level.marks['1/gong']); steps(w, 5);
     w.step([JUMP, JUMP]); steps(w, 70); expect(w.signals.test('1/rung')).toBe(false);
@@ -88,6 +353,18 @@ describe('nobody can finish alone', () => {
     for (let i = 0; i < 60 * 40 && w.phase !== 'won'; i++) w.step([NO_INPUT, NO_INPUT, NO_INPUT, { ...RIGHT, jump: i % 40 < 20, jumpPressed: i % 40 === 0 }]);
     expect(w.phase).not.toBe('won');
     expect(w.players[3].exited).toBe(false);
+  });
+});
+
+describe('no passengers left behind', () => {
+  for (const active of [2, 6]) it(`cannot win with only ${active} of seven inside any exit`, () => {
+    for (const level of LEVELS) {
+      const w = new World(level, 7);
+      for (const p of w.players.slice(0, active)) w.enterExit(p);
+      w.step([]);
+      expect(w.phase, level.id).toBe('play');
+      expect(w.players.filter(p => p.exited)).toHaveLength(active);
+    }
   });
 });
 

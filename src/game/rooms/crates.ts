@@ -37,7 +37,8 @@ export const crateButton = (o: { fraction?: number; sign?: string } = {}): Room 
   lay(b, r) {
     if (o.sign) b.sign(o.sign, 0, 4);
     b.flatPx(crowd(b.n)).mark(r('crate')).add(Box, { x: b.x, y: b.y, need: share(b.n, o.fraction ?? 0.8) }).flat(7);
-    button(b, r('open'), b.n + 1, { boxes: true, w: 90 }).flat(4);
+    // Overshooting can leave too few pushers on either side to recover the crate.
+    button(b, r('open'), b.n + 1, { boxes: true, latch: true, w: 90 }).flat(4);
     gate(b, r('open'), r('gate')).flat(2);
   },
   *solve(bot, r) {

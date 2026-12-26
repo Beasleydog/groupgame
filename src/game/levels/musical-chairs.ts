@@ -1,5 +1,5 @@
 import { Swap } from '../modifiers/swap.ts';
-import { checkpoint, danceFloor, defineLevel, exit, gong, hoist, scales, start, teamSteps, teamWalls } from '../rooms/index.ts';
+import { checkpoint, danceFloor, defineLevel, exit, hoist, scales, start, teamSteps, teamWalls } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
 /** Swapping bodies means swapping sides. */
@@ -12,7 +12,6 @@ export const musicalChairs = defineLevel({
     checkpoint(),
     scales(),
     checkpoint(),
-    gong(),
     teamSteps({ count: 2 }),
     checkpoint(),
     hoist(),

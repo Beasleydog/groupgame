@@ -18,14 +18,19 @@ export const ration = (o: { hurdles?: Hurdle[]; spare?: number; sign?: string } 
       b.flat(2).flatPx(crowd(b.n, 0));
       const x = b.mark(r('line')).x, top = b.y;
       hurdles.forEach((h, i) => {
-        const open = r(`open${i}`);
+        const open = r(`open${i}`), crew = r(`crew${i}`);
+        const powered = `${open} & ${crew}`;
         b.flatPx(crowd(b.n, 1)).mark(r(`edge${i}`));
-        if (h === 'wall') {
+        // Everyone else counterbalances the jumper. The platform starts flush with the approach.
+        const wall = h === 'wall', width = crowd(b.n, 3), edge = b.x + (wall ? width : 0);
+        b.add(Button, { x: edge - width, y: b.y, w: width - 32, emits: crew,
+          need: Math.max(1, b.n - 1), across: edge + (wall ? 1 : 2.8 * TILE) });
+        if (wall) {
           // The crowd stands on what turns out to be the lift.
-          const w = crowd(b.n, 2);
-          b.mark(r(`edge${i}`), w).add(Mover, { x: b.x, y: b.y + 1, w, h: 24, dy: -2 * TILE - 1, when: open, stay: true, look: 'floor', speed: 130 });
+          const w = width;
+          b.mark(r(`edge${i}`), w).add(Mover, { x: b.x, y: b.y, w, h: 24, dy: -2 * TILE, when: powered, stay: true, look: 'floor', speed: 130 });
           b.x += Math.round(w) + 1; b.rise(2);
-        } else bridge(b, 2.8, open, { stay: true });
+        } else bridge(b, 2.8, powered, { stay: true });
         b.mark(r(`land${i}`)).flat(1.2);
         button(b, open, 1, { latch: true }).flat(1);
       });
@@ -40,7 +45,9 @@ export const ration = (o: { hurdles?: Hurdle[]; spare?: number; sign?: string } 
         if (place) yield* bot.walk(edge - (wall ? 40 : 60) - place * 33);
         yield* bot.settle(); yield* bot.sync();
         if (!place) { yield* bot.walk(edge - 16); yield* bot.hopTo(bot.at(r(`land${i}`)) + 26); yield* bot.walk(bot.at(open)); }
-        yield* bot.until(() => bot.on(open)); yield* bot.idle(wall ? 1.2 : 0.9);
+        const powered = `${open} & ${r(`crew${i}`)}`;
+        const mover = bot.w.entities.find((e): e is Mover => e instanceof Mover && e.props.when === powered)!;
+        yield* bot.until(() => mover.state.gone); yield* bot.idle(wall ? 1.2 : 0.9);
         if (place) yield* bot.idle(0.2);
         yield* bot.walk(bot.at(open) + 44 - place * 33);
         yield* bot.sync();

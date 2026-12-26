@@ -39,16 +39,15 @@ export class DanceFloor extends Entity<{ x: number; y: number; w: number; rounds
     if (this.state.done) { w.signals.emit(emits); return; }
     const on = w.playersIn({ x, y: y - 200, w: width, h: 200 });
     this.have = on.filter((p) => p.emote?.id === this.wants).length;
-    if (secret) {
-      w.secrets.clear();
-      if (on.length) w.secrets.set(this.dancer, `Everyone must copy you: ${REACTIONS[this.wants].label}`);
-    }
-    if (this.have < w.n) return;
+    const tell = () => {
+      if (secret && on.length) w.secrets.set(this.dancer, `Everyone must copy you: ${REACTIONS[this.wants].label}`);
+    };
+    if (this.have < w.n) { tell(); return; }
     this.flash = 1; this.at++; this.dancer = (this.dancer + 1) % w.n;
     for (const p of w.players) p.emote = null;
     w.emit({ type: 'burst', x: x + width / 2, y: y - 120, color: TILES[this.at % 4], n: 26 });
     this.state.done = this.at >= this.steps.length;
-    if (this.state.done) w.secrets.clear();
+    if (!this.state.done) tell();
     w.emit({ type: 'sound', name: this.state.done ? 'unlock' : 'rune', x: x + width / 2, y });
   }
   override draw(g: Gfx, w: World) {

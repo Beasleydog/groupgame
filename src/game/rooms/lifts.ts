@@ -9,12 +9,13 @@ import type { Room } from './room.ts';
 export const lift = (o: { tiles?: number } = {}): Room => ({
   lay(b, r) {
     const up = o.tiles ?? 7, w = crowd(b.n, 1.5);
-    b.add(Mover, { x: b.x, y: b.y + 1, w, h: 24, dy: -up * TILE - 1, riders: b.n, trip: true, speed: 110, returnSpeed: 220, look: 'platform' });
+    b.add(Mover, { x: b.x, y: b.y, w, h: 24, dy: -up * TILE, riders: b.n, trip: true, speed: 110, returnSpeed: 220, look: 'platform' });
     b.mark(r('lift'), w / 2).x += Math.round(w) + 4;
     b.rise(up).mark(r('top')).flat(2);
   },
   *solve(bot, r) {
-    const floor = bot.b.bottom;
+    yield* bot.lineUp(bot.at(r('lift')) - crowd(bot.n, 1.5) / 2 - 34);
+    const floor = bot.floorAt(r('lift'));
     yield* bot.go(bot.spread(r('lift')));
     yield* bot.until(() => bot.b.bottom < floor - (o.tiles ?? 7) * TILE + 12);
   },

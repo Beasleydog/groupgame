@@ -25,7 +25,13 @@ export class Hoist extends Entity<{ x: number; y: number; w: number; step: numbe
     this.have = people.size;
     this.sink += ((this.have ? 1 : 0) - this.sink) * 0.3;
     const riders = [...w.physics.loadOn(this.deck)].filter((o) => o.owner instanceof Player).length;
-    const at = auto && w.signals.test(auto) ? (riders >= need || (riders > 0 && this.deck.y < y - 4) ? floor : 0) : Math.min(floors, this.have);
+    let at = Math.min(floors, this.have);
+    if (auto && w.signals.test(auto)) {
+      // A helper can miss the second car or fall back after everybody else got off.
+      const left = w.players.filter(p => p.present && p.body.cx < this.deck.right).length;
+      const loaded = riders >= Math.max(1, Math.min(need, left));
+      at = loaded || (riders > 0 && this.deck.y < y - 4) ? floor : 0;
+    }
     // Its resting place is a pixel low, to sit flush; so are its stops.
     const d = y - (at ? at * step + 1 : 0) - this.deck.y;
     w.physics.moveY(this.deck, Math.sign(d) * Math.min(Math.abs(d), 150 * TICK));

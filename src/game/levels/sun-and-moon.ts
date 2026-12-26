@@ -11,10 +11,7 @@ export const sunAndMoon = defineLevel({
     checkpoint(),
     teamWalls(),
     checkpoint(),
-    piggyback({ sign: 'No blue here at all.\nHow does moon get over?' }),
-    checkpoint(),
-    teamSteps({ count: 2 }),
-    teamWalls({ count: 3 }),
+    piggyback({ sign: 'One moon per sun.\nRide across the gold line.' }),
     exit(),
   ],
 });

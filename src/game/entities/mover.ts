@@ -39,6 +39,8 @@ export class Mover extends Entity<MoverProps, { gone: boolean }> {
   private wait = this.props.loop ?? 0;
   private wasGoing = false;
   private onTrip = false;
+  // After the first full boarding, an empty return is a rescue trip.
+  private rescue = false;
   private empty = 0;
 
   private get goal() {
@@ -61,11 +63,14 @@ export class Mover extends Entity<MoverProps, { gone: boolean }> {
       going = this.forward && (!p.when || w.signals.test(p.when));
       if (p.when && !w.signals.test(p.when)) return;
     } else {
-      going = (p.when ? w.signals.test(p.when) : true) && (p.riders ? this.have >= p.riders : true);
+      going = (p.when ? w.signals.test(p.when) : true) && (p.riders ? this.have >= (this.rescue ? 1 : p.riders) : true);
       if (p.trip) {
         this.empty = this.have ? 0 : this.empty + TICK;
         if (going) this.onTrip = true;
-        else if (this.empty > 1.5) this.onTrip = false;
+        else if (this.onTrip && this.empty > 1.5) {
+          this.onTrip = false;
+          this.rescue = true;
+        }
         going = this.onTrip;
       }
       if (p.stay) { if (going) this.state.gone = true; going = this.state.gone; }
@@ -93,7 +98,7 @@ export class Mover extends Entity<MoverProps, { gone: boolean }> {
       for (let y = b.y + 14; y < b.bottom - 8; y += 20) g.c.fillRect(b.x + 6, y, b.w - 12, 4);
     } else {
       g.box(b.x, b.y, b.w, b.h, p.look === 'floor' ? g.theme.trim : PAPER, 6);
-      if (p.riders) g.count(this.have, p.riders, b.cx, b.bottom + 22);
+      if (p.riders) g.count(this.have, this.rescue ? 1 : p.riders, b.cx, b.bottom + 22);
     }
   }
 }

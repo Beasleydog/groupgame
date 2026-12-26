@@ -1,4 +1,4 @@
-import { checkpoint, defineLevel, drumLedge, exit, piggyback, start, teamWalls, throwForKey, throwGap } from '../rooms/index.ts';
+import { airlift, checkpoint, defineLevel, exit, guardedKey, piggyback, start, teamWalls, throwGap } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
 /** Yeet, for people who have met Sun and Moon. */
@@ -10,12 +10,11 @@ export const airMail = defineLevel({
     throwGap(),
     checkpoint(),
     teamWalls(),
-    throwGap({ landing: 1.5 }),
+    airlift(),
     checkpoint(),
-    drumLedge({ up: 7 }),
     piggyback({ tiles: 9 }),
     checkpoint(),
-    throwForKey(),
+    guardedKey({ sign: 'Hold the pad until\nthe key is safe.' }),
     exit({ locked: true }),
   ],
 });

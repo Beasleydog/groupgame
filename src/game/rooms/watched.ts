@@ -32,7 +32,7 @@ export const watched = (rooms: Room[], o: { shut?: number; open?: number; sign?:
       for (;;) {
         const freeze = inside() && !bot.on(r('safe')) && (eye.active || eye.left < SETTLE);
         // Whatever is already in the air has to come down first.
-        if (freeze && bot.p.grounded && eye.left < SETTLE) { yield; continue; }
+        if (freeze && bot.p.grounded && eye.left < SETTLE) { bot.action = bot.p.stone; yield; continue; }
         if (legs.next().done) break;
         yield;
       }

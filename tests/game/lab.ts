@@ -7,6 +7,25 @@ import type { AbilityId } from '../../src/game/abilities/index.ts';
 
 const { terrain, blocked, mirages, splitCode, shared, apiece } = R;
 export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: AbilityId }> = {
+  walk: { room: () => terrain(b => b.flat(10)) },
+  everyone: { room: () => R.everyone() },
+  relay: { room: () => R.relay() },
+  latchedRelay: { room: () => R.relay({ latch: true }) },
+  trustBridge: { room: () => R.trustBridge() },
+  lift: { room: () => R.lift() },
+  ferry: { room: () => R.ferry() },
+  seesaw: { room: () => R.seesaw() },
+  tower1: { room: () => R.towerWallRoom({ max: 1 }) },
+  tower2: { room: () => R.towerWallRoom({ max: 2 }) },
+  keyShelf: { room: () => R.keyShelf() },
+  throwGap: { room: () => R.throwGap(), ability: 'grab' },
+  airlift: { room: () => R.airlift(), ability: 'grab' },
+  throwForKey: { room: () => R.throwForKey(), ability: 'grab' },
+  guardedKey: { room: () => R.guardedKey() },
+  crateStep: { room: () => R.crateStep() },
+  crateButton: { room: () => R.crateButton() },
+  crateShield: { room: () => R.crateShield() },
+  comboWatchedBomb: { room: () => R.watched([R.hotPotato([terrain(b => b.flat(71))], { fuse: 2.6 })]) },
   gong: { room: () => R.gong() },
   drum5: { room: () => R.drumLedge({ up: 5 }) },
   drum14: { room: () => R.drumLedge({ up: 14 }) },
@@ -34,19 +53,22 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   bigGuyWalls: { room: () => R.bigGuy({ tiles: 28, walls: [4, 12, 20] }) },
   bigGuyBeams: { room: () => R.bigGuy({ tiles: 24, beams: [6, 17] }) },
   bigGuyEscort: { room: () => R.bigGuy({ escort: true }) },
+  bombRelay: { room: () => R.hotPotato([terrain((b) => b.flat(14).rise(1).flat(12).rise(-1).flat(13).gap(2).flat(10).spikes(1.4).flat(10))]) },
   bombFlat: { room: () => R.hotPotato([terrain((b) => b.flat(9))]) },
   bombRough: { room: () => R.hotPotato([terrain((b) => b.flat(2).gap(2.4).flat(4).rise(2).flat(4).gap(3).flat(4).spikes(2).flat(5))]) },
   dance: { room: () => R.danceFloor() },
   danceSecret: { room: () => R.danceFloor({ secret: true, rounds: 4 }) },
   sharedDance: { room: () => R.rift([shared(R.danceFloor({ secret: true }))]) },
   codeLock: { room: () => R.codeLock() },
-  watchedFlat: { room: () => R.watched([terrain((b) => b.flat(14))]) },
+  watchedFlat: { room: () => R.watched([terrain((b) => b.flat(14))], { shut: 2 }) },
   watchedRough: { room: () => R.watched([terrain((b) => b.flat(5).gap(2.4).flat(5).rise(1).flat(5).gap(2.4).flat(4))]) },
   ration: { room: () => R.ration() },
   oneEach: { room: () => R.oneEach() },
   standIn: { room: () => R.standIn() },
   shoulders: { room: () => R.ownShoulders() },
   overbooked: { room: () => R.overbooked() },
+  comboWatchedCarry: { room: () => R.watched([R.piggyback({ tiles: 9 })]) },
+  comboWatchedStones: { room: () => R.watched([R.steppingStones({ stones: 2 })]), ability: 'stone' },
   comboWatchedCode: { room: () => R.watched([R.codeLock()]) },
   comboWatchedCrate: { room: () => R.watched([R.crateButton()]) },
   comboWatchedScales: { room: () => R.watched([R.scales()]) },
@@ -70,6 +92,7 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   sharedGong: { room: () => R.rift([shared(R.gong())]) },
   sharedWind: { room: () => R.rift([shared(R.headwind())]) },
   sharedGuy: { room: () => R.rift([shared(R.bigGuy({ walls: [8] }))]) },
+  sharedRelay: { room: () => R.rift([shared(R.hotPotato([terrain((b) => b.flat(62))]))]) },
   sharedBomb: { room: () => R.rift([shared(R.hotPotato([terrain((b) => b.flat(9))]))]) },
   sharedDrop: { room: () => R.rift([shared(R.flipDrop())]) },
   apieceUp: { room: () => R.rift([apiece(R.drumLedge({ up: 7.2 }), R.flipTower({ floors: 4 }))]) },
@@ -80,9 +103,14 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   riftCode: { room: () => R.rift([splitCode()]) },
 };
 
-export function tryRoom(name: string, n: number, seconds = 130) {
+export function fixture(name: string) {
   const { room, ability = 'shove' } = ROOMS[name];
-  const def = R.defineLevel({ id: name, name, hint: '', theme: THEMES.mango, ability, teams: true, rooms: (k) => [R.start(), room(k), R.checkpoint(), R.exit()] });
+  const key = ['keyShelf', 'throwForKey', 'guardedKey'].includes(name);
+  return R.defineLevel({ id: name, name, hint: '', theme: THEMES.mango, ability, teams: true, rooms: (k) => [R.start(), room(k), ...(key ? [] : [R.checkpoint()]), R.exit({ locked: key })] });
+}
+
+export function tryRoom(name: string, n: number, seconds = 130) {
+  const def = fixture(name);
   return run(new World(def, n), R.solverFor(def, n), seconds, 40);
 }
 

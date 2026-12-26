@@ -1,3 +1,5 @@
+import { CodeLock } from '../entities/code-lock.ts';
+import { Watcher } from '../entities/watcher.ts';
 import { apart } from '../core/body.ts';
 import type { Gfx } from '../core/gfx.ts';
 import type { World } from '../core/world.ts';
@@ -30,6 +32,24 @@ export class Dark implements Modifier {
     d.fillStyle = 'rgba(16,12,30,.965)'; d.fillRect(0, 0, k.width, k.height);
     d.globalCompositeOperation = 'destination-out';
     d.setTransform(m.a / 2, 0, 0, m.d / 2, m.e / 2, m.f / 2);
+    // Backlight the code display and symbols so two separated players can still call them.
+    for (const e of w.entities) if (e instanceof CodeLock && !apart(e, g) && !e.state.done) {
+      const { zone, y } = e.props;
+      if (!w.players.some(p => p.present && p.body.cx >= zone.x && p.body.cx <= zone.x + zone.w)) continue;
+      d.fillStyle = '#000';
+      d.beginPath(); d.roundRect(zone.x + zone.w / 2 - e.code.length * 17 - 11, y - 129, e.code.length * 34 + 22, 42, 12); d.fill();
+      for (const b of e.blocks) if (!apart(b, g)) {
+        d.beginPath(); d.roundRect(b.x - 2, b.y - 11, b.w + 4, b.h + 13, 9); d.fill();
+      }
+    }
+    // A solo light only reaches 95px. The eye hangs 318px above the floor.
+    for (const e of w.entities) if (e instanceof Watcher && !apart(e, g)) {
+      const { ex, ey } = e.position(w);
+      const halo = d.createRadialGradient(ex, ey, 98, ex, ey, 144);
+      halo.addColorStop(0, '#000'); halo.addColorStop(1, 'transparent');
+      d.fillStyle = halo;
+      d.fillRect(ex - 144, ey - 144, 288, 288);
+    }
     for (const p of w.players) {
       if (!p.present || apart(p.body, g)) continue;
       const want = this.radius(w, p.slot), r = (this.glow.get(p.slot) ?? want) * 0.93 + want * 0.07;

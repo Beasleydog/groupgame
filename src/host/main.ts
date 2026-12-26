@@ -13,6 +13,7 @@ import { Keyboard } from './input/keyboard';
 import { Gamepads } from './input/gamepads';
 import { Audio } from './audio';
 import { Save } from './save';
+import { awards } from './awards';
 import { Renderer, color } from './renderer';
 import type { PlayerSource, SourceEvents } from './source';
 
@@ -100,7 +101,7 @@ function tell() {
               : world.phase === 'dying'
                 ? 'dead'
                 : 'play',
-      action: active && !waiting ? abilities[world.def.ability].label : null,
+      action: active && !waiting ? (world.caller === hero ? 'ACTION' : abilities[world.def.ability].label) : null,
       note: waiting
         ? 'Joining next level'
         : screen === 'lost'
@@ -345,36 +346,11 @@ function roster() {
     )
     .join('');
 }
-function awards() {
-  const titles = {
-    kills: 'Most likely to be blamed',
-    coins: 'Coin goblin',
-    jumps: 'Never stopped jumping',
-    shoves: 'Personal space invader',
-    throws: 'Air traffic control',
-    deaths: 'Frequent flyer',
-  };
+function awardList() {
   return (
     '<div class="awards">' +
-    world.stats
-      .map((s, i) => {
-        const stat = (Object.keys(titles) as (keyof typeof titles)[])
-          .filter((k) => s[k] > 0)
-          .sort((a, b) => {
-            const score = (k: keyof typeof titles) =>
-              s[k] / Math.max(1, ...world.stats.map((v) => v[k]));
-            return score(b) - score(a);
-          })[0];
-        return (
-          '<div><b style="background:' +
-          color(i) +
-          '">' +
-          escapeText(team[i].label) +
-          '</b> ' +
-          (stat ? titles[stat] + ' · ' + s[stat] : 'Cool under pressure') +
-          '</div>'
-        );
-      })
+    awards(world.stats)
+      .map((title, i) => '<div><b style="background:' + color(i) + '">' + escapeText(team[i].label) + '</b> ' + title + '</div>')
       .join('') +
     '</div>'
   );
@@ -450,7 +426,7 @@ function render() {
         '　' +
         deaths() +
         (deaths() === 1 ? ' death</p>' : ' deaths</p>') +
-        awards() +
+        awardList() +
         list([index + 1 < LEVELS.length ? 'Next level' : 'All levels', 'Retry', 'Level select'], 'row');
     }
     html =

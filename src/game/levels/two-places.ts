@@ -9,11 +9,11 @@ export const twoPlaces = defineLevel({
     start({ sign: 'You are going to have to\ntell them.' }),
     rift([splitCode()]),
     checkpoint(),
-    rift([mirages(0, 'uddud'), mirages(1, 'duduu')]),
+    rift([mirages(0, 'udu'), mirages(1, 'duu')]),
     checkpoint(),
     rift([shared(standIn())], { sign: 'Echoes cross over.' }),
     checkpoint(),
-    rift([blocked(0, 'spikes'), mirages(1), blocked(1, 'bridge'), splitCode()]),
+    rift([blocked(0, 'spikes'), blocked(1, 'bridge'), splitCode()]),
     exit(),
   ],
 });

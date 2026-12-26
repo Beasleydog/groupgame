@@ -1,5 +1,6 @@
 import { TILE } from '../core/constants.ts';
 import type { Bot } from '../bots/bot.ts';
+import { Escort } from '../entities/escort.ts';
 import { Laser } from '../entities/laser.ts';
 import { TeamBlock } from '../entities/team-block.ts';
 import type { Team } from '../core/player.ts';
@@ -78,6 +79,7 @@ export const piggyback = (o: { tiles?: number; sign?: string } = {}): Room => {
       const tiles = o.tiles ?? 11;
       if (o.sign) b.sign(o.sign, 0, 5);
       b.flat(2).flatPx(size(b.n, 0) * 104 + 60).mark(r('edge'));
+      b.add(Escort, { x: b.x + tiles * TILE / 2, y: b.y, mode: 'ride' });
       b.add(TeamBlock, { x: b.x, y: b.y, w: tiles * TILE, h: 28, team: 0 }).gap(tiles);
       b.mark(r('far')).flat(2).flatPx(size(b.n, 0) * 70);
     },
@@ -108,13 +110,14 @@ export const bodyguard = (o: { tiles?: number; sign?: string } = {}): Room => ({
   lay(b, r) {
     const tiles = o.tiles ?? 13;
     if (o.sign) b.sign(o.sign, 0, 5.4);
-    b.flat(2).flatPx(crowd(b.n, 3)).mark(r('edge')).flat(tiles);
+    b.flat(2).flatPx(crowd(b.n, 3)).mark(r('edge'));
+    b.add(Escort, { x: b.x + tiles * TILE / 2, y: b.y, mode: 'lead' }).flat(tiles);
     button(b, r('off'), b.n, { latch: true }).flat(1.2);
     b.block(0, 1.7, 1, 1.7).add(Laser, { x: b.x - 6, y: b.y - 20, aim: 'left', team: 0, range: b.x - 6 - (b.x - 1.2 * TILE - tiles * TILE - b.n * 36 - 8), off: r('off') }).flat(2);
   },
   *solve(bot, r) {
     const { n, slot } = bot, edge = bot.at(r('edge')), lead = leadSun(n);
-    const order = [lead, ...bot.w.players.map((p) => p.slot).filter((s) => s !== lead).reverse()], place = order.indexOf(slot);
+    const order = pairUp(n).sort((a, b) => Math.floor(b / 2) - Math.floor(a / 2) || a - b), place = order.indexOf(slot);
     yield* bot.lineUp(edge - 60, order);
     if (slot === lead) yield* bot.go(edge - 30);
     yield* bot.settle(); yield* bot.sync();
@@ -131,6 +134,7 @@ export const umbrella = (o: { count?: number; sign?: string } = {}): Room => {
     lay(b, r) {
       if (o.sign) b.sign(o.sign, 0, 5.4);
       b.flat(2).flatPx(size(b.n, 0) * 104 + 60).mark(r('edge'));
+      b.add(Escort, { x: b.x + (1 + (count - 1) * 1.7) * TILE, y: b.y, mode: 'cover' });
       for (let i = 0; i < count; i++) b.flat(i ? 3.4 : 1).add(Laser, { x: b.x, y: b.y - 6 * TILE, aim: 'down', team: 0 });
       b.flat(1).mark(r('far')).flat(2).flatPx(size(b.n, 0) * 70);
     },

@@ -7,7 +7,7 @@ import type { Room } from './room.ts';
 export const everyone = (o: { sign?: string; gate?: Partial<MoverProps> } = {}): Room => ({
   lay(b, r) {
     if (o.sign) b.sign(o.sign, -4, 4).flat(1);
-    button(b, r('all'), b.n, { latch: true }).flat(1);
+    button(b, r('all'), b.n, { latch: true, stop: true }).flat(1);
     gate(b, r('all'), r('gate'), { stay: true, ...o.gate }).flat(1);
   },
   *solve(bot, r) {
@@ -28,7 +28,7 @@ export const relay = (o: { fraction?: number; latch?: boolean; crush?: boolean; 
       if (o.sign) b.sign(o.sign, 0, 4).flat(2);
       button(b, r('near'), holders(b.n)).flatPx(crowd(rest(b.n))).flat(1);
       gate(b, `${r('near')} | ${r('far')}`, r('gate'), o.crush ? { crush: true, returnSpeed: 900 } : {}).flat(2);
-      button(b, r('far'), o.latch ? 1 : rest(b.n), { latch: o.latch }).flat(2);
+      button(b, r('far'), rest(b.n), { latch: o.latch }).flat(2);
     },
     *solve(bot, r) {
       const k = holders(bot.n), gateX = bot.at(r('gate'));
@@ -42,7 +42,7 @@ export const relay = (o: { fraction?: number; latch?: boolean; crush?: boolean; 
       yield* bot.go(gateX - 48 - bot.role * 32);
       yield* bot.until(() => bot.on(`${r('near')} | ${r('far')}`));
       yield* bot.idle(0.4);
-      if (o.latch) { yield* bot.go(bot.at(r('far')), { through: true }); return; }
+      if (o.latch) { yield* bot.hold(bot.spread(r('far'), bot.slot - k, bot.n - k), () => bot.on(r('far'))); return; }
       yield* bot.hold(bot.spread(r('far'), bot.slot - k, bot.n - k), () => bot.w.players.slice(0, k).every((p) => p.body.x > gateX + 20));
     },
   };
@@ -56,7 +56,7 @@ export const trustBridge = (o: { tiles?: number; fraction?: number; sign?: strin
       b.sign(o.sign ?? 'Trust exercise.', 0, 4).flat(1);
       button(b, r('hold'), holders(b.n)).flat(1).flatPx(crowd(b.n)).mark(r('edge'));
       bridge(b, o.tiles ?? 9, `${r('hold')} | ${r('safe')}`).flat(2);
-      button(b, r('safe'), 1, { latch: true }).flat(3);
+      button(b, r('safe'), Math.max(1, b.n - holders(b.n)),  { latch: true }).flat(3);
     },
     *solve(bot, r) {
       const k = holders(bot.n);
@@ -65,7 +65,7 @@ export const trustBridge = (o: { tiles?: number; fraction?: number; sign?: strin
         yield* bot.go(bot.at(r('edge')) - 40 - bot.role * 32);
         yield* bot.until(() => bot.on(`${r('hold')} | ${r('safe')}`));
         yield* bot.idle(1);
-        yield* bot.go(bot.spread(r('safe'), bot.slot - k, bot.n - k));
+        yield* bot.hold(bot.spread(r('safe'), bot.slot - k, bot.n - k), () => bot.on(r('safe')));
       }
       yield* bot.until(() => bot.on(r('safe')));
       yield* bot.idle(1);
