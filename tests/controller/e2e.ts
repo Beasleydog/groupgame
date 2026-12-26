@@ -1,7 +1,8 @@
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdirSync, existsSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { chromium, type Browser } from 'playwright';
+import { browserOptions } from '../browser';
 import type { Net } from '../../src/host/net';
 import assert from 'node:assert/strict';
 
@@ -35,7 +36,7 @@ try {
   ]);
   await fetch(url + '/health');
   browser = await chromium.launch({
-    channel: existsSync(chromium.executablePath()) ? undefined : 'chrome',
+    ...browserOptions(),
     // Multicast discovery is unavailable in some local test environments.
     args: ['--disable-features=WebRtcHideLocalIpsWithMdns'],
   });

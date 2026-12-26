@@ -17,6 +17,19 @@ export const effects = {
   tick: [825, 610, 50],
   thud: [88, 49, 120],
   honk: [307, 282, 255],
+  gong: [196, 185, 1400],
+  drum: [130, 42, 260],
+  flip: [620, 930, 90],
+  stone: [150, 74, 110],
+  rune: [660, 990, 210],
+  wrong: [205, 118, 340],
+  pass: [440, 700, 70],
+  fuse: [1500, 1180, 45],
+  stomp: [74, 34, 300],
+  creak: [180, 260, 420],
+  stare: [880, 440, 260],
+  clap: [1400, 300, 60],
+  rewind: [300, 1500, 380],
 } satisfies Record<SoundName, number[]>;
 export const uiSounds = {
   move: [410, 500, 60],
@@ -96,7 +109,7 @@ export class Audio {
     if (this.allowed(name)) this.tone(f, e, d);
   }
   event(e: GameEvent, pan = 0) {
-    const key = e.type === 'sound' ? e.name : e.type === 'jump' ? 'jump' + e.player : e.type;
+    const key = e.type === 'sound' ? e.name : e.type === 'jump' || e.type === 'emote' ? e.type + e.player : e.type;
     if (!this.allowed(key)) return;
     const play = (a: number, b: number, d: number, l = 0.15) =>
       this.tone(a, b, d, pan, 0, l, 'triangle');
@@ -105,6 +118,11 @@ export class Audio {
         const [a, b, d] = effects[e.name];
         play(a, b, d);
         if (e.name === 'honk') this.tone(386, 362, 290, pan, 0.008, 0.18, 'triangle');
+        if (e.name === 'gong')
+          for (const [i, k] of [1.52, 2.27, 2.96].entries())
+            this.tone(196 * k, 193 * k, 1100 - i * 250, pan, 0, 0.09);
+        if (e.name === 'drum') this.tone(320, 90, 90, pan, 0, 0.14, 'triangle');
+        if (e.name === 'rune') this.tone(1320, 1320, 260, pan, 0.07, 0.08);
         if (e.name === 'crumble')
           for (let i = 1; i < 5; i++) this.tone(130 + i * 17, 65, 80, pan, i * 0.042);
         break;
@@ -143,13 +161,50 @@ export class Audio {
         play(350, 1020, 290);
         break;
       case 'emote':
-        play(420 + 70 * e.id, 250, 190);
+        this.reaction(e.id, [0, 3, 7, -4, 5, -2, 9][e.player % 7], pan);
         break;
       case 'win':
         for (const [i, f] of [392, 523, 659, 587, 784, 1046].entries()) {
           this.tone(f, f, i === 5 ? 900 : 320, 0, i * 0.125, 0.2, 'triangle');
           this.tone(f * 0.5, f * 0.5, 380, 0, i * 0.125, 0.12);
         }
+        break;
+    }
+  }
+  /** Voices for the reactions, pitched per person so you can hear who it is. Same order as REACTIONS. */
+  private reaction(id: number, semis: number, pan: number) {
+    const k = 2 ** (semis / 12);
+    const say = (f: number, end: number, ms: number, at: number, level = 0.14, wave: OscillatorType = 'triangle') =>
+      this.tone(f * k, end * k, ms, pan, at, level, wave);
+    switch (id) {
+      case 0: // ha ha ha ha
+        for (let i = 0; i < 7; i++) say(560 - i * 32, 390 - i * 26, 105, i * 0.145 + (i > 3 ? 0.13 : 0), 0.17);
+        break;
+      case 1: // a growl that goes up, and two stamps
+        for (let i = 0; i < 6; i++) say(105 + i * 16, 82 + i * 18, 170, i * 0.13, 0.1, 'sawtooth');
+        for (const at of [0, 0.42, 0.84]) say(90, 38, 140, at, 0.24, 'sine');
+        break;
+      case 2: // a little tune with a beat
+        for (const [i, f] of [262, 392, 330, 392, 349, 440, 523, 392].entries()) {
+          say(f, f, 190, i * 0.162, 0.1, 'square');
+          if (i % 2 === 0) say(120, 45, 110, i * 0.162, 0.24, 'sine');
+          else say(2400, 900, 40, i * 0.162, 0.05);
+        }
+        break;
+      case 3: // sad trombone, then the floor
+        for (const [i, f] of [311, 294, 277].entries()) say(f, f * 0.97, 260, i * 0.27, 0.09, 'sawtooth');
+        say(262, 185, 900, 0.81, 0.1, 'sawtooth');
+        say(95, 36, 180, 0.3, 0.26, 'sine');
+        break;
+      case 4: // waaah, waaah
+        for (const at of [0, 0.72]) {
+          say(420, 640, 200, at, 0.13);
+          say(640, 330, 460, at + 0.19, 0.13);
+          say(646, 336, 460, at + 0.19, 0.08, 'sawtooth');
+        }
+        break;
+      case 5: // ta-daa
+        for (const [i, f] of [392, 392, 523].entries()) for (const h of [1, 1.26, 1.5]) say(f * h, f * h, i === 2 ? 620 : 100, i * 0.13, 0.08);
         break;
     }
   }

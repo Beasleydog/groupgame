@@ -26,6 +26,9 @@ export const PLAYER = {
   shoveSpeed: 120,
 } as const;
 
+/** Nobody gets further than this from the furthest teammate. Leaders wait; it is a group game. */
+export const PACK = 1000;
+
 export const BOX_PUSH_SPEED = 110;
 /** Pause between somebody dying and everybody going back. Long enough to point fingers. */
 export const DEATH_PAUSE = 1.7;

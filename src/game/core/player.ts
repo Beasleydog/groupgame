@@ -1,10 +1,15 @@
 import { Body } from './body.ts';
 import { PLAYER, TICK } from './constants.ts';
 import { dirOf, NO_INPUT, type Input } from './input.ts';
+import { REACTIONS } from './reactions.ts';
 import type { World } from './world.ts';
 import { abilities } from '../abilities/index.ts';
 
 const approach = (v: number, to: number, d: number) => (v < to ? Math.min(to, v + d) : Math.max(to, v - d));
+
+export type Team = 0 | 1;
+/** Neighbours are always on opposite sides, and sun is never outnumbered. */
+export const teamOf = (slot: number): Team => (slot % 2) as Team;
 
 export class Player {
   readonly body: Body;
@@ -24,8 +29,13 @@ export class Player {
   cooldown = 0;
   /** Multiplies jump and speed; entities may set it each tick. */
   blame: { by: number; at: number } | null = null;
-  emote: { id: number; until: number } | null = null;
+  /** The reaction being acted out, an index into REACTIONS. Moving ends it. */
+  emote: { id: number; from: number; until: number } | null = null;
   pushing = false;
+  /** Turned to stone: cannot move, be moved, or be hurt. */
+  stone = false;
+  /** World time of the last jump. Mechanics about jumping together read this. */
+  jumpedAt = -9;
   /** Extra horizontal ground speed this tick, set by conveyors. */
   drift = 0;
   private coyote = 0;
@@ -34,11 +44,15 @@ export class Player {
 
   constructor(readonly slot: number, x: number, y: number) {
     this.body = new Body({ x, y: y - PLAYER.h, w: PLAYER.w, h: PLAYER.h, dynamic: true, pushable: true });
+    this.body.dim = 0;
     this.body.owner = this;
+    this.body.person = true;
   }
 
+  /** Sun (0) or moon (1), for things that treat the two differently. */
+  get team(): Team { return teamOf(this.slot); }
   get present(): boolean { return !this.dead && !this.exited; }
-  get dir(): number { return this.stun > 0 || this.heldBy || this.thrown > 0 ? 0 : dirOf(this.input); }
+  get dir(): number { return this.stone || this.stun > 0 || this.heldBy || this.thrown > 0 ? 0 : dirOf(this.input); }
 
   /** Decide on speeds. Movement itself happens in World, in an order that keeps groups smooth. */
   think(w: World) {
@@ -49,9 +63,11 @@ export class Player {
 
     if (this.heldBy) { this.thinkHeld(w); return; }
 
-    if (i.actionPressed) abilities[w.def.ability].use(this, w);
+    if (i.actionPressed) abilities[w.def.ability].use?.(this, w);
+    abilities[w.def.ability].hold?.(this, w, i.action);
 
     const dir = this.dir;
+    if (this.emote && (this.emote.until < w.time || dir || i.jumpPressed)) this.emote = null;
     if (dir) this.facing = dir;
     const top = PLAYER.speed * (this.holding ? 0.8 : 1);
     // Already going faster than running (thrown, bounced): steering that way must not slow you down.
@@ -61,7 +77,7 @@ export class Player {
 
     this.coyote = this.grounded ? PLAYER.coyote : this.coyote - TICK;
     this.buffer = i.jumpPressed ? PLAYER.jumpBuffer : this.buffer - TICK;
-    if (this.buffer > 0 && this.coyote > 0 && this.stun <= 0) this.jump(w);
+    if (this.buffer > 0 && this.coyote > 0 && this.stun <= 0 && !this.stone) this.jump(w);
     if (this.rising && !i.jump && b.vy < 0) { b.vy *= PLAYER.jumpCut; this.rising = false; }
     if (b.vy >= 0) this.rising = false;
     b.vy = Math.min(PLAYER.maxFall, b.vy + PLAYER.gravity * TICK);
@@ -73,8 +89,16 @@ export class Player {
     this.coyote = this.buffer = 0;
     this.rising = true;
     this.grounded = false;
+    this.jumpedAt = w.time;
     w.stats[this.slot].jumps++;
     w.emit({ type: 'jump', x: this.body.cx, y: this.body.bottom, player: this.slot });
+  }
+
+  /** Laugh, stamp, dance and so on. */
+  react(w: World, id: number) {
+    if (!this.present || this.heldBy) return;
+    this.emote = { id, from: w.time, until: w.time + REACTIONS[id].seconds };
+    w.emit({ type: 'emote', player: this.slot, id, x: this.body.cx, y: this.body.cy });
   }
 
   /** Launched by something other than a jump, so letting go of jump does not cut it short. */

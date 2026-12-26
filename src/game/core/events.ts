@@ -6,7 +6,7 @@ export type GameEvent =
   | { type: 'checkpoint'; x: number; y: number }
   | { type: 'exit'; x: number; y: number; player: number }
   | { type: 'win' }
-  | { type: 'emote'; player: number; id: number }
+  | { type: 'emote'; player: number; id: number; x: number; y: number }
   | { type: 'sound'; name: SoundName; x: number; y: number }
   | { type: 'burst'; x: number; y: number; color: string; n: number }
   | { type: 'shake'; amount: number }
@@ -14,4 +14,6 @@ export type GameEvent =
 
 export type SoundName =
   | 'press' | 'release' | 'gate' | 'bounce' | 'key' | 'steal' | 'unlock' | 'coin' | 'shove'
-  | 'grab' | 'throw' | 'crumble' | 'zap' | 'swap' | 'tick' | 'thud' | 'honk';
+  | 'grab' | 'throw' | 'crumble' | 'zap' | 'swap' | 'tick' | 'thud' | 'honk'
+  | 'gong' | 'drum' | 'flip' | 'stone' | 'rune' | 'wrong' | 'pass' | 'fuse' | 'stomp'
+  | 'creak' | 'stare' | 'clap' | 'rewind';

@@ -1,5 +1,5 @@
-import { Body, overlaps, type Rect } from './body.ts';
-import { BLAME_WINDOW, BOX_PUSH_SPEED, DEATH_PAUSE, PLAYER, TICK } from './constants.ts';
+import { apart, Body, overlaps, type Rect } from './body.ts';
+import { BLAME_WINDOW, BOX_PUSH_SPEED, DEATH_PAUSE, PACK, PLAYER, TICK } from './constants.ts';
 import type { Entity } from './entity.ts';
 import type { GameEvent } from './events.ts';
 import { dirOf, NO_INPUT, type Input } from './input.ts';
@@ -46,6 +46,10 @@ export class World {
   lastDeath: { player: number; cause: string; blame: number | null } | null = null;
   /** Which player slot each input drives. Changed by modifiers. */
   controls: number[];
+  /** What only one person knows, by slot. Phones show it privately; see CodeLock. */
+  readonly secrets = new Map<number, string>();
+  /** Somebody is held up at the edge of the pack, waiting for `behind`. */
+  waiting: { slot: number; behind: number; at: number } | null = null;
   events: GameEvent[] = [];
   private snapshot: Snapshot | null = null;
   private respawnIn = 0;
@@ -73,10 +77,12 @@ export class World {
       const p = victim.owner;
       if (p instanceof Player && (by.owner as { crush?: boolean })?.crush) this.kill(p, 'got squashed');
     };
-    for (const s of this.level.solids) this.physics.add(new Body({ ...s, solid: true }));
+    for (const s of this.level.solids) { const g = this.physics.add(new Body({ ...s, solid: true })); g.dim = s.dim; }
     this.entities = this.level.entities;
     this.entities.forEach((e, i) => { e.id = i; });
     this.signals.clear();
+    this.secrets.clear();
+    this.waiting = null;
 
     const snap = this.snapshot;
     const at = snap?.center;
@@ -89,7 +95,7 @@ export class World {
       const s = snap.states.get(e.id);
       if (s) { e.state = structuredClone(s); e.restored(this); }
     }
-    for (const e of this.entities) for (const body of e.bodies) this.physics.add(body);
+    for (const e of this.entities) for (const body of e.bodies) { body.dim ??= e.dim; this.physics.add(body); }
     for (const p of this.players) this.physics.add(p.body);
     for (const m of this.modifiers) m.reset?.(this);
     this.phase = 'play';
@@ -130,11 +136,14 @@ export class World {
     this.players.forEach((p, i) => { if (p.exited && inputs[slots[i]]?.actionPressed) this.leaveExit(p); });
 
     this.budgetPushes();
-    for (const e of this.entities) e.move(this);
+    for (const e of this.entities) { this.physics.view = e; e.move(this); }
+    this.physics.view = {};
     for (const m of this.modifiers) m.move?.(this);
-    for (const p of this.players) if (p.present) p.think(this);
+    for (const p of this.players) if (p.present) { this.physics.view = p.body; p.think(this); }
+    this.physics.view = {};
     this.moveBodies();
-    for (const e of this.entities) e.update(this);
+    for (const e of this.entities) { this.physics.view = e; e.update(this); }
+    this.physics.view = {};
     for (const m of this.modifiers) m.update?.(this);
     this.checkFalls();
     this.advancePhase();
@@ -150,7 +159,7 @@ export class World {
       let speed = 0;
       if (owner instanceof Player) {
         // Lean the other way and you cannot be moved. Stand still and you are cargo.
-        if (owner.dir === 0 && net !== 0) speed = PLAYER.shoveSpeed;
+        if (owner.dir === 0 && net !== 0 && !owner.stone) speed = PLAYER.shoveSpeed;
       } else if (isHeavy(owner)) {
         owner.pushers = Math.max(fromLeft, fromRight);
         if (Math.abs(net) >= owner.heavy) speed = BOX_PUSH_SPEED;
@@ -185,7 +194,10 @@ export class World {
     const okX = new Map<Body, boolean>(), okY = new Map<Body, boolean>();
     for (const b of [...movers].sort((a, c) => (a.vx > 0 && c.vx > 0 ? c.x - a.x : a.vx < 0 && c.vx < 0 ? a.x - c.x : c.vx - a.vx))) {
       const drift = b.owner instanceof Player ? b.owner.drift : 0;
-      if (b.active) okX.set(b, ph.moveX(b, (b.vx + drift) * TICK));
+      if (!b.active) continue;
+      const v = b.vx + drift;
+      if (b.owner instanceof Player && this.leaving(b.owner, v)) { b.vx = 0; continue; }
+      okX.set(b, ph.moveX(b, v * TICK));
     }
     for (const b of [...movers].sort((a, c) => (a.vy < 0 && c.vy < 0 ? a.y - c.y : c.bottom - a.bottom))) {
       if (b.active) okY.set(b, ph.moveY(b, b.vy * TICK));
@@ -202,6 +214,19 @@ export class World {
         b.vy = 0;
       }
     }
+  }
+
+  /** Would moving this way take p too far from the rest? Then p waits for them. */
+  private leaving(p: Player, v: number): boolean {
+    if (!v || !p.present || !p.grounded || p.thrown > 0) return false; // never drop someone out of a jump
+    // Whoever is behind may need to double back, down a zigzag say, so they get more rope.
+    const limit = v > 0 ? PACK : PACK + 500;
+    let far: Player | null = null;
+    for (const o of this.players) {
+      if (o.present && (p.body.x - o.body.x) * Math.sign(v) >= limit && (!far || Math.abs(p.body.x - o.body.x) > Math.abs(p.body.x - far.body.x))) far = o;
+    }
+    if (far) this.waiting = { slot: p.slot, behind: far.slot, at: this.time };
+    return !!far;
   }
 
   // --- life and death ---------------------------------------------------------------
@@ -227,7 +252,13 @@ export class World {
   }
 
   private checkFalls() {
-    for (const p of this.players) if (p.present && p.body.y > this.level.bounds.killY) this.kill(p, 'fell');
+    for (const p of this.players) if (p.present && p.body.y > this.killLine(p.body.cx)) this.kill(p, 'fell');
+  }
+  /** Falling out of the world is judged from the ground nearby, so a pit at the top of a tall level is still a pit. */
+  private killLine(x: number): number {
+    let low = -Infinity;
+    for (const s of this.level.solids) if (s.h >= 850 && s.h < 1000 && s.x < x + 700 && s.x + s.w > x - 700) low = Math.max(low, s.y);
+    return Math.min(this.level.bounds.killY, low === -Infinity ? Infinity : low + 420);
   }
 
   private advancePhase() {
@@ -260,7 +291,7 @@ export class World {
   }
 
   /** Living players whose body touches r. */
-  playersIn(r: Rect): Player[] { return this.players.filter((p) => p.present && overlaps(r, p.body)); }
+  playersIn(r: Rect): Player[] { return this.players.filter((p) => p.present && !apart(p.body, this.physics.view) && overlaps(r, p.body)); }
 }
 
 export { dirOf };

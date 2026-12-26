@@ -12,6 +12,7 @@ import type { Room } from './room.ts';
  */
 function* climbTower(bot: Bot, k: number, wallX: number, reward: () => Script, done: () => boolean): Script {
   const who = (role: number) => bot.n - 1 - role, P = (role: number) => bot.w.players[who(role)];
+  yield* bot.lineUp(wallX - 70);
   const role = bot.role, foot = wallX - 20, climber = bot.n - 1, step = k >= 3 ? k : -1;
   const up = (i: number) => P(i).grounded && Math.abs(P(i).body.cx - foot) < 14 && P(i).body.y === P(0).body.y - i * PLAYER.h;
   if (role === climber) {

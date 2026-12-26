@@ -201,32 +201,64 @@ button.selected {
   font-size: 0.8em;
 }
 .levels {
-  grid-template-columns: repeat(3, 1fr);
+  /* Seven to a row has to fit on the narrowest screen we show. */
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.42em 1em;
+  align-items: center;
+  text-align: left;
+}
+
+.levels h3 {
+  white-space: nowrap;
+  margin: 0;
+  font: 1.3em/1 var(--face);
+}
+.levels h3 small {
+  margin-left: 0.5em;
+  font: 800 0.55em 'M PLUS Rounded 1c';
+  opacity: 0.6;
+}
+.levels div {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.4em;
 }
 .levels button {
   display: flex;
   align-items: center;
-  gap: 0.6em;
-  padding: 0.6em;
-  font-size: 1.16em;
+  gap: 0.4em;
+  padding: 0.32em 0.4em;
+  font: 800 0.82em/1.05 'M PLUS Rounded 1c';
+  text-align: left;
+  width: 9.2em;
+  min-height: 3em;
+}
+.levels div button {
+  width: auto;
+  padding: 0.32em 0.35em;
+  gap: 0.35em;
+  font-size: 0.73em;
 }
 .levels i {
-  width: 2em;
-  height: 2em;
-  padding-bottom: 0.25em;
+  flex: none;
+  width: 1.9em;
+  height: 1.9em;
+}
+.levels .locked {
+  opacity: 0.4;
+}
+.about {
+  margin: 0.7em 0 0.5em;
+  min-height: 1.4em;
+}
+.about b {
+  margin-left: 0.7em;
 }
 .row {
   display: flex;
   justify-content: center;
-}
-.levels small {
-  display: block;
-  text-align: left;
-  font: 800 0.62em 'M PLUS Rounded 1c';
-  margin-top: 0.4em;
-}
-.levels button:has(small) {
-  text-align: left;
 }
 .awards {
   display: grid;

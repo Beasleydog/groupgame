@@ -1,7 +1,7 @@
 /** npx tsx tests/shots.ts <outdir> <base-url> <name=path@seconds>...: screenshots of the host, all at once. */
-import { chromium } from 'playwright';
+import { launch } from './browser.ts';
 const [out, base, ...jobs] = process.argv.slice(2);
-const browser = await chromium.launch({ channel: 'chrome' });
+const browser = await launch();
 await Promise.all(jobs.map(async (j) => {
   const [name, rest] = [j.slice(0, j.indexOf('=')), j.slice(j.indexOf('=') + 1)], at = rest.lastIndexOf('@');
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });

@@ -1,4 +1,4 @@
-import { overlaps, type Rect } from '../core/body.ts';
+import { apart, ghosts, overlaps, type Body, type Rect } from '../core/body.ts';
 import { PLAYER, TICK } from '../core/constants.ts';
 import type { Input } from '../core/input.ts';
 import { Player } from '../core/player.ts';
@@ -35,15 +35,23 @@ export class Bot {
   private perched = false;
   private waited = 0;
   peers: Bot[] = [];
+  /** Barriers passed, with everybody and with our own side of a rift. */
+  private syncs = { all: 0, squad: 0 };
 
   constructor(readonly w: World, readonly slot: number, private solver: Solver) {}
   get p(): Player { return this.w.players[this.slot]; }
   get b() { return this.p.body; }
-  get n() { return this.w.n; }
+  /** Who this bot is working with: everybody, or its own side while the group is split. */
+  squad: number[] | null = null;
+  get n() { return this.squad?.length ?? this.w.n; }
+  /** Everybody it is working with, itself included. */
+  get mates(): Player[] { return this.squad ? this.squad.map((s) => this.w.players[s]) : this.w.players; }
+  /** Its number within that group, back to front. */
+  get seat() { return this.squad ? this.squad.indexOf(this.slot) : this.slot; }
   /** Place in line, counted from the front: 0 is whoever spawned furthest right. */
-  get role() { return this.n - 1 - this.slot; }
+  get role() { return this.n - 1 - this.seat; }
   /** A spot near a mark, spread out so people do not fight over the same pixel. */
-  spread(mark: string, i = this.slot, count = this.n) { return this.at(mark) + (i - (count - 1) / 2) * 32; }
+  spread(mark: string, i = this.seat, count = this.n) { return this.at(mark) + (i - (count - 1) / 2) * 32; }
   private get key() { return this.w.entities.find((e): e is Key => e instanceof Key); }
   hasKey() { return this.key?.state.by === this.slot; }
   keyTaken() { return !!this.key && (this.key.state.by !== null || this.key.state.used); }
@@ -53,16 +61,27 @@ export class Bot {
     if (x === undefined) throw new Error(`no mark "${mark}"`);
     return x;
   }
+  /** Ground level at a mark. Not the same as where our own feet are: we may arrive mid-jump. */
+  floorAt(mark: string) {
+    const y = this.w.level.heights[mark];
+    if (y === undefined) throw new Error(`no mark "${mark}"`);
+    return y;
+  }
   on(signal: string) { return this.w.signals.test(signal); }
 
+  private tries = 0;
   restart() {
+    this.tries++;
     this.stage = this.w.entities.filter((e) => e instanceof Checkpoint && e.state.done).length;
     this.script = null;
+    this.syncs = { all: 0, squad: 0 };
+    this.squad = null;
+    this.votes.clear();
   }
   tick(): Input {
     this.left = this.right = this.jump = this.action = this.queued = false;
     if (this.p.present && this.w.phase === 'play' && this.stage < this.solver.length) {
-      this.script ??= this.solver[this.stage](this, this.n);
+      this.script ??= this.attempt();
       if (this.script.next().done) { this.script = null; this.stage++; }
     } else this.queued = false;
     const i = {
@@ -73,35 +92,130 @@ export class Bot {
     return i;
   }
 
+  /** After a death, everybody is a little quicker or slower than last time, as people are. */
+  private *attempt(): Script {
+    if (this.tries) yield* this.idle(((this.tries * 7 + this.slot * 3) % 5) * 0.07);
+    yield* this.solver[this.stage](this, this.n);
+  }
+
   // --- things a script can do ---------------------------------------------------
   *until(cond: () => boolean): Script { while (!cond()) { this.offHeads(); yield; } }
   /** Stand at x until `cond`, going back if somebody shoves us off it. */
   *hold(x: number, cond: () => boolean): Script {
     while (!cond()) { if (Math.abs(x - this.b.cx) > 14) yield* this.go(x); this.offHeads(); yield; }
   }
+  /** Wait for everybody to get to this same line of their script, so what follows happens together. */
+  *sync(all = !this.squad): Script {
+    const k = all ? 'all' : 'squad', mine = ++this.syncs[k], who = all ? this.peers : this.peers.filter((p) => this.squad!.includes(p.slot));
+    while (who.some((p) => p.syncs[k] < mine)) { this.offHeads(); yield; }
+  }
+  private votes = new Map<string, unknown>();
+  /**
+   * Sync, then decide something as a group: whoever looks first answers for everybody. Bots act one
+   * after another, so each looking for itself can give two answers and leave them out of step.
+   */
+  *decide<T>(f: () => T): Generator<void, T, void> {
+    yield* this.sync();
+    const key = `${this.squad ? this.squad[0] : 'all'}:${this.squad ? this.syncs.squad : this.syncs.all}`, { votes } = this.peers[0];
+    if (!votes.has(key)) votes.set(key, f());
+    return votes.get(key) as T;
+  }
+  agree(cond: () => boolean) { return this.decide(cond); }
+  /**
+   * Stand in a queue whose front is at x, in this order (front first; by default the way we spawned).
+   * People arrive in any old order, and walking to your place does not get you past a crowd.
+   */
+  *lineUp(x: number, order = this.mates.map((p) => p.slot).reverse(), gap = PLAYER.w + 5): Script {
+    for (let tries = 0; tries < 3; tries++) {
+      yield* this.shuffle(x, order, gap);
+      const cx = order.map((s) => this.w.players[s].body);
+      if (yield* this.decide(() => cx.every((b, i) => !i || b.cx < cx[i - 1].cx))) return;
+    }
+  }
+  private *shuffle(x: number, order: number[], gap: number): Script {
+    this.perched = false;
+    // Long enough for the last in line to get past whatever is on the way.
+    const patience = 3 + order.length * 0.7;
+    const place = order.indexOf(this.slot), cx = (s: number) => this.w.players[s].body.cx;
+    yield* this.settle();
+    // Close up first, then one at a time to the back of the queue. Everybody goes through the same
+    // number of syncs whether or not anything has to move, because they may not agree on that.
+    const now = yield* this.decide(() => [...order].sort((a, b) => cx(b) - cx(a)));
+    const mixed = order.some((s, i) => s !== now[i]);
+    if (mixed) yield* this.go(x - now.indexOf(this.slot) * gap, { max: patience });
+    yield* this.settle(); yield* this.sync();
+    for (let k = 1; k < order.length; k++) {
+      if (k === place && order.slice(0, k).some((s) => cx(s) < this.b.cx)) yield* this.go(Math.min(...order.map(cx)) - gap, { tol: 10, max: 3 });
+      yield* this.settle(); yield* this.sync();
+    }
+    yield* this.idle(place * 0.08);
+    yield* this.go(x - place * gap, { max: patience }); yield* this.settle(); yield* this.sync();
+  }
+  /** Straight up, all at once. */
+  *together(x: number, tol = 6): Script { yield* this.go(x, { tol }); yield* this.settle(); yield* this.sync(); yield* this.hop(); }
+  /** Until nobody is in the air. */
+  *settle(): Script { yield* this.until(() => this.w.players.every((p) => !p.present || p.grounded)); }
   *idle(s: number): Script { for (let t = 0; t < s; t += TICK) { this.offHeads(); yield; } }
   /** Do not stand around on somebody's head unless told to. */
   private offHeads() {
     const under = this.w.physics.groundUnder(this.b);
-    if (!this.perched && !this.p.heldBy && under?.owner instanceof Player) this.steer(-1);
+    if (!this.perched && !this.p.heldBy && under?.owner instanceof Player) this.steer(this.offTo ||= this.wayDown());
+    else this.offTo = 0;
+  }
+  /** The way we are climbing down, kept until we are off: halfway along, both ends look as near. */
+  private offTo = 0;
+  /** Which end of the row of heads we are standing on is nearest, and not up against a wall. */
+  private wayDown() {
+    const { b } = this;
+    let l = b.x, r = b.right;
+    const row = this.w.players.filter((p) => p !== this.p && p.present && Math.abs(p.body.y - b.bottom) < 2 && !apart(p.body, b)).map((p) => p.body);
+    for (let grew = true; grew;) {
+      grew = false;
+      for (const o of row) if (o.x < r + 3 && o.right > l - 3 && (o.x < l || o.right > r)) { l = Math.min(l, o.x); r = Math.max(r, o.right); grew = true; }
+    }
+    const open = (x: number) => !this.w.physics.bodies.some((o) => this.hard(o) && !(o.owner instanceof Player) && overlaps({ x, y: b.y, w: b.w, h: b.h + 20 }, o));
+    const right = open(r + 2), left = open(l - b.w - 2);
+    if (right !== left) return right ? 1 : -1;
+    return r - b.cx <= b.cx - l ? 1 : -1;
   }
   *hop(): Script { this.jump = true; yield; do { this.jump = this.b.vy < 0; yield; } while (!this.p.grounded); }
+  /** Walk along a floor we know is there, without looking for somewhere to jump. */
+  *walk(x: number): Script {
+    for (let t = 0; t < 240 && (Math.abs(x - this.b.cx) > 3 || Math.abs(this.b.vx) > 120); t++) {
+      const d = x - this.b.cx;
+      if (!(Math.abs(d) < 14 && Math.abs(this.b.vx) > 100)) this.steer(Math.sign(d));
+      yield;
+    }
+  }
+  /** Jump and come down at x, on whatever is there. */
+  *hopTo(x: number): Script {
+    this.perched = true;
+    this.jump = true; yield;
+    while (!this.p.grounded || this.b.vy < 0) {
+      this.jump = this.b.vy < 0;
+      const d = x - this.b.cx;
+      if (Math.abs(d) > 5 && !(Math.abs(d) < 40 && Math.abs(this.b.vx) > 150 && Math.sign(this.b.vx) === Math.sign(d))) this.steer(Math.sign(d));
+      yield;
+    }
+    this.perched = false;
+  }
   /** Jump to the right and keep going until `done`. */
   *leap(done: () => boolean): Script { this.jump = true; yield; while (!done()) { this.jump = this.b.vy < 0; this.right = true; yield; } }
   *press(): Script { this.action = true; yield; yield; }
 
   /** Walk, jump and wait until standing at x. */
-  *go(x: number, o: { tol?: number; through?: boolean } = {}): Script {
+  *go(to: number | (() => number), o: { tol?: number; through?: boolean; /** Give up after this many seconds. */ max?: number } = {}): Script {
     const tol = o.tol ?? 6;
-    x = Math.max(x, PLAYER.w / 2 + 2);
-    let rising = false, hanging = 0, stuck = 0;
+    let rising = false, hanging = 0, stuck = 0, spent = 0, last = this.b.cx;
     this.perched = false;
     for (;;) {
-      const b = this.b, d = x - b.cx;
-      if ((Math.abs(d) <= tol || (o.through && d < 0)) && this.p.grounded) return;
+      const b = this.b, x = Math.max(typeof to === 'number' ? to : to(), PLAYER.w / 2 + 2), d = x - b.cx;
+      if (typeof to === 'number' && (Math.abs(d) <= tol || (o.through && d < 0)) && this.p.grounded) return;
+      if (o.max && (spent += TICK) > o.max && this.p.grounded) return;
       // Somebody is standing on our spot. Close enough.
-      stuck = this.p.grounded && Math.abs(b.movedX) < 1 ? stuck + 1 : 0;
-      if (stuck > 60 && Math.abs(d) < 45 && !o.tol) return;
+      // Two people pushing at each other both tremble a little, which is not getting anywhere.
+      if (!this.p.grounded || Math.abs(b.cx - last) > 6) { stuck = 0; last = b.cx; } else stuck++;
+      if (stuck > 60 && Math.abs(d) < 45 && !o.tol && typeof to === 'number') return;
       const s = Math.sign(d);
       rising = rising && b.vy < 0;
       if (rising) this.jump = true;
@@ -109,7 +223,7 @@ export class Bot {
       hanging = this.p.grounded || Math.abs(b.movedY) > 1 ? 0 : hanging + 1;
       if (hanging > 20 && hanging % 8 === 0 && !this.before.jump) rising = this.jump = true;
       // Wedged against somebody who wants the opposite: hop over them.
-      if (stuck > 40 && stuck % (45 + this.slot * 7) === 0 && this.waited === 0) rising = this.jump = true;
+      if (stuck > 40 && stuck % (45 + this.slot * 7) === 0 && this.waited === 0 && ![60, 100, 140].some((k) => this.cliff(s, k))) rising = this.jump = true;
       let walk = Math.abs(d) > tol;
       if (this.p.grounded) {
         const v = this.look(s, Math.abs(d));
@@ -127,6 +241,8 @@ export class Bot {
   /** On a rope: do not walk away from the person behind, or into the back of the one in front. */
   private leashed() {
     if (!this.w.modifiers.some((m) => m instanceof Tether)) return false;
+    // On somebody's head there is only one thing to do, and it is not waiting.
+    if (this.w.physics.groundUnder(this.b)?.owner instanceof Player) return false;
     const behind = this.w.players[this.slot - 1], front = this.w.players[this.slot + 1];
     if (behind?.present && this.b.cx - behind.body.cx > (this.nearEdge(1) ? 46 : 85)) return true;
     return !!front?.present && front.body.cx - this.b.cx < 34 && front.dir !== 0;
@@ -137,13 +253,13 @@ export class Bot {
     const { b, w } = this, feet = b.bottom;
     const ahead = (d: number, width = b.w): Rect => ({ x: s > 0 ? b.right + d : b.x - d - width, y: b.y, w: width, h: b.h });
 
-    for (const e of w.entities) {
+    for (const e of this.near) {
       if (!(e instanceof Laser) || (e.props.aim !== 'down' && e.props.aim !== 'up')) continue;
       const gap = s > 0 ? e.props.x - 4 - b.right : b.x - e.props.x - 4;
       if (gap < -40 || gap > 46 || gap > dist) continue;
       if (gap > -2 && !this.clear(e, 0.55)) return 'wait';
     }
-    for (const e of w.entities) {
+    for (const e of this.near) {
       const danger = (e instanceof Button && e.props.evil) || e instanceof Spring;
       if (!danger || e.props.y !== feet) continue;
       // A spring in front of a cliff is there to be used.
@@ -151,10 +267,10 @@ export class Bot {
       const near = s > 0 ? e.props.x - b.right : b.x - (e.props.x + 48);
       if (near > -4 && near < 14 && near < dist) return 'jump';
     }
-    const beam = w.entities.some((e) => e instanceof Laser && (e.props.x - b.cx) * s > 0 && (e.props.x - b.cx) * s < 190 && !this.clear(e, 1));
+    const beam = this.near.some((e) => e instanceof Laser && (e.props.x - b.cx) * s > 0 && (e.props.x - b.cx) * s < 190 && !this.clear(e, 1));
     let wall = feet;
     for (const o of w.physics.bodies) {
-      if (!o.active || !o.solid || o === b || o.oneWay || !overlaps(ahead(0, 14), o)) continue;
+      if (!this.hard(o) || o === b || o.oneWay || !overlaps(ahead(0, 14), o)) continue;
       const v = o.owner;
       if (v instanceof Player) {
         if (dist > 44 && this.peers[v.slot]?.queued && this.waited < 2.5 + v.slot * 0.2) return 'wait';
@@ -166,7 +282,7 @@ export class Bot {
     }
     if (wall < feet && feet - wall <= 97) return 'jump';
     // Wait until whoever jumped before us has landed, and until nobody is standing on our head.
-    const crowded = w.physics.ridersOf(b).length > 0 || w.players.some((o) => o !== this.p && o.present && !o.grounded && (o.body.cx - b.cx) * s > 0 && (o.body.cx - b.cx) * s < 120);
+    const crowded = w.physics.ridersOf(b).length > 0 || w.players.some((o) => o !== this.p && o.present && !apart(o.body, b) && !o.grounded && (o.body.cx - b.cx) * s > 0 && (o.body.cx - b.cx) * s < 120);
     const under = (d: number) => this.floor({ x: b.x + s * d, y: feet, w: b.w, h: 2 });
     // The body is wide, so its trailing edge holds it up until it is a full width past the ledge.
     if ([8, 12, 16, 20, 24, 30].every(under)) return 'walk';
@@ -174,25 +290,34 @@ export class Bot {
     if (crowded) return 'wait';
     for (let d = 32; d < REACH; d += 6) {
       const r = { x: b.x + s * (b.w + d), y: feet - 90, w: 6, h: 230 };
-      if (!w.physics.bodies.some((o) => o.active && o.solid && !(o.owner instanceof Player) && overlaps(r, o) && o.y >= r.y)) continue;
+      if (!w.physics.bodies.some((o) => this.hard(o) && (!(o.owner instanceof Player) || o.owner.stone) && overlaps(r, o) && o.y >= r.y)) continue;
       return under(8) ? 'walk' : 'jump';
     }
     return 'wait';
   }
+  /** Everything in the dimension we are in. */
+  private get near() { return this.w.entities.filter((e) => !apart(e, this.b)); }
+  /** In the way, for this particular bot. */
+  private hard(o: Body) { return o.active && o.solid && !ghosts(o, this.b); }
   /** Is there no ground d px ahead? */
   nearEdge(s: number, d = 46) { return !this.floor({ x: this.b.x + s * d, y: this.b.bottom, w: this.b.w, h: 2 }); }
-  private floor(r: Rect) { return this.w.physics.bodies.some((o) => o.active && o.solid && o !== this.b && overlaps(r, o) && o.y >= r.y); }
+  /** An edge with nothing safe below it. Stepping off somebody's head is not one. */
+  private cliff(s: number, d: number) { return this.nearEdge(s, d) && !this.drop(this.b.x + s * d, this.b.bottom); }
+  private floor(r: Rect) { return this.w.physics.bodies.some((o) => this.hard(o) && o !== this.b && overlaps(r, o) && o.y >= r.y); }
   private drop(x: number, feet: number) {
     const col: Rect = { x, y: feet, w: this.b.w, h: 260 };
-    const tops = this.w.physics.bodies.filter((o) => o.active && o.solid && !(o.owner instanceof Player) && overlaps(col, o)).map((o) => o.y);
+    const tops = this.w.physics.bodies.filter((o) => this.hard(o) && !(o.owner instanceof Player) && overlaps(col, o)).map((o) => o.y);
     if (!tops.length) return false;
     const y = Math.min(...tops);
     if (y <= feet) return false; // that is the far side of a gap, not a way down
-    return !this.w.entities.some((e) => e instanceof Spikes && overlaps({ x: x - 10, y: feet, w: this.b.w + 20, h: y - feet + 4 }, { x: e.props.x, y: e.props.y, w: e.props.w, h: 20 }));
+    return !this.near.some((e) => e instanceof Spikes && !(e.props.off && this.on(e.props.off)) && overlaps({ x: x - 10, y: feet, w: this.b.w + 20, h: y - feet + 4 }, { x: e.props.x, y: e.props.y, w: e.props.w, h: 20 }));
   }
   /** Will this beam stay off for another `s` seconds? */
-  private clear(l: Laser, s: number) {
-    const { off, on = 0, pause = 0, phase = 0 } = l.props, cycle = on + pause;
+  clear(l: Laser, s: number) {
+    const { off, team, on = 0, pause = 0, phase = 0 } = l.props;
+    // Our own beam, or we have an umbrella.
+    if (team !== undefined && (team === this.p.team || this.w.physics.ridersOf(this.b).some((r) => r.owner instanceof Player && r.owner.team === team))) return true;
+    const cycle = on + pause;
     if (off && this.on(off)) return true;
     if (!cycle) return false;
     const t = (this.w.time + phase) % cycle;
@@ -206,7 +331,7 @@ export class Bot {
       const t = this.w.players[slot].body, b = this.b;
       if (this.p.grounded && b.bottom === t.y && Math.abs(b.cx - t.cx) < 16) return;
       const side = t.cx + from * (PLAYER.w + 14);
-      if (b.bottom !== t.y) yield* this.near(side);
+      if (b.bottom !== t.y) yield* this.beside(side);
       this.jump = true; yield;
       while (!this.p.grounded || this.b.vy < 0) {
         this.jump = this.b.vy < 0;
@@ -223,7 +348,7 @@ export class Bot {
       if (tries > 25) return;
     }
   }
-  private *near(x: number): Script {
+  private *beside(x: number): Script {
     for (let k = 0; k < 150; k++) {
       const d = x - this.b.cx;
       if (Math.abs(d) < 5 && this.p.grounded && Math.abs(this.b.vx) < 30) return;
@@ -237,6 +362,11 @@ export class Bot {
 export class BotCrew {
   readonly bots: Bot[];
   constructor(readonly w: World, solver: Solver) { this.bots = w.players.map((_, i) => new Bot(w, i, solver)); for (const b of this.bots) b.peers = this.bots; }
-  inputs(): Input[] { return this.bots.map((b) => b.tick()); }
+  /** A bot always knows which body it is in, so its input goes to whichever pad drives that body. */
+  inputs(): Input[] {
+    const out: Input[] = [];
+    this.bots.forEach((b, i) => { out[this.w.controls[i]] = b.tick(); });
+    return out;
+  }
   respawned() { for (const b of this.bots) b.restart(); }
 }

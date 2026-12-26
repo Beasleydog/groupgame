@@ -93,10 +93,12 @@ function payload(m: any, host: boolean): boolean {
         return shape(m, 't name color slot') && str(m.name) && str(m.color) && uint(m.slot);
       case 'state':
         return (
-          shape(m, 't phase action note') &&
+          shape(m, 't phase action note secret team') &&
           ['lobby', 'menu', 'play', 'dead', 'done', 'wait'].includes(m.phase) &&
           (m.action === null || str(m.action)) &&
-          (m.note === undefined || str(m.note))
+          (m.note === undefined || str(m.note)) &&
+          (m.secret === undefined || str(m.secret)) &&
+          (m.team === undefined || uint(m.team, 1))
         );
       case 'buzz':
         return (
@@ -111,7 +113,7 @@ function payload(m: any, host: boolean): boolean {
     case 'profile':
       return shape(m, 't name') && str(m.name);
     case 'emote':
-      return shape(m, 't id') && uint(m.id, 3);
+      return shape(m, 't id') && uint(m.id, 5);
     case 'i':
       return shape(m, 't s b j a') && uint(m.s) && uint(m.b, 15) && uint(m.j, 255) && uint(m.a, 255);
     default:

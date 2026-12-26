@@ -1,6 +1,9 @@
 import type { PlayerSource, SourceEvents } from '../source';
+import { REACTIONS } from '../../game/core/reactions';
 import { Buttons } from './buttons';
 
+/** Pressing down goes through the reactions; one key is all there is room for. */
+const REACT: Record<string, string> = { WASD: 'KeyS', Arrows: 'ArrowDown', IJKL: 'KeyK' };
 const layouts = [
   ['WASD', 'KeyA', 'KeyD', 'KeyW', 'KeyE'],
   ['Arrows', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ShiftRight', 'Slash'],
@@ -10,6 +13,7 @@ export class Keyboard {
   readonly sources: PlayerSource[] = [];
   constructor(events: SourceEvents, target: Window = window) {
     const held = new Set<string>();
+    const next = new Map<string, number>();
     const states = new Map<string, Buttons>();
     const update = (e: KeyboardEvent) => {
       if (e.repeat) return;
@@ -21,6 +25,13 @@ export class Keyboard {
         return;
       }
       for (const [label, ...codes] of layouts) {
+        const seat = this.sources.find((s) => s.label === label);
+        if (seat && down && e.code === REACT[label]) {
+          e.preventDefault();
+          const id = next.get(label) ?? 0;
+          next.set(label, (id + 1) % REACTIONS.length);
+          events.emote(seat, id);
+        }
         if (!codes.includes(e.code)) continue;
         e.preventDefault();
         if (down) held.add(e.code);

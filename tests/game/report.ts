@@ -10,9 +10,9 @@ const detail = !!id && !process.send;
 
 function run(levelId: string, n: number) {
   try {
-    const r = play(LEVELS.find((l) => l.id === levelId)!, n, 150);
-    const cell = r.won ? `${n}:ok ${r.time.toFixed(0)}s${r.deaths ? ` ${r.deaths}x` : ''}` : `${n}:STUCK`;
-    const note = r.won && !detail ? '' : `   n=${n} t=${r.time.toFixed(0)} ${r.w.players.map((p, i) => `P${i}[${r.crew.bots[i].stage}]${p.exited ? 'out' : `${Math.round(p.body.cx)},${p.body.bottom}`}`).join(' ')}\n      ${r.log.slice(0, 4).join(' | ')}${detail ? `\n      ${JSON.stringify(r.w.level.marks)}` : ''}`;
+    const r = play(LEVELS.find((l) => l.id === levelId)!, n, 300);
+    const cell = r.won ? `${n}:ok ${r.time.toFixed(0)}s${r.deaths ? ` ${r.deaths}x` : ''}${r.resets ? ` RESET${r.resets}` : ''}` : `${n}:STUCK`;
+    const note = r.won && !detail && !r.resets ? '' : `   n=${n} t=${r.time.toFixed(0)} ${r.w.players.map((p, i) => `P${i}[${r.crew.bots[i].stage}]${p.exited ? 'out' : `${Math.round(p.body.cx)},${p.body.bottom}`}`).join(' ')}\n      ${r.log.slice(0, 5).join(' | ')}${detail ? `\n      ${JSON.stringify(r.w.level.marks)}` : ''}`;
     return { cell, note, won: r.won };
   } catch (e) { return { cell: `${n}:CRASH`, note: `   n=${n} ${(e as Error).message}`, won: false }; }
 }

@@ -4,7 +4,7 @@ import './style.css';
 import QRCode from 'qrcode';
 import { World } from '../game/core/world';
 import { NO_INPUT, dirOf } from '../game/core/input';
-import { LEVELS, lobby } from '../game/levels';
+import { ACTS, LEVELS, lobby } from '../game/levels';
 import { abilities } from '../game/abilities';
 import { BotCrew } from '../game/bots/bot';
 import { SOLVERS } from '../game/bots/solvers';
@@ -52,7 +52,8 @@ audio.setVolume(save.settings.volume);
 audio.music(save.settings.music);
 for (const event of ['keydown', 'pointerdown'])
   window.addEventListener(event, () => audio.unlock(), { once: true, capture: true });
-let best = false;
+let best = false,
+  told = '';
 const practice = () => options.has('bots') || team.some(dummy);
 function playable(i: number) {
   const ids = LEVELS.map((d) => d.id);
@@ -109,6 +110,8 @@ function tell() {
             : screen === 'lobby'
               ? 'Meet at the door'
               : world.def.name,
+      secret: active && !waiting && hero >= 0 ? world.secrets.get(hero) : undefined,
+      team: active && !waiting && hero >= 0 && world.def.teams ? world.players[hero]?.team : undefined,
     });
   });
 }
@@ -146,7 +149,8 @@ function start(i: number) {
   team = [...all];
   drive = 0;
   const def = LEVELS[index];
-  world = new World(def, team.length, save.settings.mode);
+  // A new seed each time, so codes and paths cannot be learned by heart.
+  world = new World(def, team.length, save.settings.mode, (Math.random() * 2 ** 31) | 0);
   audio.ui('start');
   if (!practice()) save.played(def.id);
   crew =
@@ -194,11 +198,7 @@ const events: SourceEvents = {
   menu,
   emote(s, id) {
     const player = world.controls.indexOf(team.indexOf(s));
-    const p = world.players[player];
-    if (p) {
-      p.emote = { id, until: world.time + 2 };
-      world.emit({ type: 'emote', player, id });
-    }
+    world.players[player]?.react(world, id);
   },
 };
 const keyboard = new Keyboard(events);
@@ -292,6 +292,37 @@ function list(items: string[], cls = '') {
     '</div>'
   );
 }
+/** One row per act. */
+function levels() {
+  buttons = [...LEVELS.map((d) => d.name), 'Back to lobby'];
+  let i = 0;
+  const button = (cls: string, inside: string) =>
+    '<button data-i="' + i + '" class="' + cls + (i++ === cursor ? ' selected' : '') + '">' + inside + '</button>';
+  const rows = ACTS.map((act) => {
+    const done = act.levels.filter((d) => save.level(d.id).cleared).length;
+    return (
+      '<h3>' + act.name + '<small>' + done + '/' + act.levels.length + '</small></h3><div>' +
+      act.levels
+        .map((d) => {
+          const record = save.level(d.id),
+            open = playable(i);
+          return button(
+            open ? (record.cleared ? 'cleared' : '') : 'locked',
+            '<i style="background:' + d.theme.sky + '">' + (record.cleared ? '✓' : i + 1) + '</i><span>' + (open ? d.name : '???') + '</span>',
+          );
+        })
+        .join('') +
+      '</div>'
+    );
+  }).join('');
+  const d = LEVELS[cursor],
+    time = d && save.level(d.id).best[all.length];
+  return (
+    '<div class="levels">' + rows + '</div><p class="about">' +
+    (!d ? 'Go and mess about' : playable(cursor) ? d.hint + (time ? ' <b>Best ' + fmt(time) + '</b>' : '') : 'Clear the ones before it first') +
+    '</p>' + button('', 'Back to lobby')
+  );
+}
 function roster() {
   return all
     .map(
@@ -363,7 +394,7 @@ function render() {
       all.length +
       '</h2><div id="roster">' +
       roster() +
-      '</div><p>Press a face button or W, ↑, I to join</p></section></div><footer>Meet at the door <span>or press Enter</span></footer>';
+      '</div><p>Press a face button or W, ↑, I to join. Press down to react.</p></section></div><footer>Meet at the door <span>or press Enter</span></footer>';
   } else if (screen === 'play') {
     const waiting = all.filter((s) => !team.includes(s)).length;
     html =
@@ -386,29 +417,7 @@ function render() {
       content = '';
     if (screen === 'select') {
       title = 'Pick a level';
-      content = list(
-        [
-          ...LEVELS.map((d, i) => {
-            const record = save.level(d.id),
-              time = record.best[all.length];
-            return (
-              '<i style="background:' +
-              d.theme.sky +
-              '">' +
-              (i + 1) +
-              '</i><div>' +
-              d.name +
-              '<small>' +
-              (!playable(i)
-                ? 'Locked'
-                : (record.cleared ? '✓ Cleared' : 'Open') + (time ? ' · ' + fmt(time) : '')) +
-              '</small></div>'
-            );
-          }),
-          'Back to lobby',
-        ],
-        'levels',
-      );
+      content = levels();
     } else if (screen === 'pause') {
       title = 'Paused';
       content = list([
@@ -528,6 +537,11 @@ function tick() {
   }
   view.before(world);
   world.step(inputs);
+  const now = [...world.secrets].join();
+  if (now !== told) {
+    told = now;
+    tell();
+  }
   for (const e of world.drainEvents()) {
     audio.event(e, 'x' in e ? Math.max(-1, Math.min(1, (2 * e.x) / world.level.bounds.right - 1)) : 0);
     view.event(e, world);
@@ -576,7 +590,9 @@ function frame(now: number) {
       tick();
       acc--;
     }
-    view.draw(world, names(), acc, dt);
+    view.draw(world, names(), acc, dt, (slot) =>
+      team[world.controls[slot]]?.kind === 'phone' ? undefined : world.secrets.get(slot),
+    );
     hud();
   }
   requestAnimationFrame(frame);
@@ -594,4 +610,6 @@ const count = Math.min(12, Math.max(0, Number(options.get('n')) || (initial >= 0
 for (let i = 0; i < count; i++) addDummy();
 if (initial >= 0) start(initial);
 else refreshLobby();
+// ?skip=30 starts half a minute in, for looking at something far into a level.
+for (let i = Math.min(600, Number(options.get('skip')) || 0) * 60; i > 0; i--) tick();
 requestAnimationFrame(frame);

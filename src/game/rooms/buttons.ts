@@ -25,7 +25,7 @@ export const relay = (o: { fraction?: number; latch?: boolean; crush?: boolean; 
   const holders = (n: number) => share(n, o.fraction ?? 0.5), rest = (n: number) => Math.max(1, n - holders(n));
   return {
     lay(b, r) {
-      if (o.sign) b.sign(o.sign, 0, 4);
+      if (o.sign) b.sign(o.sign, 0, 4).flat(2);
       button(b, r('near'), holders(b.n)).flatPx(crowd(rest(b.n))).flat(1);
       gate(b, `${r('near')} | ${r('far')}`, r('gate'), o.crush ? { crush: true, returnSpeed: 900 } : {}).flat(2);
       button(b, r('far'), o.latch ? 1 : rest(b.n), { latch: o.latch }).flat(2);
@@ -35,10 +35,12 @@ export const relay = (o: { fraction?: number; latch?: boolean; crush?: boolean; 
       if (bot.slot < k) {
         yield* bot.hold(bot.spread(r('near'), bot.slot, k), () => bot.on(r('far')));
         yield* bot.idle(0.3);
+        // The others are holding it for us, so do not hang about.
+        yield* bot.go(gateX + 60 + bot.slot * 20, { through: true });
         return;
       }
       yield* bot.go(gateX - 48 - bot.role * 32);
-      yield* bot.until(() => bot.on(r('near')));
+      yield* bot.until(() => bot.on(`${r('near')} | ${r('far')}`));
       yield* bot.idle(0.4);
       if (o.latch) { yield* bot.go(bot.at(r('far')), { through: true }); return; }
       yield* bot.hold(bot.spread(r('far'), bot.slot - k, bot.n - k), () => bot.w.players.slice(0, k).every((p) => p.body.x > gateX + 20));

@@ -1,5 +1,6 @@
 import { Gamepads, decode } from './gamepads';
 import { Audio, effects, uiSounds } from '../audio';
+import { REACTIONS } from '../../game/core/reactions';
 import type { SoundName, GameEvent } from '../../game/core/events';
 const audio = new Audio();
 function add(label: string, run: () => void) {
@@ -14,12 +15,13 @@ function add(label: string, run: () => void) {
 for (const name of Object.keys(effects) as SoundName[])
   add(name, () => audio.event({ type: 'sound', name, x: 0, y: 0 }));
 for (const name of Object.keys(uiSounds) as (keyof typeof uiSounds)[]) add(name, () => audio.ui(name));
-for (const type of ['step', 'land', 'death', 'respawn', 'win', 'emote', 'exit', 'checkpoint'])
+for (const type of ['step', 'land', 'death', 'respawn', 'win', 'exit', 'checkpoint'])
   add(type, () =>
     audio.event({ type, x: 0, y: 0, player: 0, id: 0, cause: 'fell', blame: null } as GameEvent),
   );
 for (let player = 0; player < 7; player++)
   add('jump ' + (player + 1), () => audio.event({ type: 'jump', player, x: 0, y: 0 }));
+REACTIONS.forEach((r, id) => add(r.label, () => audio.event({ type: 'emote', player: 0, id, x: 0, y: 0 })));
 let music = false;
 add('Toggle music', () => audio.music((music = !music)));
 let last = '';

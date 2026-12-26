@@ -1,3 +1,4 @@
+import type { Body } from '../core/body.ts';
 import { Entity } from '../core/entity.ts';
 import { TICK } from '../core/constants.ts';
 import { Player } from '../core/player.ts';
@@ -15,6 +16,10 @@ export interface ButtonProps {
   latch?: boolean;
   /** Stays down this many seconds after people step off. */
   linger?: number;
+  /** Wants precisely `need` people. One too many is as bad as one too few. */
+  exact?: boolean;
+  /** Echoes do not count. */
+  live?: boolean;
   /** A box counts as everybody. */
   boxes?: boolean;
   /** Red, and looks like a bad idea. */
@@ -32,21 +37,22 @@ export class Button extends Entity<ButtonProps, { down: boolean }> {
   get width() { return this.props.w ?? 48; }
 
   override update(w: World) {
-    const { x, y, emits, latch, linger = 0, need = 1, boxes, evil } = this.props;
-    const people = new Set<Player>();
+    const { x, y, emits, latch, linger = 0, need = 1, boxes, evil, exact, live } = this.props;
+    const people = new Set<Body>();
     let box = false;
-    for (const b of w.physics.query({ x: x + 2, y: y - 6, w: this.width - 4, h: 6 }, (o) => o.dynamic)) {
+    for (const b of w.physics.query({ x: x + 2, y: y - 6, w: this.width - 4, h: 6 }, (o) => o.dynamic || o.person)) {
       if (b.bottom !== y) continue;
       for (const o of [b, ...w.physics.loadOn(b)]) {
-        if (o.owner instanceof Player) people.add(o.owner);
+        if (o.person && !(live && !(o.owner instanceof Player))) people.add(o);
         else if (boxes) box = true;
       }
     }
     this.have = box ? need : people.size;
-    const pressed = this.have >= need;
+    const pressed = exact ? this.have === need : this.have >= need;
     this.left = pressed ? linger : this.left - TICK;
     const down = pressed || this.left > 0 || (!!latch && this.state.down);
-    if (pressed && people.size) w.culprit.set(emits, [...people][people.size - 1].slot);
+    const last = [...people].reverse().find((b) => b.owner instanceof Player)?.owner;
+    if (pressed && last instanceof Player) w.culprit.set(emits, last.slot);
     if (down !== this.state.down) {
       this.state.down = down;
       w.emit({ type: 'sound', name: down ? 'press' : 'release', x, y });
@@ -60,6 +66,7 @@ export class Button extends Entity<ButtonProps, { down: boolean }> {
     const { x, y, need = 1, evil } = this.props, w = this.width, h = 14 - this.sink * 9;
     g.box(x + 4, y - h, w - 8, h + 2, evil ? DANGER : this.state.down ? '#7be08a' : '#ffffff', 5);
     g.c.fillStyle = INK; g.c.fillRect(x - 2, y - 3, w + 4, 5);
-    if (need > 1 && !(this.props.latch && this.state.down)) g.count(this.have, need, x + w / 2, y - 92);
+    if (this.props.exact) g.exactly(this.have, need, x + w / 2, y - 92);
+    else if (need > 1 && !(this.props.latch && this.state.down)) g.count(this.have, need, x + w / 2, y - 92);
   }
 }

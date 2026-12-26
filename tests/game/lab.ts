@@ -1,0 +1,102 @@
+/** Every room on its own, between a start and an exit: npx tsx tests/game/lab.ts [name-part] [n]. */
+import { World } from '../../src/game/core/world.ts';
+import { run } from '../../src/game/bots/play.ts';
+import * as R from '../../src/game/rooms/index.ts';
+import { THEMES } from '../../src/game/levels/themes.ts';
+import type { AbilityId } from '../../src/game/abilities/index.ts';
+
+const { terrain, blocked, mirages, splitCode, shared, apiece } = R;
+export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: AbilityId }> = {
+  gong: { room: () => R.gong() },
+  drum5: { room: () => R.drumLedge({ up: 5 }) },
+  drum14: { room: () => R.drumLedge({ up: 14 }) },
+  flipTower: { room: () => R.flipTower({ floors: 5 }) },
+  flipBridge: { room: () => R.flipBridge({ count: 5 }) },
+  flipDrop: { room: () => R.flipDrop() },
+  teamSteps: { room: () => R.teamSteps() },
+  teamWalls: { room: () => R.teamWalls({ count: 3 }) },
+  piggyback: { room: () => R.piggyback() },
+  bodyguard: { room: () => R.bodyguard({ tiles: 18 }) },
+  umbrella: { room: () => R.umbrella({ count: 5 }) },
+  scales: { room: () => R.scales() },
+  hoist: { room: () => R.hoist() },
+  headwind: { room: () => R.headwind({ spikes: true, tiles: 16 }) },
+  stormCrate: { room: () => R.stormCrate() },
+  statuesBeam: { room: () => R.statues({ tiles: 26 }), ability: 'stone' },
+  statuesWind: { room: () => R.statues({ with: 'wind', tiles: 28 }), ability: 'stone' },
+  stones1: { room: () => R.steppingStones({ stones: 1 }), ability: 'stone' },
+  stones: { room: () => R.steppingStones(), ability: 'stone' },
+  sieve2: { room: () => R.sieve({ floors: 2 }) },
+  sieve3: { room: () => R.sieve() },
+  slalom: { room: () => R.slalom() },
+  rungs: { room: () => R.rungs({ count: 7 }) },
+  bigGuy: { room: () => R.bigGuy() },
+  bigGuyWalls: { room: () => R.bigGuy({ tiles: 28, walls: [4, 12, 20] }) },
+  bigGuyBeams: { room: () => R.bigGuy({ tiles: 24, beams: [6, 17] }) },
+  bigGuyEscort: { room: () => R.bigGuy({ escort: true }) },
+  bombFlat: { room: () => R.hotPotato([terrain((b) => b.flat(9))]) },
+  bombRough: { room: () => R.hotPotato([terrain((b) => b.flat(2).gap(2.4).flat(4).rise(2).flat(4).gap(3).flat(4).spikes(2).flat(5))]) },
+  dance: { room: () => R.danceFloor() },
+  danceSecret: { room: () => R.danceFloor({ secret: true, rounds: 4 }) },
+  sharedDance: { room: () => R.rift([shared(R.danceFloor({ secret: true }))]) },
+  codeLock: { room: () => R.codeLock() },
+  watchedFlat: { room: () => R.watched([terrain((b) => b.flat(14))]) },
+  watchedRough: { room: () => R.watched([terrain((b) => b.flat(5).gap(2.4).flat(5).rise(1).flat(5).gap(2.4).flat(4))]) },
+  ration: { room: () => R.ration() },
+  oneEach: { room: () => R.oneEach() },
+  standIn: { room: () => R.standIn() },
+  shoulders: { room: () => R.ownShoulders() },
+  overbooked: { room: () => R.overbooked() },
+  comboWatchedCode: { room: () => R.watched([R.codeLock()]) },
+  comboWatchedCrate: { room: () => R.watched([R.crateButton()]) },
+  comboWatchedScales: { room: () => R.watched([R.scales()]) },
+  comboWatchedFlip: { room: () => R.watched([R.flipBridge()]) },
+  comboChaseScales: { room: () => R.chase([terrain((b) => b.flat(5)), R.scales()], { speed: () => 75 }) },
+  comboChaseCode: { room: () => R.chase([terrain((b) => b.flat(5)), R.codeLock()], { speed: () => 60 }) },
+  comboChaseWind: { room: () => R.chase([terrain((b) => b.flat(6)), R.headwind({ tiles: 12 })], { speed: () => 85 }) },
+  comboChaseDance: { room: () => R.chase([terrain((b) => b.flat(6)), R.danceFloor({ rounds: 2 })], { speed: () => 80 }) },
+  comboChaseGuy: { room: () => R.chase([terrain((b) => b.flat(4)), R.bigGuy({ tiles: 16, walls: [8] })], { speed: () => 60 }) },
+  comboSharedScales: { room: () => R.rift([shared(R.scales())]) },
+  comboSharedCrate: { room: () => R.rift([shared(R.crateButton())]) },
+  comboSharedShoulders: { room: () => R.rift([shared(R.ownShoulders())]) },
+  comboSharedBooked: { room: () => R.rift([shared(R.overbooked())]) },
+  comboApieceTeam: { room: () => R.rift([apiece(R.flipBridge(), R.headwind({ tiles: 9 }))]) },
+  riftGates: { room: () => R.rift([blocked(0, 'gate'), blocked(1, 'gate')]) },
+  riftMixed: { room: () => R.rift([blocked(1, 'bridge'), blocked(0, 'spikes'), blocked(1, 'wall')]) },
+  riftMirage: { room: () => R.rift([mirages(0), mirages(1, 'uddud')]) },
+  sharedFlip: { room: () => R.rift([shared(R.flipBridge())]) },
+  sharedTower: { room: () => R.rift([shared(R.flipTower())]) },
+  sharedDrum: { room: () => R.rift([shared(R.drumLedge())]) },
+  sharedGong: { room: () => R.rift([shared(R.gong())]) },
+  sharedWind: { room: () => R.rift([shared(R.headwind())]) },
+  sharedGuy: { room: () => R.rift([shared(R.bigGuy({ walls: [8] }))]) },
+  sharedBomb: { room: () => R.rift([shared(R.hotPotato([terrain((b) => b.flat(9))]))]) },
+  sharedDrop: { room: () => R.rift([shared(R.flipDrop())]) },
+  apieceUp: { room: () => R.rift([apiece(R.drumLedge({ up: 7.2 }), R.flipTower({ floors: 4 }))]) },
+  apieceFlat: { room: () => R.rift([apiece(R.headwind({ tiles: 9 }), R.gong())]) },
+  sharedStandIn: { room: () => R.rift([shared(R.standIn())]) },
+  sharedRation: { room: () => R.rift([shared(R.ration({ hurdles: ['gap', 'wall'] }))]) },
+  sharedWatched: { room: () => R.rift([shared(R.watched([terrain((b) => b.flat(9).gap(2.4).flat(4))]))]) },
+  riftCode: { room: () => R.rift([splitCode()]) },
+};
+
+export function tryRoom(name: string, n: number, seconds = 130) {
+  const { room, ability = 'shove' } = ROOMS[name];
+  const def = R.defineLevel({ id: name, name, hint: '', theme: THEMES.mango, ability, teams: true, rooms: (k) => [R.start(), room(k), R.checkpoint(), R.exit()] });
+  return run(new World(def, n), R.solverFor(def, n), seconds, 40);
+}
+
+if (process.argv[1]?.endsWith('lab.ts')) {
+  const [part = '', only] = process.argv.slice(2);
+  for (const name of Object.keys(ROOMS).filter((k) => k.includes(part))) {
+    const notes: string[] = [];
+    const cells = (only ? [+only] : [2, 3, 4, 5, 6, 7]).map((n) => {
+      try {
+        const r = tryRoom(name, n);
+        if (!r.won || r.resets) notes.push(`   n=${n} ${r.w.players.map((p) => `${p.exited ? 'out' : `${Math.round(p.body.cx)},${p.body.bottom}`}`).join(' ')} | ${r.log.join(' | ')}${only ? '\n   ' + JSON.stringify(r.w.level.marks) : ''}`);
+        return r.won ? `${n}:ok ${r.time.toFixed(0)}s${r.deaths ? ` ${r.deaths}x` : ''}${r.resets ? ` RESET${r.resets}` : ''}` : `${n}:STUCK`;
+      } catch (e) { notes.push('   ' + (e as Error).stack?.split('\n').slice(0, 3).join(' ')); return `${n}:CRASH`; }
+    });
+    console.log(name.padEnd(14), cells.join('  ')); for (const s of notes.slice(0, only ? 9 : 2)) console.log(s);
+  }
+}

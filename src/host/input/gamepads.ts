@@ -1,6 +1,7 @@
 import type { PlayerSource, SourceEvents } from '../source';
 import { Buttons } from './buttons';
 import type { HostMessage } from '../../shared/protocol';
+import { REACTIONS } from '../../game/core/reactions';
 
 export function decode(p: Gamepad) {
   const left = /057e.*2006|joy.con.*\(l\)/i.test(p.id);
@@ -36,6 +37,8 @@ export function decode(p: Gamepad) {
     menu: b(9) || (left && b(8)),
     both: L && R,
     shoulder: L || R,
+    /** Goes through the reactions. Down for a whole pad or a left half, B or the stick for a right half. */
+    react: [b(13) || direction === 4, b(1) || b(11)],
     single: dir | (L || R ? 0 : pair(face[0] || face[1], face[2] || face[3])),
     halves: [dir | pair(b(12) || direction === 0 || L, b(6)), move(p.axes[2]) | pair(R || b(0), b(7))],
   };
@@ -43,6 +46,7 @@ export function decode(p: Gamepad) {
 class Pad extends Buttons implements PlayerSource {
   readonly kind = 'gamepad';
   connected = true;
+  reaction = 0;
   constructor(
     readonly id: string,
     public label: string,
@@ -114,6 +118,10 @@ export class Gamepads {
       if (first && now.shoulder && pressed >= 0 && !d.chord && d.parts.length === 1)
         this.events.emote(first, pressed);
       d.parts.forEach((s, i) => {
+        if (now.react[i] && !old?.react[i]) {
+          this.events.emote(s, s.reaction);
+          s.reaction = (s.reaction + 1) % REACTIONS.length;
+        }
         s.connected = true;
         s.device = p;
         s.set(d.chord ? 0 : d.parts.length === 1 ? now.single : now.halves[i]);

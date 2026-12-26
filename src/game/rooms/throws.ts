@@ -11,6 +11,7 @@ export const THROW_GAP = 6.6;
 /** Bots: the two in front do it, and the one nearest the edge flies. */
 function* throwOver(bot: Bot, r: Ref): Script {
   const x = bot.at(r('edge')), flyer = bot.w.players[bot.n - 1];
+  yield* bot.lineUp(x - 26);
   if (bot.role === 1) {
     yield* bot.go(x - 60, { tol: 4 });
     yield* bot.until(() => flyer.grounded && Math.abs(flyer.body.cx - x + 26) < 8 && Math.abs(flyer.body.vx) < 10);

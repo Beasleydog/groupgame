@@ -289,78 +289,129 @@ header button {
   border-width: 0;
   background: transparent;
 }
-#menu {
+header > #menu {
   border: 3px solid;
   font: bold clamp(20px, 3vmax, 30px) sans-serif;
   background: white;
   margin-left: 1vmax;
 }
+#team:empty {
+  display: none;
+}
+#team {
+  font: 800 22px/1 sans-serif;
+}
+#faces {
+  display: flex;
+  gap: 0.5vmax;
+}
+#faces canvas {
+  width: 100%;
+  display: block;
+}
+#faces button:active {
+  transform: scale(1.25);
+}
 .buttons {
   flex: 1;
-  display: grid;
-  grid-template-columns: 25% 25% 20% 30%;
+  position: relative;
   padding-bottom: var(--bottom);
 }
-.buttons div {
+.buttons::before {
+  /* The stick can start anywhere on this side. */
+  content: '';
+  position: absolute;
+  inset: 14px 51% calc(14px + var(--bottom)) max(14px, var(--l));
+  border: 3px dashed #1d1a2b30;
+  border-radius: 34px;
+}
+#stick {
+  /* Moved with `translate` from the top left of the pad while a thumb is on it. */
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 150px;
+  height: 150px;
+  margin: -75px;
+  translate: calc(24vmax + var(--l)) 62vmin;
+  border: 5px solid var(--ink);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--paper) 78%, transparent);
   display: grid;
   place-items: center;
-  min-width: 0;
+  pointer-events: none;
+}
+#stick::before,
+#stick::after {
+  content: '';
+  position: absolute;
+  width: 20px;
+  height: 26px;
+  left: 9px;
+  background: var(--ink);
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+  opacity: 0.35;
+}
+#stick::after {
+  left: auto;
+  right: 9px;
+  transform: rotate(180deg);
+}
+#stick[data-go='left']::before,
+#stick[data-go='right']::after {
+  opacity: 1;
+}
+#knob {
+  width: 78px;
+  height: 78px;
+  border: 5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--player);
+  z-index: 1;
+}
+.held #knob {
+  background: var(--ink);
+}
+#jump,
+#action {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+#jump {
+  right: max(2.5vmax, var(--r));
+  bottom: calc(5vmin + var(--bottom));
+  width: min(25vmax, 58vmin);
+}
+#action {
+  right: calc(max(2.5vmax, var(--r)) + min(25vmax, 58vmin) + 1.5vmax);
+  bottom: calc(5vmin + var(--bottom));
+  width: min(17vmax, 40vmin);
 }
 strong {
   display: grid;
   place-items: center;
-  width: 92%;
-  height: min(55vmin, 22vmax);
-  background: var(--paper);
+  width: 100%;
+  aspect-ratio: 1;
   border: clamp(4px, 0.65vmax, 9px) solid var(--ink);
-  border-radius: 6vmax;
+  border-radius: 50%;
+  background: var(--paper);
   font: 5vmax/1 var(--face);
   text-transform: uppercase;
   padding-bottom: 1vmax;
-}
-#left {
-  padding-left: max(1.2vmax, var(--l));
-}
-#right {
-  padding-right: 2vmax;
-}
-#jump {
-  padding-right: max(0.8vmax, var(--r));
-}
-#jump strong,
-#action strong {
-  border-radius: 50%;
-  height: auto;
-  aspect-ratio: 1;
-  max-width: 59vmin;
 }
 #jump strong {
   background: var(--player);
   color: var(--text);
 }
 #action strong {
-  font-size: 3vmax;
-  width: 86%;
-  overflow-wrap: anywhere;
-  text-align: center;
-  padding: 0.6vmax 0.6vmax 1.4vmax;
+  font-size: 2.8vmax;
 }
 .off strong {
   background: #dedbd5;
   color: #777481;
   border-color: #777481;
-}
-#left strong:before,
-#right strong:before {
-  content: '';
-  width: 55%;
-  height: 55%;
-  background: var(--ink);
-  clip-path: polygon(0 50%, 55% 0, 55% 28%, 100% 28%, 100% 72%, 55% 72%, 55% 100%);
-  margin-top: 1vmax;
-}
-#right strong:before {
-  transform: rotate(180deg);
 }
 .down strong,
 #jump.down strong {
@@ -368,7 +419,26 @@ strong {
   background: var(--ink);
   color: white;
 }
-#left.down strong:before,
-#right.down strong:before {
-  background: white;
+#secret {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  translate: -50%;
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+  max-width: 62vmax;
+  padding: 7px 20px 10px;
+  text-align: center;
+  color: white;
+  background: var(--ink);
+  border-radius: 18px;
+  pointer-events: none;
+}
+#secret small {
+  font-size: 12px;
+  opacity: 0.75;
+}
+#secret span {
+  font-size: clamp(19px, 3.6vmax, 34px);
 }

@@ -18,6 +18,8 @@ Host at http://localhost:5180/host. Phones on the same wifi use the address on t
 | `npm test` | Unit tests, plus bots finishing every level with 2 to 7 players |
 | `npm run typecheck` | Types |
 | `npx tsx tests/game/report.ts [level] [players]` | How bots did, level by level |
+| `bash tests/game/all.sh` | Every room and level at every size, about 20 seconds, printing only problems |
+| `npx tsx tests/map.ts <outdir> <url> [players] [level]` | A picture of each whole level |
 | `npx tsx tests/party.ts <url>` | A real host page and three phone pages playing together |
 | `bash deploy/deploy.sh` | Tests, builds and releases to the server set in `.env.deploy` (`GROUPGAME_TARGET`, `GROUPGAME_SSH_KEY`) |
 
@@ -25,15 +27,19 @@ Host at http://localhost:5180/host. Phones on the same wifi use the address on t
 
 - `/host?level=yeet&n=5&bots` starts a level with five bots. Press **W** to take over the first one. Add `&speed=3` to go faster.
 - `/host?level=yeet&n=4` starts it with four dummies you move yourself.
+- Add `&skip=30` to start 30 seconds in, with bots.
 - **N** adds a dummy, **Shift+N** removes one, **Tab** switches who you control, **F** makes them all copy you, **R** goes back to the checkpoint.
 
 ## Controls
 
 | | Move | Jump (also joins) | Action |
 | --- | --- | --- | --- |
+| Phone | Thumb anywhere on the left half | Jump | Action |
 | Keyboard 1 | A D | W | E |
 | Keyboard 2 | ← → | ↑ | Right Shift or / |
 | Keyboard 3 | J L | I | O |
+
+**Reactions** are acted out by your character, and some doors ask for them. Phones have a face for each. On a keyboard, S, ↓ or K goes through them; on a gamepad, down does, or hold a shoulder button and press a face button. On a split pad the right half uses B.
 
 Gamepads join by pressing a button. Pressing both shoulder buttons splits one pad between two people. In dev, `/src/host/input/bench.html` shows what a pad is sending.
 

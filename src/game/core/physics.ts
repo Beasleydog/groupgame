@@ -1,4 +1,4 @@
-import { Body, overlaps, type Rect } from './body.ts';
+import { apart, Body, ghosts, overlaps, type Dim, type Rect } from './body.ts';
 
 /**
  * Moves bodies one pixel at a time and resolves pushing, carrying and stacking on the way.
@@ -7,6 +7,8 @@ import { Body, overlaps, type Rect } from './body.ts';
  */
 export class Physics {
   readonly bodies: Body[] = [];
+  /** While an entity or player acts, queries only see the dimension it is in. */
+  view: { dim?: Dim } = {};
   /** Called when something is squashed between a kinematic body and something immovable. */
   onCrush: (victim: Body, by: Body) => void = () => {};
 
@@ -52,6 +54,12 @@ export class Physics {
       for (const o of this.bodies) {
         if (!this.blocks(b, o, next) || (o.oneWay && b.dynamic)) continue;
         if (b.oneWay && !b.dynamic) continue;
+        // A lip of a pixel or two, where a bridge meets the ground, is not a wall.
+        if (b.dynamic && !o.dynamic && depth === 0 && b.vy >= 0 && b.bottom - o.y > 0 && b.bottom - o.y <= 2) {
+          let up = b.bottom - o.y;
+          while (up > 0 && this.stepY(b, -1)) up--;
+          if (!up) return this.stepX(b, s, 1);
+        }
         if (!this.shove(b, o, s, depth)) {
           if (!b.dynamic && o.dynamic) { this.onCrush(o, b); if (!o.active) continue; }
           return false;
@@ -112,13 +120,13 @@ export class Physics {
   private blocks(b: Body, o: Body, next: Rect): boolean {
     // Doors and lifts slide through the scenery; only things that can move get in their way.
     if (!b.dynamic && !o.dynamic) return false;
-    return o !== b && o.active && o.solid && overlaps(next, o) && !overlaps(b, o);
+    return o !== b && o.active && o.solid && overlaps(next, o) && !overlaps(b, o) && !ghosts(b, o);
   }
 
   ridersOf(b: Body): Body[] {
     const out: Body[] = [];
     for (const o of this.bodies) {
-      if (o !== b && o.active && o.dynamic && o.bottom === b.y && o.x < b.right && o.right > b.x) out.push(o);
+      if (o !== b && o.active && o.dynamic && o.bottom === b.y && o.x < b.right && o.right > b.x && !ghosts(b, o)) out.push(o);
     }
     return out;
   }
@@ -133,7 +141,7 @@ export class Physics {
   groundUnder(b: Body): Body | null {
     let best: Body | null = null;
     for (const o of this.bodies) {
-      if (o === b || !o.active || !o.solid || o.y !== b.bottom || o.x >= b.right || o.right <= b.x) continue;
+      if (o === b || !o.active || !o.solid || o.y !== b.bottom || o.x >= b.right || o.right <= b.x || ghosts(b, o)) continue;
       if (!best || Math.min(o.right, b.right) - Math.max(o.x, b.x) > Math.min(best.right, b.right) - Math.max(best.x, b.x)) best = o;
     }
     return best;
@@ -142,14 +150,14 @@ export class Physics {
   /** Solid bodies touching b's side in direction s. */
   beside(b: Body, s: number): Body[] {
     const probe = { x: s > 0 ? b.right : b.x - 1, y: b.y, w: 1, h: b.h };
-    return this.bodies.filter((o) => o !== b && o.active && o.solid && !o.oneWay && overlaps(probe, o));
+    return this.bodies.filter((o) => o !== b && o.active && o.solid && !o.oneWay && overlaps(probe, o) && !ghosts(b, o));
   }
 
   query(r: Rect, pred: (b: Body) => boolean = () => true): Body[] {
-    return this.bodies.filter((b) => b.active && overlaps(r, b) && pred(b));
+    return this.bodies.filter((b) => b.active && !apart(b, this.view) && overlaps(r, b) && pred(b));
   }
 
   isFree(r: Rect, ignore: Body[] = []): boolean {
-    return !this.bodies.some((b) => b.active && b.solid && !b.oneWay && !ignore.includes(b) && overlaps(r, b));
+    return !this.bodies.some((b) => b.active && b.solid && !b.oneWay && !apart(b, this.view) && !ignore.includes(b) && overlaps(r, b));
   }
 }

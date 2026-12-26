@@ -1,7 +1,7 @@
 // Run against a local production server. The solver plans keys, but every input goes
 // through a real keyboard listener or the phone page and the relay.
-import { chromium, type Page } from 'playwright';
-import { existsSync } from 'node:fs';
+import type { Page } from 'playwright';
+import { launch } from '../browser';
 import assert from 'node:assert/strict';
 import { World } from '../../src/game/core/world';
 import { LEVELS } from '../../src/game/levels';
@@ -10,9 +10,7 @@ import { SOLVERS } from '../../src/game/bots/solvers';
 import { NO_INPUT, type Input } from '../../src/game/core/input';
 
 const url = process.env.TEST_URL ?? 'http://127.0.0.1:5181';
-const browser = await chromium.launch({
-  channel: existsSync(chromium.executablePath()) ? undefined : 'chrome',
-});
+const browser = await launch();
 const host = await browser.newPage();
 const errors: string[] = [];
 declare global {

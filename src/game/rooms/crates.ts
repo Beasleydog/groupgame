@@ -7,7 +7,7 @@ import { button, gate } from './parts.ts';
 import type { Room } from './room.ts';
 
 /** Bots: everybody gets behind the crate that started at x and leans on it. */
-function* heave(bot: Bot, x: number, done: (crate: Box['crate']) => boolean): Script {
+export function* heave(bot: Bot, x: number, done: (crate: Box['crate']) => boolean): Script {
   const crate = bot.w.entities.find((e): e is Box => e instanceof Box && e.props.x === x)!.crate;
   while (!done(crate)) { bot.steer(bot.b.right < crate.x + 4 ? 1 : -1); yield; }
 }

@@ -2,9 +2,10 @@
  * npx tsx tests/party.ts <base-url> [outdir]: a real host page and three real phone pages.
  * Joins by code, walks, jumps, drops a phone, brings it back. Works against local and live.
  */
-import { chromium, type Page } from 'playwright';
+import type { Page } from 'playwright';
+import { launch } from './browser.ts';
 const [base, out] = process.argv.slice(2);
-const browser = await chromium.launch({ channel: 'chrome' });
+const browser = await launch();
 const ok = (name: string, pass: boolean, extra = '') => { console.log(pass ? 'ok  ' : 'FAIL', name, extra); if (!pass) process.exitCode = 1; };
 const watch = (p: Page, who: string) => { p.on('pageerror', (e) => ok(`${who} page error`, false, e.message)); p.on('console', (m) => { if (m.type() === 'error') console.log(who, 'console:', m.text()); }); };
 const host = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage();

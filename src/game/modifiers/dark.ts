@@ -1,0 +1,44 @@
+import { apart } from '../core/body.ts';
+import type { Gfx } from '../core/gfx.ts';
+import type { World } from '../core/world.ts';
+import type { Modifier } from '../level/types.ts';
+
+/**
+ * Lights out. Everybody glows a little, and people standing close together glow a lot, so the group
+ * sees furthest when it stays a group. Only changes what is seen: the simulation never asks.
+ */
+export class Dark implements Modifier {
+  readonly name = 'dark';
+  private cloth?: HTMLCanvasElement;
+  private glow = new Map<number, number>();
+  constructor(private near = 95) {}
+  reset() { this.glow.clear(); }
+
+  radius(w: World, slot: number) {
+    const a = w.players[slot].body;
+    const friends = w.players.filter((p) => p.present && p.slot !== slot && Math.hypot(p.body.cx - a.cx, p.body.cy - a.cy) < this.near).length;
+    return 95 + 235 * (w.n < 2 ? 1 : Math.min(1, friends / Math.min(3, w.n - 1)));
+  }
+  draw(g: Gfx, w: World) {
+    const c = g.c, m = c.getTransform(), { width, height } = c.canvas;
+    const k = (this.cloth ??= document.createElement('canvas'));
+    if (k.width !== width >> 1 || k.height !== height >> 1) { k.width = width >> 1; k.height = height >> 1; }
+    const d = k.getContext('2d')!;
+    d.setTransform(1, 0, 0, 1, 0, 0);
+    d.globalCompositeOperation = 'source-over';
+    d.clearRect(0, 0, k.width, k.height);
+    d.fillStyle = 'rgba(16,12,30,.965)'; d.fillRect(0, 0, k.width, k.height);
+    d.globalCompositeOperation = 'destination-out';
+    d.setTransform(m.a / 2, 0, 0, m.d / 2, m.e / 2, m.f / 2);
+    for (const p of w.players) {
+      if (!p.present || apart(p.body, g)) continue;
+      const want = this.radius(w, p.slot), r = (this.glow.get(p.slot) ?? want) * 0.93 + want * 0.07;
+      this.glow.set(p.slot, r);
+      const flick = r * (1 + Math.sin(g.time * 7 + p.slot * 2) * 0.015), x = p.body.cx, y = p.body.cy;
+      const light = d.createRadialGradient(x, y, flick * 0.35, x, y, flick);
+      light.addColorStop(0, 'rgba(0,0,0,1)'); light.addColorStop(0.65, 'rgba(0,0,0,.75)'); light.addColorStop(1, 'rgba(0,0,0,0)');
+      d.fillStyle = light; d.beginPath(); d.arc(x, y, flick, 0, 7); d.fill();
+    }
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(k, 0, 0, width, height); c.restore();
+  }
+}

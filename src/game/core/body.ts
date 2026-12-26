@@ -23,6 +23,12 @@ export class Body {
   active = true;
   /** Sliding sideways leaves riders where they are, so it can be pulled out from under them. */
   slick = false;
+  /** Which dimension it is in. Left out means both. */
+  dim: Dim | undefined;
+  /** Bodies this one lets straight through, such as ground that is only there for some people. */
+  ghostTo: ((o: Body) => boolean) | null = null;
+  /** Counts as somebody, to a button: players do, and so do their echoes. */
+  person = false;
   /** Whoever owns this body: a Player or an Entity. */
   owner: unknown = null;
 
@@ -48,6 +54,14 @@ export class Body {
   get cx() { return this.x + this.w / 2; }
   get cy() { return this.y + this.h / 2; }
 }
+
+/** The usual world, and the one on the other side of a rift. */
+export type Dim = 0 | 1;
+/** In different dimensions? Things with no dimension are in both. */
+export const apart = (a: { dim?: Dim }, b: { dim?: Dim }) => a.dim !== undefined && b.dim !== undefined && a.dim !== b.dim;
+
+/** Do these two go through each other? */
+export const ghosts = (a: Body, b: Body) => apart(a, b) || !!(a.ghostTo?.(b) || b.ghostTo?.(a));
 
 export interface Rect { x: number; y: number; w: number; h: number }
 

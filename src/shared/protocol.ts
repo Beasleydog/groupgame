@@ -49,6 +49,7 @@ export type RtcSignal =
 /** Pad -> host. */
 export type PadMessage =
   | InputPacket
+  /** An index into REACTIONS. */
   | { t: 'emote'; id: number }
   | { t: 'menu' }
   | { t: 'profile'; name: string }
@@ -58,7 +59,9 @@ export type PadMessage =
 /** Host -> pad. */
 export type HostMessage =
   | { t: 'you'; color: string; name: string; slot: number }
-  | { t: 'state'; phase: 'lobby' | 'menu' | 'play' | 'dead' | 'done' | 'wait'; action: string | null; note?: string }
+  | { t: 'state'; phase: 'lobby' | 'menu' | 'play' | 'dead' | 'done' | 'wait'; action: string | null; note?: string;
+      /** Something only this person is told. */ secret?: string;
+      /** Sun (0) or moon (1), in levels where it matters. */ team?: 0 | 1 }
   | { t: 'buzz'; ms: number | number[] }
   | { t: 'ping'; at: number }
   | { t: 'rtc'; signal: RtcSignal };

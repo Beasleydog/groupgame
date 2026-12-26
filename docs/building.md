@@ -4,7 +4,7 @@ From small to large: an **entity** is one mechanic, a **room** is a reusable str
 
 ## A level
 
-Write `src/game/levels/11-snack-run.ts`, then add it to `LEVELS` in `levels/index.ts`. The menu, saves and tests pick it up from there.
+Write `src/game/levels/snack-run.ts`, then put it in one of the `ACTS` in `levels/index.ts`. The menu, saves and tests pick it up from there.
 
 ```ts
 import { checkpoint, crateStep, defineLevel, everyone, exit, relay, start, throwGap } from '../rooms/index.ts';
@@ -26,22 +26,55 @@ export const snackRun = defineLevel({
 });
 ```
 
-`id` is what progress is saved under, so do not change it later. `ability` is the action button: `shove` or `grab`. `modifiers` applies rules to a whole level, such as `Tether` (rope) and `Swap` (swapped controls).
+`id` is what progress is saved under, so do not change it later. `ability` is the action button: `shove`, `grab` or `stone`. `modifiers` applies rules to a whole level: `Tether` (rope), `Swap` (swapped controls) and `Dark` (everyone carries a little light). `teams: true` splits people into sun and moon. `otherSide` is the look of the second dimension, for levels with a `rift`.
 
 ### Rooms you have
 
 | File | Rooms |
 | --- | --- |
-| basics | `start` `terrain` `checkpoint` `exit` |
+| basics | `start` `terrain` `checkpoint` `exit` `fakeExit` |
 | buttons | `everyone` `relay` `trustBridge` |
 | towers | `towerWallRoom` `keyShelf` |
 | crates | `crateStep` `crateButton` `crateShield` |
 | lifts | `lift` `ferry` `seesaw` |
-| hazards | `belt` `crumbles` `lies` `beams` `guardedKey` `chase` |
+| hazards | `belt` `crumbles` `lies` `beams` `guardedKey` |
 | throws | `throwGap` `throwForKey` (need `grab`) |
 | keys | `floatingKey` |
+| together | `gong` `drumLedge` `flipTower` `flipBridge` |
+| teams | `teamSteps` `teamWalls` `piggyback` `bodyguard` `umbrella` (need `teams`) |
+| counts | `scales` `hoist` |
+| weather | `headwind` `stormCrate` `statues` (needs `stone`) |
+| stones | `steppingStones` (needs `stone`) |
+| rides | `bigGuy` |
+| codes | `codeLock` (split between the phones) |
+| dances | `danceFloor` (`secret`: only one phone knows the move) |
+| shafts | `flipDrop` `sieve` `slalom` going down, `rungs` going up |
+| rations | `ration` `oneEach` |
+| echoes | `standIn` `ownShoulders` `overbooked` |
 
-`chase([...rooms])` wraps other rooms and sends something nasty through them.
+### Rooms that wrap rooms
+
+This is where most of the variety comes from. Any of these can go round rooms you already have:
+
+| Wrapper | What it adds |
+| --- | --- |
+| `chase([...])` | Teeth come after everybody |
+| `watched([...])` | An eye opens now and then, and nobody may move |
+| `hotPotato([terrain])` | A bomb has to be carried and passed on. Terrain only |
+| `rift([shared(room)])` | The same room across both dimensions: half the group in each |
+| `rift([apiece(a, b)])` | A different room for each side, at the same time |
+| `rift([blocked(0, 'gate'), mirages(1), splitCode()])` | Stretches where one side opens the way for the other |
+
+So `chase([danceFloor()])` and `watched([codeLock()])` need no new code. Try a combination in `tests/game/lab.ts` first: `npx tsx tests/game/lab.ts name` runs it alone with 2 to 7 players.
+
+### How the campaign is put together
+
+Each act teaches its own tricks, then asks for them on top of the earlier ones. Inside a level: show it safely, make it harder, turn it around, then combine it with something from before. End on a combination, not on a longer copy of the first room.
+
+- Everybody should be needed. A room one person can run through belongs only between other rooms.
+- Give people different things to know or do, so the loudest one cannot play it for them.
+- Leave room for talking. `npx tsx tests/game/slack.ts` shows how much longer than the bots people get in a chase; aim for about double.
+- Any reaction a door asks for must be one of the first four, as gamepads only reach those directly.
 
 ## A room
 
@@ -68,7 +101,7 @@ export const doorbell = (o: { fraction?: number } = {}): Room => ({
 - Signals can be combined where something listens: `'a & b'`, `'a | b'`, `'!a'`.
 - Leave `solve` out if walking right is enough.
 
-Then run `npx tsx tests/game/report.ts snack-run`. A run that never finishes means a real dead end or a missing step in `solve`. `tests/game/trace.ts` shows what the bots were doing.
+Then run `npx tsx tests/game/report.ts snack-run`. A run that never finishes means a real dead end or a missing step in `solve`. `RESET` means the bots got tangled up and used "Back to checkpoint", as people can. `tests/game/trace.ts` shows what the bots were doing.
 
 ## A mechanic
 
@@ -82,6 +115,10 @@ One file in `src/game/entities`, extending `Entity`. `spring.ts` is a good short
 Place it with `b.add(Spring, { ... })`, then wrap it in a room.
 
 **A new action button:** a file in `abilities/` and an entry in its `index.ts`. **A new whole-level rule:** a `Modifier` in `modifiers/`.
+
+**Dimensions:** `body.dim` and `entity.dim` say which one something is in; leaving it out means both. Use `apart(a, b)` before letting two things touch. The screen splits by itself when the group does.
+
+**Secrets:** `w.secrets.set(slot, text)` tells one person something. It goes to their phone, or over their head on the big screen if they have none.
 
 ## Keep it fair
 

@@ -4,6 +4,9 @@ import './style.css';
 import { CODE_ALPHABET, CODE_LENGTH, MAX_NAME } from '../shared/protocol';
 import { bind } from './input';
 import { connect } from './link';
+import { REACTIONS } from '../game/core/reactions';
+import { face } from '../game/core/faces';
+import { Gfx } from '../game/core/gfx';
 
 const get = (id: string) => document.getElementById(id)!;
 const home = get('home'),
@@ -17,14 +20,33 @@ const form = document.querySelector('form')!;
 let link: ReturnType<typeof connect> | undefined;
 let line = '',
   online = false;
-const buttons = [get('left'), get('right'), get('jump'), get('action')];
+const buttons = [null, null, get('jump'), get('action')];
+const stick = get('stick'),
+  knob = get('knob'),
+  secret = get('secret');
 const clear = bind(pad, document.querySelector('header')!, (bits) => {
   link?.change(bits);
-  buttons.forEach((el, i) => el.classList.toggle('down', !!(bits & (1 << i))));
+  buttons.forEach((el, i) => el?.classList.toggle('down', !!(bits & (1 << i))));
+  stick.dataset.go = bits & 1 ? 'left' : bits & 2 ? 'right' : '';
+}, (s) => {
+  stick.classList.toggle('held', !!s);
+  stick.style.translate = s ? `${s.x}px ${s.y}px` : '';
+  knob.style.translate = s ? s.dx + 'px' : '';
 });
-document.querySelectorAll('header button').forEach((el, id) => {
-  el.addEventListener('click', () => link?.relay(id === 4 ? { t: 'menu' } : { t: 'emote', id }));
+const faces = get('faces');
+REACTIONS.forEach((r, id) => {
+  const button = document.createElement('button');
+  button.setAttribute('aria-label', r.label);
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  const c = canvas.getContext('2d')!;
+  c.scale(3, 3);
+  face(new Gfx(c, {} as never, 0), id, 64 / 3, 64 / 3, 19, 0.06);
+  button.append(canvas);
+  button.onclick = () => link?.relay({ t: 'emote', id });
+  faces.append(button);
 });
+get('menu').onclick = () => link?.relay({ t: 'menu' });
 async function wake() {
   if (!document.hidden && !pad.hidden) {
     try {
@@ -104,6 +126,13 @@ function start() {
       } else if (m.t === 'state') {
         get('action').classList.toggle('off', m.action === null);
         get('action').firstElementChild!.textContent = m.action ?? 'Action';
+        if (secret.lastElementChild!.textContent !== (m.secret ?? '')) {
+          secret.lastElementChild!.textContent = m.secret ?? '';
+          if (m.secret) navigator.vibrate?.(60);
+        }
+        secret.hidden = !m.secret;
+        pad.dataset.team = m.team === undefined ? '' : ['sun', 'moon'][m.team];
+        get('team').textContent = m.team === undefined ? '' : ['☀', '☾'][m.team];
         line = m.note || phases[m.phase];
         showNote();
       } else if (m.t === 'buzz') navigator.vibrate?.(m.ms);

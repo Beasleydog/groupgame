@@ -77,16 +77,16 @@ export const beams = (o: { count?: number } = {}): Room => ({
 /** The key is behind a beam, which is off only while somebody stays behind on the button. */
 export const guardedKey = (o: { sign?: string } = {}): Room => ({
   lay(b, r) {
-    b.sign(o.sign ?? 'Somebody nice should stay here.', 0, 5);
+    b.sign(o.sign ?? 'Somebody nice\nshould stay here.', 0, 5);
     b.add(Button, { x: b.x + 40, y: b.y, emits: r('safe') }).mark(r('safe'), 64).flat(3).flatPx(crowd(b.n));
     b.mark(r('beam'), 20).add(Laser, { x: b.x + 20, y: b.y - 7 * TILE, aim: 'down', off: `${r('safe')} | ${r('done')}` }).flat(4);
     b.add(Button, { x: b.x, y: b.y, emits: r('done'), latch: true }).add(Key, { x: b.x + 24, y: b.y - 50 }).mark(r('done'), 24).flat(3);
   },
   *solve(bot, r) {
-    if (bot.slot === 0) { yield* bot.go(bot.at(r('safe'))); yield* bot.until(() => bot.doorOpen()); return; }
+    if (bot.slot === 0) { yield* bot.hold(bot.at(r('safe')), () => bot.doorOpen()); return; }
     yield* bot.go(bot.at(r('beam')) - 80 - bot.role * 32);
     // Somebody walking across the button is not the same as somebody staying on it.
-    yield* bot.until(() => Math.abs(bot.w.players[0].body.cx - bot.at(r('safe'))) < 12); yield* bot.idle(0.5);
+    yield* bot.until(() => Math.abs(bot.w.players[0].body.cx - bot.at(r('safe'))) < 22); yield* bot.idle(0.5);
     yield* bot.go(bot.at(r('done')));
     if (!bot.hasKey()) yield* bot.until(() => bot.doorOpen());
   },

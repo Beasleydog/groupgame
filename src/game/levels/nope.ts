@@ -2,6 +2,7 @@ import { Spring } from '../entities/spring.ts';
 import { chase, checkpoint, crumbles, defineLevel, everyone, exit, start, terrain } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
+/** The first chase is about running. The second is about waiting while being chased. */
 export const nope = defineLevel({
   id: 'nope', name: 'Nope', hint: 'Run.',
   theme: THEMES.blood, ability: 'shove',

@@ -1,5 +1,5 @@
 import type { Entity } from '../core/entity.ts';
-import type { Rect } from '../core/body.ts';
+import type { Dim, Rect } from '../core/body.ts';
 import type { World } from '../core/world.ts';
 import type { LevelBuilder } from './builder.ts';
 import type { AbilityId } from '../abilities/index.ts';
@@ -24,17 +24,23 @@ export interface LevelDef {
   /** One line shown when it starts. */
   hint: string;
   theme: Theme;
+  /** What the other dimension looks like, in levels that have one. */
+  otherSide?: Theme;
   /** What the action button does here. */
   ability: AbilityId;
+  /** Sun and moon matter here, so everyone wears their badge. */
+  teams?: boolean;
   modifiers?: (n: number) => Modifier[];
   /** Lay the level out for n players. Must give the same result every time for the same n. */
   build(b: LevelBuilder, n: number): void;
 }
 
 export interface BuiltLevel {
-  solids: (Rect & { oneWay?: boolean })[];
+  solids: (Rect & { oneWay?: boolean; dim?: Dim })[];
   entities: Entity[];
   spawn: { x: number; y: number };
   marks: Record<string, number>;
+  /** Ground level at each mark. */
+  heights: Record<string, number>;
   bounds: { left: number; right: number; top: number; killY: number };
 }

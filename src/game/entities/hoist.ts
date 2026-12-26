@@ -1,0 +1,48 @@
+import { Entity } from '../core/entity.ts';
+import { TICK } from '../core/constants.ts';
+import { INK, PAPER, type Gfx } from '../core/gfx.ts';
+import { Player } from '../core/player.ts';
+import type { World } from '../core/world.ts';
+
+/**
+ * A platform that rises one `step` for every person standing on its plate. Getting it to the right
+ * height means the right number of people, not just enough. Once `auto` holds, `need` people
+ * standing on the platform itself are enough to send it to floor `floor`.
+ */
+export class Hoist extends Entity<{ x: number; y: number; w: number; step: number; plateX: number; plateW: number; /** Height of the plate's floor, if not the platform's. */
+  plateY?: number; floors: number; floor: number; auto?: string; need?: number }> {
+  override z = 20;
+  readonly deck = this.body({ x: this.props.x, y: this.props.y, w: this.props.w, h: 22 });
+  have = 0;
+  private sink = 0;
+
+  override move(w: World) {
+    const { y, step, plateX, plateW, floors, floor, auto, need = 1, plateY = y } = this.props;
+    const people = new Set<Player>();
+    for (const b of w.physics.query({ x: plateX + 2, y: plateY - 6, w: plateW - 4, h: 6 }, (o) => o.dynamic && o.bottom === plateY))
+      for (const o of [b, ...w.physics.loadOn(b)]) if (o.owner instanceof Player) people.add(o.owner);
+    if (people.size !== this.have) w.emit({ type: 'sound', name: people.size > this.have ? 'press' : 'release', x: plateX, y });
+    this.have = people.size;
+    this.sink += ((this.have ? 1 : 0) - this.sink) * 0.3;
+    const riders = [...w.physics.loadOn(this.deck)].filter((o) => o.owner instanceof Player).length;
+    const at = auto && w.signals.test(auto) ? (riders >= need || (riders > 0 && this.deck.y < y - 4) ? floor : 0) : Math.min(floors, this.have);
+    // Its resting place is a pixel low, to sit flush; so are its stops.
+    const d = y - (at ? at * step + 1 : 0) - this.deck.y;
+    w.physics.moveY(this.deck, Math.sign(d) * Math.min(Math.abs(d), 150 * TICK));
+  }
+  override draw(g: Gfx) {
+    const { x, y, w, step, plateX, plateW, floors, floor, plateY = y } = this.props, c = g.c, top = y - (floors + 0.6) * step;
+    // The mast carries a mark for every floor, with the one that matters filled in.
+    c.strokeStyle = INK; c.lineWidth = 5; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(plateX + plateW / 2, plateY); c.lineTo(plateX + plateW / 2, top); c.lineTo(x + w / 2, top); c.lineTo(x + w / 2, this.deck.y); c.stroke();
+    g.circle(plateX + plateW / 2, top, 11, PAPER); g.circle(x + w / 2, top, 11, PAPER);
+    for (let i = 1; i <= floors; i++) {
+      const fy = y - i * step, now = i === this.have;
+      g.circle(plateX + plateW / 2, fy, 14, now ? '#7be08a' : i === floor ? '#ffc531' : PAPER, 3);
+      g.text(String(i), plateX + plateW / 2, fy + 1, 17);
+    }
+    g.box(plateX + 4, plateY - 14 + this.sink * 9, plateW - 8, 16, PAPER, 5);
+    c.fillStyle = INK; c.fillRect(plateX - 2, plateY - 3, plateW + 4, 5);
+    g.box(this.deck.x, this.deck.y, this.deck.w, this.deck.h, PAPER, 6);
+  }
+}

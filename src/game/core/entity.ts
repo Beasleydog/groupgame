@@ -1,5 +1,5 @@
 import type { World } from './world.ts';
-import { Body, type BodyOptions } from './body.ts';
+import { Body, type BodyOptions, type Dim } from './body.ts';
 import type { Gfx } from './gfx.ts';
 
 /**
@@ -19,6 +19,8 @@ export abstract class Entity<P extends object = object, S extends object = objec
   /** Drawing order; players are drawn at 50. */
   z = 10;
   persistent = false;
+  /** Which dimension it is in; left out means both. Set by the builder's `inDim`. */
+  dim: Dim | undefined;
   state!: S;
   readonly bodies: Body[] = [];
 

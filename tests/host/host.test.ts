@@ -163,6 +163,14 @@ it('splits and rejoins a pad and resumes the same seat after unplugging', () => 
   press(4, 5);
   press();
   expect(pads.sources.map((s) => s.read())).toMatchObject([{ left: true }, { right: true }]);
+  // Both halves can react: some doors ask for it.
+  press(13);
+  press();
+  press(1);
+  press();
+  press(1);
+  expect(e.emote.mock.calls.map((c) => [pads.sources.indexOf(c[0]), c[1]])).toEqual([[0, 0], [1, 0], [1, 1]]);
+  press();
   press(4, 5);
   press();
   expect(pads.sources).toHaveLength(1);
