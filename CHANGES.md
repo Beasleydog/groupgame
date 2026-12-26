@@ -320,6 +320,8 @@ First pass for every entry used tests/map.ts at 2 and 7 and sampled Chromium hos
 7. Added `airlift` in `rooms/throws.ts`: the far pad wants half the group, and nobody can throw themselves. Used in Yeet and Air Mail.
 8. Added `tests/sheet.ts`: eight moments of a level on the real screen, in one picture.
 9. `host/awards.ts` picks one title each. Only whoever did the most of something gets its title.
+10. Added footsteps and fuller jump, landing, shove, grab, throw and stone sounds, and turned everything up. The host page says so while the browser is keeping it silent.
+11. On the keyboard, WASD can pick a reaction with 1 to 6. S still goes through them.
 
 ## Nobody coasts
 

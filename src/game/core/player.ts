@@ -5,6 +5,9 @@ import { REACTIONS } from './reactions.ts';
 import type { World } from './world.ts';
 import { abilities } from '../abilities/index.ts';
 
+/** How far a footstep carries you, in pixels. */
+const STRIDE = 56;
+
 const approach = (v: number, to: number, d: number) => (v < to ? Math.min(to, v + d) : Math.max(to, v - d));
 
 export type Team = 0 | 1;
@@ -41,12 +44,16 @@ export class Player {
   private coyote = 0;
   private buffer = 0;
   private rising = false;
+  /** Ground covered since the last footstep. */
+  private stride = 0;
+  private lastX = 0;
 
   constructor(readonly slot: number, x: number, y: number) {
     this.body = new Body({ x, y: y - PLAYER.h, w: PLAYER.w, h: PLAYER.h, dynamic: true, pushable: true });
     this.body.dim = 0;
     this.body.owner = this;
     this.body.person = true;
+    this.lastX = x;
   }
 
   /** Sun (0) or moon (1), for things that treat the two differently. */
@@ -119,6 +126,18 @@ export class Player {
     else if (!onHead || h.holding !== this.body || !h.present) release(h);
   }
 
+  /** Footsteps, for ground covered on your own feet: not for being carried, or walking into a wall. */
+  private walk(w: World, was: boolean) {
+    const b = this.body, moved = Math.abs(b.x - this.lastX - b.carriedX);
+    this.lastX = b.x;
+    // Half a stride in hand, so the first step is heard straight away.
+    if (!this.grounded || !was || !this.dir) { this.stride = STRIDE / 2; return; }
+    this.stride += Math.min(moved, 12);
+    if (this.stride < STRIDE) return;
+    this.stride = 0;
+    w.emit({ type: 'step', x: b.cx, y: b.bottom, player: this.slot });
+  }
+
   landedOrBlocked(okX: boolean, okY: boolean, w: World) {
     const b = this.body;
     if (!okX) {
@@ -129,6 +148,7 @@ export class Player {
     if (!okY) b.vy = 0;
     const was = this.grounded;
     this.grounded = b.vy >= 0 && w.physics.groundUnder(b) !== null;
+    this.walk(w, was);
     if (this.grounded && !was && fell > 200) w.emit({ type: 'land', x: b.cx, y: b.bottom, player: this.slot });
   }
 }

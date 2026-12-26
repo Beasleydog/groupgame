@@ -278,3 +278,11 @@ button.selected {
   border-radius: 1em;
   padding: 0.2em 0.65em;
 }
+
+#mute {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 20;
+}

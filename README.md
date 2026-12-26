@@ -44,7 +44,7 @@ Host at http://localhost:5180/host. Phones on the same wifi use the address on t
 
 **STOP** plates count you when you release movement. **STONE** plates count statues. Gold arrows mark available bomb catchers. Pass by touching after half a second. Used carriers sit out until everyone has had a turn. On a flip bridge or drop, the up arrows show who still needs to jump.
 
-**Reactions** are acted out by your character, and some doors ask for them. Phones have a face for each. On a keyboard, S, ↓ or K goes through them; on a gamepad, down does, or hold a shoulder button and press a face button. On a split pad the right half uses B.
+**Reactions** are acted out by your character, and some doors ask for them. Phones have a face for each. On a keyboard, S, ↓ or K goes through them, and 1 to 6 picks one for keyboard 1; on a gamepad, down does, or hold a shoulder button and press a face button. On a split pad the right half uses B.
 
 Gamepads join by pressing a button. Pressing both shoulder buttons splits one pad between two people. In dev, `/src/host/input/bench.html` shows what a pad is sending.
 

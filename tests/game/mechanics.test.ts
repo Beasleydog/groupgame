@@ -25,6 +25,27 @@ const room = (r: R.Room, n: number, ability: AbilityId = 'shove') =>
 const place = (w: World, x: number) => { w.players.forEach((p, i) => { p.body.x = Math.round(x + (i - (w.n - 1) / 2) * 32 - 14); }); };
 const steps = (w: World, ticks: number, ...inputs: Input[]) => { for (let i = 0; i < ticks; i++) w.step(inputs); };
 
+describe('footsteps', () => {
+  const heard = (w: World, ticks: number, input: Input) => {
+    let n = 0;
+    for (let i = 0; i < ticks; i++) { w.step([input]); n += w.drainEvents().filter((e) => e.type === 'step' && e.player === 0).length; }
+    return n;
+  };
+  it('sound while walking, and not while standing, in the air or against a wall', () => {
+    const w = room(R.terrain((b) => b.flat(40)), 1);
+    steps(w, 30); w.drainEvents();
+    expect(heard(w, 60, NO_INPUT)).toBe(0);
+    const walked = heard(w, 60, RIGHT);
+    expect(walked).toBeGreaterThanOrEqual(3);
+    expect(walked).toBeLessThanOrEqual(6);
+    w.step([JUMP]);
+    expect(heard(w, 15, { ...RIGHT, jump: true })).toBe(0);
+    const wall = room(R.terrain((b) => b.flat(3).rise(4).flat(6)), 1);
+    heard(wall, 240, RIGHT);
+    expect(heard(wall, 60, RIGHT)).toBe(0);
+  });
+});
+
 describe('mechanics that need everybody', () => {
   it('wants half the group thrown before the airlift bridge comes', () => {
     for (const [n, half] of [[2, 1], [4, 2], [7, 3]]) {

@@ -203,6 +203,10 @@ it('joins keyboard seats independently and releases on blur', () => {
   expect(keyboard.sources).toHaveLength(3);
   const p: PlayerSource = keyboard.sources[0];
   expect(p.read().jumpPressed).toBe(true);
+  key('Digit3');
+  expect(e.emote).toHaveBeenLastCalledWith(p, 2);
+  key('KeyS');
+  expect(e.emote).toHaveBeenLastCalledWith(p, 0);
   target.dispatchEvent(new Event('blur'));
   expect(p.read().jump).toBe(false);
 });

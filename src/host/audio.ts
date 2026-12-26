@@ -39,6 +39,8 @@ export const uiSounds = {
   leave: [470, 175, 250],
   start: [220, 880, 320],
 };
+/** The compressor keeps a crowd in check, so there is room to turn it all up. */
+const LOUD = 2;
 export class Audio {
   private ctx?: AudioContext;
   private bus?: DynamicsCompressorNode;
@@ -47,13 +49,19 @@ export class Audio {
   private active = 0;
   private last = new Map<string, number>();
   private playing = false;
+  private left = false;
   private timer?: number;
+  private hiss?: AudioBuffer;
+  /** Browsers keep a page silent until somebody touches this computer. A phone does not count. */
+  get muted() {
+    return this.ctx?.state !== 'running';
+  }
   unlock() {
     if (!window.AudioContext) return;
     if (!this.ctx) {
       const c = (this.ctx = new AudioContext());
       this.master = c.createGain();
-      this.master.gain.value = this.volume;
+      this.master.gain.value = this.volume * LOUD;
       this.bus = c.createDynamicsCompressor();
       this.bus.threshold.value = -16;
       this.bus.ratio.value = 10;
@@ -64,7 +72,7 @@ export class Audio {
   }
   setVolume(v: number) {
     this.volume = Math.max(0, Math.min(1, v));
-    if (this.master) this.master.gain.value = this.volume;
+    if (this.master) this.master.gain.value = this.volume * LOUD;
   }
   private tone(
     f: number,
@@ -76,7 +84,7 @@ export class Audio {
     wave: OscillatorType = 'sine',
   ) {
     const c = this.ctx;
-    if (!c || !this.bus || this.active >= 28 || c.state === 'closed') return;
+    if (!c || !this.bus || this.active >= 28 || c.state !== 'running') return;
     const osc = c.createOscillator(),
       gain = c.createGain(),
       stereo = c.createStereoPanner();
@@ -98,6 +106,39 @@ export class Audio {
     osc.start(t);
     osc.stop(stop + 0.01);
   }
+  /** A puff of filtered noise: feet, swings and thumps that small speakers can actually play. */
+  private noise(freq: number, end: number, ms: number, pan = 0, level = 0.2, delay = 0) {
+    const c = this.ctx;
+    if (!c || !this.bus || this.active >= 24 || c.state !== 'running') return;
+    if (!this.hiss) {
+      this.hiss = c.createBuffer(1, c.sampleRate, c.sampleRate);
+      const d = this.hiss.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const src = c.createBufferSource(),
+      filter = c.createBiquadFilter(),
+      gain = c.createGain(),
+      stereo = c.createStereoPanner();
+    const t = c.currentTime + delay,
+      stop = t + ms / 1000;
+    src.buffer = this.hiss;
+    stereo.pan.value = Math.max(-1, Math.min(1, pan));
+    filter.type = 'bandpass';
+    filter.Q.value = 1.1;
+    filter.frequency.setValueAtTime(freq, t);
+    filter.frequency.exponentialRampToValueAtTime(end, stop);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(level, t + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, stop);
+    src.connect(filter).connect(gain).connect(stereo).connect(this.bus);
+    this.active++;
+    src.onended = () => {
+      this.active--;
+      src.disconnect();
+    };
+    src.start(t, Math.random() * 0.5);
+    src.stop(stop + 0.01);
+  }
   private allowed(key: string) {
     const t = performance.now();
     if (!this.ctx || t - (this.last.get(key) ?? -100) < 25) return false;
@@ -109,7 +150,7 @@ export class Audio {
     if (this.allowed(name)) this.tone(f, e, d);
   }
   event(e: GameEvent, pan = 0) {
-    const key = e.type === 'sound' ? e.name : e.type === 'jump' || e.type === 'emote' ? e.type + e.player : e.type;
+    const key = e.type === 'sound' ? e.name : e.type === 'jump' || e.type === 'land' || e.type === 'step' || e.type === 'emote' ? e.type + e.player : e.type;
     if (!this.allowed(key)) return;
     const play = (a: number, b: number, d: number, l = 0.15) =>
       this.tone(a, b, d, pan, 0, l, 'triangle');
@@ -117,6 +158,14 @@ export class Audio {
       case 'sound': {
         const [a, b, d] = effects[e.name];
         play(a, b, d);
+        if (e.name === 'shove') {
+          this.noise(1500, 350, 130, pan, 0.55);
+          this.tone(330, 110, 130, pan, 0.01, 0.24, 'triangle');
+        }
+        if (e.name === 'grab') this.noise(700, 1300, 90, pan, 0.35);
+        if (e.name === 'throw') this.noise(500, 2400, 260, pan, 0.5);
+        if (e.name === 'stone') this.noise(420, 160, 170, pan, 0.6);
+        if (e.name === 'thud') this.noise(380, 130, 150, pan, 0.6);
         if (e.name === 'honk') this.tone(386, 362, 290, pan, 0.008, 0.18, 'triangle');
         if (e.name === 'gong')
           for (const [i, k] of [1.52, 2.27, 2.96].entries())
@@ -129,14 +178,19 @@ export class Audio {
       }
       case 'jump': {
         const f = [262, 330, 392, 494, 523, 659, 784][e.player % 7];
-        this.tone(f, f * 1.72, 195, pan, 0, 0.11);
+        this.tone(f, f * 1.72, 195, pan, 0, 0.28);
+        this.noise(700, 1500, 80, pan, 0.35);
         break;
       }
       case 'land':
-        play(141, 72, 96);
+        play(170, 80, 96, 0.26);
+        this.noise(620, 220, 85, pan, 0.8);
         break;
       case 'step':
-        play(180, 104, 51, 0.045);
+        // A little pitch each, and a left and a right foot, so a crowd sounds like a crowd.
+        this.left = !this.left;
+        this.noise((this.left ? 900 : 1120) + (e.player % 7) * 70, 480, 48, pan, 0.42);
+        play(this.left ? 210 : 235, 120, 45, 0.08);
         break;
       case 'death':
         for (const [i, f] of [294, 247, 196].entries())

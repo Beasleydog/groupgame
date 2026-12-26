@@ -51,8 +51,16 @@ const save = new Save(),
   audio = new Audio();
 audio.setVolume(save.settings.volume);
 audio.music(save.settings.music);
+// Every time, not just the first: some keys do not count, and a computer that slept goes quiet again.
 for (const event of ['keydown', 'pointerdown'])
-  window.addEventListener(event, () => audio.unlock(), { once: true, capture: true });
+  window.addEventListener(event, () => audio.unlock(), { capture: true });
+// Allowed straight away when this page was opened from the front page.
+audio.unlock();
+const mute = document.createElement('button');
+mute.id = 'mute';
+mute.textContent = 'Click here for sound';
+document.body.append(mute);
+setInterval(() => (mute.hidden = !audio.muted || save.settings.volume === 0), 400);
 let best = false,
   told = '';
 const practice = () => options.has('bots') || team.some(dummy);

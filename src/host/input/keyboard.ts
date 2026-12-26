@@ -2,7 +2,7 @@ import type { PlayerSource, SourceEvents } from '../source';
 import { REACTIONS } from '../../game/core/reactions';
 import { Buttons } from './buttons';
 
-/** Pressing down goes through the reactions; one key is all there is room for. */
+/** Pressing down goes through the reactions. WASD can also pick one with 1 to 6. */
 const REACT: Record<string, string> = { WASD: 'KeyS', Arrows: 'ArrowDown', IJKL: 'KeyK' };
 const layouts = [
   ['WASD', 'KeyA', 'KeyD', 'KeyW', 'KeyE'],
@@ -32,6 +32,8 @@ export class Keyboard {
           next.set(label, (id + 1) % REACTIONS.length);
           events.emote(seat, id);
         }
+        const pick = label === 'WASD' && /^Digit\d$/.test(e.code) ? Number(e.code[5]) - 1 : -1;
+        if (seat && down && pick >= 0 && pick < REACTIONS.length) events.emote(seat, pick);
         if (!codes.includes(e.code)) continue;
         e.preventDefault();
         if (down) held.add(e.code);
