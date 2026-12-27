@@ -272,6 +272,11 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   silentDisco: { room: () => R.swapped([R.silentDisco()]) },
   dontOpenThat: { room: () => R.dontOpenThat() },
   emergencyBroadcast: { room: () => R.emergencyBroadcast() },
+  twinPistons: { room: () => R.rift([R.twinPistonsA(), R.twinPistonsB()]) },
+  portalCrate: { room: () => R.rift([R.portalCrate()]) },
+  silentKennel: { room: () => R.rift([R.silentKennel()]) },
+  portalDunk: { room: () => R.rift([R.portalDunk()]) },
+  blindTailwind: { room: () => R.rift([R.blindSpotter(), R.tailwindRun()]) },
   newMail: { room: () => R.hatMail() },
   riftCode: { room: () => R.rift([splitCode()]) },
 };

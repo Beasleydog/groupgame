@@ -1,4 +1,5 @@
-import { bellWell, blocked, breather, checkpoint, codeLock, crateButton, defineLevel, exit, gong, highHoop, hoop, mirages, rift, run, shared, shelled, start, swapped } from '../rooms/index.ts';
+import { blocked, breather, checkpoint, defineLevel, exit, rift, run, start } from '../rooms/index.ts';
+import { blindSpotter, portalCrate, portalDunk, silentKennel, tailwindRun, twinPistonsA, twinPistonsB } from '../rooms/other-side-rooms.ts';
 import { THEMES } from './themes.ts';
 
 /** Two dimensions, two cameras. Each half holds the key to the other half. */
@@ -7,26 +8,22 @@ export const otherSide = defineLevel({
   theme: THEMES.dusk, ability: 'grab', otherSide: THEMES.rift,
   rooms: () => [
     start(),
-    run('gap ledge spitter poppers'),
+    run('gap levi popper'),
     checkpoint(),
     rift([blocked(0, 'gate'), blocked(1, 'gate')]),
     checkpoint(),
-    run('popper beam ledge spitgap'),
+    rift([twinPistonsA(), twinPistonsB()]),
     checkpoint(),
-    rift([shared(gong()), shared(crateButton())]),
+    rift([portalCrate()]),
     checkpoint(),
     breather(),
-    rift([blocked(1, 'bridge'), blocked(0, 'spikes'), blocked(1, 'wall')]),
+    run('sleeplevi gap launcher'),
     checkpoint(),
-    rift([shared(highHoop())]),
+    rift([silentKennel()]),
     checkpoint(),
-    shelled([codeLock()]),
+    rift([portalDunk()]),
     checkpoint(),
-    rift([shared(hoop({ lid: 'held' }))]),
-    checkpoint(),
-    swapped([rift([shared(bellWell())])]),
-    checkpoint(),
-    rift([mirages(0), blocked(1, 'gate')]),
+    rift([blindSpotter(), tailwindRun()]),
     checkpoint(),
     exit(),
   ],

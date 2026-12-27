@@ -18,6 +18,14 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 26. The Other Side (`other-side`)
+- **Cross-Dimension Cargo Portals (`Portal`):** added reusable paired warp pads and wall arches (`src/game/entities/portal.ts`) plus `homeDim` on `Box` and `Ball` so crates and balls teleport between dimensions across the Rift.
+- **Twin Pistons (`twinPistonsA`, `twinPistonsB`):** alternate `SinkPad` holds across Dimension 0 and Dimension 1 to guide each half through mirrored vertical hazards.
+- **Portal Crate (`portalCrate`):** warp a Trampoline Crate back and forth across cyan/orange floor portals to clear two 5.5-tile one-way chimney lofts in opposite dimensions.
+- **Silent Kennel (`silentKennel`):** coordinate an `Updraft` past Sleeping Evil Levis in Dimension 0 with a gunport Shutter + `LeviLauncher` + Cracked Wall in Dimension 1.
+- **Portal Dunk (`portalDunk`):** kick a beach ball into a glowing pink wall portal in Dimension 0 so it shoots out of the matching wall portal in Dimension 1 onto a Trampoline Crate and straight into a 5.5-tile Hoop.
+- **Blind Spotter & Tailwind Run (`blindSpotter`, `tailwindRun` — Finale):** call out mirage-vs-slab platforms across the Rift, then boop RC-Car Evil Levi dizzy onto a weight-scaled switch to power a cross-dimension tailwind chasm leap.
+
 ### 25. Whispers (`whispers` — Act 6 Opener)
 - **Secret Bridges & Secret Doors (`SecretBridge`, `SecretDoors`, `CodeLock`):** added reusable phone-clue entities (`src/game/entities/secret-bridge.ts`, `src/game/entities/secret-doors.ts`) and custom `CodeLock` heights/panels (`ys`, `panelY`) so players must call out private phone clues to unlock safe paths.
 - **Flip Code (`flipCode`):** enter a split-phone `CodeLock` across Pink/Teal FlipBlocks where every headbutt also toggles the floor beneath teammates.
