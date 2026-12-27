@@ -244,6 +244,11 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   freeBounce: { room: () => R.freeBounce() },
   flipTheBill: { room: () => R.flipTheBill() },
   redLightFan: { room: () => R.redLightFan() },
+  splitDecision: { room: () => R.splitDecision() },
+  lunarLaunch: { room: () => R.lunarLaunch() },
+  solarFlare: { room: () => R.solarFlare() },
+  headSwap: { room: () => R.headSwap() },
+  totalEclipse: { room: () => R.totalEclipse() },
   newMail: { room: () => R.hatMail() },
   riftCode: { room: () => R.rift([splitCode()]) },
 };

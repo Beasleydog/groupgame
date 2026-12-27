@@ -51,3 +51,4 @@ export * from './wind-rooms.ts';
 export * from './big-guy-rooms.ts';
 export * from './watcher-rooms.ts';
 export * from './ration-rooms.ts';
+export * from './lunar-rooms.ts';

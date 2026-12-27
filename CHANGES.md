@@ -18,6 +18,14 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 20. Sun And Moon (`sun-and-moon` — Act 5 Opener)
+- **Lunar Bubbles (`MoonZone`):** added reusable low-gravity `MoonZone` (`src/game/entities/moon-zone.ts`) that lifts players, balls, and crates into giant slow-motion arcs while powered by team signals.
+- **Split Decision (`splitDecision`):** Sun and Moon teams split across upper/lower team-gated halls with Evil Levi patrolling the lower corridor so each half unlocks the other's gate.
+- **Lunar Launch (`lunarLaunch`):** Moons juggle sunken `SinkPad`(s) to power a shimmering `MoonZone` launching Suns across a huge chasm to unlock the Moon escape hatch.
+- **Solar Flare (`solarFlare`):** combine Chili snacks, team-colored lasers through 14 px catwalk slits, and a Cracked Wall smash across both teams.
+- **Head Swap (`headSwap`):** alternate Sun and Moon `TeamBlock` islands under a low ceiling so teammates piggyback and swap carriers across every leg.
+- **Total Eclipse (`totalEclipse` — Finale):** chain a sunken Moon Booth `MoonZone` vault past RC-Car Evil Levi with a twin-awning Sun/Moon laser gauntlet (0 deaths across all 2–7 players).
+
 ### 19. Jump Budget (`jump-budget`)
 - **Penny Pincher (`pennyPincher`):** spend a single shared jump across the whole crew to drop bridges and open the gate without wasting the budget.
 - **Free Bounce (`freeBounce`):** exploit a Trampoline Crate under a zero-jump ration so teammates launch onto high ledges without spending a jump.
