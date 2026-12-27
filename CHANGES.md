@@ -18,6 +18,14 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 16. Blowing Over (`blowing-over`)
+- **Enhanced Storm Gales (`Gale`):** upgraded `src/game/entities/gale.ts` with tailwinds (`dir: 1`), signal-gated gusts (`when`), tinted wind streams (`tint`), horizontal `Ball` curve push (`ballPush`), and solid terrain/crate leeward windbreak shelter.
+- **Windbreak (`windbreak`):** push a Trampoline Crate into a storm headwind to shelter the group and slingshot airborne jumpers backward onto the West Balcony.
+- **Boomerang (`boomerang`):** juggle `SinkPad`(s) to switch wind streams and curve kicked beach balls back into West/East hoops across 2–7 players.
+- **Foxhole (`foxhole`):** duck into sunken `SinkPad` trenches to ride out roaring gusts while timing sprints past rapid-return Blast Gates.
+- **Wind Shift (`windShift`):** jump-flip between Pink Headwind and High Teal Tailwind + `Updraft` to vault across a massive storm chasm.
+- **Jetstream (`jetstream` — Finale):** coordinate a tailwind throw across an 8.6-tile chasm onto the East Storm Cliff to boop Evil Levi / RC-Car Levi onto the Storm-Breaker Latch.
+
 ### 15. Flip Out (`flip-out`)
 - **Tiptoe Toggle (`tiptoeToggle`):** walk past Sleeping Evil Levi(s) across alternating Pink/Teal FlipBlocks without jumping out of turn and dropping the crew into spikes.
 - **Trampoline Flip (`trampolineFlip`):** coordinate a Trampoline Crate launch with mid-air jump-flips so airborne teammates land on freshly toggled platforms.

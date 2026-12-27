@@ -226,6 +226,11 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   flipFlue: { room: () => R.flipFlue() },
   doggyDrop: { room: () => R.doggyDrop() },
   flipGauntlet: { room: () => R.flipGauntlet() },
+  windbreak: { room: () => R.windbreak() },
+  boomerang: { room: () => R.boomerang() },
+  foxhole: { room: () => R.foxhole() },
+  windShift: { room: () => R.windShift() },
+  jetstream: { room: () => R.jetstream() },
   newMail: { room: () => R.hatMail() },
   riftCode: { room: () => R.rift([splitCode()]) },
 };

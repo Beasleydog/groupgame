@@ -47,3 +47,4 @@ export * from './swap-rooms.ts';
 export * from './hat-shop-rooms.ts';
 export * from './snack-rooms.ts';
 export * from './flip-rooms.ts';
+export * from './wind-rooms.ts';

@@ -1,39 +1,31 @@
-import { PUZZLES, ballShot, bellWell, breather, chase, checkpoint, defineLevel, exit, flipTower, grumps, hatsOff, headwind, run, start, stormCrate, swapped, terrain, tied } from '../rooms/index.ts';
+import { breather, checkpoint, defineLevel, exit, headwind, run, start } from '../rooms/index.ts';
+import { boomerang, foxhole, jetstream, windShift, windbreak } from '../rooms/wind-rooms.ts';
 import { THEMES } from './themes.ts';
 
-/** Wind that only a huddle can beat, and then one it cannot. */
+/** Wind that only a huddle can beat, and then storms that bend crates, balls, jumps, and throws. */
 export const blowingOver = defineLevel({
   id: 'blowing-over', name: 'Blowing Over', hint: 'Nobody can walk into this alone.',
   theme: THEMES.storm, ability: 'grab',
-  rooms: () => [
+  rooms: (n) => [
     start(),
-    run('grump spikes crumble'),
+    run(n >= 4 ? 'sleeplevi spikes crumble' : 'grump spikes crumble'),
     checkpoint(),
     headwind({ tiles: 9 }),
     checkpoint(),
-    run('spitter gap crumble stomper'),
+    windbreak(),
     checkpoint(),
-    stormCrate(),
+    run(n >= 4 ? 'launcher popper crumble beam' : 'launcher popper beam'),
     checkpoint(),
-    tied([headwind({ tiles: 12, spikes: true })]),
+    boomerang(),
     checkpoint(),
     breather(),
-    run('belt beam popper wide'),
+    foxhole(),
     checkpoint(),
-    PUZZLES.draught(),
-    grumps(),
-    ballShot(),
-    hatsOff(),
+    run(n >= 4 ? 'rclevi spitgap perch' : 'levi spitgap perch'),
     checkpoint(),
-    flipTower({ floors: 4 }),
+    windShift(),
     checkpoint(),
-    swapped([headwind({ tiles: 9 })]),
-    checkpoint(),
-    run('beam spitgap perch ledge'),
-    checkpoint(),
-    bellWell(),
-    checkpoint(),
-    chase([terrain((b) => b.flat(7)), headwind({ tiles: 14 })], { speed: () => 85 }),
+    jetstream(),
     checkpoint(),
     exit(),
   ],
