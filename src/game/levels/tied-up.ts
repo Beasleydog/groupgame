@@ -1,36 +1,32 @@
 import { Tether } from '../modifiers/tether.ts';
-import { bellWell, breather, ceilingWalk, checkpoint, dark, defineLevel, drumLedge, exit, flipDrop, hoop, ownShoulders, run, start, statues, terrain, underFire } from '../rooms/index.ts';
+import { breather, checkpoint, defineLevel, exit, run, start } from '../rooms/index.ts';
+import { echoJetstream, flipTrapeze, galeDog, ghostWinch, plumbBob, silentFan } from '../rooms/tied-rooms.ts';
 import { THEMES } from './themes.ts';
 
 /** As One, on a rope. */
 export const tiedUp = defineLevel({
-  id: 'tied-up', name: 'Tied Up', hint: 'The rope is back. So is everything else.',
-  theme: THEMES.sand, ability: 'stone', modifiers: () => [new Tether()],
-  rooms: () => [
+  id: 'tied-up', name: 'Tied Up', hint: 'The rope is back. Hold Action to turn to stone.',
+  theme: THEMES.sand, otherSide: THEMES.rift, ability: 'stone', modifiers: () => [new Tether()],
+  rooms: (n) => [
     start({ room: 2 }),
-    run('grump up'),
+    run(n >= 4 ? 'gap sleeplevi up' : 'gap sleeplevi'),
     checkpoint(),
-    drumLedge({ up: 6 }),
+    plumbBob(),
     checkpoint(),
-    hoop({ lid: 'echo' }),
+    run(n >= 4 ? 'launcher down rclevi' : 'launcher down levi'),
     checkpoint(),
-    run('ledge'),
+    galeDog(),
     checkpoint(),
     breather(),
-    bellWell({ roped: true }),
+    silentFan(),
     checkpoint(),
-    ceilingWalk({ roped: true }),
+    run(n >= 4 ? 'launcher beam rclevi' : 'launcher beam'),
     checkpoint(),
-    run('down grump'),
+    ghostWinch(),
     checkpoint(),
-    dark([underFire(), hoop({ lid: 'crate' })]),
+    echoJetstream(),
     checkpoint(),
-    statues({ with: 'wind', tiles: 20 }),
-    checkpoint(),
-    terrain((b) => b.gap(2.4).flat(9)),
-    ownShoulders(),
-    checkpoint(),
-    flipDrop({ floors: 3 }),
+    flipTrapeze(),
     checkpoint(),
     exit(),
   ],

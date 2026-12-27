@@ -304,6 +304,12 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   phantomLanterns: { room: () => R.dark([R.rift([R.phantomLanterns()])]) },
   stormLantern: { room: () => R.dark([R.stormLantern()]) },
   redEyeGallery: { room: () => R.dark([R.redEyeGallery()]) },
+  plumbBob: { room: () => R.tied([R.plumbBob()]), ability: 'stone' },
+  galeDog: { room: () => R.tied([R.galeDog()]), ability: 'stone' },
+  silentFan: { room: () => R.tied([R.silentFan()]), ability: 'stone' },
+  ghostWinch: { room: () => R.tied([R.ghostWinch()]), ability: 'stone' },
+  echoJetstream: { room: () => R.tied([R.echoJetstream()]), ability: 'stone' },
+  flipTrapeze: { room: () => R.tied([R.flipTrapeze()]), ability: 'stone' },
   newMail: { room: () => R.hatMail() },
   riftCode: { room: () => R.rift([splitCode()]) },
 };

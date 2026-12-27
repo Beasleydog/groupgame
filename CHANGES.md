@@ -18,6 +18,14 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 32. Tied Up (`tied-up`)
+- **Plumb-Bob (`plumbBob`):** combine the `Tether` rope with Stone statues so heavy anchors counter-weight floating Flyers over a spiked `Updraft` pit to winch the team up to a 2.8-tile Sky-Deck.
+- **Gale Dog (`galeDog`):** plant a Stone windbreak inside a roaring `Gale` while tethered teammates dodge and boop RC-Car Evil Levi dizzy onto the opener switch far ahead of the crusher gate.
+- **Silent Fan (`silentFan`):** weigh down a `SinkPad` directly beneath a 2.9-tile Sky-Loft with a Sleeping Evil Levi so tethered Flyers rise through the `Updraft` with zero jumps spent.
+- **Ghost Winch (`ghostWinch`):** stretch the `Tether` rope *across dimensions* through a purple Rift so Stone anchors on one side winch teammates over spike chasms on the other side to the Reunion Rift.
+- **Echo Jetstream (`echoJetstream`):** record Stone Echoes inside an Echo Studio to hold dual pads, then ride a tailwind runway while Stone shields pop incoming `LeviLauncher` tennis balls.
+- **Flip Trapeze (`flipTrapeze` — Finale):** coordinate flush socketed `0/99` Trampoline Crates, Evil Levi patrols, and Pink/Teal FlipBlock balconies while chained together all the way to the exit.
+
 ### 31. Lights Out (`lights-out`)
 - **Don't Wake the Dog (`dontWakeTheDog`):** navigate a dark `SinkPad` and loft ambush while tiptoeing past a Sleeping Evil Levi waiting 2.6 tiles ahead in the shadows.
 - **Spotlight Patrol (`spotlightPatrol`):** carry a Fire Hat along a 4.2-tile upper catwalk to illuminate the lower crusher corridor below for teammates navigating in the dark.
