@@ -253,6 +253,11 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   exactFare: { room: () => R.exactFare() },
   dogScales: { room: () => R.dogScales() },
   dogHoist: { room: () => R.dogHoist() },
+  pinballDrop: { room: () => R.pinballDrop() },
+  bankShot: { room: () => R.bankShot() },
+  twinChutes: { room: () => R.twinChutes() },
+  pinballAlley: { room: () => R.pinballAlley() },
+  terminalVelocity: { room: () => R.terminalVelocity() },
   newMail: { room: () => R.hatMail() },
   riftCode: { room: () => R.rift([splitCode()]) },
 };

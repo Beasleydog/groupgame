@@ -72,6 +72,7 @@ describe('two leaders and five passengers', () => {
     'pennyPincher', 'freeBounce', 'flipTheBill', 'redLightFan',
     'splitDecision', 'lunarLaunch', 'solarFlare', 'headSwap', 'totalEclipse',
     'thinIce', 'exactFare', 'dogScales', 'dogHoist',
+    'pinballDrop', 'bankShot', 'twinChutes', 'pinballAlley', 'terminalVelocity',
   ];
   // Not here: teamWalls and sieve. Each side has to open the way for the other, but walking on is all it takes.
   it.each(names)('%s blocks or requires the passengers to contribute', name => expect(coast(name)).toBe(false), 15000);

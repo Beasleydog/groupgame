@@ -1,36 +1,33 @@
-import { breather, checkpoint, defineLevel, exit, flipDrop, hat, humanStairs, magpie, run, scales, shelled, sieve, slalom, start, tied, watched } from '../rooms/index.ts';
+import { breather, checkpoint, defineLevel, exit, flipDrop, run, start, tied } from '../rooms/index.ts';
+import { bankShot, pinballAlley, pinballDrop, terminalVelocity, twinChutes } from '../rooms/pinball-rooms.ts';
 import { THEMES } from './themes.ts';
 
-/** A level that only goes down. */
+/** A neon pinball plunge where Sun & Moon fall, ricochet, and reunite on the way down. */
 export const longWayDown = defineLevel({
-  id: 'long-way-down', name: 'Long Way Down', hint: 'The way on is down. All of you, please.',
+  id: 'long-way-down', name: 'Long Way Down', hint: 'The way on is down. Bounce, bank, and catch each other.',
   theme: THEMES.slate, ability: 'grab', teams: true,
   rooms: () => [
     start(),
-    run('popper crumble belt beamgap'),
+    run('rclevi popper crumble'),
     checkpoint(),
-    slalom({ ledges: 2 }),
+    pinballDrop(),
     checkpoint(),
-    run('spitgap ledge popper'),
+    run('launcher crumble popper'),
     checkpoint(),
-    tied([flipDrop({ floors: 4 })]),
+    bankShot(),
     checkpoint(),
     breather(),
-    sieve({ floors: 2 }),
+    tied([flipDrop({ floors: 3 })]),
     checkpoint(),
-    run('stomper grump ledge spitgap'),
+    run('sleeplevi gap beamgap'),
     checkpoint(),
-    hat('fire', 0),
-    magpie(),
-    humanStairs({ toss: true, bush: true }),
+    twinChutes(),
     checkpoint(),
-    watched([slalom({ ledges: 2 })]),
+    pinballAlley(),
     checkpoint(),
-    shelled([scales()]),
+    run('rclevi beamgap launcher'),
     checkpoint(),
-    run('beamgap gap grumps'),
-    checkpoint(),
-    sieve(),
+    terminalVelocity(),
     checkpoint(),
     exit(),
   ],

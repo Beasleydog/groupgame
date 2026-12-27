@@ -18,6 +18,14 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 22. Long Way Down (`long-way-down`)
+- **Neon Pinball Bumpers (`Bumper`):** added reusable springy circular pinball `Bumper` (`src/game/entities/bumper.ts`) with `'ping'` audio feedback that ricochets both players and `Ball`s into crisp arcade arcs.
+- **Pinball Drop (`pinballDrop`):** drop through a neon V-triangle bumper pit onto Sun/Moon alcoves (`TeamBlock(0)` / `TeamBlock(1)`) to open the bottom gate together.
+- **Bank Shot (`bankShot`):** throw teammates off a launch lip into a glowing wall bumper to ricochet around a 4.0-tile overhang onto the balcony.
+- **Twin Chutes (`twinChutes`):** parallel 3-tier Sun and Moon pinball drop shafts with trapdoors, elevated `SinkPad`s, bumpers, and a Sleeping Evil Levi on Tier 2 Right.
+- **Pinball Alley (`pinballAlley`):** double-bank a kicked beach ball underneath a horizontal baffle off twin powered Bumpers (`b2` held by Moon) straight up into a high Hoop.
+- **Terminal Velocity (`terminalVelocity` — Finale):** coordinate an `exact: 1` bumper switch (`= 1` at 4–7p) with an `Updraft` + high wall `Bumper` victory flight across a 4.2-tile spike chasm.
+
 ### 21. Dead Weight (`dead-weight`)
 - **Slippery Ice & Overweight Slammers (`Ice`, `Button({ overload })`, `Hoist`):** added reusable `Ice` (`src/game/entities/ice.ts`), `overload` signals on exact-count buttons, and `EvilLevi` weight support on `Hoist`.
 - **Thin Ice (`thinIce`):** brake together on glossy cyan `Ice` bridges to hit exact-count scales without sliding into overload and dropping Toothed Overweight Slammers.
