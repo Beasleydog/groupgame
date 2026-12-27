@@ -40,3 +40,4 @@ export * from './bodies.ts';
 export * from './sky.ts';
 export * from './trust-rooms.ts';
 export * from './yeet-rooms.ts';
+export * from './chain-rooms.ts';

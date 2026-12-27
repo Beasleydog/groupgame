@@ -18,6 +18,14 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 9. Chain Gang (`chain-gang`)
+- **Bungee Loft (`bungeeBounce`):** push a Trampoline Crate under a 2.6-tile Low Ceiling into a flush spike pit, then synchronize a group bounce so grounded rope neighbors don't yank jumpers back below the 4.2-tile Loft.
+- **Under the Bridge (`wreckingBall`):** lower 1–2 danglers under an 11.5-tile trapdoor catwalk rigged with 2 Red Buttons to ring under-bridge `Cord` bells before climbing up through a flush one-way Exit Hatch.
+- **Hook, Line & Levi (`hookLineLevi`):** hold the Hatch Button while lowering danglers into a spiked Dog Den to boop Evil Levi (and RC-Car Levi at 4–7p) dizzy onto a weight-2 button, then haul everyone out through a one-way exit grate.
+- **Pit Shot (`pitShot`):** dangle into an 8.2-tile canyon to kick a beach ball off a mid-air pedestal into a lidded Hoop (with a mid-shaft bell required at 4–7p) to extend a 5.6-tile bridge.
+- **Hydraulic Heist (`winchVault` — Finale):** ride a `SinkPad` down over spikes so roped danglers gain the extra 26 px reach needed to ring a deep-shaft bell, then sprint past a Toothed Crusher Gate and haul the crew out.
+- Scaled rope runs with `sleeplevi`, `rclevi`, and `launcher`, replacing repetitive flat terrain and off-theme rooms.
+
 ### 8. Yeet (`yeet`)
 - **Skip the Pond (`skipThePond`):** push a Trampoline Crate to the cliff lip (and hold the near button at 4–7p) to arc thrown friends onto a 4.6-tile Far Loft above a 3.0-tile bottom gate.
 - **Doggy Bounce (`doggyBounce`):** twin pits split by an Evil Levi center island — throw across Pit 1, boop Evil Levi for a high bounce across Pit 2, and extend twin bridges back for the group.
