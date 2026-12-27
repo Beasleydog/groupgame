@@ -176,6 +176,11 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   badDog: { room: () => R.badDog() },
   chompCorridor: { room: () => R.chompCorridor() },
   theVault: { room: () => R.theVault() },
+  seesawCrate: { room: () => R.seesaw({ crate2p: true }) },
+  skyLeapfrog: { room: () => R.skyLeapfrog() },
+  skyAlleyOop: { room: () => R.skyAlleyOop() },
+  topDog: { room: () => R.topDog() },
+  cloudNine: { room: () => R.cloudNine() },
   newMail: { room: () => R.hatMail() },
   riftCode: { room: () => R.rift([splitCode()]) },
 };

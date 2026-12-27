@@ -24,6 +24,7 @@ import { SinkPad } from '../entities/sink-pad.ts';
 import { Plate } from '../entities/snack.ts';
 import { Spitter } from '../entities/spitter.ts';
 import { TeamBlock } from '../entities/team-block.ts';
+import { Updraft } from '../entities/updraft.ts';
 import { Watcher } from '../entities/watcher.ts';
 import { LevelBuilder } from '../level/builder.ts';
 import type { Entity } from '../core/entity.ts';
@@ -40,7 +41,7 @@ const RULES: Record<string, Skill> = { tether: 'rope', swap: 'swap', dark: 'dark
 const SIGNS: [abstract new (...a: any[]) => Entity<any, any>, Skill][] = [
   [Gong, 'together'], [Drum, 'together'], [Bells, 'together'], [Box, 'crate'], [Ball, 'ball'], [Balance, 'ride'], [Catapult, 'ride'], [Spitter, 'cannon'], [DanceFloor, 'dance'], [Ember, 'bomb'], [Chaser, 'chase'],
   [Hat, 'hat'], [Bramble, 'hat'], [Plate, 'snack'], [Flipper, 'flip'], [Gale, 'wind'], [BigGuy, 'giant'], [Watcher, 'eye'], [Ration, 'ration'], [TeamBlock, 'teams'], [Escort, 'teams'], [Hoist, 'count'],
-  [CodeLock, 'code'], [Rift, 'rift'], [Echo, 'echo'], [SinkPad, 'hold'],
+  [CodeLock, 'code'], [Rift, 'rift'], [Echo, 'echo'], [SinkPad, 'hold'], [Updraft, 'ride'],
 ];
 
 /** What each room of a level asks people to be able to do. A plain run asks for nothing. */

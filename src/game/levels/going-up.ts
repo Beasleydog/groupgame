@@ -1,38 +1,30 @@
-import { airlift, breather, checkpoint, crateWall, defineLevel, drumLedge, exit, highHoop, hoop, humanStairs, run, seesaw, start, stompLaunch, throwGap } from '../rooms/index.ts';
+import { breather, checkpoint, cloudNine, defineLevel, exit, run, seesaw, skyAlleyOop, skyLeapfrog, start, stompLaunch, topDog } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
 /** Every way up there is, all of them needing everybody. */
 export const goingUp = defineLevel({
   id: 'going-up', name: 'Going Up', hint: 'Every way up is somebody else.',
   theme: THEMES.sky, ability: 'grab',
-  rooms: () => [
+  rooms: (n) => [
     start(),
-    run('up popper up perch'),
-    checkpoint(),
-    hoop({ lid: 'held' }),
-    checkpoint(),
-    humanStairs({ toss: true }),
+    run(n >= 4 ? 'up popper levi up perch' : 'up popper up perch'),
     checkpoint(),
     stompLaunch(),
     checkpoint(),
-    run('ledge grump crumble spikes'),
+    seesaw({ crate2p: true }),
     checkpoint(),
-    seesaw(),
+    skyLeapfrog(),
     checkpoint(),
     breather(),
-    highHoop(),
+    run(n >= 4 ? 'ledge rclevi crumble stomper' : 'ledge crumble stomper'),
     checkpoint(),
-    airlift(),
+    skyAlleyOop(),
     checkpoint(),
-    run('crumble gap poppers stomper'),
+    topDog(),
     checkpoint(),
-    drumLedge({ up: 8 }),
+    run(n >= 4 ? 'launcher sleeplevi poppers up' : 'launcher sleeplevi popper up'),
     checkpoint(),
-    crateWall(),
-    checkpoint(),
-    run('down popper grump perch'),
-    checkpoint(),
-    throwGap({ far: 'gong' }),
+    cloudNine(),
     checkpoint(),
     exit(),
   ],

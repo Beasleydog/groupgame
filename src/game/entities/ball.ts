@@ -60,6 +60,7 @@ export class Ball extends Entity<BallProps, { teed: boolean; out: boolean }> {
 
   override init(w: World) { this.skin.active = this.state.out; this.hoops = w.entities.filter((e): e is Hoop => e instanceof Hoop && Math.abs(e.props.x - this.props.x) < 2000); }
   override restored() { this.skin.active = this.state.out; this.skin.x = Math.round(this.home - this.size / 2); }
+  boost(vy: number) { this.skin.vy = vy; this.flying = true; this.idle = 0; }
   private send(vx: number, vy: number, p: Player, w: World) {
     const b = this.skin;
     b.vx = vx; b.vy = -vy; b.rx = b.ry = 0;

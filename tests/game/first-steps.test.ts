@@ -267,3 +267,69 @@ describe('hold the door puzzles', () => {
     expect(w.players.every((p) => p.body.right <= gateB + 4)).toBe(true);
   });
 });
+
+describe('going up puzzles', () => {
+  const runInputs = (w: World, s: number, of: (i: number, t: number) => Partial<Input>) => {
+    for (let t = 0; t < s * 60; t++) w.step(w.players.map((_, i) => ({ ...NO_INPUT, ...of(i, t) })));
+  };
+  it('skyLeapfrog blocks a 4-player tower in Shaft 1 when Ground Pad A is unpressed', () => {
+    const w = new World(fixture('skyLeapfrog'), 4);
+    const s1 = w.level.marks['1/s1'];
+    w.players.forEach((p, i) => { p.body.x = s1 - 14; p.body.y = -36 * (i + 1); });
+    runInputs(w, 0.2, () => ({}));
+    runInputs(w, 1.5, (i, t) => (i === 3 ? { jump: t < 25, jumpPressed: t === 0, right: t > 6 } : {}));
+    expect(w.players[3].body.bottom).toBeGreaterThan(-210);
+  });
+  it('skyAlleyOop blocks a floor kick and jump-kick from clearing the 5t Barrier Wall without Fan 1', () => {
+    const w = new World(fixture('skyAlleyOop'), 2);
+    const ballX = w.level.marks['1/ball'];
+    w.players[0].body.x = ballX - 42; w.players[1].body.x = ballX - 180;
+    runInputs(w, 0.2, () => ({}));
+    runInputs(w, 2.2, (i, t) => (i === 0 ? { right: t < 16, jump: t >= 4 && t < 18, jumpPressed: t === 4, action: t === 6, actionPressed: t === 6 } : {}));
+    expect(w.signals.test('1/in1')).toBe(false);
+  });
+  it('skyAlleyOop at 4p cannot reach Hoop 2 with Fan 1 alone (Fan 2 OFF)', () => {
+    const w = new World(fixture('skyAlleyOop'), 4);
+    const s0 = w.level.marks['1/s0'], ballX = w.level.marks['1/ball'];
+    w.players[0].body.x = s0 - 14;
+    w.players[1].body.x = ballX - 42;
+    w.players[2].body.x = s0 - 90;
+    w.players[3].body.x = s0 - 130;
+    runInputs(w, 0.2, () => ({}));
+    runInputs(w, 2.5, (i, t) => (i === 1 ? { action: t === 2, actionPressed: t === 2 } : {}));
+    expect(w.signals.test('1/in1')).toBe(true);
+    expect(w.signals.test('1/in2')).toBe(false);
+  });
+  it('topDog blocks a 4-player floor tower from reaching the 5.5t Sky Penthouse without the Trampoline Crate', () => {
+    const w = new World(fixture('topDog'), 4);
+    const p0 = w.level.marks['1/p0'];
+    w.players.forEach((p, i) => { p.body.x = p0 - 120; p.body.y = -36 * (i + 1); });
+    runInputs(w, 0.2, () => ({}));
+    runInputs(w, 1.5, (i, t) => (i === 3 ? { right: true, jump: t < 25, jumpPressed: t === 0 } : {}));
+    expect(w.players[3].body.bottom).toBeGreaterThan(-210);
+  });
+  it('cloudNine blocks a throw from West Deck from reaching East Penthouse when Floating Sky Vent is OFF (and falling is safe)', () => {
+    const w = new World(fixture('cloudNine'), 2);
+    const edge = w.level.marks['1/edge'], pent = w.level.marks['1/pent'];
+    w.players[0].body.x = edge - 44; w.players[0].body.y = -4.2 * 40 - 36;
+    w.players[1].body.x = edge - 16; w.players[1].body.y = -4.2 * 40 - 36;
+    runInputs(w, 0.2, () => ({}));
+    expect(w.signals.test('1/pad')).toBe(false);
+    runInputs(w, 0.05, (i, t) => (i === 0 ? { right: true, action: t === 0, actionPressed: t === 0 } : {}));
+    runInputs(w, 0.08, (i) => (i === 0 ? { right: true } : {}));
+    runInputs(w, 1.8, (i, t) => (i === 0 ? { action: t === 0, actionPressed: t === 0 } : { right: true }));
+    expect(w.lastDeath).toBeNull();
+    expect(w.players[1].body.bottom).toBeGreaterThan(-220);
+    expect(w.players[1].body.x).toBeLessThan(pent);
+  });
+  it('cloudNine at 4p stops a single flyer on East Penthouse from solo-jumping onto the 9.4t Crown Shelf', () => {
+    const w = new World(fixture('cloudNine'), 4);
+    const pent = w.level.marks['1/pent'], open = w.level.marks['1/open'];
+    w.players[0].body.x = open - 14; w.players[0].body.y = -6.4 * 40 - 36;
+    w.players[1].body.x = pent - 160; w.players[2].body.x = pent - 200; w.players[3].body.x = pent - 240;
+    runInputs(w, 0.2, () => ({}));
+    runInputs(w, 1.5, (i, t) => (i === 0 ? { jump: t < 28, jumpPressed: t === 0 } : {}));
+    expect(w.signals.test('1/open')).toBe(false);
+    expect(w.players[0].body.bottom).toBeGreaterThan(-9.4 * 40 + 8);
+  });
+});

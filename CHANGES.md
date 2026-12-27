@@ -18,6 +18,15 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 6. Going Up (`going-up` — Act 1 Finale)
+- **Powered Updrafts (`Updraft`):** added a reusable floor fan grate (`src/game/entities/updraft.ts`) that lifts players smoothly (without counting as a jump or waking Sleeping Evil Levi!) and curves `Ball`s skyward mid-air; also extended `Balance` with optional `crates?: boolean` counterweight support.
+- **Counterweight Seesaw (`seesaw({ crate2p: true })`):** upgraded 2-player `seesaw` to use a real `Balance` pulley with a `need: 2` crate counterweight instead of a flat step.
+- **Sky Leapfrog (`skyLeapfrog`):** 2-stage leapfrog air shafts — ground crew powers Fan 1 + Hatch 1 to lift half the group to the 5.5-tile Mid Deck, then Mid Deck powers Fan 2 + Hatch 2 to rocket ground crew past them to the 8.4-tile Penthouse.
+- **Sky Alley-Oop (`skyAlleyOop`):** `SinkPad` + `Updraft` + `Ball` wind-curve basketball — 1 fan curves shots over a 5-tile wall into Hoop 1 at 2–3p, while 4–7p adds a second `SinkPad` + Fan 2 to double-boost Shot 2 clean over Hoop 1 into Hoop 2.
+- **Top Dog (`topDog`):** push a Trampoline Crate silently past Sleeping Evil Levi (2–3p) or split across two 5.5-tile sky penthouses (4–7p) to boop Normal + RC-Car Evil Levi dizzy onto weight-`k+1` pads simultaneously.
+- **Cloud Nine (`cloudNine` — Act 1 Grand Finale):** bounce on the Drum to the 4.2-tile West Deck, hold the pad to power the floating Sky Vent across the chasm while throwing flyers into the updraft up to the 6.4-tile East Penthouse (+ 9.4-tile Crown Stack at 4–7p), extending the Sky Bridge so everyone flies up to the Sky Exit.
+- Trimmed bloated duplicates (`hoop`, `humanStairs`, `highHoop`, `airlift`, `drumLedge`, `crateWall`, `throwGap`) and scaled runs with `levi`, `rclevi`, `sleeplevi`, and `launcher`.
+
 ### 5. Hold The Door (`hold-the-door`)
 - **Hydraulic Sink Pads (`SinkPad`):** added a reusable pressure button mounted over a spike pit (`src/game/entities/sink-pad.ts`) — standing on it sends its signal while steadily sinking you toward the spikes underneath! Also added white crusher teeth + crate-jam spark/clank feedback in `Mover`, and solid-wall/closed-gate collision in `EvilLevi` so gates can physically cage Evil Levis.
 - **Doorstop (`doorstop`):** a giant orange toothed crusher with no far button — boost pushers onto a 3.0-tile grate, hold the crusher open, shove the crate into its jaws, and let go so the crate physically jams the crusher open.

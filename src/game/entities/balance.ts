@@ -3,12 +3,13 @@ import { TICK } from '../core/constants.ts';
 import { Player } from '../core/player.ts';
 import { INK, PAPER, type Gfx } from '../core/gfx.ts';
 import type { World } from '../core/world.ts';
+import { Box } from './box.ts';
 
 /**
  * Two platforms on one rope: the heavier side sinks and lifts the other. Stays level while `lock`
  * is true, and until `wake` people are aboard, so the first one on cannot spoil it for the rest.
  */
-export class Balance extends Entity<{ x1: number; x2: number; y: number; w: number; range: number; pulley: number; speed?: number; lock?: string; wake?: number }> {
+export class Balance extends Entity<{ x1: number; x2: number; y: number; w: number; range: number; pulley: number; speed?: number; lock?: string; wake?: number; crates?: boolean }> {
   override z = 20;
   readonly a = this.body({ x: this.props.x1, y: this.props.y, w: this.props.w, h: 20 });
   readonly b = this.body({ x: this.props.x2, y: this.props.y, w: this.props.w, h: 20 });
@@ -17,8 +18,8 @@ export class Balance extends Entity<{ x1: number; x2: number; y: number; w: numb
   private awake = false;
 
   override move(w: World) {
-    const { range, y, speed = 110 } = this.props;
-    const weigh = (s: typeof this.a) => [...w.physics.loadOn(s)].reduce((n, o) => n + (o.owner instanceof Player ? o.owner.weight : 0), 0);
+    const { range, y, speed = 110, crates } = this.props;
+    const weigh = (s: typeof this.a) => [...w.physics.loadOn(s)].reduce((n, o) => n + (o.owner instanceof Player ? o.owner.weight : crates && o.owner instanceof Box ? 1 : 0), 0);
     this.count = [weigh(this.a), weigh(this.b)];
     const aboard = this.count[0] + this.count[1];
     if (aboard >= (this.props.wake ?? 0)) this.awake = true;
