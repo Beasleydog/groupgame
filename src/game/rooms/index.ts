@@ -38,3 +38,4 @@ export * from './flights.ts';
 export * from './carries.ts';
 export * from './bodies.ts';
 export * from './sky.ts';
+export * from './trust-rooms.ts';

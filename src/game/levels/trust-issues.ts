@@ -1,38 +1,35 @@
-import { belt, breather, cannonDoor, checkpoint, crateShield, danceFloor, defineLevel, exit, fakeExit, guardedKey, hoop, redButtons, run, shelled, start, stompLaunch, throwGap, underFire } from '../rooms/index.ts';
+import { breather, cannonDoor, checkpoint, defineLevel, exit, fakeExit, redButtons, run, start } from '../rooms/index.ts';
+import { doubleCross, dropTheBass, shieldSpring, tiptoeTrap, wrongLever } from '../rooms/trust-rooms.ts';
 import { THEMES } from './themes.ts';
 
 /** Everything here can be done politely. It will not be. */
 export const trustIssues = defineLevel({
   id: 'trust-issues', name: 'Trust Issues', hint: 'Every red button here is a choice. Pull a face to answer one.',
   theme: THEMES.bile, ability: 'grab',
-  rooms: () => [
+  rooms: (n) => [
     start(),
-    run('spitter gap wide'),
-    checkpoint(),
-    belt(),
+    run(n >= 4 ? 'spitter levi wide' : 'spitter gap wide'),
     checkpoint(),
     cannonDoor(),
     checkpoint(),
-    redButtons(),
+    redButtons({ count: 3 }),
     checkpoint(),
-    shelled([throwGap()]),
+    tiptoeTrap(),
     checkpoint(),
     breather(),
-    run('stomper popper grump spitter'),
+    run(n >= 4 ? 'launcher rclevi stomper spitter' : 'launcher stomper spitter'),
     checkpoint(),
-    underFire(),
+    shieldSpring(),
     checkpoint(),
-    shelled([hoop({ lid: 'jump' })]),
+    dropTheBass(),
     checkpoint(),
     fakeExit({ sign: 'You made it!\nFirst one in gets a prize.' }),
     checkpoint(),
-    shelled([danceFloor()]),
+    run(n >= 4 ? 'sleeplevi poppers beam spitter' : 'sleeplevi popper beam'),
     checkpoint(),
-    crateShield(),
+    wrongLever(),
     checkpoint(),
-    stompLaunch(),
-    checkpoint(),
-    guardedKey(),
+    doubleCross(),
     exit({ locked: true }),
   ],
 });

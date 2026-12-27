@@ -18,6 +18,14 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 7. Trust Issues (`trust-issues` — Act 2 Opener)
+- **Tiptoe Trap (`tiptoeTrap`):** red buttons sit flush along a trapdoor hallway directly beneath a sealed 3.2-tile Glass Loft housing Sleeping Evil Levi(s) — jumping over a red button wakes the dog(s) overhead, triggering the trapdoors and toothed gate unless the crew coordinates timing or holds the safe zone.
+- **Shield Spring (`shieldSpring`):** push a Trampoline Crate flush against a 0.4-tile curb to cover most of a red strip, leaving a narrow 24 px danger sliver to clear before launching cleanly onto the 3.0-tile balcony.
+- **Drop the Bass (`dropTheBass`):** combine a `DanceFloor`, a DJ Booth red button, and a recessed crate drop so cannonballs glide beneath the bumpers to smash a Cracked Wall while the DJ dodges incoming fire.
+- **Wrong Lever (`wrongLever`):** pair a tempting floor red button with `SinkPad` juggling (2 pads at 2–3p, 3 pads at 4–7p) to hold open a 6.8-tile Loft Trapdoor + Laser + Latch above.
+- **Double Cross (`doubleCross` — Finale):** coordinate a `LeviLauncher` firing neon-green tennis balls across a 5.8-tile pit under a 2.0-tile Safe Perch while timing Steel Gate B to clear Evil Levi(s) and smash the Cracked Wall guarding the exit Key.
+- Kept `cannonDoor`, `redButtons`, and `fakeExit` while replacing filler runs with `n`-scaled `levi`, `rclevi`, `sleeplevi`, and `launcher` stretches.
+
 ### 6. Going Up (`going-up` — Act 1 Finale)
 - **Powered Updrafts (`Updraft`):** added a reusable floor fan grate (`src/game/entities/updraft.ts`) that lifts players smoothly (without counting as a jump or waking Sleeping Evil Levi!) and curves `Ball`s skyward mid-air; also extended `Balance` with optional `crates?: boolean` counterweight support.
 - **Counterweight Seesaw (`seesaw({ crate2p: true })`):** upgraded 2-player `seesaw` to use a real `Balance` pulley with a `need: 2` crate counterweight instead of a flat step.
