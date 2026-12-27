@@ -1,5 +1,6 @@
 /** Small fittings used inside rooms. They place things and move the cursor, nothing more. */
 import { PLAYER, TILE } from '../core/constants.ts';
+import { Arrival } from '../entities/arrival.ts';
 import { Button, type ButtonProps } from '../entities/button.ts';
 import { Mover, type MoverProps } from '../entities/mover.ts';
 import type { LevelBuilder } from '../level/builder.ts';
@@ -17,6 +18,13 @@ export function gate(b: LevelBuilder, when: string, mark: string, o: Partial<Mov
 export function button(b: LevelBuilder, emits: string, need = 1, o: Partial<ButtonProps> = {}) {
   const w = o.w ?? Math.max(48, need * (PLAYER.w + 8) + 8);
   b.add(Button, { x: b.x, y: b.y, emits, need, ...o, w });
+  return b.mark(emits, w / 2).flatPx(w);
+}
+
+/** `emits` once everybody is past here. Room for all of them on the far side, with its middle marked with the signal's name. */
+export function arrival(b: LevelBuilder, emits: string) {
+  const w = Math.max(48, b.n * (PLAYER.w + 8) + 8);
+  b.add(Arrival, { x: b.x, emits });
   return b.mark(emits, w / 2).flatPx(w);
 }
 

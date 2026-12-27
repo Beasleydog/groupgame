@@ -6,7 +6,7 @@ import { crowd } from '../level/scale.ts';
 import { bridge, button, gate } from './parts.ts';
 import type { Room } from './room.ts';
 
-/** A gap with a bridge, or a wall with a lift. Either way one jump from one person opens it. */
+/** A gap with a bridge, or a wall that sinks. Either way one jump from one person opens it. */
 export type Hurdle = 'gap' | 'wall';
 
 /** Hurdles that take one jump from one person. The group shares a handful, so the rest have to behave. */
@@ -18,20 +18,13 @@ export const ration = (o: { hurdles?: Hurdle[]; spare?: number; sign?: string } 
       b.flat(2).flatPx(crowd(b.n, 0));
       const x = b.mark(r('line')).x, top = b.y;
       hurdles.forEach((h, i) => {
-        const open = r(`open${i}`), crew = r(`crew${i}`);
-        const powered = `${open} & ${crew}`;
+        const open = r(`open${i}`);
         b.flatPx(crowd(b.n, 1)).mark(r(`edge${i}`));
-        // Everyone else counterbalances the jumper. The platform starts flush with the approach.
-        const wall = h === 'wall', width = crowd(b.n, 3), edge = b.x + (wall ? width : 0);
-        b.add(Button, { x: edge - width, y: b.y, w: width - 32, emits: crew,
-          need: Math.max(1, b.n - 1), across: edge + (wall ? 1 : 2.8 * TILE) });
-        if (wall) {
-          // The crowd stands on what turns out to be the lift.
-          const w = width;
-          b.mark(r(`edge${i}`), w).add(Mover, { x: b.x, y: b.y, w, h: 24, dy: -2 * TILE, when: powered, stay: true, look: 'floor', speed: 130 });
-          b.x += Math.round(w) + 1; b.rise(2);
-        } else bridge(b, 2.8, powered, { stay: true });
-        b.mark(r(`land${i}`)).flat(1.2);
+        if (h === 'wall') {
+          // It goes flat, so nobody who was late has to jump it after all.
+          b.mark(r(`land${i}`)).add(Mover, { x: b.x + 1, y: b.y - 2 * TILE, w: 1.6 * TILE - 2, h: 6 * TILE, dy: 2 * TILE, when: open, stay: true, look: 'floor', speed: 130 }).gap(1.6);
+        } else bridge(b, 2.8, open, { stay: true }).mark(r(`land${i}`));
+        b.flat(1.2);
         button(b, open, 1, { latch: true }).flat(1);
       });
       const y = Math.min(top, b.y) - 420;
@@ -45,9 +38,7 @@ export const ration = (o: { hurdles?: Hurdle[]; spare?: number; sign?: string } 
         if (place) yield* bot.walk(edge - (wall ? 40 : 60) - place * 33);
         yield* bot.settle(); yield* bot.sync();
         if (!place) { yield* bot.walk(edge - 16); yield* bot.hopTo(bot.at(r(`land${i}`)) + 26); yield* bot.walk(bot.at(open)); }
-        const powered = `${open} & ${r(`crew${i}`)}`;
-        const mover = bot.w.entities.find((e): e is Mover => e instanceof Mover && e.props.when === powered)!;
-        yield* bot.until(() => mover.state.gone); yield* bot.idle(wall ? 1.2 : 0.9);
+        yield* bot.until(() => bot.on(open)); yield* bot.idle(wall ? 1.2 : 0.9);
         if (place) yield* bot.idle(0.2);
         yield* bot.walk(bot.at(open) + 44 - place * 33);
         yield* bot.sync();

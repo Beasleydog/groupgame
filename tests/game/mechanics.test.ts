@@ -7,6 +7,7 @@ import { ACTS, LEVELS } from '../../src/game/levels/index.ts';
 import * as R from '../../src/game/rooms/index.ts';
 import { BotCrew } from '../../src/game/bots/bot.ts';
 import { SOLVERS } from '../../src/game/bots/solvers.ts';
+import { Arrival } from '../../src/game/entities/arrival.ts';
 import { Button } from '../../src/game/entities/button.ts';
 import { Escort } from '../../src/game/entities/escort.ts';
 import { Flipper } from '../../src/game/entities/flip.ts';
@@ -239,61 +240,37 @@ describe('mechanics that need everybody', () => {
     }
   });
 
-  it('counts only stone on the shelter switch and actually locks the passage', () => {
-    const w = room(R.statues(), 7, 'stone');
-    const plate = w.entities.find(e => e instanceof Button)!;
-    const gate = w.entities.find(e => e instanceof Mover)!;
-    place(w, w.level.marks['1/off']);
-    const hold = { ...NO_INPUT, action: true };
-    steps(w, 4, hold);
-    expect(plate.state.down).toBe(false);
-    expect(gate.state.gone).toBe(false);
-    steps(w, 4, ...w.players.map(() => hold));
-    expect(gate.state.gone).toBe(true);
-  });
-
-  it('needs the supporting crew and credits a second successful crossing', () => {
-    for (const r of [R.throwGap(), R.throwForKey(), R.towerWallRoom({ max: 1 }), R.keyShelf(), R.ration()]) {
-      const w = room(r, 7);
-      const pad = w.entities.find(e => e instanceof Button && e.props.across !== undefined) as Button;
-      const far = pad.props.across!;
-      w.players.forEach((p, i) => {
-        p.body.x = i < 5 ? pad.props.x + i * 32 : i === 5 ? far + 40 : pad.props.x - 55;
-        p.body.y = pad.props.y - p.body.h;
-      });
-      pad.update(w);
-      expect(pad.state.down).toBe(false);
-      w.players[6].body.x = far + 80;
-      pad.update(w);
-      expect(pad.state.down).toBe(true);
+  it('never adds a head count to a puzzle that works without one', () => {
+    const rooms = {
+      throwGap: R.throwGap(), throwForKey: R.throwForKey(), tower: R.towerWallRoom({ max: 1 }), keyShelf: R.keyShelf(), ration: R.ration(), guardedKey: R.guardedKey(),
+      teamWalls: R.teamWalls(), sieve: R.sieve(), bodyguard: R.bodyguard(), express: R.express(), statues: R.statues(), tied: R.tied([R.terrain((b) => b.flat(5))]),
+      watched: R.watched([R.terrain((b) => b.flat(5))]), blocked: R.rift([R.blocked(0, 'gate')]),
+    };
+    for (const [name, r] of Object.entries(rooms)) {
+      const counts = room(r, 7).entities.filter((e) => e instanceof Button && (e.props.need ?? 1) > 1);
+      expect(counts, name).toEqual([]);
     }
   });
 
-  it('sends a returned platform back for a straggler after the whole crew boards', () => {
-    for (const r of [R.lift(), R.ferry()]) {
-      const w = room(r, 7);
-      const mover = w.entities.find(e => e instanceof Mover)!;
-      const { slab, props } = mover;
-      const start = [slab.x, slab.y];
-      const board = (i: number) => {
-        const b = w.players[i].body;
-        b.x = slab.x + 8 + i * 32;
-        b.y = slab.y - b.h;
-      };
-      board(0);
-      mover.move(w);
-      expect([slab.x, slab.y]).toEqual(start);
-      w.players.forEach(p => board(p.slot));
-      for (let i = 0; i < 250; i++) mover.move(w);
-      expect(slab.x).toBe(props.x + (props.dx ?? 0));
-      expect(slab.y).toBe(props.y + (props.dy ?? 0));
-      w.players.forEach(p => { p.body.x = slab.right + 50 + p.slot * 32; });
-      for (let i = 0; i < 360; i++) mover.move(w);
-      expect([slab.x, slab.y]).toEqual(start);
-      board(0);
-      mover.move(w);
-      expect([slab.x, slab.y]).not.toEqual(start);
-    }
+  it('puts a danger away once everybody is past it, without anybody having to stand anywhere', () => {
+    const w = room(R.watched([R.terrain((b) => b.flat(5))]), 7), line = w.entities.find((e) => e instanceof Arrival)!;
+    w.players.forEach((p, i) => { p.body.x = i ? line.props.x + 60 : line.props.x - 80; });
+    line.update(w);
+    expect(line.state.all).toBe(false);
+    w.players[0].body.x = line.props.x + 20;
+    line.update(w);
+    w.players[0].body.x = line.props.x - 80;
+    line.update(w);
+    expect(line.state.all).toBe(true);
+  });
+
+  it('reels a rope in when people were far apart as it was tied', () => {
+    const w = room(R.tied([R.terrain((b) => b.flat(20))]), 2), line = w.entities.find((e) => e instanceof Arrival)!, [a, b] = w.players.map((p) => p.body);
+    a.x = line.props.x + 20; b.x = a.x + 500; a.y = b.y = -a.h;
+    let last = b.x - a.x, jump = 0;
+    for (let i = 0; i < 180; i++) { steps(w, 1); const d = b.x - a.x; jump = Math.max(jump, last - d); last = d; }
+    expect(last).toBeLessThan(160);
+    expect(jump).toBeLessThan(12);
   });
 
   it('brings the last rider up after the balcony team has already climbed', () => {

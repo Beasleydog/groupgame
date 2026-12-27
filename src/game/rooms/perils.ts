@@ -66,7 +66,7 @@ export const twoLanes = (o: { legs?: number; beams?: boolean } = {}): Room => {
         const spikes = r('safe' + i), off = `${spikes} | ${r('open' + i)}`, up = b.y - H * TILE;
         b.flat(1).add(Grump, { x: b.x, to: b.x + 4 * TILE, y: b.y, speed: 44 + i * 16 }).flat(4).flat(1);
         // Below: hold this down and the spikes above go in.
-        button(b, spikes, need(b.n), { linger: 0.6, w: wide * TILE }).flat(0.5);
+        button(b, spikes, 1, { linger: 0.6, w: wide * TILE }).flat(0.5);
         const x = b.x;
         if (o.beams) b.add(Laser, { x: x + 20, y: up - 5 * TILE, aim: 'down', off });
         else b.add(Spikes, { x, y: up - 21, w: 5 * TILE, off });
@@ -145,7 +145,7 @@ export const patrolled = (o: { latch?: boolean } = {}): Room => {
   return {
     lay(b, r) {
       const x = b.x;
-      b.flat(2.5); button(b, r('near'), holders(b.n), { linger: 0.7 }).flat(1.5);
+      b.flat(2.5); button(b, r('near'), holders(b.n), { linger: 0.7, until: r('far') }).flat(1.5);
       b.add(Grump, { x, to: b.x, y: b.y, speed: 60 }).flat(1).flatPx(crowd(rest(b.n))).flat(0.5);
       gate(b, `${r('near')} | ${r('far')}`, r('gate')).flat(2);
       button(b, r('far'), rest(b.n), { latch: true }).flat(2);

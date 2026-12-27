@@ -1,7 +1,7 @@
 import { TICK } from '../core/constants.ts';
 import { Watcher } from '../entities/watcher.ts';
 import { crowd, lerpN } from '../level/scale.ts';
-import { button } from './parts.ts';
+import { arrival } from './parts.ts';
 import { nest, type Room } from './room.ts';
 
 /** Longer than any jump, with a moment to skid to a halt. */
@@ -9,7 +9,7 @@ const SETTLE = 0.95;
 
 /**
  * Wraps other rooms: an eye opens over them now and then, and while it does nobody may move. It
- * goes away once everybody is through, so nobody gets to stand safely at the end and laugh.
+ * goes away once everybody is through.
  */
 export const watched = (rooms: Room[], o: { shut?: number; open?: number; sign?: string } = {}): Room => {
   const inner = nest(rooms);
@@ -20,7 +20,7 @@ export const watched = (rooms: Room[], o: { shut?: number; open?: number; sign?:
       const x = b.x, top = b.y;
       inner.lay(b, r);
       b.flat(1);
-      button(b, r('safe'), b.n, { latch: true });
+      arrival(b, r('safe'));
       const y = Math.min(top, b.y) - 700;
       b.add(Watcher, { x, y, w: b.x - x, h: Math.max(top, b.y) - y, shut: o.shut ?? lerpN(b.n, 3.2, 3.8), open: o.open ?? 1.5, off: r('safe') });
       b.flat(2);

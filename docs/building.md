@@ -7,7 +7,7 @@ From small to large: an **entity** is one mechanic, a **room** is a reusable str
 Write `src/game/levels/snack-run.ts`, then put it in one of the `ACTS` in `levels/index.ts`. The menu, saves and tests pick it up from there.
 
 ```ts
-import { checkpoint, crateStep, defineLevel, everyone, exit, relay, start, throwGap } from '../rooms/index.ts';
+import { checkpoint, crateStep, defineLevel, exit, relay, start, throwGap } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
 export const snackRun = defineLevel({
@@ -15,8 +15,6 @@ export const snackRun = defineLevel({
   theme: THEMES.candy, ability: 'grab',
   rooms: (n) => [
     start(),
-    everyone(),
-    checkpoint(),
     ...(n > 3 ? [relay()] : []),
     throwGap(),
     checkpoint(),
@@ -33,10 +31,10 @@ export const snackRun = defineLevel({
 | File | Rooms |
 | --- | --- |
 | basics | `start` `terrain` `checkpoint` `exit` `fakeExit` |
-| buttons | `everyone` `relay` `trustBridge` |
+| buttons | `relay` `trustBridge` |
 | towers | `towerWallRoom` `keyShelf` |
 | crates | `crateStep` `crateButton` `crateShield` |
-| lifts | `lift` `ferry` `seesaw` |
+| lifts | `seesaw` |
 | hazards | `belt` `crumbles` `lies` `beams` `guardedKey` |
 | throws | `throwGap` `throwForKey` `airlift` (need `grab`) |
 | keys | `floatingKey` |
@@ -77,6 +75,7 @@ See [level-design.md](level-design.md) for how full a level should be. `npx tsx 
 
 Each act teaches its own tricks, then asks for them on top of the earlier ones. Inside a level: show it safely, make it harder, turn it around, then combine it with something from before. End on a combination, not on a longer copy of the first room.
 
+- Never count heads for its own sake. Imagine the room without the number: if people would do the same things, or would only be spared going to stand somewhere, leave it out. Ask for several people only where standing there costs them something, like holding a door for others and then needing them to hold it back.
 - Everybody should be needed. A room one person can run through belongs only between other rooms.
 - Give people different things to know or do, so the loudest one cannot play it for them.
 - Leave room for talking. `npx tsx tests/game/slack.ts` shows how much longer than the bots people get in a chase; aim for about double.
@@ -126,8 +125,9 @@ Place it with `b.add(Spring, { ... })`, then wrap it in a room.
 
 ### Designing jobs for the whole group
 
-- A Button with `stop` counts players who release movement. Use `stone` for statues and `live` to ignore echoes. `across` is the far edge of an obstacle. Each extra crosser after the first replaces one helper on the near side. This lets a team recover if it throws two people over. Latch the result after both sides have helped.
-- A trip platform needs the full party for its first boarding. Once it empties and returns, one rider can use it. Give echo gates a release on the far side. Test the last person separately.
+- A Button with `stop` counts players who release movement. Use `live` to ignore echoes. `across` is the far edge of an obstacle. Each extra crosser after the first replaces one helper on the near side. This lets a team recover if it throws two people over. Latch the result after both sides have helped.
+- To end a danger once everybody is through, use `arrival(b, r('safe'))` from `parts.ts`. Nobody has to stand on anything. A button that something else takes over from gets `until`, so its number goes away.
+- Give echo gates a release on the far side. Test the last person separately.
 - Flipper with `need` collects different players' jumps in any order. Include the landing in the zone so early arrivals can help. Towers use one jump. An Escort line assigns a different sun to each moon. Set `teams: true` for these rooms.
 - Ember grants a fresh fuse per catch. After 0.5 seconds it can pass to a nearby eligible player. The gold arrows show who can catch this round, across both dimensions for a shared bomb. Delivery only checks position. A runner covers about 15 tiles on the default 2.25 seconds. Allow for forward reach on each pass and leave the hard jumps for later in the route.
 - CodeLock gives everyone at least one clue. The current caller taps Action to arm the next block. A player in reach jumps into it. Keep the symbols and watcher timer readable in darkness.

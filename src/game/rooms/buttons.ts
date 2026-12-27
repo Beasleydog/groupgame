@@ -1,22 +1,6 @@
-import type { MoverProps } from '../entities/mover.ts';
 import { crowd, share } from '../level/scale.ts';
 import { bridge, button, gate } from './parts.ts';
 import type { Room } from './room.ts';
-
-/** Nobody goes on until everybody is on the button. */
-export const everyone = (o: { sign?: string; gate?: Partial<MoverProps> } = {}): Room => ({
-  lay(b, r) {
-    if (o.sign) b.sign(o.sign, -4, 4).flat(1);
-    button(b, r('all'), b.n, { latch: true, stop: true }).flat(1);
-    gate(b, r('all'), r('gate'), { stay: true, ...o.gate }).flat(1);
-  },
-  *solve(bot, r) {
-    // Fussy about the exact spot at first, and then not: two people who both insist never stand still.
-    const x = bot.spread(r('all')), on = () => bot.on(r('all')), since = bot.w.time;
-    while (!on()) { if (Math.abs(x - bot.b.cx) > (bot.w.time - since > 8 ? 60 : 14)) yield* bot.go(x, { max: 3 }); yield* bot.idle(0.05); }
-    yield* bot.idle(0.3);
-  },
-});
 
 /**
  * Some hold a door for the others, who then hold it from the far side.
@@ -28,7 +12,7 @@ export const relay = (o: { fraction?: number; latch?: boolean; crush?: boolean; 
   return {
     lay(b, r) {
       if (o.sign) b.sign(o.sign, 0, 4).flat(2);
-      button(b, r('near'), holders(b.n)).flatPx(crowd(rest(b.n))).flat(1);
+      button(b, r('near'), holders(b.n), o.latch ? { until: r('far') } : {}).flatPx(crowd(rest(b.n))).flat(1);
       gate(b, `${r('near')} | ${r('far')}`, r('gate'), o.crush ? { crush: true, returnSpeed: 900 } : {}).flat(2);
       button(b, r('far'), rest(b.n), { latch: o.latch }).flat(2);
     },
@@ -57,7 +41,7 @@ export const trustBridge = (o: { tiles?: number; fraction?: number; sign?: strin
     lay(b, r) {
       if (o.sign) b.sign(o.sign, 0, 4);
       b.flat(1);
-      button(b, r('hold'), holders(b.n)).flat(1).flatPx(crowd(b.n)).mark(r('edge'));
+      button(b, r('hold'), holders(b.n), { until: r('safe') }).flat(1).flatPx(crowd(b.n)).mark(r('edge'));
       bridge(b, o.tiles ?? 9, `${r('hold')} | ${r('safe')}`).flat(2);
       button(b, r('safe'), Math.max(1, b.n - holders(b.n)),  { latch: true }).flat(3);
     },

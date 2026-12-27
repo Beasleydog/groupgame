@@ -4,7 +4,7 @@ import { Gale } from '../entities/gale.ts';
 import { Laser } from '../entities/laser.ts';
 import { crowd, share } from '../level/scale.ts';
 import { heave } from './crates.ts';
-import { button, gate } from './parts.ts';
+import { arrival, button } from './parts.ts';
 import type { Room } from './room.ts';
 
 /** A headwind nobody can walk into alone. Shoulder to shoulder, the group can. */
@@ -57,9 +57,8 @@ export const statues = (o: { with?: 'beam' | 'wind'; tiles?: number; sign?: stri
         return;
       }
       b.flat(2).flatPx(crowd(b.n, 2)).mark(r('line')).flat(tiles).mark(r('end'));
-      button(b, r('off'), b.n, { latch: true, stone: true }).flat(1.2);
-      b.add(Laser, { x: b.x - 6, y: b.y - 20, aim: 'left', range: b.x - bAt(x0, b.n) - 6, on: ON, pause: PAUSE, phase: ON, off: r('off') });
-      gate(b, r('off'), r('gate'), { stay: true }).flat(2);
+      arrival(b, r('off')).flat(1.2);
+      b.block(0, 1.7, 1, 1.7).add(Laser, { x: b.x - 6, y: b.y - 20, aim: 'left', range: b.x - bAt(x0, b.n) - 6, on: ON, pause: PAUSE, phase: ON, off: r('off') }).flat(3);
     },
     *solve(bot, r) {
       const end = bot.at(r('end')), lead = bot.w.players[bot.n - 1], cycle = ON + PAUSE;

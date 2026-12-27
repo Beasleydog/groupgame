@@ -5,40 +5,6 @@ import { crowd } from '../level/scale.ts';
 import { button } from './parts.ts';
 import type { Room } from './room.ts';
 
-/** Goes up once everybody is standing on it. */
-export const lift = (o: { tiles?: number } = {}): Room => ({
-  lay(b, r) {
-    const up = o.tiles ?? 7, w = crowd(b.n, 1.5);
-    b.add(Mover, { x: b.x, y: b.y, w, h: 24, dy: -up * TILE, riders: b.n, trip: true, speed: 110, returnSpeed: 220, look: 'platform' });
-    b.mark(r('lift'), w / 2).x += Math.round(w) + 4;
-    b.rise(up).mark(r('top')).flat(2);
-  },
-  *solve(bot, r) {
-    yield* bot.lineUp(bot.at(r('lift')) - crowd(bot.n, 1.5) / 2 - 34);
-    const floor = bot.floorAt(r('lift'));
-    yield* bot.go(bot.spread(r('lift')));
-    yield* bot.until(() => bot.b.bottom < floor - (o.tiles ?? 7) * TILE + 12);
-  },
-});
-
-/** A raft over a pit that leaves once everybody is on it. */
-export const ferry = (o: { tiles?: number } = {}): Room => ({
-  lay(b, r) {
-    const across = (o.tiles ?? 8) * TILE, w = crowd(b.n, 2);
-    b.add(Mover, { x: b.x, y: b.y + 1, w, h: 24, dx: across, riders: b.n, trip: true, speed: 120, look: 'platform' });
-    b.mark(r('raft'), w / 2).x += Math.round(w) + across;
-    b.mark(r('shore')).flat(2);
-  },
-  *solve(bot, r) {
-    // Once it sails, stop shuffling about: that holds the people behind against the shore.
-    // Any order will do: from the left, whoever is there.
-    const rank = () => bot.w.players.filter((p) => p.present && (p.body.cx < bot.b.cx || (p.body.cx === bot.b.cx && p.slot < bot.slot))).length;
-    const place = bot.go(() => bot.spread(r('raft'), rank())), under = () => bot.w.physics.groundUnder(bot.b), sailing = () => under()?.owner instanceof Mover && Math.abs(under()!.movedX) > 0;
-    while (!sailing() && !place.next().done) yield;
-    yield* bot.until(() => Math.abs((under()?.right ?? 0) - bot.at(r('shore'))) < 8);
-  },
-});
-
 /**
  * Two platforms on a rope. The bigger group goes down to send the others up to a ledge, where a
  * button brings out the stairs. With two players there is no bigger group, so one is a ladder.

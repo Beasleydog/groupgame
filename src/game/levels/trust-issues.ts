@@ -1,4 +1,4 @@
-import { belt, breather, cannonDoor, checkpoint, crateShield, danceFloor, defineLevel, exit, fakeExit, ferry, guardedKey, hoop, redButtons, run, shelled, start, throwGap, underFire } from '../rooms/index.ts';
+import { belt, breather, cannonDoor, checkpoint, crateShield, danceFloor, defineLevel, exit, fakeExit, guardedKey, hoop, redButtons, run, shelled, start, stompLaunch, throwGap, underFire } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
 /** Everything here can be done politely. It will not be. */
@@ -30,7 +30,7 @@ export const trustIssues = defineLevel({
     checkpoint(),
     crateShield(),
     checkpoint(),
-    shelled([ferry()]),
+    stompLaunch(),
     checkpoint(),
     guardedKey(),
     exit({ locked: true }),

@@ -2,6 +2,16 @@ STATUS: DONE
 
 # Changes
 
+## No more counting heads
+
+- **Gone:** buttons and floors that only asked everybody else to stand somewhere while one person did the puzzle. That was the 0/6 before every throw, under the first wall and the key shelf in Stand On Me, and at every hurdle in the shared-jump puzzles, and pads where the whole group stood to go on: at the eye, the ropes, the sun beams, the team walls and the other dimension.
+- **Dangers end by themselves.** The eye and the long beams go away once everybody is past, and the rope ties itself once everybody is in.
+- **One holder is enough** for a basket's lid, a guarded key and the doors of sheds.
+- **Walls in shared-jump puzzles sink** once somebody is over, instead of lifting whoever was standing in the right place.
+- **Rooms that were nothing else are gone:** the stand-here door, the lift and the raft.
+- **Fewer numbers.** Flags rise without one, and a button stops counting once its door is open for good.
+- What still counts people is where it costs them something: half hold a door for the others, everybody jumps at once, exact scales.
+
 ## Every level rebuilt around what you have learned
 
 - **Action picks people up.** Walk about with a friend over your head, then throw them. It is the first thing the game teaches and it stays useful to the end. Shoving is gone. In four levels Action turns you to stone instead.

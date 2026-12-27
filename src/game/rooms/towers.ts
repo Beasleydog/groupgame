@@ -1,6 +1,5 @@
 import { PLAYER, TILE } from '../core/constants.ts';
 import type { Bot, Script } from '../bots/bot.ts';
-import { Button } from '../entities/button.ts';
 import { Key } from '../entities/key.ts';
 import { Mover } from '../entities/mover.ts';
 import { towerFor, towerWall } from '../level/scale.ts';
@@ -59,12 +58,9 @@ export const towerWallRoom = (o: { max?: number; sign?: string } = {}): Room => 
     b.uses('stack');
     const wall = towerWall(height(b.n, o.max)), door = 60;
     if (o.sign) b.sign(o.sign, 0, 5.5);
-    // The supporting crew keeps the floor down while the climber opens the other side.
-    const width = 240 + b.n * 34;
-    b.flatPx(width).mark(r('wall'));
-    if (b.n > 2) b.add(Button, { x: b.x - width, y: b.y, w: width, emits: r('base'), need: b.n - 1, across: b.x + 2 * TILE });
+    b.flatPx(240 + b.n * 34).mark(r('wall'));
     b.block(0, wall / TILE, 2, (wall - door) / TILE);
-    b.add(Mover, { x: b.x + 4, y: b.y - door, w: 24, h: door, dy: -door + 4, when: b.n > 2 ? `${r('open')} & ${r('base')}` : r('open'), stay: true, look: 'gate', speed: 300 });
+    b.add(Mover, { x: b.x + 4, y: b.y - door, w: 24, h: door, dy: -door + 4, when: r('open'), stay: true, look: 'gate', speed: 300 });
     b.flat(4);
     button(b, r('open'), 1, { latch: true }).flat(2);
   },
@@ -80,10 +76,8 @@ export const keyShelf = (o: { sign?: string } = {}): Room => ({
     b.uses('stack');
     const up = towerWall(height(b.n)) / TILE;
     if (o.sign) b.sign(o.sign, 0, 6.4);
-    const width = Math.max(280, 140 + b.n * 34);
-    if (b.n > 2) b.add(Button, { x: b.x, y: b.y, w: width, emits: r('base'), need: b.n - 1, across: b.x + width });
-    b.flatPx(width).block(0, up, 4, 0.5).mark(r('shelf'));
-    b.add(Key, { x: b.x + 110, y: b.y - up * TILE - 30, when: b.n > 2 ? r('base') : undefined }).flat(8);
+    b.flatPx(Math.max(280, 140 + b.n * 34)).block(0, up, 4, 0.5).mark(r('shelf'));
+    b.add(Key, { x: b.x + 110, y: b.y - up * TILE - 30 }).flat(8);
   },
   *solve(bot, r) {
     const shelf = bot.at(r('shelf')), taken = () => bot.keyTaken();

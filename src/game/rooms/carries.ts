@@ -6,7 +6,7 @@ import { Plate } from '../entities/snack.ts';
 import { Watcher } from '../entities/watcher.ts';
 import type { Bot, Script } from '../bots/bot.ts';
 import { crowd } from '../level/scale.ts';
-import { button, gate } from './parts.ts';
+import { arrival, button, gate } from './parts.ts';
 import type { Room } from './room.ts';
 
 /** Bots: up to the plate at x and have what is on it. */
@@ -70,8 +70,7 @@ export const express = (o: { tiles?: number } = {}): Room => ({
     b.mark(r('zone')).flat(tiles).mark(r('wall')).block(0, 30, 1.2, 27);
     b.add(Cracked, { x: b.x, y: b.y, w: 1.2 * TILE, h: 3 * TILE }).flat(1.2);
     b.add(Watcher, { x, y, w: b.x - x, h: 700, shut: 1.7, open: 1.1, off: r('safe') }).flat(1.5);
-    button(b, r('safe'), b.n, { latch: true, w: b.n * 34 + 20 });
-    gate(b, r('safe'), r('gate'), { stay: true }).flat(3);
+    arrival(b, r('safe')).flat(3);
   },
   *solve(bot, r) {
     const chili = bot.at(r('chili')), zone = bot.at(r('zone')), wall = bot.at(r('wall')), { players } = bot.w, runner = players[bot.n - 2], carrier = players[bot.n - 1];

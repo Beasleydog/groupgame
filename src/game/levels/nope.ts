@@ -1,5 +1,5 @@
 import { Spring } from '../entities/spring.ts';
-import { bellWell, breather, chase, checkpoint, crateStep, crumbles, defineLevel, drumLedge, everyone, exit, gong, hoop, hotPotato, run, start, terrain, throwGap, tied } from '../rooms/index.ts';
+import { bellWell, breather, chase, checkpoint, crateStep, crumbles, defineLevel, drumLedge, exit, gong, hoop, hotPotato, run, start, terrain, throwGap, tied } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
 /** The first chase is about running. The second is about waiting while being chased. */
@@ -32,8 +32,6 @@ export const nope = defineLevel({
       terrain((b) => b.flat(3)),
       crumbles({ count: 3, rush: true }),
       terrain((b) => b.flat(2)),
-      // Everybody has to be here before it opens. It is right behind you.
-      everyone({ gate: { speed: 700 } }),
       terrain((b) => b.flat(2).add(Spring, { x: b.x, y: b.y, power: 1000 }).flat(2).rise(4).flat(3).rise(-3).flat(3).gap(3).flat(3)),
     ]),
     checkpoint(),

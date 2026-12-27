@@ -51,7 +51,7 @@ Phones ask for a name, and deaths are announced by it. Anyone can join at any ti
 
 **Code locks** give everyone a turn. Read your clue on your phone or above your character if you use a keyboard or gamepad. When you see **Action!**, tap Action to arm a symbol. Anyone who can reach it can jump into the block. Secret dances use the same clue locations.
 
-Plates that only count people standing still light up when you let go of movement. **STONE** plates count statues. Gold arrows mark available bomb catchers. Pass by touching after half a second. Used carriers sit out until everyone has had a turn. On a flip bridge or drop, the up arrows show who still needs to jump.
+Plates that only count people standing still light up when you let go of movement. Gold arrows mark available bomb catchers. Pass by touching after half a second. Used carriers sit out until everyone has had a turn. On a flip bridge or drop, the up arrows show who still needs to jump.
 
 **Reactions** are acted out by your character, and some doors ask for them. Phones have a face for each. On a keyboard, S, ↓ or K goes through them, and 1 to 6 picks one for keyboard 1; on a gamepad, down does, or hold a shoulder button and press a face button. On a split pad the right half uses B.
 

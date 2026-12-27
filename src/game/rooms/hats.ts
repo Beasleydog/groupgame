@@ -169,7 +169,12 @@ export const jellyLedge = (o: { up?: number; sign?: string } = {}): Room => {
         const spot = bot.spread(r('jelly'));
         // Off the ground for longer than any jump is hanging from a rope: climb it.
         air = bot.p.grounded ? 0 : air + 1;
-        if (!bot.p.grounded || bot.b.bottom < floor - 3 * TILE) { bot.jump = air > 90 ? air % 32 < 16 : bot.b.vy < 0; yield; continue; }
+        if (!bot.p.grounded || bot.b.bottom < floor - 3 * TILE) {
+          bot.jump = air > 90 ? air % 32 < 16 : bot.b.vy < 0;
+          // Somebody may be standing right where we want to come up. Swing.
+          if (air > 180) bot.steer(air % 180 < 90 ? -1 : 1);
+          yield; continue;
+        }
         if (Math.abs(bot.b.cx - spot) > 14) yield* bot.go(spot, { max: 2.5 });
         if (jelly.size > 0.93) { bot.jump = true; yield; }
         else { yield* bot.press(); yield* bot.idle(0.13); }

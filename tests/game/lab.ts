@@ -9,7 +9,6 @@ import type { AbilityId } from '../../src/game/abilities/index.ts';
 const { terrain, blocked, mirages, splitCode, shared, apiece } = R;
 export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: AbilityId }> = {
   walk: { room: () => terrain(b => b.flat(10)) },
-  everyone: { room: () => R.everyone() },
   grumps: { room: () => R.grumps({ count: 3 }) },
   bully: { room: () => R.bully() },
   shyGhost: { room: () => R.shyGhost() },
@@ -23,8 +22,6 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   relay: { room: () => R.relay() },
   latchedRelay: { room: () => R.relay({ latch: true }) },
   trustBridge: { room: () => R.trustBridge() },
-  lift: { room: () => R.lift() },
-  ferry: { room: () => R.ferry() },
   seesaw: { room: () => R.seesaw() },
   tower1: { room: () => R.towerWallRoom({ max: 1 }) },
   tower2: { room: () => R.towerWallRoom({ max: 2 }) },
@@ -127,7 +124,7 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   ...Object.fromEntries(['gap wide', 'spikes perch', 'up down', 'ledge', 'grump grumps', 'popper poppers', 'stomper stompers', 'crumble', 'beam beamgap', 'spitter', 'spitgap', 'belt', 'grump popper stomper spitter gap'].map((k) => ['run-' + k.replaceAll(' ', '-'), { room: () => R.run(k) }])),
   ...Object.fromEntries(Object.entries({
     relay: () => R.relay(), code: () => R.codeLock(), dance: () => R.danceFloor({ rounds: 2 }), scales: () => R.scales(), 
-    gong: () => R.gong(), throwGap: () => R.throwGap(), hoist: () => R.hoist(), flip: () => R.flipBridge(), everyone: () => R.everyone(), standIn: () => R.standIn(),
+    gong: () => R.gong(), throwGap: () => R.throwGap(), hoist: () => R.hoist(), flip: () => R.flipBridge(), standIn: () => R.standIn(),
     potato: () => R.hotPotato([terrain((b) => b.flat(12).rise(1).flat(8).gap(2).flat(10))]), guy: () => R.bigGuy({ tiles: 16, walls: [10] }), piggyback: () => R.piggyback({ tiles: 9 }), wind: () => R.headwind({ tiles: 9 }), 
   }).map(([k, room]) => ['shelled-' + k, { room: () => R.shelled([room()]),}])),
   redButtons: { room: () => R.redButtons() },

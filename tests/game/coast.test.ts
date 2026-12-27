@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { BotCrew } from '../../src/game/bots/bot.ts';
 import { NO_INPUT } from '../../src/game/core/input.ts';
 import { Ember } from '../../src/game/entities/ember.ts';
-import { Mover } from '../../src/game/entities/mover.ts';
 import { Box } from '../../src/game/entities/box.ts';
 import { Watcher } from '../../src/game/entities/watcher.ts';
 import { World } from '../../src/game/core/world.ts';
@@ -20,23 +19,20 @@ function coast(name: string) {
   const walk = { ...NO_INPUT, right: true };
   for (const p of w.players.slice(0, 5)) p.react = () => {};
   // Even with just two drivers, these rooms must still use the other bodies.
-  const mover = w.entities.find(e => e instanceof Mover && e.props.riders) as Mover | undefined;
   const box = w.entities.find(e => e instanceof Box);
   const eye = w.entities.find(e => e instanceof Watcher);
   const bomb = w.entities.find(e => e instanceof Ember);
-  let riders = 0, pushers = 0, froze = false;
+  let pushers = 0, froze = false;
   for (let i = 0; i < 60 * 40; i++) {
     const inputs = crew.inputs();
     inputs.fill(walk, 0, 5);
     w.step(inputs);
-    riders = Math.max(riders, mover?.have ?? 0);
     pushers = Math.max(pushers, box?.pushers ?? 0);
     froze ||= !!eye?.active;
     if (w.lastDeath) return false;
     if (w.players.every(p => p.exited || p.body.cx >= end - 36)) {
       // Deliberate exceptions. A jam can stop a whole line under the eye.
-      // Pushing, boarding and touch passes all work with horizontal input alone.
-      if (name === 'lift' || name === 'ferry') return riders < 7;
+      // Pushing and touch passes all work with horizontal input alone.
       if (name === 'stormCrate') return pushers < 5;
       if (name === 'watchedFlat') return !froze;
       if (name === 'comboWatchedBomb') return !froze || !bomb?.state.done || bomb.passes < 4;
@@ -49,14 +45,15 @@ function coast(name: string) {
 describe('two leaders and five passengers', () => {
   it('can cross open ground', () => expect(coast('walk')).toBe(true));
   const names = [
-    'everyone', 'relay', 'latchedRelay', 'trustBridge', 'lift', 'ferry', 'seesaw',
+    'relay', 'latchedRelay', 'trustBridge', 'seesaw',
     'tower1', 'tower2', 'keyShelf', 'throwGap', 'throwForKey', 'airlift', 'guardedKey',
     'crateStep', 'crateButton', 'crateShield', 'gong', 'drum5', 'flipTower', 'flipBridge',
-    'flipDrop', 'teamWalls', 'piggyback', 'bodyguard', 'umbrella', 'scales', 'hoist',
-    'headwind', 'stormCrate', 'statuesBeam', 'statuesWind', 'stones', 'sieve3', 'bigGuyWalls',
+    'flipDrop', 'piggyback', 'bodyguard', 'umbrella', 'scales', 'hoist',
+    'headwind', 'stormCrate', 'statuesBeam', 'statuesWind', 'stones', 'bigGuyWalls',
     'bigGuyEscort', 'bombRelay', 'dance', 'danceSecret', 'codeLock', 'watchedFlat',
     'ration', 'oneEach', 'standIn', 'shoulders', 'overbooked', 'riftGates', 'riftMirage',
     'riftCode', 'sharedRelay', 'comboWatchedBomb',
   ];
+  // Not here: teamWalls and sieve. Each side has to open the way for the other, but walking on is all it takes.
   it.each(names)('%s blocks or requires the passengers to contribute', name => expect(coast(name)).toBe(false), 15000);
 });

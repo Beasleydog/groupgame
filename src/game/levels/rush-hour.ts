@@ -1,4 +1,4 @@
-import { breather, chase, checkpoint, crateWall, danceFloor, dark, defineLevel, drumLedge, everyone, exit, flipBridge, gong, hat, hoop, run, scales, start, swapped, terrain, thicket, throwGap } from '../rooms/index.ts';
+import { breather, chase, checkpoint, crateWall, danceFloor, dark, defineLevel, drumLedge, exit, flipBridge, gong, hat, hoop, run, scales, start, swapped, terrain, thicket, throwGap } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
 /** Rooms that need calm, without the calm. */
@@ -23,7 +23,6 @@ export const rushHour = defineLevel({
       thicket(),
       drumLedge({ up: 6 }),
       terrain((b) => b.flat(3).gap(2.5).flat(3)),
-      everyone({ gate: { speed: 700 } }),
       terrain((b) => b.flat(3)),
     ], { speed: () => 110 }),
     checkpoint(),

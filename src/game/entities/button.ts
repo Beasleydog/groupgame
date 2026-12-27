@@ -5,6 +5,7 @@ import { Player } from '../core/player.ts';
 import { DANGER, INK, type Gfx } from '../core/gfx.ts';
 import type { World } from '../core/world.ts';
 import { Grump } from './grump.ts';
+import { Mover } from './mover.ts';
 
 export interface ButtonProps {
   /** Left edge and floor height. */
@@ -21,16 +22,14 @@ export interface ButtonProps {
   exact?: boolean;
   /** Echoes do not count. */
   live?: boolean;
-  /** Only statues weigh enough. */
-  stone?: boolean;
   /** Let go of horizontal input to be counted. */
   stop?: boolean;
   /** A box counts as everybody. */
   boxes?: boolean;
   /** Extra people already across an obstacle substitute for missing counterweights. */
   across?: number;
-  /** Has a rope on it. Only looks. */
-  rope?: boolean;
+  /** Nobody needs to stand here any more once this is on, so it stops counting out loud. */
+  until?: string;
   /** Red, and looks like a bad idea. */
   evil?: boolean;
 }
@@ -53,7 +52,6 @@ export class Button extends Entity<ButtonProps, { down: boolean }> {
       if (b.bottom !== y) continue;
       for (const o of [b, ...w.physics.loadOn(b)]) {
         if (this.props.stop && o.owner instanceof Player && o.owner.dir !== 0) continue;
-        if (this.props.stone && (!(o.owner instanceof Player) || !o.owner.stone)) continue;
         if (o.person && !(live && !(o.owner instanceof Player))) people.add(o);
         else if (boxes) box = true;
       }
@@ -79,13 +77,20 @@ export class Button extends Entity<ButtonProps, { down: boolean }> {
     const want = down ? 1 : (0.55 * Math.min(this.have, need)) / need;
     this.sink += (want - this.sink) * 0.3;
   }
-  override draw(g: Gfx) {
-    const { x, y, need = 1, evil } = this.props, w = this.width, h = 14 - this.sink * 9;
-    g.box(x + 4, y - h, w - 8, h + 2, evil ? DANGER : this.state.down ? '#7be08a' : '#ffffff', 5);
-    g.c.fillStyle = INK; g.c.fillRect(x - 2, y - 3, w + 4, 5);
-    if (this.props.rope && !this.state.down) { const c = g.c; c.beginPath(); c.moveTo(x - 6, y - 58); c.quadraticCurveTo(x + w / 2, y - 26, x + w + 6, y - 58); c.lineWidth = 9; c.strokeStyle = INK; c.stroke(); c.lineWidth = 4; c.strokeStyle = '#ffd98a'; c.stroke(); }
-    if (this.props.stone && !this.state.down) g.text('STONE', x + w / 2, y - 126, 18, INK);
-    if (this.props.exact) g.exactly(this.have, need, x + w / 2, y - 92);
-    else if (need > 1 && !(this.props.latch && this.state.down)) g.count(this.have, need, x + w / 2, y - 92);
+  /** Has everything it was for been done? Its door stays open, or somebody pressed whatever took over from it. */
+  private over(w: World) {
+    const { emits, until } = this.props;
+    if (until && w.signals.test(until)) return true;
+    this.moves ??= w.entities.filter((e): e is Mover => e instanceof Mover && !!e.props.stay && !!e.props.when?.split(/[!&| ]+/).includes(emits));
+    return this.moves.length > 0 && this.moves.every((m) => m.state.gone);
+  }
+  private moves: Mover[] | null = null;
+  override draw(g: Gfx, w: World) {
+    const { x, y, need = 1, evil } = this.props, wide = this.width, h = 14 - this.sink * 9;
+    g.box(x + 4, y - h, wide - 8, h + 2, evil ? DANGER : this.state.down ? '#7be08a' : '#ffffff', 5);
+    g.c.fillStyle = INK; g.c.fillRect(x - 2, y - 3, wide + 4, 5);
+    if ((need < 2 && !this.props.exact) || (this.props.latch && this.state.down) || this.over(w)) return;
+    if (this.props.exact) g.exactly(this.have, need, x + wide / 2, y - 92);
+    else g.count(this.have, need, x + wide / 2, y - 92);
   }
 }

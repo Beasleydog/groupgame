@@ -53,7 +53,7 @@ function laySheds(sheds: readonly Shed[], b: LevelBuilder, r: Ref, guard = false
     // Somebody lives halfway along, and everything worth having is on the other side of them.
     if (guard && i === Math.ceil(sheds.length / 2)) b.flat(2.6).add(Grump, { x: b.x, to: b.x + 4.4 * TILE, y: b.y }).flat(6.6);
     const thing = (x: number, up = 0) => { if (isSnack(holds)) b.add(Plate, { x, y: b.y - up, kind: holds }); else b.add(Hat, { x, y: b.y - up, kind: holds }); b.mark(r('thing' + i), x - b.x); };
-    if (lock === 'held') button(b, r('pad' + i), Math.max(1, b.n - 1)).flat(1);
+    if (lock === 'held') button(b, r('pad' + i)).flat(1);
     b.flat(1.8);
     if (!lock) { thing(b.x); b.flat(0.8); return; }
     if (lock === 'shelf') { b.block(0, LEDGE / TILE, 3, 0.4, true); thing(b.x + 60, LEDGE); b.mark(r('shed' + i)).flat(3.4); return; }
@@ -216,7 +216,12 @@ export const errands = (sheds: Shed[], { wants = [], heavy = false, keep = [], g
         }
         turn++;
       }
-      for (const hat of wants) { while (!jobs.wearer(hat)) { if (jobs.actor(turn, hat) === bot.p) yield* jobs.get(hat); else yield* bot.idle(0.05); yield; } turn++; }
+      for (const hat of wants) {
+        const got = () => !!jobs.wearer(hat), me = () => jobs.actor(turn, hat) === bot.p;
+        // Everybody else goes on ahead, and out of the shed it is in.
+        while (!got()) { if (me()) yield* jobs.get(hat); else yield* wait(place, () => got() || me()); yield; }
+        turn++;
+      }
       if (heavy) {
         const open = () => bot.on(r('all')), x = bot.at(r('all'));
         while (!open()) {
@@ -244,7 +249,7 @@ export const PUZZLES = {
   trade: () => errands([{ lock: 'bush', holds: 'water' }, { lock: 'held', holds: 'fire' }], { wants: ['fire', 'water'] }),
   /** Dessert first: over the ceiling to the fire, back to the thorns, and out with the chili. */
   overhead: () => errands([{ holds: 'cake' }, { lock: 'bush', holds: 'bun' }, { lock: 'shelf', holds: 'fire' }], { heavy: true }),
-  /** One way in needs all of you. The one after that needs the smallest of you. */
+  /** One way in needs a friend outside. The one after that needs the smallest of you. */
   innerDoor: () => errands([{ lock: 'hole', holds: 'fire' }, { lock: 'bush', holds: 'bun' }, { lock: 'held', holds: 'pea' }], { heavy: true }),
   /** Run at the wall, then rob the ledge. */
   breakIn: () => errands([{ holds: 'chili' }, { lock: 'crack', holds: 'cake' }, { lock: 'shelf', holds: 'fire' }], { wants: ['fire'] }),
@@ -252,9 +257,9 @@ export const PUZZLES = {
   pantry: () => errands([{ lock: 'bush', holds: 'chili' }, { lock: 'crack', holds: 'water' }, { lock: 'hole', holds: 'fire' }, { holds: 'pea' }], { wants: ['fire', 'water'] }),
   /** Rain is behind a wall, lightning is upstairs. */
   storm: () => errands([{ lock: 'shelf', holds: 'spark' }, { holds: 'chili' }, { lock: 'crack', holds: 'cake' }, { lock: 'held', holds: 'water' }], { wants: ['spark', 'water'], guard: false }),
-  /** The wind is locked up behind something small, behind something everybody has to hold. */
+  /** The wind is locked up behind something small, behind a door somebody has to hold. */
   draught: () => errands([{ lock: 'hole', holds: 'wind' }, { lock: 'held', holds: 'pea' }], { wants: ['wind'] }),
-  /** A bun, thorns, and a door that needs exactly the right people on the right side of it. */
+  /** A bun, thorns, and a door that needs somebody on each side of it. */
   countOff: () => errands([{ lock: 'held', holds: 'fire' }, { lock: 'bush', holds: 'chili' }, { lock: 'crack', holds: 'bun' }], { heavy: true }),
   /** The way up is inside something very small. */
   upAndOver: () => errands([{ lock: 'hole', holds: 'cake' }, { lock: 'shelf', holds: 'wind' }, { holds: 'pea' }], { wants: ['wind'] }),

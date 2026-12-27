@@ -33,7 +33,7 @@ export const blocked = (d: Dim, kind: Obstacle): Stretch => ({
   width: (n) => pad(n) + LONG * TILE,
   lay(b, here, r) {
     const when = r('clear');
-    if (here !== d) { button(b, when, side(b.n, here), { latch: true, w: pad(b.n) }).flat(LONG); return; }
+    if (here !== d) { button(b, when, 1, { latch: true, w: pad(b.n) }).flat(LONG); return; }
     b.flatPx(pad(b.n));
     if (kind === 'gate') {
       b.flat(3).block(0, 30, 0.8, 27).add(Mover, { x: b.x, y: b.y - 120, w: 32, h: 120, dy: -114, when, stay: true, look: 'gate', speed: 380 }).flat(LONG - 3);
@@ -186,8 +186,7 @@ export const rift = (stretches: Stretch[], o: { sign?: string } = {}): Room => {
         while (bot.b.dim === 0) yield* bot.hopTo(bot.at(r('rift')));
         yield* bot.go(bot.at(r('split')) - 30, { through: true });
       } else {
-        yield* bot.go(bot.at(r('split')) - 40 - (side(n, 0) - 1 - place) * 33);
-        yield* bot.until(() => bot.w.players.filter((p) => p.body.dim === 1).length === away(n));
+        yield* bot.hold(bot.at(r('split')) - 40 - (side(n, 0) - 1 - place) * 33, () => bot.w.players.filter((p) => p.body.dim === 1).length === away(n));
       }
       bot.squad = bot.w.players.map((p) => p.slot).filter((k) => k % 2 === d);
       for (let i = 0; i < stretches.length; i++) {

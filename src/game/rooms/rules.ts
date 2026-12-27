@@ -4,7 +4,7 @@ import { Swap } from '../modifiers/swap.ts';
 import { Tether } from '../modifiers/tether.ts';
 import { lerpN } from '../level/scale.ts';
 import type { Modifier } from '../level/types.ts';
-import { button } from './parts.ts';
+import { arrival } from './parts.ts';
 import { nest, type Room } from './room.ts';
 
 const under = (make: (n: number) => Modifier, rooms: Room[]): Room => {
@@ -15,13 +15,13 @@ const under = (make: (n: number) => Modifier, rooms: Room[]): Room => {
   };
 };
 
-/** Tied together from the pad with the rope on it to the far end. */
+/** Tied together to the far end, from the moment everybody is in. */
 export const tied = (rooms: Room[]): Room => {
   const inner = nest(rooms);
   return {
     lay(b, r) {
       b.flat(1); const x0 = b.x;
-      button(b, r('rope'), b.n, { latch: true, rope: true }).flat(3);
+      arrival(b, r('rope')).flat(3);
       inner.lay(b, r);
       const rope = new Tether(); rope.area = { x0, x1: b.x, when: r('rope') };
       b.rule(rope).flat(1);

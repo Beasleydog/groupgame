@@ -43,7 +43,7 @@ export type Lid = 'held' | 'crate' | 'jump' | 'echo';
  * `sway`: the basket will not keep still.
  */
 export const hoop = (o: { lid?: Lid; sway?: boolean; goals?: number } = {}): Room => {
-  const { lid } = o, goals = (n: number) => o.goals ?? (lid === 'echo' || lid === 'jump' ? 1 : share(n, 0.5)), hold = (n: number) => (lid === 'held' ? share(n, 0.5, 1, n - 1) : 0);
+  const { lid } = o, goals = (n: number) => o.goals ?? (lid === 'echo' || lid === 'jump' ? 1 : share(n, 0.5)), hold = (n: number) => (lid === 'held' ? Math.min(1, n - 1) : 0);
   return {
     lay(b, r) {
       const { n } = b, from = b.x;

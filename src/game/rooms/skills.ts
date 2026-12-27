@@ -17,7 +17,6 @@ import { Gale } from '../entities/gale.ts';
 import { Gong } from '../entities/gong.ts';
 import { Hat } from '../entities/hat.ts';
 import { Hoist } from '../entities/hoist.ts';
-import { Mover } from '../entities/mover.ts';
 import { Ration } from '../entities/ration.ts';
 import { Rift } from '../entities/rift.ts';
 import { Plate } from '../entities/snack.ts';
@@ -54,7 +53,6 @@ export function skillsOf(def: RoomLevel, n = 4): Set<Skill>[] {
       // Somebody stays on it for the others, who are elsewhere.
       if (e instanceof Button && !e.props.evil && (e.props.need ?? 1) < n && !e.props.latch) out.add(e.props.exact ? 'count' : 'hold');
       if (e instanceof Button && e.props.exact) out.add('count');
-      if (e instanceof Mover && e.props.riders) out.add('ride');
     }
     if (out.size) for (const s of always) out.add(s);
     return out;

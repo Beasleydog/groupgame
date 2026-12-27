@@ -67,7 +67,7 @@ export const sieve = (o: { floors?: number; sign?: string } = {}): Room => {
           b.add(TeamBlock, { x: b.x + 1, y, w: w - 2, h: 28, team: held(i), off: r(`open${i}`) });
           // Its plate is one floor down, on the side of whoever fell through.
           const moon = held(i) === 0, side = moon ? 20 : w - seats;
-          b.add(Button, { x: b.x + side, y: y + GAP * TILE, w: seats - 20, emits: r(`open${i}`), need: moon ? Math.floor(b.n / 2) : Math.ceil(b.n / 2), latch: true });
+          b.add(Button, { x: b.x + side, y: y + GAP * TILE, w: seats - 20, emits: r(`open${i}`), latch: true });
         }
       });
     },

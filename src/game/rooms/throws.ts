@@ -25,21 +25,16 @@ const crewOrder = (bot: Bot) => {
   return [first, hands, ...rest.filter((s) => s !== hands)];
 };
 
-/** The launch team holds a counterweight while the flyer sets the far switch. */
+/** Room to line up, and a hole too wide to jump. */
 function launch(b: LevelBuilder, r: Ref, far: ThrowProps['far'] = 'switch') {
   b.uses('throw');
-  const crew = b.n > 2 && far === 'switch';
-  if (crew) {
-    const w = (b.n - 1) * 36 + 8;
-    button(b, r('crew'), b.n - 1, { w, across: b.x + w + (4 + THROW_GAP) * TILE }).flat(1);
-  }
-  b.flat(3).mark(r('edge'));
-  return bridge(b, THROW_GAP, far === 'gong' ? r('rung') : crew ? `${r('crew')} & ${r('over')}` : r('over'), { stay: true });
+  b.flatPx(crowd(b.n)).flat(3).mark(r('edge'));
+  return bridge(b, THROW_GAP, far === 'gong' ? r('rung') : r('over'), { stay: true });
 }
 
 /** Bots: the two in front do it, and the one nearest the edge flies. */
 function* throwOver(bot: Bot, r: Ref, far: ThrowProps['far'] = 'switch'): Script {
-  const x = bot.at(r('edge')), order = yield* bot.decide(() => crewOrder(bot)), place = order.indexOf(bot.slot), flyer = bot.w.players[order[0]], crew = bot.n > 2 && far === 'switch';
+  const x = bot.at(r('edge')), order = yield* bot.decide(() => crewOrder(bot)), place = order.indexOf(bot.slot), flyer = bot.w.players[order[0]];
   yield* bot.lineUp(x - 26, order);
   if (place === 1) {
     yield* bot.go(x - 60, { tol: 4 });
@@ -68,9 +63,7 @@ function* throwOver(bot: Bot, r: Ref, far: ThrowProps['far'] = 'switch'): Script
     yield* bot.idle(0.9);
     return;
   }
-  const ready = () => bot.on(crew ? `${r('crew')} & ${r('over')}` : r('over'));
-  if (place && crew) yield* bot.hold(bot.spread(r('crew'), order.length - 1 - place, bot.n - 1), ready);
-  else yield* bot.until(ready);
+  yield* bot.until(() => bot.on(r('over')));
   yield* bot.idle(0.6);
 }
 
@@ -78,7 +71,6 @@ function* throwOver(bot: Bot, r: Ref, far: ThrowProps['far'] = 'switch'): Script
 export const throwGap = (o: ThrowProps = {}): Room => ({
   lay(b, r) {
     const { far = 'switch' } = o, landing = o.landing ?? 2;
-    if (far === 'gong') b.flatPx(crowd(b.n));
     launch(b, r, far).flat(far === 'bush' ? 3.6 : landing);
     if (far === 'bush') { b.mark(r('bush')).block(0, 30, 1.6, 27); b.add(Bramble, { x: b.x + 2, y: b.y, w: 60, h: 120 }).flat(1.6).flat(1); }
     if (far !== 'gong') { button(b, r('over'), 1, { latch: true }).flat(landing); return; }

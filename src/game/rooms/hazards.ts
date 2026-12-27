@@ -95,24 +95,15 @@ export const beams = (o: { count?: number } = {}): Room => ({
 export const guardedKey = (o: { sign?: string } = {}): Room => ({
   lay(b, r) {
     if (o.sign) b.sign(o.sign, 0, 5);
-    button(b, r('safe'), Math.max(1, b.n - 1), { stop: true }).flat(3).flatPx(crowd(b.n));
+    button(b, r('safe')).flat(3).flatPx(crowd(b.n));
     b.mark(r('beam'), 20).add(Laser, { x: b.x + 20, y: b.y - 7 * TILE, aim: 'down', off: `${r('safe')} | ${r('done')}` }).flat(4);
     b.add(Button, { x: b.x, y: b.y, emits: r('done'), latch: true }).add(Key, { x: b.x + 24, y: b.y - 50 }).mark(r('done'), 24).flat(3);
   },
   *solve(bot, r) {
-    // Stop anywhere on the pad, including on another helper's head. Trying
-    // to swap assigned seats here can bring the laser back on mid-crossing.
-    if (bot.role > 0) {
-      const x = bot.at(r('safe')), half = (bot.n - 1) * 18;
-      while (!bot.on(r('done'))) {
-        const ahead = bot.w.players.slice(0, -1).filter(p => p.body.cx > bot.b.cx).length;
-        bot.right = bot.b.cx < x + half - 22 - ahead * 31;
-        bot.left = bot.b.cx > x + half;
-        yield;
-      }
-      return;
-    }
+    // Last in line stays behind. The rest wait out of the way of whoever goes.
+    if (bot.role === bot.n - 1) { yield* bot.hold(bot.at(r('safe')), () => bot.on(r('done'))); return; }
     yield* bot.go(bot.at(r('beam')) - 80 - bot.role * 32);
+    if (bot.role) { yield* bot.until(() => bot.on(r('done'))); return; }
     // Somebody walking across the button is not the same as somebody staying on it.
     for (let steady = 0; steady < 30; ) {
       steady = bot.on(r('safe')) ? steady + 1 : 0;

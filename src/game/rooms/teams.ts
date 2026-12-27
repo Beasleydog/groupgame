@@ -5,7 +5,7 @@ import { Laser } from '../entities/laser.ts';
 import { TeamBlock } from '../entities/team-block.ts';
 import type { Team } from '../core/player.ts';
 import { crowd } from '../level/scale.ts';
-import { button } from './parts.ts';
+import { arrival, button } from './parts.ts';
 import type { Room } from './room.ts';
 
 /** How many are in team t, out of n. Sun always has at least as many as moon. */
@@ -53,11 +53,11 @@ export const teamWalls = (o: { count?: number; sign?: string } = {}): Room => {
       if (o.sign) b.sign(o.sign, 0, 5);
       b.flat(2).flatPx(crowd(b.n));
       for (let i = 0; i < count; i++) {
-        const t = blocked(i), need = size(b.n, t ? 0 : 1);
+        const t = blocked(i);
         b.block(0, 30, 0.8, 27);
         b.add(TeamBlock, { x: b.x + 1, y: b.y - 3 * TILE, w: 30, h: 3 * TILE, team: t, off: r(`open${i}`) });
         b.mark(r(`wall${i}`), 16).flat(2);
-        button(b, r(`open${i}`), need, { latch: true }).flat(1.5).flatPx(crowd(b.n, 0) * (i + 1 < count ? 0.7 : 0.2));
+        button(b, r(`open${i}`), 1, { latch: true }).flat(1.5).flatPx(crowd(b.n, 0) * (i + 1 < count ? 0.7 : 0.2));
       }
     },
     *solve(bot, r) {
@@ -112,7 +112,7 @@ export const bodyguard = (o: { tiles?: number; sign?: string } = {}): Room => ({
     if (o.sign) b.sign(o.sign, 0, 5.4);
     b.flat(2).flatPx(crowd(b.n, 3)).mark(r('edge'));
     b.add(Escort, { x: b.x + tiles * TILE / 2, y: b.y, mode: 'lead' }).flat(tiles);
-    button(b, r('off'), b.n, { latch: true }).flat(1.2);
+    arrival(b, r('off')).flat(1.2);
     b.block(0, 1.7, 1, 1.7).add(Laser, { x: b.x - 6, y: b.y - 20, aim: 'left', team: 0, range: b.x - 6 - (b.x - 1.2 * TILE - tiles * TILE - b.n * 36 - 8), off: r('off') }).flat(2);
   },
   *solve(bot, r) {
