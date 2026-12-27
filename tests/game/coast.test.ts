@@ -78,6 +78,7 @@ describe('two leaders and five passengers', () => {
     'flipCode', 'whisperBridge', 'silentDisco', 'dontOpenThat', 'emergencyBroadcast',
     'twinPistons', 'portalCrate', 'silentKennel', 'portalDunk', 'blindTailwind',
     'doubleBooked', 'ghostUmbrella', 'againstTheTape', 'ghostElevator', 'partyOfNine', 'phantomBounce',
+    'silentDraft', 'ghostBounce', 'vaultCode', 'ghostRelay', 'heistConvoy',
   ];
   // Not here: teamWalls and sieve. Each side has to open the way for the other, but walking on is all it takes.
   it.each(names)('%s blocks or requires the passengers to contribute', name => expect(coast(name)).toBe(false), 15000);

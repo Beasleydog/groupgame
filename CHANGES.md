@@ -18,6 +18,13 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 28. Together Apart (`together-apart`)
+- **Silent Draft (`silentDraft`):** coordinate an `Updraft` in Dimension 1 with Sleeping Evil Levi stealth in Dimension 0 across the Rift.
+- **Ghost Bounce (`ghostBounce`):** push synced Trampoline Crates across both dimensions to bounce teammates onto opposite elevated controls.
+- **Vault Code (`vaultCode`):** crack a split-screen `CodeLock` across both halves of the Rift while holding cross-dimension `SinkPad`s and dodging Evil Levi.
+- **Ghost Relay (`ghostRelay`):** sprint a live `Ember` fuse across Dimension 0 while Dimension 1 triggers Tailwinds and `Updraft`s to guide carriers onto the goal shelf.
+- **Heist Convoy (`heistConvoy` — Finale):** drive `BigGuy` across Dimension 0 (with `apart(p.body, this)` dimension isolation in `big-guy.ts`) while Dimension 1 unlocks gates and dodges RC-Car Evil Levi below.
+
 ### 27. Second Take (`second-take`)
 - **Double Booked (`doubleBooked`):** record your Echoes holding the near pad, then play back while the live team holds the far pad simultaneously.
 - **Ghost Umbrella (`ghostUmbrella`):** record Echoes standing beneath a multi-laser curtain so your past selves physically shield the live crew strolling through.

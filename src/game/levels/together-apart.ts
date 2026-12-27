@@ -1,32 +1,29 @@
-import { apiece, bigGuy, breather, checkpoint, codeLock, defineLevel, drumLedge, exit, flipBridge, flipDrop, flipTower, gong, hoop, jellyLedge, rift, run, shared, start, swapped } from '../rooms/index.ts';
+import { breather, checkpoint, defineLevel, exit, rift, run, start } from '../rooms/index.ts';
+import { ghostBounce, ghostRelay, heistConvoy, silentDraft, vaultCode } from '../rooms/together-apart-rooms.ts';
 import { THEMES } from './themes.ts';
 
-/** Rooms from As One, across two dimensions. You have to keep time with people you cannot touch. */
+/** Two parallel dimensions running one coordinated heist — neither side can cross alone. */
 export const togetherApart = defineLevel({
-  id: 'together-apart', name: 'Together Apart', hint: 'Different dimension. Same rhythm.',
+  id: 'together-apart', name: 'Together Apart', hint: 'Two halves. One heist.',
   theme: THEMES.lagoon, ability: 'grab', otherSide: THEMES.rift,
   rooms: () => [
     start(),
-    run('spikes crumble spitter ledge'),
+    run('sleeplevi crumble beamgap'),
     checkpoint(),
-    rift([shared(gong()), shared(hoop({ lid: 'jump' }))]),
+    rift([silentDraft()]),
     checkpoint(),
-    run('poppers ledge beamgap'),
+    run('launcher rclevi poppers'),
     checkpoint(),
-    rift([shared(flipBridge()), shared(jellyLedge())]),
+    rift([ghostBounce()]),
+    checkpoint(),
+    rift([vaultCode()]),
     checkpoint(),
     breather(),
-    hoop({ lid: 'echo', sway: true }),
+    rift([ghostRelay()]),
     checkpoint(),
-    run('stomper grump spitter spitgap'),
+    run('launcher beamgap levis'),
     checkpoint(),
-    rift([apiece(drumLedge({ up: 7.2 }), flipTower({ floors: 4 })), shared(flipDrop({ floors: 3 }))]),
-    checkpoint(),
-    swapped([rift([shared(codeLock())])]),
-    checkpoint(),
-    run('beamgap gap grumps stomper'),
-    checkpoint(),
-    rift([shared(bigGuy({ tiles: 15, walls: [8] }))]),
+    rift([heistConvoy()]),
     checkpoint(),
     exit(),
   ],
