@@ -1,5 +1,4 @@
 import { TILE } from '../core/constants.ts';
-import { Coin } from '../entities/coin.ts';
 import { Conveyor } from '../entities/conveyor.ts';
 import { Crumble } from '../entities/crumble.ts';
 import { Grump } from '../entities/grump.ts';
@@ -21,7 +20,7 @@ const under = (b: LevelBuilder) => b.flat(lerpN(b.n, 1.5, 6)).add(Stomper, { x: 
 export const PARTS = {
   /** A hole. */
   gap: (b) => b.gap(2.5).flat(3),
-  wide: (b) => b.gap(3.3).add(Coin, { x: b.x - 66, y: b.y - 120 }).flat(3),
+  wide: (b) => b.gap(3.3).flat(3),
   spikes: (b) => b.spikes(2).flat(3),
   /** Two holes with a thin bit in between. */
   perch: (b) => b.gap(2.3).flat(lerpN(b.n, 1.6, 3.4)).gap(2.3).flat(3),

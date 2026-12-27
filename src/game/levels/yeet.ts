@@ -1,25 +1,33 @@
-import { airlift, checkpoint, defineLevel, exit, grumps, start, throwForKey, throwGap, run, hangout } from '../rooms/index.ts';
+import { airlift, breather, checkpoint, crateWall, danceFloor, defineLevel, exit, headers, hoop, run, shelled, start, stompLaunch, throwForKey, throwGap } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
 /** Throwing people, for their own good. */
 export const yeet = defineLevel({
-  id: 'yeet', name: 'Yeet', hint: 'Action picks up a friend. Action again throws them.',
+  id: 'yeet', name: 'Yeet', hint: 'Everybody flies today.',
   theme: THEMES.candy, ability: 'grab',
-  rooms: (n) => [
+  rooms: () => [
     start(),
     run('crumble wide stomper'),
     checkpoint(),
-    throwGap(),
+    airlift(),
+    checkpoint(),
+    hoop({ sway: true }),
+    checkpoint(),
+    shelled([throwGap({ far: 'gong' })]),
     checkpoint(),
     run('spitgap perch popper spitter'),
     checkpoint(),
-    hangout('ball'),
+    breather(),
+    crateWall(),
     checkpoint(),
-    airlift(),
+    headers(),
+    checkpoint(),
+    shelled([danceFloor({ rounds: 2 })]),
     checkpoint(),
     run('grumps popper crumble wide'),
     checkpoint(),
-    grumps(),
+    stompLaunch({ up: 8 }),
+    checkpoint(),
     throwForKey(),
     exit({ locked: true }),
   ],

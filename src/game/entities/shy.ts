@@ -7,7 +7,7 @@ import type { World } from '../core/world.ts';
  * A ghost that only comes closer while nobody is looking. Somebody has to face it, all the time.
  * Wakes once everybody is past `startAt`, and will not follow past `endAt`. y is the floor.
  */
-export class Shy extends Entity<{ x: number; startAt: number; endAt: number; y: number; speed: number }> {
+export class Shy extends Entity<{ x: number; startAt: number; endAt: number; y: number; speed: number; /** How far off it can be and still mind being looked at. */ sight?: number }> {
   override z = 62;
   x = this.props.x;
   awake = false;
@@ -16,14 +16,14 @@ export class Shy extends Entity<{ x: number; startAt: number; endAt: number; y: 
   private hide = 0;
   private gone = 0;
   override update(w: World) {
-    const { startAt, endAt, speed, y } = this.props, there = w.players.filter((p) => p.present);
+    const { startAt, endAt, speed, y, sight = 900 } = this.props, there = w.players.filter((p) => p.present);
     if (!this.awake) {
       if (!there.length || !there.every((p) => p.body.cx > startAt)) return;
       this.awake = true; w.emit({ type: 'sound', name: 'boo', x: this.x, y });
     }
     // Everybody got through. It goes home.
     if (this.gone || (there.length && there.every((p) => p.body.x > endAt))) { this.gone += TICK; return; }
-    const seer = there.find((p) => p.facing === Math.sign(this.x - p.body.cx) && Math.abs(this.x - p.body.cx) < 900);
+    const seer = there.find((p) => p.facing === Math.sign(this.x - p.body.cx) && Math.abs(this.x - p.body.cx) < sight);
     if (!!seer !== this.seenBy >= 0) w.emit({ type: 'sound', name: seer ? 'squeak' : 'tick', x: this.x, y });
     this.seenBy = seer?.slot ?? -1;
     this.hide += ((seer ? 1 : 0) - this.hide) * 0.2;

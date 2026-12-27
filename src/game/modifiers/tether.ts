@@ -2,22 +2,31 @@ import { TICK } from '../core/constants.ts';
 import { INK, type Gfx } from '../core/gfx.ts';
 import type { Player } from '../core/player.ts';
 import type { World } from '../core/world.ts';
-import type { Modifier } from '../level/types.ts';
+import type { Area, Modifier } from '../level/types.ts';
+import { applies } from './area.ts';
 
-/** Ropes everybody together in a line. Someone with their feet down holds whoever fell. */
+/** Standing on a ceiling. Nothing on the end of a rope gets them off it. */
+const hooked = (p: Player) => p.upside && p.grounded;
+
+/** Ropes everybody together in a line. Someone with their feet down holds whoever fell, and on a ceiling feet hold just as well. */
 export class Tether implements Modifier {
   readonly name = 'tether';
+  area?: Area;
   private climb: number[] = [];
   constructor(private length = 150) {}
   reset() { this.climb = []; }
 
   private links(w: World): [Player, Player][] {
-    const line = w.players.filter((p) => p.present);
+    const line = w.players.filter((p) => applies(this, w, p));
     return line.slice(1).map((p, i) => [line[i], p]);
   }
 
+  holds(w: World, p: Player) { return applies(this, w, p); }
+
   update(w: World) {
     this.climb = w.players.map((_, i) => Math.max(0, (this.climb[i] ?? 0) - TICK));
+    // Everybody's jump first, or the one below holds down the one above for the instant before their own.
+    for (const [a, b] of this.links(w)) if (Math.hypot(b.body.cx - a.body.cx, b.body.cy - a.body.cy) > this.length) { this.tug(w, a, b); this.tug(w, b, a); }
     // A few passes, so a pull travels down a chain of seven within a tick or two.
     for (let pass = 0; pass < 4; pass++) for (const [a, b] of this.links(w)) {
       const dx = b.body.cx - a.body.cx, dy = b.body.cy - a.body.cy, d = Math.hypot(dx, dy);
@@ -25,15 +34,15 @@ export class Tether implements Modifier {
       if (over <= 0) continue;
       const ux = dx / d, uy = dy / d;
       const firmA = a.grounded, firmB = b.grounded;
-      const ka = firmA === firmB ? 0.5 : firmA ? 0.1 : 0.9;
-      this.pull(w, a, ux, uy, over * ka);
-      this.pull(w, b, -ux, -uy, over * (1 - ka));
-      if (pass) continue;
-      this.tug(w, a, b); this.tug(w, b, a);
+      const ka = hooked(a) ? 0 : hooked(b) ? 1 : firmA === firmB ? 0.5 : firmA ? 0.1 : 0.9;
+      // Two people hanging who jump at the same moment do not hold each other back.
+      const va = firmA ? 0 : a.body.vx * ux + a.body.vy * uy, vb = firmB ? 0 : b.body.vx * ux + b.body.vy * uy;
+      if (!hooked(a)) this.pull(w, a, ux, uy, over * ka, Math.min(0, vb));
+      if (!hooked(b)) this.pull(w, b, -ux, -uy, over * (1 - ka), Math.min(0, -va));
     }
   }
-  private pull(w: World, p: Player, ux: number, uy: number, by: number) {
-    const b = p.body, away = b.vx * ux + b.vy * uy;
+  private pull(w: World, p: Player, ux: number, uy: number, by: number, along = 0) {
+    const b = p.body, away = b.vx * ux + b.vy * uy - along;
     if (away < 0) { b.vx -= ux * away * 0.8; b.vy -= uy * away * 0.8; }
     if (Math.abs(ux * by) > 0.05) w.physics.moveX(b, ux * by);
     if (Math.abs(uy * by) > 0.05) w.physics.moveY(b, uy * by);

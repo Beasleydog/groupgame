@@ -20,7 +20,7 @@ import { Sign } from '../../src/game/entities/sign.ts';
 import { ROOMS, tryRoom } from './lab.ts';
 
 const JUMP: Input = { ...NO_INPUT, jump: true, jumpPressed: true }, RIGHT: Input = { ...NO_INPUT, right: true };
-const room = (r: R.Room, n: number, ability: AbilityId = 'shove') =>
+const room = (r: R.Room, n: number, ability: AbilityId = 'grab') =>
   new World(R.defineLevel({ id: 't', name: '', hint: '', theme: THEMES.mango, ability, teams: true, rooms: () => [R.start(), r, R.exit()] }), n);
 /** Put everybody down on the floor at x, side by side. */
 const place = (w: World, x: number) => { w.players.forEach((p, i) => { p.body.x = Math.round(x + (i - (w.n - 1) / 2) * 32 - 14); }); };

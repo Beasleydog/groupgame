@@ -16,7 +16,7 @@ export type GameEvent =
   | { type: 'buzz'; player: number; ms: number };
 
 export type SoundName =
-  | 'slide' | 'press' | 'release' | 'gate' | 'bounce' | 'key' | 'steal' | 'unlock' | 'coin' | 'shove'
+  | 'slide' | 'press' | 'release' | 'gate' | 'bounce' | 'key' | 'steal' | 'unlock' | 'coin'
   | 'grab' | 'throw' | 'crumble' | 'zap' | 'swap' | 'tick' | 'thud' | 'honk'
   | 'gong' | 'drum' | 'flip' | 'stone' | 'rune' | 'wrong' | 'pass' | 'fuse' | 'stomp'
   | 'growl' | 'boo' | 'caw' | 'squeak' | 'munch' | 'burp' | 'fire' | 'splash' | 'gust' | 'spark' | 'hat' | 'boing' | 'crank' | 'kick' | 'hiss' | 'light'

@@ -1,7 +1,10 @@
 import { TILE } from '../core/constants.ts';
 import type { Bot, Script } from '../bots/bot.ts';
+import { Bramble } from '../entities/bramble.ts';
+import { Gong } from '../entities/gong.ts';
 import { Key } from '../entities/key.ts';
 import { Spring } from '../entities/spring.ts';
+import { crowd } from '../level/scale.ts';
 import { bridge, button } from './parts.ts';
 import type { LevelBuilder } from '../level/builder.ts';
 import type { Ref, Room } from './room.ts';
@@ -9,48 +12,82 @@ import type { Ref, Room } from './room.ts';
 /** Too far to jump, not too far to be thrown. */
 export const THROW_GAP = 6.6;
 
+export interface ThrowProps {
+  /** In tiles, how much ground there is on the far side. */
+  landing?: number;
+  /** switch: they step on it and a bridge comes. gong: everybody jumps together, on both sides. bush: that switch is behind thorns, so it matters who flies. */
+  far?: 'switch' | 'gong' | 'bush';
+}
+/** Who has to go: whoever can do something about thorns, and otherwise whoever is in front. */
+const crewOrder = (bot: Bot) => {
+  const line = bot.w.players.map((p) => p.slot).reverse(), first = line.find((s) => bot.w.players[s].power === 'fire') ?? line[0];
+  const rest = line.filter((s) => s !== first), hands = rest.find((s) => !bot.w.players[s].power) ?? rest[0];
+  return [first, hands, ...rest.filter((s) => s !== hands)];
+};
+
 /** The launch team holds a counterweight while the flyer sets the far switch. */
-function launch(b: LevelBuilder, r: Ref) {
-  if (b.n > 2) {
+function launch(b: LevelBuilder, r: Ref, far: ThrowProps['far'] = 'switch') {
+  b.uses('throw');
+  const crew = b.n > 2 && far === 'switch';
+  if (crew) {
     const w = (b.n - 1) * 36 + 8;
     button(b, r('crew'), b.n - 1, { w, across: b.x + w + (4 + THROW_GAP) * TILE }).flat(1);
   }
   b.flat(3).mark(r('edge'));
-  return bridge(b, THROW_GAP, b.n > 2 ? `${r('crew')} & ${r('over')}` : r('over'), { stay: true });
+  return bridge(b, THROW_GAP, far === 'gong' ? r('rung') : crew ? `${r('crew')} & ${r('over')}` : r('over'), { stay: true });
 }
 
 /** Bots: the two in front do it, and the one nearest the edge flies. */
-function* throwOver(bot: Bot, r: Ref): Script {
-  const x = bot.at(r('edge')), flyer = bot.w.players[bot.n - 1];
-  yield* bot.lineUp(x - 26);
-  if (bot.role === 1) {
+function* throwOver(bot: Bot, r: Ref, far: ThrowProps['far'] = 'switch'): Script {
+  const x = bot.at(r('edge')), order = yield* bot.decide(() => crewOrder(bot)), place = order.indexOf(bot.slot), flyer = bot.w.players[order[0]], crew = bot.n > 2 && far === 'switch';
+  yield* bot.lineUp(x - 26, order);
+  if (place === 1) {
     yield* bot.go(x - 60, { tol: 4 });
     yield* bot.until(() => flyer.grounded && Math.abs(flyer.body.cx - x + 26) < 8 && Math.abs(flyer.body.vx) < 10);
     bot.right = true; yield; yield* bot.idle(0.1);
     while (!bot.p.holding) yield* bot.press();
     while (bot.b.cx < x - 4) { bot.right = true; yield; }
     yield* bot.press();
-  } else if (bot.role === 0) {
+  } else if (place === 0) {
     yield* bot.go(x - 26, { tol: 4 });
     yield* bot.until(() => bot.p.heldBy !== null);
     yield* bot.until(() => bot.p.heldBy === null);
     while (!bot.p.grounded) { bot.right = true; yield; }
+    if (far === 'bush') {
+      const at = bot.at(r('bush')), bush = bot.w.entities.find((e): e is Bramble => e instanceof Bramble && Math.abs(e.props.x - at) < 4)!;
+      yield* bot.go(at - 40);
+      while (!bush.state.lit) { bot.right = true; yield; bot.right = false; yield* bot.press(); yield* bot.idle(0.5); }
+      yield* bot.until(() => bush.state.gone);
+    }
     yield* bot.go(bot.at(r('over')));
   }
-  const ready = () => bot.on(bot.n > 2 ? `${r('crew')} & ${r('over')}` : r('over'));
-  if (bot.role && bot.n > 2) yield* bot.hold(bot.spread(r('crew'), bot.slot, bot.n - 1), ready);
+  if (far === 'gong') {
+    yield* bot.until(() => flyer.grounded && flyer.body.right > x + THROW_GAP * TILE + 4);
+    const spot = place ? x - 30 - place * 34 : bot.at(r('over'));
+    while (!(yield* bot.agree(() => bot.on(r('rung'))))) { yield* bot.together(spot); yield; yield; }
+    yield* bot.idle(0.9);
+    return;
+  }
+  const ready = () => bot.on(crew ? `${r('crew')} & ${r('over')}` : r('over'));
+  if (place && crew) yield* bot.hold(bot.spread(r('crew'), order.length - 1 - place, bot.n - 1), ready);
   else yield* bot.until(ready);
   yield* bot.idle(0.6);
 }
 
-/** Throw somebody across; they send the bridge. Needs the grab ability. `landing` in tiles. */
-export const throwGap = (o: { sign?: string; landing?: number } = {}): Room => ({
+/** Throw somebody across; what they do there gets the rest over. */
+export const throwGap = (o: ThrowProps = {}): Room => ({
   lay(b, r) {
-    if (o.sign) b.sign(o.sign, 0, 4.2);
-    launch(b, r).flat(o.landing ?? 2);
-    button(b, r('over'), 1, { latch: true }).flat(o.landing ?? 2);
+    const { far = 'switch' } = o, landing = o.landing ?? 2;
+    if (far === 'gong') b.flatPx(crowd(b.n));
+    launch(b, r, far).flat(far === 'bush' ? 3.6 : landing);
+    if (far === 'bush') { b.mark(r('bush')).block(0, 30, 1.6, 27); b.add(Bramble, { x: b.x + 2, y: b.y, w: 60, h: 120 }).flat(1.6).flat(1); }
+    if (far !== 'gong') { button(b, r('over'), 1, { latch: true }).flat(landing); return; }
+    button(b, r('over'), 1, { linger: 1.3 }).flat(landing);
+    // It hangs over the hole, and hears both sides of it.
+    const from = b.marks[r('edge')] - crowd(b.n) - 3 * TILE, w = b.x - from;
+    b.add(Gong, { x: from + w / 2, y: b.y, w, need: b.n, emits: r('rung'), when: r('over') });
   },
-  solve: throwOver,
+  solve: (bot, r) => throwOver(bot, r, o.far),
 });
 
 /** Half the group, but somebody always has to stay behind and throw. */
@@ -62,6 +99,7 @@ const flyers = (n: number) => Math.max(1, Math.floor(n / 2));
  */
 export const airlift = (o: { sign?: string } = {}): Room => ({
   lay(b, r) {
+    b.uses('throw');
     if (o.sign) b.sign(o.sign, 0, 4.2);
     b.flat(2).flatPx(b.n * 34).mark(r('edge'));
     bridge(b, THROW_GAP, r('over'), { stay: true }).flat(1.5);
@@ -80,7 +118,7 @@ export const airlift = (o: { sign?: string } = {}): Room => ({
       for (const k of order) {
         while (!across(k)) {
           yield* bot.go(x - 60, { tol: 4 });
-          yield* bot.until(() => ready(k) || across(k));
+          while (!ready(k) && !across(k)) { if (Math.abs(bot.b.cx - x + 60) > 7 && who(k).grounded) yield* bot.go(x - 60, { tol: 4, max: 1 }); yield; }
           if (across(k)) break;
           bot.right = true; yield; yield* bot.idle(0.1);
           while (!bot.p.holding) yield* bot.press();
@@ -98,7 +136,11 @@ export const airlift = (o: { sign?: string } = {}): Room => ({
         yield* bot.settle();
         yield* bot.hopTo(x - 26);
       } else yield* bot.go(x - 26, { tol: 4 });
-      yield* bot.until(() => bot.p.heldBy !== null);
+      while (bot.p.heldBy === null) {
+        // Came down short, on top of whoever is throwing.
+        if (turn && bot.p.grounded && Math.abs(bot.b.cx - x + 26) > 9) { yield* bot.go(x - 100, { tol: 5, max: 2 }); yield* bot.idle(0.6); if (bot.p.heldBy === null) yield* bot.hopTo(x - 26); }
+        yield;
+      }
       yield* bot.until(() => bot.p.heldBy === null);
       while (!bot.p.grounded) { bot.right = true; yield; }
       yield* bot.hold(bot.spread(r('over'), turn, crew), over);

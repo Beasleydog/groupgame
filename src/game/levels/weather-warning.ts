@@ -1,4 +1,4 @@
-import { PUZZLES, checkpoint, defineLevel, exit, headwind, liveWire, start, statues, steppingStones, stormCrate, run, hangout } from '../rooms/index.ts';
+import { PUZZLES, breather, checkpoint, dark, defineLevel, exit, hatsOff, headwind, liveWire, run, start, statues, steppingStones, stormCrate, swapped, tied } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
 /** Stone against wind. */
@@ -15,18 +15,21 @@ export const weatherWarning = defineLevel({
     checkpoint(),
     steppingStones(),
     checkpoint(),
-    hangout('jelly'),
+    breather(),
+    stormCrate(),
+    checkpoint(),
+    tied([headwind({ tiles: 12, spikes: true })]),
     checkpoint(),
     run('stomper belt popper wide'),
     checkpoint(),
-    headwind({ tiles: 12, spikes: true }),
-    checkpoint(),
-    run('belt beam gap grump'),
-    checkpoint(),
     PUZZLES.storm(),
     liveWire({ spare: 'water' }),
+    hatsOff(),
     checkpoint(),
-    stormCrate(),
+    dark([statues()]),
+    checkpoint(),
+    swapped([steppingStones({ stones: 2 })]),
+    checkpoint(),
     exit(),
   ],
 });

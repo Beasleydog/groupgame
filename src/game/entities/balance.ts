@@ -18,7 +18,7 @@ export class Balance extends Entity<{ x1: number; x2: number; y: number; w: numb
 
   override move(w: World) {
     const { range, y, speed = 110 } = this.props;
-    const weigh = (s: typeof this.a) => [...w.physics.loadOn(s)].filter((o) => o.owner instanceof Player).length;
+    const weigh = (s: typeof this.a) => [...w.physics.loadOn(s)].reduce((n, o) => n + (o.owner instanceof Player ? o.owner.weight : 0), 0);
     this.count = [weigh(this.a), weigh(this.b)];
     const aboard = this.count[0] + this.count[1];
     if (aboard >= (this.props.wake ?? 0)) this.awake = true;

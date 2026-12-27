@@ -5,6 +5,7 @@ import { Bully } from '../entities/bully.ts';
 import { Cracked } from '../entities/cracked.ts';
 import { Hat } from '../entities/hat.ts';
 import { Magpie } from '../entities/magpie.ts';
+import { Mover } from '../entities/mover.ts';
 import { Shy } from '../entities/shy.ts';
 import { crowd } from '../level/scale.ts';
 import { heave } from './crates.ts';
@@ -54,8 +55,8 @@ export const shyGhost = (o: { tiles?: number; sign?: string } = {}): Room => ({
   lay(b, r) {
     if (o.sign) b.sign(o.sign, 0, 5);
     const x = b.x;
-    b.flat(3).flatPx(crowd(b.n)).mark(r('crate')).add(Box, { x: b.x, y: b.y, need: Math.max(1, b.n - 1) }).flat(o.tiles ?? 8);
-    button(b, r('open'), b.n + 1, { boxes: true, latch: true, w: 90 }).flat(4);
+    b.flat(3).flatPx(crowd(b.n)).mark(r('crate')).add(Box, { x: b.x, y: b.y, need: Math.max(1, b.n - 1) }).flat(o.tiles ?? 5.5);
+    button(b, r('open'), b.n + 1, { boxes: true, latch: true, w: 90 }).flat(2.5);
     gate(b, r('open'), r('gate'));
     b.add(Shy, { x: x - 330, startAt: x + 60, endAt: b.x, y: b.y, speed: 105 }).flat(2).flatPx(crowd(b.n, 0));
   },
@@ -64,12 +65,13 @@ export const shyGhost = (o: { tiles?: number; sign?: string } = {}): Room => ({
     if (bot.role < bot.n - 1) { yield* heave(bot, bot.at(r('crate')), open); yield* bot.idle(0.3); yield* bot.go(gone + 40 + bot.slot * 28, { max: 6 }); return; }
     // Last in line looks back, until it is their turn to run for it.
     yield* bot.go(bot.at(r('crate')) - bot.n * 33 - 16, { max: 4, tol: 14 });
-    while (!open() || bot.w.players.some((p) => p !== bot.p && p.present && p.body.x < gone - 30)) {
+    while (!open()) {
       // Not in the middle of the people pushing, where they would be pushing us.
       const back = Math.min(...bot.w.players.filter((p) => p !== bot.p && p.present).map((p) => p.body.x));
       if (!open() && back < bot.b.cx) yield* bot.go(back - 30, { max: 2, tol: 10 }); else if (bot.p.facing > 0) bot.left = true;
       yield;
     }
+    yield* bot.idle(0.5);
     yield* bot.go(gone + 40, { through: true });
   },
 });
@@ -77,6 +79,7 @@ export const shyGhost = (o: { tiles?: number; sign?: string } = {}): Room => ({
 /** Someone up there likes hats. Getting one back takes a friend to stand on. */
 export const magpie = (o: { sign?: string } = {}): Room => ({
   lay(b, r) {
+    b.uses('stack');
     if (o.sign) b.sign(o.sign, 0, 6.6);
     b.flat(6).mark(r('nest')).block(-1.6, 3.15, 3.2, 0.45, true);
     b.add(Hat, { x: b.x, y: b.y - 3.15 * TILE, kind: 'fire', bare: true }).add(Magpie, { x: b.x, y: b.y - 3.15 * TILE, reach: 170 }).flat(3).flatPx(crowd(b.n, 0));
@@ -98,5 +101,36 @@ export const magpie = (o: { sign?: string } = {}): Room => ({
       yield;
     }
     yield* bot.idle(0.3); if (bot.b.bottom <= top + 2) while (bot.b.bottom <= top + 2) { bot.right = true; yield; }
+  },
+});
+
+/**
+ * A door that takes its time, and a button in the middle of a Grump's walk. It works the door every time it goes by, but it
+ * never stays long enough. So make it stay.
+ */
+export const pinGrump = (o: { tiles?: number } = {}): Room => ({
+  lay(b, r) {
+    const tiles = o.tiles ?? 8, w = 48;
+    b.flatPx(crowd(b.n, 0)).flat(1); const x = b.x;
+    b.flatPx((tiles * TILE - w) / 2); button(b, r('open'), 1, { w }).flatPx((tiles * TILE - w) / 2);
+    b.add(Grump, { x, to: b.x, y: b.y }).flat(1).flatPx(crowd(b.n));
+    gate(b, r('open'), r('gate'), { speed: 36 }).flat(2).flatPx(crowd(b.n, 0));
+  },
+  *solve(bot, r) {
+    const at = bot.at(r('open')), door = bot.at(r('gate')), { w } = bot, it = w.entities.find((e): e is Grump => e instanceof Grump && Math.abs((e.props.x + e.props.to) / 2 - at) < 2)!;
+    const slab = w.entities.find((e): e is Mover => e instanceof Mover && e.props.x === door - 16)!.slab, high = () => slab.bottom < bot.floorAt(r('gate')) - 40;
+    const through = () => w.players.every((p) => p === bot.p || p.body.x > door);
+    if (bot.slot) { yield* bot.go(door - 42 - bot.role * 32); yield* bot.until(high); yield* bot.go(door + 50 + bot.slot * 28, { max: 6 }); return; }
+    yield* bot.go(at + 48, { max: 8 });
+    while (bot.b.cx < door) {
+      // On our way out before it wakes up.
+      if (it.daze && bot.on(r('open'))) { yield* bot.go(door - 40, { max: 2.5 }); yield* bot.until(() => high() || !it.daze); if (high()) yield* bot.go(door + 50, { max: 3 }); yield; continue; }
+      // Dazed in the wrong place. It will not wake up with somebody standing over it.
+      if (it.daze) { const x = it.x + 85; if (Math.abs(bot.b.cx - x) > 14) yield* bot.go(x, { max: 2 }); yield; continue; }
+      if (Math.abs(bot.b.cx - at - 48) > 12 && bot.p.grounded) yield* bot.go(at + 48, { max: 3 });
+      const ready = through() || w.players.every((p) => p === bot.p || p.body.cx > at + 130);
+      if (ready && !it.daze && it.dir > 0 && it.x > at - 30 && it.x < at - 18) yield* bot.hopTo(at + 4);
+      yield;
+    }
   },
 });

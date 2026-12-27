@@ -55,7 +55,7 @@ const TOUCHY = [Ration, Flipper, Watcher, Echo, Drum, Ember, Gale];
 
 /**
  * Plays the way people do. It knows the way through each room, as every Bot does, but it thinks
- * first, reacts late, spoils jumps, gets bored, shoves its friends and laughs when they fall.
+ * first, reacts late, spoils jumps, gets bored, throws its friends and laughs when they fall.
  * After each failure at the same spot everybody pulls themselves together a bit, so it always
  * gets there in the end. Everything still goes through the inputs a person has.
  */
@@ -68,7 +68,7 @@ export class Human extends Bot {
   private act: Script | null = null;
   private wasWaiting = false; private waitingNow = false;
   private home: number | null = null;
-  /** Not where we meant to be: shoved, or wandered off. */
+  /** Not where we meant to be: thrown, or wandered off. */
   private astray = false;
   private mood: { id: number; at: number } | null = null;
   private confused = 0;
@@ -111,17 +111,6 @@ export class Human extends Bot {
   }
 
   /** A few seconds of nonsense, and then somebody says come on. */
-  override *play(end: number): Script {
-    const { rng } = this;
-    yield* this.go(Math.min(end - 40, this.b.cx + rng.range(140, Math.max(160, end - this.b.cx - 60))), { max: 2.5 });
-    for (let t = this.w.time + rng.range(2, 4.5); this.w.time < t;) {
-      if (rng.next() < 0.5) { this.p.react(this.w, rng.pick([face('dance'), face('dance'), face('cheer'), face('laugh')])); yield* this.idle(rng.range(0.6, 1.6)); }
-      else if (rng.next() < 0.45) yield* this.pester(null);
-      else yield* this.bounce(1 + rng.int(2));
-      yield* this.idle(0.15);
-    }
-  }
-
   // --- hands ---------------------------------------------------------------------
   override *go(to: number | (() => number), o: { tol?: number; through?: boolean; max?: number } = {}): Script {
     // Correcting your place is instant; setting off somewhere takes a moment to decide.
@@ -202,7 +191,7 @@ export class Human extends Bot {
     if (this.act) { if (this.act.next().done) this.act = null; return; }
     if (!p.grounded) { this.astray ||= p.thrown > 0 || p.stun > 0; return; }
     if (this.home === null) this.home = b.cx; else this.home += b.carriedX;
-    // Got shoved: wander back.
+    // Got thrown: wander back.
     const off = this.home - b.cx;
     if (p.stun > 0 || p.thrown > 0) this.astray = true;
     if (Math.abs(off) <= 16) this.astray = false;
@@ -232,7 +221,7 @@ export class Human extends Bot {
     for (let i = this.rng.int(30); i > 0; i--) yield;
     // `home` brings us back.
   }
-  /** Shove whoever is next to us, or pick them up and throw them. */
+  /** Pick up whoever is next to us, and throw them. */
   private *pester(who: number | null): Script {
     const { b, w } = this;
     const near = w.players.filter((o) => o !== this.p && o.present && !apart(o.body, b) && (who === null || o.slot === who) && Math.abs(o.body.cy - b.cy) < 12 && Math.abs(o.body.cx - b.cx) < 60);
@@ -271,7 +260,7 @@ export class Human extends Bot {
     return !!under && !under.owner && !w.physics.ridersOf(b).length && !this.p.holding && this.open(1, 34) && this.open(-1, 34)
       && !w.players.some((o) => o !== this.p && o.present && !o.grounded && Math.abs(o.body.cx - b.cx) < 40 && o.body.y < b.y);
   }
-  private get tied() { return this.w.modifiers.some((m) => m instanceof Tether); }
+  private get tied() { return this.w.modifiers.some((m) => m instanceof Tether && m.holds(this.w, this.p)); }
   private touchy(ahead = 0) {
     const { b, w } = this;
     return this.tied || w.entities.some((e) => {

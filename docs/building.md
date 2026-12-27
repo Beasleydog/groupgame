@@ -26,7 +26,7 @@ export const snackRun = defineLevel({
 });
 ```
 
-`id` is what progress is saved under, so do not change it later. `ability` is the action button: `shove`, `grab` or `stone`. `modifiers` applies rules to a whole level: `Tether` (rope), `Swap` (swapped controls) and `Dark` (everyone carries a little light). `teams: true` splits people into sun and moon. `otherSide` is the look of the second dimension, for levels with a `rift`.
+`id` is what progress is saved under, so do not change it later. `ability` is the action button: `grab` or `stone`. `modifiers` applies rules to a whole level: `Tether` (rope), `Swap` (swapped controls) and `Dark` (everyone carries a little light). `teams: true` splits people into sun and moon. `otherSide` is the look of the second dimension, for levels with a `rift`.
 
 ### Rooms you have
 

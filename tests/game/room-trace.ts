@@ -5,7 +5,7 @@ import { World } from '../../src/game/core/world.ts';
 import { BotCrew } from '../../src/game/bots/bot.ts';
 import { THEMES } from '../../src/game/levels/themes.ts';
 const [name, n, slot, from, to, every = '4'] = process.argv.slice(2);
-const def = R.defineLevel({ id: name, name, hint: '', theme: THEMES.mango, ability: ROOMS[name].ability ?? 'shove', teams: true, rooms: (k) => [R.start(), ROOMS[name].room(k), R.checkpoint(), R.exit()] });
+const def = R.defineLevel({ id: name, name, hint: '', theme: THEMES.mango, ability: ROOMS[name].ability ?? 'grab', teams: true, rooms: (k) => [R.start(), ROOMS[name].room(k), R.checkpoint(), R.exit()] });
 const w = new World(def, +n), crew = new BotCrew(w, R.solverFor(def, +n));
 console.log(JSON.stringify(w.level.marks));
 while (w.time < +to && w.phase !== 'won') {

@@ -6,7 +6,7 @@ import type { World } from '../core/world.ts';
 
 /**
  * A platform that rises one `step` for every person standing on its plate. Getting it to the right
- * height means the right number of people, not just enough. Once `auto` holds, `need` people
+ * height means the right weight, not just enough: somebody who ate a bun counts as three. Once `auto` holds, `need` people
  * standing on the platform itself are enough to send it to floor `floor`.
  */
 export class Hoist extends Entity<{ x: number; y: number; w: number; step: number; plateX: number; plateW: number; /** Height of the plate's floor, if not the platform's. */
@@ -21,8 +21,9 @@ export class Hoist extends Entity<{ x: number; y: number; w: number; step: numbe
     const people = new Set<Player>();
     for (const b of w.physics.query({ x: plateX + 2, y: plateY - 6, w: plateW - 4, h: 6 }, (o) => o.dynamic && o.bottom === plateY))
       for (const o of [b, ...w.physics.loadOn(b)]) if (o.owner instanceof Player) people.add(o.owner);
-    if (people.size !== this.have) w.emit({ type: 'sound', name: people.size > this.have ? 'press' : 'release', x: plateX, y });
-    this.have = people.size;
+    const heavy = [...people].reduce((n, p) => n + p.weight, 0);
+    if (heavy !== this.have) w.emit({ type: 'sound', name: heavy > this.have ? 'press' : 'release', x: plateX, y });
+    this.have = heavy;
     this.sink += ((this.have ? 1 : 0) - this.sink) * 0.3;
     const riders = [...w.physics.loadOn(this.deck)].filter((o) => o.owner instanceof Player).length;
     let at = Math.min(floors, this.have);

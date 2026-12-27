@@ -4,6 +4,7 @@ import { TICK } from '../core/constants.ts';
 import { Player } from '../core/player.ts';
 import { DANGER, INK, type Gfx } from '../core/gfx.ts';
 import type { World } from '../core/world.ts';
+import { Grump } from './grump.ts';
 
 export interface ButtonProps {
   /** Left edge and floor height. */
@@ -28,6 +29,8 @@ export interface ButtonProps {
   boxes?: boolean;
   /** Extra people already across an obstacle substitute for missing counterweights. */
   across?: number;
+  /** Has a rope on it. Only looks. */
+  rope?: boolean;
   /** Red, and looks like a bad idea. */
   evil?: boolean;
 }
@@ -59,7 +62,9 @@ export class Button extends Entity<ButtonProps, { down: boolean }> {
     const extra = far === undefined ? 0 : Math.max(0, w.players.filter(p => p.body.cx >= far).length - 1);
     // Somebody who ate a bun counts as several.
     const heavy = [...people].reduce((n, b) => n + (b.owner instanceof Player ? b.owner.weight : 1), 0);
-    this.have = box ? need : heavy + extra;
+    // It does not care whose feet they are.
+    const pests = w.entities.filter((e) => e instanceof Grump && !e.state.gone && e.props.y === y && Math.abs(e.x - x - this.width / 2) < this.width / 2).length;
+    this.have = box ? need : heavy + extra + pests;
     const pressed = exact ? this.have === need : this.have >= need;
     this.left = pressed ? linger : this.left - TICK;
     const down = pressed || this.left > 0 || (!!latch && this.state.down);
@@ -78,6 +83,7 @@ export class Button extends Entity<ButtonProps, { down: boolean }> {
     const { x, y, need = 1, evil } = this.props, w = this.width, h = 14 - this.sink * 9;
     g.box(x + 4, y - h, w - 8, h + 2, evil ? DANGER : this.state.down ? '#7be08a' : '#ffffff', 5);
     g.c.fillStyle = INK; g.c.fillRect(x - 2, y - 3, w + 4, 5);
+    if (this.props.rope && !this.state.down) { const c = g.c; c.beginPath(); c.moveTo(x - 6, y - 58); c.quadraticCurveTo(x + w / 2, y - 26, x + w + 6, y - 58); c.lineWidth = 9; c.strokeStyle = INK; c.stroke(); c.lineWidth = 4; c.strokeStyle = '#ffd98a'; c.stroke(); }
     if (this.props.stone && !this.state.down) g.text('STONE', x + w / 2, y - 126, 18, INK);
     if (this.props.exact) g.exactly(this.have, need, x + w / 2, y - 92);
     else if (need > 1 && !(this.props.latch && this.state.down)) g.count(this.have, need, x + w / 2, y - 92);

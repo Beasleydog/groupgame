@@ -17,8 +17,10 @@ export const danceFloor = (o: { rounds?: number; secret?: boolean; sign?: string
   *solve(bot, r) {
     const club = bot.w.entities.find((e): e is DanceFloor => e instanceof DanceFloor && e.props.emits === r('done'))!;
     while (!bot.on(r('done'))) {
-      yield* bot.hold(bot.spread(r('floor')), () => bot.p.grounded && Math.abs(bot.spread(r('floor')) - bot.b.cx) < 60);
-      yield* bot.idle(0.2 + bot.seat * 0.12);
+      // Near enough will do: on somebody's head is still on the floor.
+      while (!bot.p.grounded || Math.abs(bot.spread(r('floor')) - bot.b.cx) > 60) { yield* bot.go(bot.spread(r('floor')), { max: 1.2 }); yield; }
+      // Not idling: that would climb down off whoever we are on.
+      for (let t = 0; t < 12 + bot.seat * 7; t++) yield;
       if (club.state.done) { yield; continue; }
       const lead = bot.w.players[club.dancer];
       // Copy whoever knows, as people have to.

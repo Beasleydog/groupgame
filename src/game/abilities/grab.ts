@@ -18,7 +18,6 @@ export const grab: Ability = {
         v.launch(d * THROW.vx, -THROW.vy);
         v.thrown = 0.4;
         w.blame(v, p.slot);
-        w.stats[p.slot].throws++;
         w.emit({ type: 'buzz', player: v.slot, ms: 80 });
       }
       w.emit({ type: 'sound', name: 'throw', x: b.cx, y: b.y });

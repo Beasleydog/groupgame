@@ -119,8 +119,12 @@ export const slalom = (o: { ledges?: number; sign?: string } = {}): Room => {
           if (Math.abs(d) > 6) bot.steer(Math.sign(d));
           yield;
         }
+        // On somebody's head is not on the ledge.
+        if (bot.b.bottom < y(i) - 4) i--;
       }
       yield* bot.go(x0 + (WIDE + 1) * TILE - bot.role * 20, { through: true });
+      // Running on would drag the screen away from whoever is still zigzagging.
+      yield* bot.sync();
     },
   };
 };
@@ -161,6 +165,7 @@ export const rungs = (o: { count?: number; sign?: string } = {}): Room => {
       }
       yield* bot.hopTo(bot.b.cx);
       yield* bot.go(bot.at(r('top')) + 60 + bot.slot * 20, { through: true });
+      yield* bot.sync();
     },
   };
 };

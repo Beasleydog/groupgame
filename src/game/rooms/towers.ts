@@ -56,6 +56,7 @@ const height = (n: number, max = 9) => Math.min(max, towerFor(n));
  */
 export const towerWallRoom = (o: { max?: number; sign?: string } = {}): Room => ({
   lay(b, r) {
+    b.uses('stack');
     const wall = towerWall(height(b.n, o.max)), door = 60;
     if (o.sign) b.sign(o.sign, 0, 5.5);
     // The supporting crew keeps the floor down while the climber opens the other side.
@@ -76,6 +77,7 @@ export const towerWallRoom = (o: { max?: number; sign?: string } = {}): Room => 
 /** A key on a shelf as high as the whole tower. Goes before a locked exit. */
 export const keyShelf = (o: { sign?: string } = {}): Room => ({
   lay(b, r) {
+    b.uses('stack');
     const up = towerWall(height(b.n)) / TILE;
     if (o.sign) b.sign(o.sign, 0, 6.4);
     const width = Math.max(280, 140 + b.n * 34);

@@ -14,10 +14,10 @@ export const SNACKS: Record<Snack, { label: string; seconds: number; color: stri
 /** How fast you go with a mouth on fire, against the usual. */
 export const HOT = 1.55;
 
-export function eat(p: Player, kind: Snack, w: World): boolean {
+export function eat(p: Player, kind: Snack, w: World, seconds = SNACKS[kind].seconds): boolean {
   const s = SNACKS[kind];
   if (!resize(p, s.size, w)) return false;
-  p.snack = { kind, until: w.time + s.seconds };
+  p.snack = { kind, until: w.time + seconds };
   w.emit({ type: 'sound', name: 'munch', x: p.body.cx, y: p.body.y });
   w.emit({ type: 'burst', x: p.body.cx, y: p.body.cy, color: s.color, n: 14 });
   return true;

@@ -1,7 +1,6 @@
 import { TILE } from '../core/constants.ts';
 import { Button } from '../entities/button.ts';
 import { Chaser } from '../entities/chaser.ts';
-import { Coin } from '../entities/coin.ts';
 import { Conveyor } from '../entities/conveyor.ts';
 import { Crumble } from '../entities/crumble.ts';
 import { Key } from '../entities/key.ts';
@@ -16,7 +15,7 @@ export const belt = (o: { tiles?: number; speed?: number } = {}): Room => ({
     const tiles = o.tiles ?? 9;
     b.add(Button, { x: b.x, y: b.y, emits: r('reverse'), evil: true }).flat(3);
     b.add(Conveyor, { x: b.x, y: b.y, w: tiles * TILE, speed: o.speed ?? 90, flip: r('reverse') });
-    b.add(Coin, { x: b.x + 180, y: b.y - 100 }).gap(tiles).flat(2);
+    b.gap(tiles).flat(2);
   },
 });
 
@@ -46,7 +45,7 @@ export const crumbles = (o: { count?: number; rush?: boolean; sign?: string } = 
   };
 };
 
-/** A red button in the way, floors that open on both sides of it, and a coin right above it. */
+/** A red button in the way and floors that open on both sides of it. */
 export const lies = (o: { count?: number; tiles?: number; sign?: string } = {}): Room => ({
   lay(b, r) {
     const tiles = o.tiles ?? 3;
@@ -55,12 +54,30 @@ export const lies = (o: { count?: number; tiles?: number; sign?: string } = {}):
     for (let i = 0; i < (o.count ?? 1); i++) {
       const sig = r(`oops${i}`);
       trapdoor(b, tiles, sig);
-      b.add(Button, { x: b.x + 9, y: b.y, emits: sig, evil: true }).add(Coin, { x: b.x + 33, y: b.y - 60 }).flat(1.65);
+      b.add(Button, { x: b.x + 9, y: b.y, emits: sig, evil: true }).flat(1.65);
       trapdoor(b, tiles, sig);
       b.flat(1.5);
     }
   },
   *solve(bot) { yield* bot.idle(bot.role * 0.5); },
+});
+
+/**
+ * Big red buttons, and one floor between all of you. Whoever treads on one is left standing on it, watching everybody
+ * else go. There is nothing to work out here, which is why somebody will get it wrong.
+ */
+export const redButtons = (o: { count?: number } = {}): Room => ({
+  lay(b, r) {
+    b.uses('careful');
+    b.flat(2);
+    for (let i = 0; i < (o.count ?? 4); i++) {
+      trapdoor(b, 2.7, r('oops'));
+      b.add(Button, { x: b.x + 9, y: b.y, emits: r('oops'), evil: true }).flat(1.65);
+    }
+    trapdoor(b, 2.7, r('oops'));
+    b.flat(2);
+  },
+  *solve(bot) { yield* bot.idle(bot.role * 0.35); },
 });
 
 /** Platforms with a blinking beam across each. */

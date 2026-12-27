@@ -15,13 +15,16 @@ import { Keyboard } from './input/keyboard';
 import { Gamepads } from './input/gamepads';
 import { Audio } from './audio';
 import { Save } from './save';
-import { awards } from './awards';
 import { Prize } from './prize';
 import { PRIZES, wear } from './wardrobe';
 import { resume } from '../game/core/resume';
 import { Renderer, color } from './renderer';
 import type { PlayerSource, SourceEvents } from './source';
-import type { PadMenu } from '../shared/protocol';
+import { LEVEL_PICKS, type PadMenu } from '../shared/protocol';
+import { mix } from '../game/core/gfx';
+
+/** Made by tests/pictures.ts. */
+const pictures = import.meta.glob<string>('./pictures/*.webp', { eager: true, query: '?url', import: 'default' });
 
 const ui = document.querySelector<HTMLElement>('#ui')!;
 const view = new Renderer(document.querySelector('canvas')!);
@@ -55,7 +58,9 @@ let copy = false,
   /** Counts screens, so a late tap on a phone cannot choose from the wrong one. */
   visit = 0,
   buttons: string[] = [],
-  lastDir = 0;
+  lastDir = 0,
+  /** Ticks the stick has been held over in a menu. */
+  held = 0;
 let prize: Prize | undefined,
   /** What bots have on. Not worth saving. */
   costumes = new Map<string, string[]>();
@@ -80,6 +85,8 @@ let best = false,
 /** ?bots=people: bots that fumble and mess about, instead of ones that know what they are doing. */
 const people = options.get('bots') === 'people';
 const practice = () => options.has('bots') || team.some(dummy);
+/** Every level anybody can play yet, in order. The rest are not even hinted at. */
+const reached = () => LEVELS.map((_, i) => i).filter(playable);
 function playable(i: number) {
   if (watch) return true;
   const ids = LEVELS.map((d) => d.id);
@@ -159,12 +166,8 @@ function phoneMenu(): PadMenu | null {
   const settings = save.settings;
   if (screen === 'lobby') return { kind: 'extra', item: { id: 0, label: 'Pick a level' } };
   if (screen === 'select') {
-    let i = 0;
-    const acts = ACTS.map((act) => ({
-      name: act.name,
-      levels: act.levels.map((d) => ({ id: i, name: playable(i++) ? d.name : null, color: d.theme.sky, cleared: save.level(d.id).cleared })),
-    }));
-    return { kind: 'levels', title: 'Pick a level', acts, at: Math.max(0, acts.findIndex((a) => a.levels.some((l) => l.id === index))) };
+    const levels = reached().map((id) => ({ id, name: LEVELS[id].name, color: LEVELS[id].theme.sky, cleared: save.level(LEVELS[id].id).cleared }));
+    return { kind: 'levels', title: 'Pick a level', at: { id: cursor, label: LEVELS[cursor]?.name ?? 'Back to lobby' }, levels };
   }
   if (screen === 'pause') {
     const volume = 'Volume ' + Math.round(settings.volume * 100) + '%';
@@ -209,6 +212,10 @@ function pick(menu: number, id: number) {
   if (screen === 'lobby') {
     audio.ui('pick');
     show('select');
+  } else if (screen === 'select') {
+    if (id === LEVEL_PICKS.go) choose(cursor);
+    else if (id === LEVEL_PICKS.back || id === LEVEL_PICKS.on) move(id === LEVEL_PICKS.on ? 1 : -1);
+    else if (playable(id) && LEVELS[id]) look(id);
   } else if (screen === 'pause' && id === QUIETER) {
     save.settings.volume = Math.max(0, Math.round(save.settings.volume * 10 - 1) / 10);
     audio.setVolume(save.settings.volume);
@@ -219,10 +226,32 @@ function pick(menu: number, id: number) {
   } else if (screen === 'pause' && id === 5 && save.settings.volume >= 1) return;
   else choose(id);
 }
+/** Which level to open the level screen on. */
+function landing() {
+  if (watch) return index;
+  // Coming from the lobby or a win, that is whatever is next. From a pause, it is where you were.
+  const fresh = reached().find((i) => !save.level(LEVELS[i].id).cleared);
+  if (screen === 'lobby') return fresh ?? index;
+  return screen === 'results' && playable(index + 1) && LEVELS[index + 1] ? index + 1 : index;
+}
+function look(i: number) {
+  if (i === cursor) return;
+  cursor = i;
+  audio.ui('move');
+  render();
+  offer();
+}
+/** One step along whatever menu is up. The level screen has ends; the short lists go round. */
+function move(dir: number) {
+  if (screen === 'select' && !watch) {
+    const stops = [...reached(), LEVELS.length];
+    look(stops[Math.max(0, Math.min(stops.length - 1, stops.indexOf(cursor) + dir))]);
+  } else look((cursor + buttons.length + dir) % buttons.length);
+}
 function show(next: Screen) {
   if (next !== screen) visit++;
+  cursor = next === 'select' ? landing() : 0;
   screen = next;
-  cursor = next === 'select' ? index : 0;
   ui.dataset.screen = next;
   tell();
   render();
@@ -442,37 +471,64 @@ function list(items: string[], cls = '') {
     '</div>'
   );
 }
-/** One row per act. */
+/** Every level there is, a row per act: for watching bots, where nothing is locked. */
 function levels() {
-  const back = watch ? 'Back' : 'Back to lobby';
+  const back = 'Back';
   buttons = [...LEVELS.map((d) => d.name), back];
   let i = 0;
   const button = (cls: string, inside: string) =>
     '<button data-i="' + i + '" class="' + cls + (i++ === cursor ? ' selected' : '') + '">' + inside + '</button>';
   const rows = ACTS.map((act) => {
-    const done = act.levels.filter((d) => save.level(d.id).cleared).length;
     return (
-      '<h3>' + act.name + (watch ? '' : '<small>' + done + '/' + act.levels.length + '</small>') + '</h3><div>' +
+      '<h3>' + act.name + '</h3><div>' +
       act.levels
         .map((d) => {
-          const record = save.level(d.id),
-            open = playable(i);
-          return button(
-            open ? (record.cleared && !watch ? 'cleared' : '') : 'locked',
-            '<i style="background:' + d.theme.sky + '">' + (record.cleared && !watch ? '✓' : i + 1) + '</i><span>' + (open ? d.name : '???') + '</span>',
-          );
+          return button('', '<i style="background:' + d.theme.sky + '">' + (i + 1) + '</i><span>' + d.name + '</span>');
         })
         .join('') +
       '</div>'
     );
   }).join('');
-  const d = LEVELS[cursor],
-    time = d && save.level(d.id).best[all.length];
-  return (
-    '<div class="levels">' + rows + '</div><p class="about">' +
-    (!d ? 'Go and mess about' : playable(cursor) ? d.hint + (time ? ' <b>Best ' + fmt(time) + '</b>' : '') : 'Clear the ones before it first') +
-    '</p>' + button('', back)
-  );
+  return '<div class="levels">' + rows + '</div><p class="about">' + (LEVELS[cursor]?.hint ?? 'Back to the start') + '</p>' + button('', back);
+}
+/** One big picture at a time. It is only built once, so that it can slide. */
+function shelf() {
+  const open = reached(),
+    d = LEVELS[cursor],
+    // On the way out, the last level stays where it was.
+    at = d ? open.indexOf(cursor) : open.length - 1,
+    now = LEVELS[open[at]];
+  let box = ui.querySelector<HTMLElement>('.shelf');
+  if (!box) {
+    ui.innerHTML =
+      '<div class="shelf"><h1>Pick a level</h1>' +
+      open
+        .map((i) => {
+          const l = LEVELS[i];
+          return (
+            '<button class="card' + (save.level(l.id).cleared ? ' cleared' : '') + '" data-i="' + i + '" style="--ground:' + l.theme.ground + '"><img alt="" draggable="false"><b>' +
+            (i + 1) + '<span>' + l.name + '</span></b></button>'
+          );
+        })
+        .join('') +
+      '<p class="about"></p><button class="out" data-i="' + LEVELS.length + '">Back to lobby</button><p class="guide">← → Move　 •　 Jump to choose</p></div>';
+    box = ui.querySelector<HTMLElement>('.shelf')!;
+  }
+  box.style.background = mix(now.theme.sky, '#ffffff', 0.25);
+  box.querySelectorAll<HTMLElement>('.card').forEach((card, j) => {
+    const off = j - at,
+      far = Math.abs(off);
+    card.classList.toggle('selected', !off && !!d);
+    card.classList.toggle('near', !off);
+    card.style.setProperty('--off', String(off));
+    card.style.visibility = far > 2 ? 'hidden' : '';
+    // The next few either side are fetched early, so they are there by the time they slide in.
+    const img = card.querySelector('img')!;
+    if (far < 5 && !img.src) img.src = pictures['./pictures/' + LEVELS[open[j]].id + '.webp'] ?? '';
+  });
+  const time = d && save.level(d.id).best[all.length];
+  box.querySelector('.about')!.innerHTML = d ? d.hint + (time ? ' <b>Best ' + fmt(time) + '</b>' : '') : 'Go and mess about';
+  box.querySelector('.out')!.classList.toggle('selected', !d);
 }
 function roster() {
   return all
@@ -496,18 +552,10 @@ function roster() {
     )
     .join('');
 }
-function awardList() {
-  return (
-    '<div class="awards">' +
-    awards(world.stats)
-      .map((title, i) => '<div><b style="background:' + color(i) + '">' + escapeText(team[i].label) + '</b> ' + title + '</div>')
-      .join('') +
-    '</div>'
-  );
-}
 /** Somebody's name in their own colour. */
 const chip = (s: PlayerSource, i: number) => '<b style="background:' + color(i) + '">' + escapeText(s.label) + '</b>';
 function render() {
+  if (screen === 'select' && !watch) return shelf();
   const join = online ? code : 'Offline';
   let html = '';
   if (screen === 'lobby') {
@@ -547,7 +595,7 @@ function render() {
     let title = '',
       content = '';
     if (screen === 'select') {
-      title = watch ? 'Watch bots play' : 'Pick a level';
+      title = 'Watch bots play';
       content = levels();
     } else if (screen === 'pause') {
       title = 'Paused';
@@ -582,7 +630,6 @@ function render() {
         deaths() +
         (deaths() === 1 ? ' death</p>' : ' deaths</p>') +
         (prize?.by != null ? '<p>' + chip(team[prize.by], prize.by) + ' won the ' + prize.item.name + '</p>' : '') +
-        awardList() +
         list([index + 1 < LEVELS.length ? 'Next level' : 'All levels', watch ? 'Watch again' : 'Retry', 'Level select'], 'row');
     }
     html =
@@ -618,6 +665,7 @@ ui.onclick = (e) => {
     if (watch) show('select');
     else menu();
   }
+  else if (b.classList.contains('card') && !b.classList.contains('selected')) look(Number(b.dataset.i));
   else choose(Number(b.dataset.i));
 };
 window.addEventListener('keydown', (e) => {
@@ -681,11 +729,10 @@ function tick() {
   }
   if (screen !== 'lobby' && screen !== 'play') {
     const dir = [...reads.values()].map(dirOf).find(Boolean) ?? 0;
-    if (dir && dir !== lastDir) {
-      audio.ui('move');
-      cursor = (cursor + buttons.length + dir) % buttons.length;
-      render();
-    }
+    // Held, it runs along the levels, and stops at the last one rather than on the way out.
+    held = dir && dir === lastDir ? held + 1 : 0;
+    const run = screen === 'select' && held > 24 && held % 6 === 0 && (watch || dir < 0 || cursor !== reached().at(-1));
+    if (dir && (dir !== lastDir || run)) move(dir);
     lastDir = dir;
     if ([...reads.values()].some((i) => i.jumpPressed)) choose(cursor);
     return;

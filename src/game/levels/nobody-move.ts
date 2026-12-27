@@ -1,10 +1,10 @@
-import { bigGuy, checkpoint, crateButton, danceFloor, defineLevel, drumLedge, exit, shyGhost, start, terrain, watched, run, underFire, hangout } from '../rooms/index.ts';
+import { bigGuy, breather, checkpoint, defineLevel, exit, express, headwind, hoop, rearView, redButtons, run, shyGhost, start, terrain, watched } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
-/** Red light, green light. Shoving somebody while it looks is murder, and works. */
+/** Red light, green light. Somebody who is being carried is not moving, which is good to know. */
 export const nobodyMove = defineLevel({
   id: 'nobody-move', name: 'Nobody Move', hint: 'It hates it when people move.',
-  theme: THEMES.night, ability: 'shove',
+  theme: THEMES.night, ability: 'grab',
   rooms: () => [
     start(),
     watched([terrain((b) => b.flat(14))], { shut: 2 }),
@@ -13,26 +13,26 @@ export const nobodyMove = defineLevel({
     checkpoint(),
     watched([terrain((b) => b.flat(4).gap(2.4).flat(5).rise(1).flat(5).gap(2.4).flat(4))]),
     checkpoint(),
-    run('spitter belt gap stomper'),
+    express(),
     checkpoint(),
-    hangout('disco'),
-    checkpoint(),
+    breather(),
     shyGhost(),
     checkpoint(),
-    underFire(),
+    run('spitter belt gap stomper'),
     checkpoint(),
-    watched([crateButton()]),
+    watched([hoop({ lid: 'jump' })]),
     checkpoint(),
-    run('stompers beam wide'),
+    watched([redButtons({ count: 3 })]),
     checkpoint(),
-    hangout('bounce'),
-    checkpoint(),
-    watched([drumLedge({ up: 6 }), terrain((b) => b.flat(6))]),
+    headwind({ tiles: 11, spikes: true }),
     checkpoint(),
     run('ledge spitter poppers perch'),
     checkpoint(),
+    breather(),
+    rearView(),
+    checkpoint(),
     watched([bigGuy({ tiles: 15 })]),
-    danceFloor({ rounds: 2 }),
+    checkpoint(),
     exit(),
   ],
 });

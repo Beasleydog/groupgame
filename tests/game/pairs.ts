@@ -11,7 +11,7 @@ import { THEMES } from '../../src/game/levels/themes.ts';
 
 const n = +(process.argv[2] ?? 7), only = process.argv[3], names = Object.keys(R.PARTS);
 function attempt(parts: string) {
-  const def = R.defineLevel({ id: 'pair', name: '', hint: '', theme: THEMES.mango, ability: 'shove', rooms: () => [R.start(), R.run(parts), R.checkpoint(), R.exit()] });
+  const def = R.defineLevel({ id: 'pair', name: '', hint: '', theme: THEMES.mango, ability: 'grab', rooms: () => [R.start(), R.run(parts), R.checkpoint(), R.exit()] });
   const r = playOut(new World(def, n), R.solverFor(def, n), 60, 40);
   return r.won && !r.deaths && !r.resets ? '' : `${parts.padEnd(20)} ${r.won ? r.time.toFixed(0) + 's' : 'STUCK'} ${r.deaths}x ${r.log.slice(0, 3).join(' | ')}`;
 }

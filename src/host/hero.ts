@@ -113,11 +113,7 @@ export class Rig {
     if (p.holding || underLoad) { hands = [[-13.5, -38], [13.5, -38]]; crouch = 1.5 + Math.abs(Math.sin(t * 17)) * 0.7; if (!going) lean = 0; }
     if (p.act && since < 0.42) {
       const k = since;
-      if (p.act.kind === 'shove') {
-        // Wind up, both palms out, and pull back.
-        const out = k < 0.05 ? -ease(k / 0.05) * 0.4 : k < 0.12 ? -0.4 + 1.4 * ease((k - 0.05) / 0.07) : 1 - ease((k - 0.16) / 0.24);
-        hands = [[d * (9 + out * 17), -18], [d * (9 + out * 17), -12]]; lean = d * out * 0.3; feet = [[-d * 7, 0], [d * (4 + out * 5), 0]];
-      } else if (p.act.kind === 'throw') {
+      if (p.act.kind === 'throw') {
         const out = ease(k / 0.13), back = ease((k - 0.2) / 0.22);
         hands = [[-13.5 + d * out * 28 * (1 - back) - (1 - out) * d * 4, -38 + out * 20], [13.5 + d * out * 13 * (1 - back), -38 + out * 20]]; lean = d * (0.32 * out - 0.12) * (1 - back); feet = [[-d * 8, 0], [d * 8, 0]];
       } else if (p.act.kind === 'grab') {

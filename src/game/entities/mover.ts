@@ -24,7 +24,7 @@ export interface MoverProps {
   crush?: boolean;
   /** Slides out from under people instead of carrying them along. */
   slick?: boolean;
-  look?: 'gate' | 'platform' | 'floor';
+  look?: 'gate' | 'platform' | 'floor' | 'wall';
 }
 
 /** A solid that travels between two places: doors, lifts, bridges, trapdoors and crushers. */
@@ -96,6 +96,10 @@ export class Mover extends Entity<MoverProps, { gone: boolean }> {
       g.box(b.x, b.y, b.w, b.h, this.crush ? '#ff8b5c' : PAPER, 5);
       g.c.fillStyle = INK;
       for (let y = b.y + 14; y < b.bottom - 8; y += 20) g.c.fillRect(b.x + 6, y, b.w - 12, 4);
+    } else if (p.look === 'wall') {
+      // Sinks into the ground, so only what still sticks out of it shows.
+      const h = p.y + p.h - b.y;
+      if (h > 3) { g.box(b.x, b.y, b.w, h, g.theme.ground, 4); g.box(b.x, b.y, b.w, Math.min(h, 10), g.theme.trim, 4); }
     } else {
       g.box(b.x, b.y, b.w, b.h, p.look === 'floor' ? g.theme.trim : PAPER, 6);
       if (p.riders) g.count(this.have, this.rescue ? 1 : p.riders, b.cx, b.bottom + 22);

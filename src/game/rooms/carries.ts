@@ -1,0 +1,101 @@
+// Reasons to pick somebody up that have nothing to do with throwing them over a hole.
+import { TILE } from '../core/constants.ts';
+import { Cracked } from '../entities/cracked.ts';
+import { Shy } from '../entities/shy.ts';
+import { Plate } from '../entities/snack.ts';
+import { Watcher } from '../entities/watcher.ts';
+import type { Bot, Script } from '../bots/bot.ts';
+import { crowd } from '../level/scale.ts';
+import { button, gate } from './parts.ts';
+import type { Room } from './room.ts';
+
+/** Bots: up to the plate at x and have what is on it. */
+export function* eatAt(bot: Bot, x: number): Script {
+  while (!bot.p.snack) {
+    yield* bot.go(x - 17, { tol: 5, max: 4 });
+    while (bot.p.facing < 0) { bot.right = true; yield; }
+    yield* bot.press(); yield;
+  }
+}
+
+/**
+ * The far door is only open for as long as it takes to run there, and something that hates being looked at is right behind
+ * you. Nobody can run one way and look the other. Somebody being carried can.
+ */
+export const rearView = (o: { tiles?: number } = {}): Room => {
+  const tiles = o.tiles ?? 16;
+  return {
+    lay(b, r) {
+      b.uses('throw');
+      b.flatPx(crowd(b.n, 0)).flat(1); const from = b.x + b.n * 36 + 8, end = from + tiles * TILE;
+      button(b, r('go'), b.n, { linger: 3.4 + b.n * 0.17, across: end }).flat(tiles);
+      gate(b, r('go'), r('gate'), { returnSpeed: 380 });
+      b.add(Shy, { x: from - 330, startAt: from, endAt: b.x + 6, y: b.y, speed: 440, sight: 330 }).flat(2).flatPx(crowd(b.n));
+    },
+    *solve(bot, r) {
+      const past = bot.at(r('gate')) + 40, { players } = bot.w, carrier = players[0], looker = players[1];
+      yield* bot.lineUp(bot.at(r('go')) + (bot.n - 1) * 18.5, undefined, 37);
+      if (bot.p === looker) { while (bot.p.facing > 0) { bot.left = true; yield; } }
+      yield* bot.sync();
+      if (bot.p === carrier) {
+        yield* bot.idle(0.2); while (bot.p.facing < 0) { bot.right = true; yield; }
+        while (!bot.p.holding) { yield* bot.press(); if (!bot.p.holding && looker.body.x - bot.b.right > 8) { bot.right = true; yield; } }
+        yield* bot.idle(0.2);
+        while (bot.b.x < past + 20) { bot.right = true; yield; }
+        yield* bot.until(() => !bot.p.holding);
+      } else if (bot.p === looker) {
+        yield* bot.until(() => bot.p.heldBy !== null); yield* bot.until(() => bot.b.x > past + 20 || !bot.p.heldBy);
+        // Thank you, that will do.
+        while (bot.p.heldBy) { bot.jump = bot.w.ticks % 6 < 3; yield; }
+        while (!bot.p.grounded) { bot.right = true; yield; }
+      } else {
+        yield* bot.until(() => !!carrier.holding); yield* bot.idle(0.1);
+        yield* bot.go(past + 60 + bot.slot * 30, { max: 6 });
+      }
+      yield* bot.until(() => players.every((p) => p.body.x > past)); yield* bot.idle(0.3);
+    },
+  };
+};
+
+/**
+ * Only somebody with a mouth on fire gets through the wall, and nobody with a mouth on fire can stand still for the eye.
+ * They can be carried, though, and thrown at it.
+ */
+export const express = (o: { tiles?: number } = {}): Room => ({
+  lay(b, r) {
+    const tiles = o.tiles ?? 20;
+    b.uses('throw');
+    b.flatPx(crowd(b.n)).flat(1).mark(r('chili')).add(Plate, { x: b.x, y: b.y, kind: 'chili', seconds: 11 }).flat(3);
+    const x = b.x, y = b.y - 700;
+    b.mark(r('zone')).flat(tiles).mark(r('wall')).block(0, 30, 1.2, 27);
+    b.add(Cracked, { x: b.x, y: b.y, w: 1.2 * TILE, h: 3 * TILE }).flat(1.2);
+    b.add(Watcher, { x, y, w: b.x - x, h: 700, shut: 1.7, open: 1.1, off: r('safe') }).flat(1.5);
+    button(b, r('safe'), b.n, { latch: true, w: b.n * 34 + 20 });
+    gate(b, r('safe'), r('gate'), { stay: true }).flat(3);
+  },
+  *solve(bot, r) {
+    const chili = bot.at(r('chili')), zone = bot.at(r('zone')), wall = bot.at(r('wall')), { players } = bot.w, runner = players[bot.n - 2], carrier = players[bot.n - 1];
+    const eye = bot.w.entities.find((e): e is Watcher => e instanceof Watcher && e.props.x === zone)!, it = bot.w.entities.find((e): e is Cracked => e instanceof Cracked && e.props.x === wall)!;
+    const calm = () => bot.b.right < zone - 8 || bot.b.x > wall + 1.2 * TILE || (!eye.active && eye.left > 0.12);
+    const stride = function* (x: number): Script { while (bot.b.cx < x) { if (calm()) bot.right = true; yield; } };
+    yield* bot.lineUp(chili - 20);
+    if (bot.p === carrier) {
+      yield* bot.go(chili + 66, { tol: 4 }); while (bot.p.facing > 0) { bot.left = true; yield; }
+      yield* bot.until(() => !!runner.snack && runner.body.right > bot.b.x - 18);
+      while (!bot.p.holding) yield* bot.press();
+      yield* stride(wall - 32);
+      yield* bot.until(() => !eye.active && eye.left > 0.4 && Math.abs(bot.b.vx) < 9); yield* bot.press();
+    } else if (bot.p === runner) {
+      yield* bot.until(() => Math.abs(carrier.body.cx - chili - 66) < 8 && carrier.facing < 0 && carrier.grounded);
+      yield* eatAt(bot, chili);
+      yield* bot.until(() => bot.on(r('safe')));
+      return;
+    }
+    // The rest keep up, or the edge of the screen holds everybody back.
+    if (bot.p !== carrier) { yield* bot.until(() => !!carrier.holding); yield* bot.idle(0.6 + bot.role * 0.1); yield* stride(wall - 60 - bot.role * 34); }
+    yield* bot.until(() => it.state.gone); yield* bot.idle(0.2);
+    yield* stride(wall + 2 * TILE);
+    yield* bot.hold(bot.at(r('safe')) - 12 - (bot.n - 1) * 17 + (bot.p === carrier ? bot.n - 2 : bot.slot) * 34, () => bot.on(r('safe')));
+    yield* bot.idle(0.2);
+  },
+});

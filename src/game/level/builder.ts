@@ -6,7 +6,7 @@ import { Exit } from '../entities/exit.ts';
 import { Sign } from '../entities/sign.ts';
 import { Spikes } from '../entities/spikes.ts';
 import { crowd } from './scale.ts';
-import type { BuiltLevel } from './types.ts';
+import type { BuiltLevel, Modifier } from './types.ts';
 
 const DEEP = 900;
 
@@ -21,7 +21,8 @@ export class LevelBuilder {
   y = 0;
   private solids: BuiltLevel['solids'] = [];
   private entities: Entity[] = [];
-  private marks: Record<string, number> = {};
+  private rules: Modifier[] = [];
+  marks: Record<string, number> = {};
   private heights: Record<string, number> = {};
   private spawnAt = { x: 80, y: 0 };
   private top = 0;
@@ -72,6 +73,11 @@ export class LevelBuilder {
     return this;
   }
   add<P extends object>(cls: EntityClass<P>, props: P) { const e = new cls(props); e.dim = this.dim; this.entities.push(e); return this; }
+  /** Something people have to be able to do here that no object gives away, see rooms/skills.ts. */
+  readonly skills = new Set<string>();
+  uses(skill: string) { this.skills.add(skill); return this; }
+  /** A rule for part of the level. Its `area` says which. */
+  rule(m: Modifier) { this.rules.push(m); return this; }
   /** Remember a place by name, for solver bots and camera work. */
   mark(name: string, dxPx = 0) { this.marks[name] = this.x + dxPx; this.heights[name] = this.y; return this; }
 
@@ -102,7 +108,7 @@ export class LevelBuilder {
 
   done(): BuiltLevel {
     return {
-      solids: this.solids, entities: this.entities, spawn: this.spawnAt, marks: this.marks, heights: this.heights,
+      solids: this.solids, entities: this.entities, rules: this.rules, spawn: this.spawnAt, marks: this.marks, heights: this.heights,
       bounds: { left: -40, right: this.x + 40, top: this.top - 400, killY: this.low + 420 },
     };
   }

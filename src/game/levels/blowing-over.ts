@@ -1,10 +1,10 @@
-import { PUZZLES, ballShot, chase, checkpoint, defineLevel, exit, headwind, start, stormCrate, terrain, cannonDoor, run, hangout } from '../rooms/index.ts';
+import { PUZZLES, ballShot, bellWell, breather, chase, checkpoint, defineLevel, exit, flipTower, grumps, hatsOff, headwind, run, start, stormCrate, swapped, terrain, tied } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
 /** Wind that only a huddle can beat, and then one it cannot. */
 export const blowingOver = defineLevel({
   id: 'blowing-over', name: 'Blowing Over', hint: 'Nobody can walk into this alone.',
-  theme: THEMES.storm, ability: 'shove',
+  theme: THEMES.storm, ability: 'grab',
   rooms: () => [
     start(),
     run('grump spikes crumble'),
@@ -13,22 +13,28 @@ export const blowingOver = defineLevel({
     checkpoint(),
     run('spitter gap crumble stomper'),
     checkpoint(),
-    headwind({ tiles: 13, spikes: true }),
+    stormCrate(),
     checkpoint(),
+    tied([headwind({ tiles: 12, spikes: true })]),
+    checkpoint(),
+    breather(),
     run('belt beam popper wide'),
     checkpoint(),
-    hangout('ball'),
-    checkpoint(),
     PUZZLES.draught(),
+    grumps(),
     ballShot(),
+    hatsOff(),
     checkpoint(),
-    cannonDoor(),
+    flipTower({ floors: 4 }),
     checkpoint(),
-    stormCrate(),
+    swapped([headwind({ tiles: 9 })]),
     checkpoint(),
     run('beam spitgap perch ledge'),
     checkpoint(),
-    chase([terrain((b) => b.flat(7)), headwind({ tiles: 14 })], { speed: () => 92 }),
+    bellWell(),
+    checkpoint(),
+    chase([terrain((b) => b.flat(7)), headwind({ tiles: 14 })], { speed: () => 85 }),
+    checkpoint(),
     exit(),
   ],
 });

@@ -27,6 +27,8 @@ export class Grump extends Entity<{ x: number; to: number; y: number; speed?: nu
   get area(): Rect { return { x: this.x - W / 2, y: this.props.y - H, w: W, h: H }; }
   get awake() { return !this.state.gone && !this.daze; }
 
+  /** Hit by something that is not a person. */
+  boot(dir: number, w: World) { if (!this.state.gone) this.leave(dir * 380, -560, w); }
   private leave(vx: number, vy: number, w: World) {
     this.state.gone = true; this.exit = { vx, vy, dy: 0, turn: 0, t: 0 };
     w.emit({ type: 'sound', name: 'squeak', x: this.x, y: this.props.y }); w.emit({ type: 'burst', x: this.x, y: this.props.y - 16, color: '#9a6bd6', n: 16 });

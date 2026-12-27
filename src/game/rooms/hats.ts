@@ -1,11 +1,13 @@
 import { TILE } from '../core/constants.ts';
 import type { Bot, Script } from '../bots/bot.ts';
 import type { Power } from '../core/powers.ts';
-import { Ball } from '../entities/ball.ts';
+import { Ball, BLOW, flight } from '../entities/ball.ts';
 import { Blaze } from '../entities/blaze.ts';
 import { Bramble } from '../entities/bramble.ts';
 import { Cauldron } from '../entities/cauldron.ts';
 import { Hat } from '../entities/hat.ts';
+import { Hook } from '../entities/hook.ts';
+import { Hoop } from '../entities/hoop.ts';
 import { Jelly } from '../entities/jelly.ts';
 import { Trough } from '../entities/trough.ts';
 import { crowd, share } from '../level/scale.ts';
@@ -45,6 +47,9 @@ export const hat = (kind: Power, by: Taker = 0, o: { sign?: string } = {}): Room
     while (!wears(bot, kind) && stand.state.has === kind) { yield* bot.go(x - 16, { max: 5 }); yield* use(bot, x); yield* bot.idle(0.25); }
   },
 });
+
+/** Hats back on the hook. Put one before a puzzle that needs everybody's hands: with a hat on, action uses the hat. */
+export const hatsOff = (): Room => ({ lay(b) { b.flat(3).add(Hook, { x: b.x, y: b.y }).flat(3); } });
 
 /** A thicket right across the path. */
 export const thicket = (o: { sign?: string } = {}): Room => ({
@@ -159,14 +164,19 @@ export const jellyLedge = (o: { up?: number; sign?: string } = {}): Room => {
     *solve(bot, r) {
       const x = bot.at(r('jelly')), floor = bot.floorAt(r('jelly')), top = bot.floorAt(r('top'));
       const jelly = bot.w.entities.find((e): e is Jelly => e instanceof Jelly && Math.abs(e.props.x + e.props.w / 2 - x) < 2)!;
+      let air = 0;
       while (bot.b.bottom > top + 2 || !bot.p.grounded) {
         const spot = bot.spread(r('jelly'));
-        if (!bot.p.grounded || bot.b.bottom < floor - 3 * TILE) { yield; continue; }
+        // Off the ground for longer than any jump is hanging from a rope: climb it.
+        air = bot.p.grounded ? 0 : air + 1;
+        if (!bot.p.grounded || bot.b.bottom < floor - 3 * TILE) { bot.jump = air > 90 ? air % 32 < 16 : bot.b.vy < 0; yield; continue; }
         if (Math.abs(bot.b.cx - spot) > 14) yield* bot.go(spot, { max: 2.5 });
-        if (jelly.size > 0.93) { yield* bot.hop(); yield* bot.idle(0.1); while (!bot.p.grounded) yield; }
+        if (jelly.size > 0.93) { bot.jump = true; yield; }
         else { yield* bot.press(); yield* bot.idle(0.13); }
         yield;
       }
+      // Running on would drag the screen away from whoever is still on the jelly.
+      yield* bot.sync();
       yield* bot.idle(0.2 + bot.role * 0.1);
     },
   };
@@ -174,7 +184,7 @@ export const jellyLedge = (o: { up?: number; sign?: string } = {}): Room => {
 
 /** Roll the ball to its mark together, and blow it over the gap into the basket. Then there is a bridge. */
 export const ballShot = (o: { sign?: string } = {}): Room => {
-  const GAP = 6.5;
+  const GAP = 6.5, SIZE = 52, RING = 130, HIGH = 64, FAR = flight(BLOW, HIGH - SIZE / 2).dx;
   return {
     lay(b, r) {
       if (o.sign) b.sign(o.sign, 0, 5.4);
@@ -184,12 +194,12 @@ export const ballShot = (o: { sign?: string } = {}): Room => {
       b.flat(1.6);
       bridge(b, GAP, r('in'), { stay: true });
       b.flat(1);
-      b.add(Ball, { x: ball, y, need: share(b.n, 0.5), tee, goal: { x: b.x, y: b.y - 70, w: 130, h: 70 }, emits: r('in') });
-      b.flatPx(130).block(0, 1.7, 0.7, 1.7).flat(0.7);
+      b.add(Ball, { x: ball + SIZE / 2, y, size: SIZE, need: share(b.n, 0.5), tee }).add(Hoop, { x: tee + FAR - RING / 2, y: b.y - HIGH, w: RING, emits: r('in'), board: 0 });
+      b.flatPx(tee + FAR + RING / 2 - b.x).block(0, 1.7, 0.7, 1.7).flat(0.7);
       b.flat(2);
     },
     *solve(bot, r) {
-      const ball = bot.w.entities.find((e): e is Ball => e instanceof Ball && e.props.emits === r('in'))!, tee = bot.at(r('tee')), scored = () => ball.state.done;
+      const tee = bot.at(r('tee')), ball = bot.w.entities.find((e): e is Ball => e instanceof Ball && e.props.tee === tee)!, scored = () => bot.on(r('in'));
       const d = () => ball.skin.x - bot.b.right;
       yield* bot.go(bot.at(r('ball')) - 20 - bot.role * 31, { max: 8 });
       while (!ball.state.teed) { if (d() > -4) bot.right = true; else { bot.right = false; bot.left = true; } yield; }

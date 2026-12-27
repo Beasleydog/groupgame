@@ -1,10 +1,10 @@
-import { PUZZLES, checkpoint, defineLevel, drumLedge, exit, flipTower, rungs, start, steamLift, run, hangout } from '../rooms/index.ts';
+import { PUZZLES, breather, chase, checkpoint, crateWall, defineLevel, drumLedge, exit, flipTower, hatsOff, highHoop, hoist, jellyLedge, run, rungs, start, steamLift, swapped, terrain, tied } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
 /** Act finale: every way of climbing so far, stacked into one tower. */
 export const theClimb = defineLevel({
   id: 'the-climb', name: 'The Climb', hint: 'Up. All of you. No, further up.',
-  theme: THEMES.sky, ability: 'shove', teams: true,
+  theme: THEMES.sky, ability: 'grab', teams: true,
   rooms: () => [
     start(),
     run('ledge popper up beamgap'),
@@ -15,19 +15,27 @@ export const theClimb = defineLevel({
     checkpoint(),
     rungs(),
     checkpoint(),
-    hangout('prank'),
+    crateWall(),
     checkpoint(),
-    run('crumble gap grump stomper'),
-    checkpoint(),
+    breather(),
     PUZZLES.pantry(),
-    checkpoint(),
-    run('spitgap belt wide'),
-    checkpoint(),
     steamLift({ up: 9 }),
+    hatsOff(),
+    checkpoint(),
+    tied([jellyLedge({ up: 7 })]),
+    checkpoint(),
+    run('gap grump stomper'),
+    checkpoint(),
+    hoist(),
+    checkpoint(),
+    highHoop(),
     checkpoint(),
     run('stompers beam perch'),
     checkpoint(),
-    drumLedge({ up: 12 }),
+    swapped([rungs({ count: 5 })]),
+    checkpoint(),
+    swapped([chase([terrain((b) => b.flat(6)), drumLedge({ up: 12 })], { speed: () => 50 })]),
+    checkpoint(),
     exit(),
   ],
 });

@@ -17,9 +17,12 @@ export const codeLock = (o: { length?: number; sign?: string } = {}): Room => ({
   },
   *solve(bot, r) {
     const lock = bot.w.entities.find((e): e is CodeLock => e instanceof CodeLock && e.props.emits === r('open'))!;
-    const hands = bot.n < 4 ? 1 : 4, mine = bot.slot - (bot.n - hands);
+    // In the order people happen to be standing, so nobody has to climb over anybody.
+    yield* bot.settle();
+    const line = yield* bot.decide(() => [...bot.mates].sort((a, b) => a.body.cx - b.body.cx).map((p) => p.slot));
+    const hands = bot.n < 4 ? 1 : 4, mine = line.indexOf(bot.slot) - (bot.n - hands);
     const spot = (i: number) => bot.at(r(`rune${i}`));
-    if (mine < 0) yield* bot.go(spot(0) - 110 - bot.role * 24);
+    if (mine < 0) yield* bot.go(spot(0) - 110 + mine * 26);
     else {
       yield* bot.go(spot(mine)); yield* bot.settle();
       while (!lock.state.done) {

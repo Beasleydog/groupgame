@@ -6,7 +6,6 @@ import { World, type DeathMode } from '../../src/game/core/world.ts';
 import { Box } from '../../src/game/entities/box.ts';
 import { Button } from '../../src/game/entities/button.ts';
 import { Checkpoint } from '../../src/game/entities/checkpoint.ts';
-import { Coin } from '../../src/game/entities/coin.ts';
 import { Mover } from '../../src/game/entities/mover.ts';
 import { Spikes } from '../../src/game/entities/spikes.ts';
 import type { LevelBuilder } from '../../src/game/level/builder.ts';
@@ -17,7 +16,7 @@ import { THEMES } from '../../src/game/levels/themes.ts';
 const R: Input = { ...NO_INPUT, right: true }, L: Input = { ...NO_INPUT, left: true };
 const JUMP: Input = { ...NO_INPUT, jump: true, jumpPressed: true }, HOLD: Input = { ...NO_INPUT, jump: true };
 const ACT: Input = { ...NO_INPUT, action: true, actionPressed: true };
-const make = (n: number, build: (b: LevelBuilder) => unknown, ability: AbilityId = 'shove', mode: DeathMode = 'together') =>
+const make = (n: number, build: (b: LevelBuilder) => unknown, ability: AbilityId = 'grab', mode: DeathMode = 'together') =>
   new World({ id: 't', name: '', hint: '', theme: THEMES.mango, ability, build: (b) => { build(b); } }, n, mode);
 const run = (w: World, ticks: number, ...inputs: Input[]) => { for (let i = 0; i < ticks; i++) w.step(inputs); };
 const flat = (b: LevelBuilder) => b.start().flat(30);
@@ -119,16 +118,16 @@ describe('abilities', () => {
     for (let i = 0; i < 5; i++) w.step([NO_INPUT, JUMP]);
     expect(b.heldBy).toBe(null);
   });
-  it('blames whoever shoved you', () => {
-    const w = make(2, (b) => b.start().add(Spikes, { x: 330, y: -22, w: 200 }).flat(20)), [a, b] = w.players;
-    a.body.x = 240; b.body.x = 270; run(w, 2); w.step([ACT]); run(w, 60);
+  it('blames whoever threw you', () => {
+    const w = make(2, (b) => b.start().add(Spikes, { x: 420, y: -22, w: 300 }).flat(20)), [a, b] = w.players;
+    a.body.x = 240; b.body.x = 270; run(w, 2); w.step([ACT]); run(w, 3); w.step([ACT]); run(w, 90);
     expect(w.lastDeath).toMatchObject({ player: 1, blame: 0 });
     expect(w.stats[0].kills).toBe(1);
   });
 });
 
 describe('dying together', () => {
-  const level = (b: LevelBuilder) => b.start().add(Coin, { x: 500, y: -20 }).checkpoint().flat(4).add(Spikes, { x: b.x, y: -22, w: 200 }).flat(9);
+  const level = (b: LevelBuilder) => b.start().checkpoint().flat(4).add(Spikes, { x: b.x, y: -22, w: 200 }).flat(9);
   it('waits for everybody before a checkpoint counts, then brings all of them back to it', () => {
     const w = make(2, level), cp = w.entities.find((e) => e instanceof Checkpoint)!, at = cp.props.x;
     w.players[0].body.x = at; run(w, 2); expect(cp.state.done).toBe(false);
@@ -141,7 +140,7 @@ describe('dying together', () => {
   });
   it('goes all the way back in brutal mode, and only one person goes back in gentle mode', () => {
     for (const mode of ['brutal', 'gentle'] as const) {
-      const w = make(2, level, 'shove', mode), at = w.entities.find((e) => e instanceof Checkpoint)!.props.x;
+      const w = make(2, level, 'grab', mode), at = w.entities.find((e) => e instanceof Checkpoint)!.props.x;
       w.players[0].body.x = at; w.players[1].body.x = at + 40; run(w, 2);
       w.players[1].body.x = at + 10; w.kill(w.players[0], 'test'); run(w, 110);
       expect(w.players[1].body.x < 200).toBe(mode === 'brutal');

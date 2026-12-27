@@ -174,5 +174,6 @@ export const underFire = (): Room => ({
   *solve(bot, r) {
     yield* bot.hold(bot.spread(r('all')), () => bot.on(r('all')));
     yield* bot.idle(0.2 + bot.role * 0.08);
+    yield* bot.go(bot.at(r('gate')) + 40 + bot.slot * 24, { through: true });
   },
 });

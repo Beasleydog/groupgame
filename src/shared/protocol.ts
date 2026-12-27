@@ -65,8 +65,11 @@ export type PadMenu =
   /** The pad stays, with one extra button. */
   | { kind: 'extra'; item: MenuItem }
   | { kind: 'choices'; title: string; text?: string; main: MenuItem; rows: MenuItem[][] }
-  | { kind: 'levels'; title: string; /** Which act to open. */ at: number;
-      acts: { name: string; levels: { id: number; /** null while locked. */ name: string | null; color: string; cleared: boolean }[] }[] };
+  | { kind: 'levels'; title: string; /** The one on the big screen now. */ at: MenuItem;
+      /** Only what has been reached: nobody should be able to tell how many are left. */
+      levels: { id: number; name: string; color: string; cleared: boolean }[] };
+/** What a phone can ask for on the level screen, beside the id of a level to look at. */
+export const LEVEL_PICKS = { go: 900, back: 901, on: 902 } as const;
 
 /** Host -> pad. */
 export type HostMessage =

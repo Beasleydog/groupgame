@@ -46,6 +46,7 @@ export const statues = (o: { with?: 'beam' | 'wind'; tiles?: number; sign?: stri
   const ON = 1.6, PAUSE = 1.7;
   return {
     lay(b, r) {
+      b.uses('stone');
       const tiles = o.tiles ?? 18, x0 = b.x;
       if (o.sign) b.sign(o.sign, 0, 5);
       if (o.with === 'wind') {

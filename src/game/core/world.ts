@@ -18,8 +18,8 @@ import type { BuiltLevel, LevelDef, Modifier } from '../level/types.ts';
  */
 export type DeathMode = 'together' | 'brutal' | 'gentle';
 
-export interface PlayerStats { deaths: number; kills: number; jumps: number; shoves: number; throws: number; coins: number }
-interface Snapshot { center: { x: number; y: number }; states: Map<number, object>; coins: number[]; powers: (Power | null)[] }
+export interface PlayerStats { deaths: number; kills: number }
+interface Snapshot { center: { x: number; y: number }; states: Map<number, object>; powers: (Power | null)[] }
 
 /** Something that needs `need` people behind it before it moves. Implemented by Box. */
 export interface Heavy { heavy: number; pushers: number }
@@ -35,7 +35,8 @@ export class World {
   /** Who last triggered a signal, so the right person gets blamed. */
   readonly culprit = new Map<string, number>();
   readonly rng: Rng;
-  readonly modifiers: Modifier[];
+  modifiers: Modifier[] = [];
+  private readonly rules: Modifier[];
   readonly stats: PlayerStats[];
   entities: Entity[] = [];
   players: Player[] = [];
@@ -51,8 +52,6 @@ export class World {
   caller: number | null = null;
   /** What only one person knows, by slot. Phones show it privately. */
   readonly secrets = new Map<number, string>();
-  /** Somebody is held up at the edge of the pack, waiting for `behind`. */
-  waiting: { slot: number; behind: number; at: number } | null = null;
   events: GameEvent[] = [];
   private snapshot: Snapshot | null = null;
   private respawnIn = 0;
@@ -60,9 +59,9 @@ export class World {
 
   constructor(readonly def: LevelDef, readonly n: number, readonly mode: DeathMode = 'together', readonly seed = 1) {
     this.rng = new Rng(seed);
-    this.modifiers = def.modifiers?.(n) ?? [];
+    this.rules = def.modifiers?.(n) ?? [];
     this.controls = Array.from({ length: n }, (_, i) => i);
-    this.stats = this.controls.map(() => ({ deaths: 0, kills: 0, jumps: 0, shoves: 0, throws: 0, coins: 0 }));
+    this.stats = this.controls.map(() => ({ deaths: 0, kills: 0 }));
     this.rebuild();
   }
 
@@ -75,6 +74,7 @@ export class World {
     const b = new LevelBuilder(this.n);
     this.def.build(b, this.n);
     this.level = b.done();
+    this.modifiers = [...this.rules, ...this.level.rules];
     this.physics = new Physics();
     this.physics.onCrush = (victim, by) => {
       const p = victim.owner;
@@ -86,7 +86,6 @@ export class World {
     this.signals.clear();
     this.secrets.clear();
     this.caller = null;
-    this.waiting = null;
 
     const snap = this.snapshot;
     const at = snap?.center;
@@ -114,9 +113,7 @@ export class World {
   respawn(fromStart = false) {
     if (fromStart) {
       this.snapshot = null;
-      for (const s of this.stats) s.coins = 0;
-    } else if (this.snapshot) this.snapshot.coins.forEach((c, i) => { this.stats[i].coins = c; });
-    else for (const s of this.stats) s.coins = 0;
+    }
     this.rebuild();
     this.emit({ type: 'respawn' });
   }
@@ -124,7 +121,7 @@ export class World {
   saveCheckpoint(x: number, y: number) {
     const states = new Map<number, object>();
     for (const e of this.entities) if (e.persistent) states.set(e.id, structuredClone(e.state));
-    this.snapshot = { center: { x, y }, states, coins: this.stats.map((s) => s.coins), powers: this.players.map((p) => p.power) };
+    this.snapshot = { center: { x, y }, states, powers: this.players.map((p) => p.power) };
     this.emit({ type: 'checkpoint', x, y });
   }
 
@@ -230,15 +227,11 @@ export class World {
 
   /** Would moving this way take p too far from the rest? Then p waits for them. */
   private leaving(p: Player, v: number): boolean {
-    if (!v || !p.present || !p.grounded || p.thrown > 0) return false; // never drop someone out of a jump
-    // Whoever is behind may need to double back, down a zigzag say, so they get more rope.
-    const limit = v > 0 ? PACK : PACK + 500;
-    let far: Player | null = null;
-    for (const o of this.players) {
-      if (o.present && (p.body.x - o.body.x) * Math.sign(v) >= limit && (!far || Math.abs(p.body.x - o.body.x) > Math.abs(p.body.x - far.body.x))) far = o;
-    }
-    if (far) this.waiting = { slot: p.slot, behind: far.slot, at: this.time };
-    return !!far;
+    if (!v || !p.present || p.thrown > 0) return false;
+    const far = this.players.some((o) => o.present && (p.body.x - o.body.x) * Math.sign(v) >= PACK);
+    // Nobody is dropped out of a jump, unless it began at the edge of the screen: that one goes straight up and down.
+    if (p.grounded) p.pinned = far;
+    return far && p.pinned;
   }
 
   // --- life and death ---------------------------------------------------------------

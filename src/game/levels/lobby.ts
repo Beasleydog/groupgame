@@ -8,7 +8,7 @@ import { THEMES } from './themes.ts';
 
 /** Where people wait for the others. Nothing here can kill anyone, so it is safe to be horrible. */
 export const lobby: LevelDef = {
-  id: 'lobby', name: 'Lobby', hint: '', theme: THEMES.mango, ability: 'shove',
+  id: 'lobby', name: 'Lobby', hint: '', theme: THEMES.mango, ability: 'grab',
   build(b) {
     b.start(1);
     b.add(Box, { x: b.x + 40, y: b.y, need: 1 }).flat(5);

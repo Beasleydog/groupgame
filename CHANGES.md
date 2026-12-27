@@ -2,6 +2,36 @@ STATUS: DONE
 
 # Changes
 
+## Every level rebuilt around what you have learned
+
+- **Action picks people up.** Walk about with a friend over your head, then throw them. It is the first thing the game teaches and it stays useful to the end. Shoving is gone. In four levels Action turns you to stone instead.
+- **Skills build on each other.** Each new idea comes back within a few levels and keeps turning up, mixed with others inside one puzzle: throw somebody who then has to burn the thorns, jump together from both sides of a hole, play basketball on a rope, solve a code while something chases you. `rooms/skills.ts` works out what each puzzle asks for, and `skills.test.ts` fails if a skill is forgotten, used too rarely, or if levels stop combining them.
+- **Human stairs.** Stand on each other's heads at the edge of a pit, and somebody runs up everybody and jumps for the ledge. Everyone is a step or the runner. Later the ledge is too far to jump to, so whoever is on top throws them, and later still it takes somebody in a fire hat to get past the thorns up there. `humanStairs` in `rooms/stairs.ts`.
+- **The bell down the well.** Everybody is on one rope. Some go over the edge to ring the bell, the rest hold them, then walk back to haul them up while they all jump at once. `bellWell` in `rooms/wells.ts`. People hanging from a rope who jump together no longer hold each other down.
+- **Eleven more puzzles where the answer is each other.** None of them says what to do.
+  - *Pin the Grump:* a Grump walks over the button and the door never stays open long enough. Land on it while it is there. (`pinGrump`)
+  - *Something to fill the hole:* a crate with no button for it, spikes too wide to jump and a ceiling too low to throw under. (`stopgap`)
+  - *The moving crate:* three bells that will not ring for long, one person jumping on top, and everybody else pushing without a stop. (`scaffold`)
+  - *The plank:* you are not heavy enough to send anybody up. The Stomper is, if somebody annoys it. (`stompLaunch`)
+  - *Bomb by post:* nobody can throw a bomb, but anybody can throw whoever is holding it. (`bombMail`)
+  - *Up, and across:* a flame pops a friend into the air and a gust catches them at the top. (`cannon`)
+  - *Hanging from the ceiling:* half of you eat cake and walk across up there. The other half are on the same rope. (`ceilingWalk`)
+  - *Hat by magpie:* let the thief carry the fire up to where only somebody tiny can go. (`hatMail`)
+  - *Two floors short:* somebody gets heavy, and somebody else gets small. (`heavyLift`)
+  - *Rear view:* run from a ghost that has to be looked at, carrying somebody who looks back. (`rearView`)
+  - *Express:* a mouth on fire cannot stand still for the eye. Carry them, and throw them through the wall. (`express`)
+- **Friends and hats go together.** A flame under a friend now sends them twice as high as a jump. Whoever ate a bun counts as three on hoists and see-saws, a Grump counts as one on any button, and feet on a ceiling hold a rope as well as feet on a floor.
+- **Three and four things at once.** Puzzles sit inside several rules together, like a hanging walk in the dark or a tape of yourselves while roped together and watched. Swapping bodies is in fewer of them, because it made things messy without changing the answer.
+- **Rules can cover part of a level.** `tied`, `dark` and `swapped` wrap any puzzle, as `watched`, `shelled`, `chase` and `rift` already did.
+- **The camera stays the same size.** The edge of the screen is the leash, so people have to stay together. It only gives way when people are on floors too far apart to fit.
+- **Big red buttons.** One floor between all of you. Whoever treads on one is left standing, watching everybody else fall.
+- **Coat hooks** take your hat off before a puzzle that needs both hands. Hats last one level, as before.
+- **New backgrounds.** Hills, mountains, mesas, woods, islands and a city at night, large and hazy, and steady when the camera changes size. Nothing back there looks like something to stand on.
+- **The ball is a real mechanic.** It bounces off floors, walls, the ring, the board and heads. A run-up kicks it further. Score to open the way, with lids to hold up, moving baskets, a pit it only crosses from head to head, and echoes that hold a lid for you.
+- **Nothing without a purpose.** The toy areas, the coins, the awards after a level and the "Waiting for" label are gone. Breathing room is a short empty strip.
+- **Pick a level** shows one big picture at a time, with its neighbours at the sides. It only has levels you have reached, and never says how many there are. Phones get two big arrows, a Play button and a strip to scroll. `tests/pictures.ts` makes the pictures.
+- For whoever works on levels: `tests/game/mix.ts` tries wrappers on rooms, and `tests/game/where.ts` says which room of which level gives bots trouble.
+
 ## Sound on the big screen
 
 - Four footfalls alternate as you walk. Landing, shoving, grabbing and throwing each have their own sound. A heavy crate scrapes only when enough people get it moving.
@@ -362,7 +392,7 @@ First pass for every entry used tests/map.ts at 2 and 7 and sampled Chromium hos
 6. Stone Cold ends with watched stones. Bots hold their stone action through freezes. Eclipse ends with a watched carry. Both combinations passed at sizes 2-7 in the lab.
 7. Added `airlift` in `rooms/throws.ts`: the far pad wants half the group, and nobody can throw themselves. Used in Yeet and Air Mail.
 8. Added `tests/sheet.ts`: eight moments of a level on the real screen, in one picture.
-9. `host/awards.ts` picks one title each. Only whoever did the most of something gets its title.
+9. (Titles after a level: since removed.)
 10. Added footsteps and fuller jump, landing, shove, grab, throw and stone sounds, and turned everything up. The host page says so while the browser is keeping it silent.
 11. On the keyboard, WASD can pick a reaction with 1 to 6. S still goes through them.
 

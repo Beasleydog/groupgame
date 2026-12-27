@@ -1,5 +1,5 @@
 import { apart, ghosts, overlaps, type Body, type Rect } from '../core/body.ts';
-import { PLAYER, TICK } from '../core/constants.ts';
+import { PACK, PLAYER, TICK } from '../core/constants.ts';
 import type { GameEvent } from '../core/events.ts';
 import type { Input } from '../core/input.ts';
 import { Player } from '../core/player.ts';
@@ -40,7 +40,7 @@ export class Bot {
   queued = false;
   /** Waiting for something dangerous to pass, or behind somebody who is. Nobody climbs over that queue. */
   private wary = false;
-  private perched = false;
+  perched = false;
   private waited = 0;
   peers: Bot[] = [];
   /** Barriers passed, with everybody and with our own side of a rift. */
@@ -143,8 +143,6 @@ export class Bot {
   protected get frozen() { return false; }
   /** A last change to the buttons, once the script has decided. */
   protected perform() {}
-  /** Somewhere safe with toys in it, up to x. Bots have no use for that. */
-  *play(_x: number): Script {}
   /** About to start on a room of the level. */
   *enter(_room: string): Script {}
 
@@ -215,6 +213,7 @@ export class Bot {
   /** Every tick spent waiting. Do not stand around on somebody's head unless told to. */
   protected idling() {
     const under = this.w.physics.groundUnder(this.b);
+    if (!this.perched && this.p.grounded && this.giveWay()) { this.left = true; return; }
     if (!this.perched && !this.p.heldBy && under?.owner instanceof Player) this.steer(this.offTo ||= this.wayDown());
     else this.offTo = 0;
   }
@@ -262,7 +261,7 @@ export class Bot {
   /** Walk, jump and wait until standing at x. */
   *go(to: number | (() => number), o: { tol?: number; through?: boolean; /** Give up after this many seconds. */ max?: number } = {}): Script {
     const tol = o.tol ?? 6;
-    let rising = false, hanging = 0, stuck = 0, spent = 0, last = this.b.cx;
+    let rising = false, hanging = 0, stuck = 0, spent = 0, last = this.b.cx, least = Infinity, tugged = 0;
     this.perched = false;
     for (;;) {
       const b = this.b, x = Math.max(typeof to === 'number' ? to : to(), PLAYER.w / 2 + 2), d = x - b.cx;
@@ -273,6 +272,8 @@ export class Bot {
       if (!this.p.grounded || Math.abs(b.cx - last) > 6) { stuck = 0; last = b.cx; } else stuck++;
       if (stuck > 60 && Math.abs(d) < 45 && !o.tol && typeof to === 'number') return;
       const s = Math.sign(d);
+      // Roped to people who have gone on: no amount of pulling gets us back there.
+      if (s < 0 && typeof to === 'number' && this.roped) { if (b.cx < least - 8) { least = b.cx; tugged = 0; } else if (++tugged > 200 && this.p.grounded) return; }
       rising = rising && b.vy < 0;
       if (rising) this.jump = true;
       // On the end of a rope: climb it.
@@ -281,9 +282,10 @@ export class Bot {
       // Wedged against somebody who wants the opposite: hop over them.
       if (stuck > 40 && stuck % (45 + this.slot * 7) === 0 && this.waited === 0 && ![60, 100, 140].some((k) => this.cliff(s, k))) rising = this.jump = true;
       let walk = Math.abs(d) > tol;
+      if (this.p.grounded && this.giveWay()) { this.left = true; yield; continue; }
       if (this.p.grounded) {
         const v = this.look(s, Math.abs(d));
-        const held = this.leashed();
+        const held = s > 0 && this.leashed();
         this.queued = v === 'wait' || held;
         this.waited = this.queued ? this.waited + TICK : 0;
         if (this.queued) walk = false;
@@ -294,13 +296,24 @@ export class Bot {
       yield;
     }
   }
+  private get hindmost() { return this.w.players.filter((p) => p.present).reduce((a, p) => (p.body.cx < a.body.cx ? p : a)); }
+  /** Somebody at the far end of the screen is trying to go back, and it is us they are tied to. Step back for them. */
+  private giveWay() {
+    const last = this.hindmost, far = this.b.cx - last.body.cx;
+    this.asked = last.pinned && this.peers[last.slot]?.left && far > PACK - 120 - this.n * 34 ? 0.4 : Math.max(0, this.asked - TICK);
+    return this.asked > 0 && far > PACK - 150 - this.n * 34 && !this.cliff(-1, 40) && !this.cliff(-1, 80);
+  }
+  private asked = 0;
+  private get roped() { return this.w.modifiers.some((m) => m instanceof Tether && m.holds(this.w, this.p)); }
   /** On a rope: do not walk away from the person behind, or into the back of the one in front. */
   private leashed() {
-    if (!this.w.modifiers.some((m) => m instanceof Tether)) return false;
+    if (!this.roped) return false;
     // On somebody's head there is only one thing to do, and it is not waiting.
     if (this.w.physics.groundUnder(this.b)?.owner instanceof Player) return false;
     const behind = this.w.players[this.slot - 1], front = this.w.players[this.slot + 1];
-    if (behind?.present && this.b.cx - behind.body.cx > (this.nearEdge(1) ? 46 : 85)) return true;
+    // In the wrong order, and standing about will not put that right.
+    if (front?.present && front.body.cx < this.b.cx) return false;
+    if (behind?.present && this.b.cx - behind.body.cx > (this.nearEdge(1) ? 46 : 85) + 30 * this.w.players.filter((p) => p.present && p.body.cx > behind.body.cx && p.body.cx < this.b.cx).length) return true;
     return !!front?.present && front.body.cx - this.b.cx < 34 && front.dir !== 0;
   }
   steer(s: number) { if (s > 0) this.right = true; else if (s < 0) this.left = true; }
@@ -321,7 +334,7 @@ export class Bot {
       if (e instanceof Stomper && Math.abs(e.props.y - feet) < 4) {
         const gap = s > 0 ? e.props.x - b.right : b.x - e.props.x - e.w;
         // Near enough to set it off, not near enough to be under it.
-        if (gap > -3 && gap < 38 && gap < dist && (!e.clear(0.4 + (gap + e.w + b.w) / PLAYER.speed) || this.jammed(s > 0 ? e.props.x + e.w : e.props.x, s))) return beware();
+        if (gap > -3 && gap < 38 && gap < dist && (!e.clear(0.4 + (gap + e.w + b.w) / PLAYER.speed) || this.jammed(s > 0 ? e.props.x + e.w : e.props.x, s) || this.short(e.props.x + e.w))) return beware();
       }
       if (e instanceof Popper && Math.abs(e.props.y - feet) < 60) {
         const gap = (e.props.x - b.cx) * s;
@@ -381,6 +394,8 @@ export class Bot {
   }
   /** Is somebody standing about just past x? */
   private jammed(x: number, s: number) { return this.w.players.some((p) => p !== this.p && p.present && !apart(p.body, this.b) && Math.abs(p.body.vx) < 60 && (p.body.cx - x) * s > -60 && (p.body.cx - x) * s < 44); }
+  /** Would the edge of the screen stop us before we are past x? */
+  private short(x: number) { return x + 50 - this.hindmost.body.cx > PACK; }
   /** Everything in the dimension we are in. */
   private get near() { return this.w.entities.filter((e) => !apart(e, this.b)); }
   /** In the way, for this particular bot. */

@@ -1,32 +1,37 @@
-import { PUZZLES, checkpoint, defineLevel, exit, lies, relay, start, trustBridge, patrolled, run, twoLanes, hangout } from '../rooms/index.ts';
+import { breather, checkpoint, crateShield, crateWall, defineLevel, exit, hoop, humanStairs, relay, run, start, throwGap, twoLanes } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
 /** Buttons again, except now letting go hurts. */
 export const holdTheDoor = defineLevel({
   id: 'hold-the-door', name: 'Hold The Door', hint: 'Your lives are in the hands of whoever is on the button.',
-  theme: THEMES.lilac, ability: 'shove',
+  theme: THEMES.lilac, ability: 'grab',
   rooms: () => [
     start({ room: 1 }),
     run('grump popper spikes stomper'),
     checkpoint(),
     relay({ crush: true }),
     checkpoint(),
-    patrolled(),
+    hoop({ lid: 'crate' }),
     checkpoint(),
-    trustBridge(),
+    hoop({ lid: 'held' }),
     checkpoint(),
-    hangout('prank'),
+    breather(),
+    throwGap({ far: 'gong' }),
     checkpoint(),
     twoLanes(),
     checkpoint(),
-    PUZZLES.innerDoor(),
+    run('stomper poppers ledge wide'),
     checkpoint(),
-    lies({ tiles: 3 }),
+    crateShield(),
     checkpoint(),
-    run('poppers ledge stomper wide'),
+    crateWall(),
     checkpoint(),
-    trustBridge({ tiles: 13, fraction: 0.5 }),
+    humanStairs(),
+    checkpoint(),
+    hoop({ lid: 'jump', sway: true }),
+    checkpoint(),
     relay({ crush: true, fraction: 0.34 }),
+    checkpoint(),
     exit(),
   ],
 });

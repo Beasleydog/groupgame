@@ -16,7 +16,7 @@ await page.evaluate(async () => {
     ['stand', () => {}], ['walk', (p) => { p.input = { right: true }; p.body.vx = 160; p.body.x += 3; }], ['run', (p) => { p.input = { right: true }; p.body.vx = 265; p.body.x += 4.4; }],
     ['jump', (p) => { p.grounded = false; p.body.vy = -500; }], ['fall', (p) => { p.grounded = false; p.body.vy = 600; }],
     ['push', (p) => { p.input = { right: true }; p.pushing = true; }], ['carry', (p) => { p.holding = p.body; }],
-    ['shove', (p, t) => { p.act = { kind: 'shove', at: 1 }; w.time = 1 + t * 0.14; }], ['throw', (p, t) => { p.act = { kind: 'throw', at: 1 }; w.time = 1 + t * 0.14; }], ['poke', (p, t) => { p.act = { kind: 'poke', at: 1 }; w.time = 1 + t * 0.1; }],
+    ['throw', (p, t) => { p.act = { kind: 'throw', at: 1 }; w.time = 1 + t * 0.14; }], ['poke', (p, t) => { p.act = { kind: 'poke', at: 1 }; w.time = 1 + t * 0.1; }],
     ['hat', (p, t) => { p.power = ['fire', 'water', 'wind', 'spark'][p.slot % 4]; p.act = { kind: 'power', at: 1 }; w.time = 1 + t * 0.14; }],
     ['held', (p) => { p.heldBy = p; }],
   ];

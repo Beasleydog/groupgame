@@ -4,11 +4,16 @@ import type { World } from '../core/world.ts';
 import type { LevelBuilder } from './builder.ts';
 import type { AbilityId } from '../abilities/index.ts';
 
-export interface Theme { sky: string; far: string; ground: string; trim: string }
+export interface Theme { sky: string; far: string; ground: string; trim: string; /** What is on the horizon. */ scene?: 'hills' | 'peaks' | 'mesa' | 'forest' | 'city' | 'isles' }
 
-/** A rule that applies to a whole level instead of a place in it: a rope, swapped controls... */
+/** Where a rule holds, once `when` does. */
+export interface Area { x0: number; x1: number; when?: string }
+
+/** A rule that applies to a whole level, or a stretch of it, instead of to one thing: a rope, swapped controls... */
 export interface Modifier {
   readonly name: string;
+  /** Left out, it is the whole level. */
+  area?: Area;
   /** May change who controls whom. Returns, for each player slot, the slot whose input drives it. */
   remap?(w: World, slots: number[]): number[];
   move?(w: World): void;
@@ -38,6 +43,8 @@ export interface LevelDef {
 export interface BuiltLevel {
   solids: (Rect & { oneWay?: boolean; dim?: Dim })[];
   entities: Entity[];
+  /** Rules for parts of the level. */
+  rules: Modifier[];
   spawn: { x: number; y: number };
   marks: Record<string, number>;
   /** Ground level at each mark. */

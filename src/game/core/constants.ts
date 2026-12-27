@@ -26,8 +26,10 @@ export const PLAYER = {
   shoveSpeed: 120,
 } as const;
 
-/** Nobody gets further than this from the furthest teammate. Leaders wait; it is a group game. */
-export const PACK = 1000;
+/** How much of a level the screen shows, side to side. It never zooms out for people who wander off. */
+export const SCREEN = 22 * TILE;
+/** So the screen has edges. Whoever walks ahead stops there until the last one catches up; it is a group game. */
+export const PACK = SCREEN - 85;
 
 export const BOX_PUSH_SPEED = 110;
 /** Pause between somebody dying and everybody going back. Long enough to point fingers. */

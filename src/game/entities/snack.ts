@@ -7,14 +7,14 @@ import { drawSnack, eat, SNACKS, type Snack } from '../core/snacks.ts';
 import type { World } from '../core/world.ts';
 
 /** A plate of something. Action eats it, and another one is served a few seconds later. x is its middle, y the floor. */
-export class Plate extends Entity<{ x: number; y: number; kind: Snack; /** Seconds until the next helping. */ every?: number }> {
+export class Plate extends Entity<{ x: number; y: number; kind: Snack; /** Seconds until the next helping. */ every?: number; /** A bigger helping lasts longer. */ seconds?: number }> {
   override z = 14;
   override readonly always = true;
   /** Seconds until there is something on it. */
   empty = 0;
   override poke(reach: Rect, p: Player, w: World) {
-    const { x, y, kind, every = 4 } = this.props;
-    if (this.empty || !overlaps(reach, { x: x - 18, y: y - 44, w: 36, h: 44 }) || !eat(p, kind, w)) return false;
+    const { x, y, kind, every = 4, seconds } = this.props;
+    if (this.empty || !overlaps(reach, { x: x - 18, y: y - 44, w: 36, h: 44 }) || !eat(p, kind, w, seconds)) return false;
     this.empty = every;
     return true;
   }

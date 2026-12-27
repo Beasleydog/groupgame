@@ -6,7 +6,7 @@ import type { World } from '../core/world.ts';
 export const TOGETHER = 0.42;
 
 /** Rings once `need` people below it jump at the same moment. x is its middle, y the floor. */
-export class Gong extends Entity<{ x: number; y: number; w: number; need: number; emits: string }, { rung: boolean }> {
+export class Gong extends Entity<{ x: number; y: number; w: number; need: number; emits: string; /** Only rings while this is on. */ when?: string }, { rung: boolean }> {
   override state = { rung: false };
   override persistent = true;
   override z = 8;
@@ -16,13 +16,13 @@ export class Gong extends Entity<{ x: number; y: number; w: number; need: number
   private bestAt = -9;
 
   override update(w: World) {
-    const { x, y, w: width, need, emits } = this.props;
+    const { x, y, w: width, need, emits, when } = this.props;
     this.swing *= 0.97;
     if (this.state.rung) { w.signals.emit(emits); return; }
     const under = w.playersIn({ x: x - width / 2, y: y - 190, w: width, h: 190 });
     this.up = under.filter((p) => w.time - p.jumpedAt < TOGETHER).map((p) => p.slot);
     if (this.up.length && (this.up.length >= this.best || w.time - this.bestAt > 1.2)) { this.best = this.up.length; this.bestAt = w.time; }
-    if (this.up.length < need) return;
+    if (this.up.length < need || (when && !w.signals.test(when))) return;
     this.state.rung = true; this.swing = 1;
     w.emit({ type: 'sound', name: 'gong', x, y }); w.emit({ type: 'shake', amount: 7 });
     w.emit({ type: 'burst', x, y: y - 180, color: GOLD, n: 26 });

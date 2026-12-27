@@ -1,3 +1,4 @@
+import { SCREEN } from '../game/core/constants';
 import { edge, mix } from '../game/core/gfx';
 import type { Theme } from '../game/level/types';
 import type { Rect } from '../game/core/body';
@@ -5,40 +6,78 @@ import type { Rect } from '../game/core/body';
 /** The same number for the same place every time, 0 to 1. */
 const at = (n: number) => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
 
-/** Sky, clouds and hills. Three layers, each further away and paler than the one before it. */
-export function backdrop(c: CanvasRenderingContext2D, theme: Theme, W: number, H: number, cam: { x: number; y: number }, scale: number, t: number) {
+type Ctx = CanvasRenderingContext2D;
+type Scene = NonNullable<Theme['scene']>;
+/** One thing on the horizon, standing on y = 0 at x = 0 and s high. Big and plain: nothing back there may look like something to stand on. */
+const SHAPES: Record<Scene, { every: number; high: number; draw(c: Ctx, s: number, k: number): void }> = {
+  hills: { every: 330, high: 150, draw(c, s) { c.moveTo(-s * 2.3, 0); c.bezierCurveTo(-s * 1.1, 0, -s * 0.9, -s, 0, -s); c.bezierCurveTo(s * 0.9, -s, s * 1.1, 0, s * 2.3, 0); } },
+  peaks: { every: 250, high: 250, draw(c, s, k) { const m = (k - 0.5) * s * 0.3; c.moveTo(-s * 0.95, 0); c.lineTo(m - s * 0.1, -s * 0.95); c.quadraticCurveTo(m, -s * 1.02, m + s * 0.1, -s * 0.95); c.lineTo(m + s * 0.38, -s * 0.52); c.lineTo(m + s * 0.5, -s * 0.58); c.lineTo(s * 1.1, 0); } },
+  mesa: { every: 430, high: 170, draw(c, s, k) { const w = s * (0.45 + k * 0.7), r = s * 0.09; c.moveTo(-w - s * 0.75, 0); c.quadraticCurveTo(-w - s * 0.16, -s * 0.12, -w - s * 0.08, -s * 0.55); c.lineTo(-w, -s + r); c.quadraticCurveTo(-w, -s, -w + r, -s); c.lineTo(w * 0.5, -s); c.lineTo(w * 0.56, -s * 0.84); c.lineTo(w - r, -s * 0.84); c.quadraticCurveTo(w, -s * 0.84, w + s * 0.04, -s * 0.5); c.quadraticCurveTo(w + s * 0.16, -s * 0.12, w + s * 0.75, 0); } },
+  forest: { every: 150, high: 210, draw(c, s, k) {
+    const t = s * 0.055; c.rect(-t, -s * 0.7, t * 2, s * 0.7);
+    for (const [x, y, r] of [[0, 0.78, 0.27], [-0.24, 0.6, 0.21], [0.25, 0.63 - k * 0.08, 0.2], [0.02, 0.55, 0.24]]) { c.moveTo(x * s + r * s, -y * s); c.arc(x * s, -y * s, r * s, 0, 7); }
+  } },
+  city: { every: 105, high: 210, draw(c, s, k) { const w = 34 + k * 26 + s * 0.06; c.rect(-w, -s, w * 2, s); if (k > 0.6) { c.moveTo(-w, -s); c.lineTo(0, -s - w * 0.75); c.lineTo(w, -s); } else if (k > 0.3) c.rect(-w * 0.55, -s - 16, w * 0.8, 16); else c.rect(w * 0.2, -s - 44, 4, 44); } },
+  isles: { every: 460, high: 105, draw(c, s, k) { c.moveTo(-s * 2, 0); c.bezierCurveTo(-s * 1.4, -s * 0.2, -s * 1.1, -s * (0.6 + k * 0.4), -s * 0.3, -s * (0.6 + k * 0.4)); c.bezierCurveTo(s * 0.3, -s, s * 0.9, -s * 0.9, s * 1.1, -s * 0.4); c.quadraticCurveTo(s * 1.4, -s * 0.1, s * 2.1, 0); } },
+};
+/** Furthest first. `pace`: how much of the camera's movement it follows. */
+const LAYERS = [{ pace: 0.035, base: 0.7, size: 1, tone: 0.2 }, { pace: 0.085, base: 0.8, size: 0.86, tone: 0.5 }, { pace: 0.17, base: 0.93, size: 0.74, tone: 0.85 }];
+
+/**
+ * What is behind everything: a big low sun, slow clouds and three ranges of the same scenery, each nearer one a little darker
+ * and standing in the haze of the one behind. It goes by how far the camera has moved and never by how much of the level it
+ * shows, so it holds still when people spread out over floors.
+ */
+export function backdrop(c: Ctx, theme: Theme, W: number, H: number, cam: { x: number; y: number }, t: number) {
+  const scene = theme.scene ?? 'hills', night = scene === 'city', u = H / 720, px = W / SCREEN, haze = mix(theme.sky, '#ffffff', night ? 0.2 : 0.5);
   const sky = c.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, mix(theme.sky, theme.far, 0.35)); sky.addColorStop(0.7, mix(theme.sky, '#ffffff', 0.35)); sky.addColorStop(1, mix(theme.sky, '#ffffff', 0.55));
+  sky.addColorStop(0, mix(theme.sky, theme.far, 0.7)); sky.addColorStop(0.45, theme.sky); sky.addColorStop(0.85, haze);
   c.fillStyle = sky; c.fillRect(0, 0, W, H);
-  const u = H / 720;
-  c.fillStyle = '#ffffff';
-  for (let i = 0; i < 6; i++) {
-    const wide = W + 400 * u, x = ((((i * 0.19 + at(i) * 0.08) * wide - cam.x * 0.05 * scale + t * (5 + i)) % wide) + wide) % wide - 200 * u, y = (50 + at(i + 9) * 210) * u, r = (17 + at(i + 3) * 17) * u;
-    c.globalAlpha = 0.5;
-    c.beginPath(); c.ellipse(x, y, r * 2.6, r * 0.8, 0, 0, 7); c.ellipse(x - r * 0.8, y - r * 0.6, r, r * 0.9, 0, 0, 7); c.ellipse(x + r * 0.7, y - r * 0.85, r * 1.25, r * 1.15, 0, 0, 7); c.fill();
+  const sx = W * 0.74 - cam.x * px * 0.006 % (W * 0.3), sy = H * 0.36, glow = c.createRadialGradient(sx, sy, 60 * u, sx, sy, 330 * u);
+  glow.addColorStop(0, '#ffffff59'); glow.addColorStop(1, '#ffffff00');
+  c.fillStyle = glow; c.fillRect(0, 0, W, H);
+  c.globalAlpha = 0.4; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(sx, sy, 78 * u, 0, 7); c.fill();
+  c.globalAlpha = 1;
+  // Long flat clouds, in two rows.
+  for (let i = 0; i < 5; i++) {
+    const row = i % 2, wide = W + 760 * u, x = ((((i / 5 + at(i) * 0.1) * wide - cam.x * px * (0.014 + row * 0.012) + t * (3 + row * 3) * u) % wide) + wide) % wide - 380 * u, y = (90 + row * 105 + at(i + 9) * 50) * u, r = (30 + at(i + 3) * 16) * u;
+    c.globalAlpha = 0.26 + row * 0.1; c.fillStyle = '#ffffff';
+    c.beginPath(); c.roundRect(x - r * 3.6, y - r * 0.55, r * 7.2, r * 0.95, r * 0.48);
+    c.roundRect(x - r * 1.9, y - r * 1.15, r * 3.2, r * 1.3, r * 0.6); c.roundRect(x - r * 0.4, y - r * 1.65, r * 1.9, r * 1.5, r * 0.75);
+    c.fill();
   }
   c.globalAlpha = 1;
-  for (let k = 0; k < 3; k++) {
-    const slide = cam.x * scale * (0.08 + k * 0.1), base = H * (0.56 + k * 0.11) - cam.y * scale * (0.02 + k * 0.025), tall = (78 - k * 15) * u, tone = mix(theme.far, theme.sky, 0.55 - k * 0.27);
-    const y = (x: number) => { const q = (x + slide) / u; return base + (Math.sin(q * 0.0046 + k * 2) * 0.62 + Math.sin(q * 0.011 + k * 5) * 0.3) * tall; };
-    // Trees on the ridge: lollipops, firs and bushes.
-    const step = (118 - k * 14) * u, first = Math.floor(slide / step) - 1;
-    for (let i = first; i * step - slide < W + step; i++) {
-      const x = (i + at(i + k * 50) * 0.7) * step - slide, kind = at(i * 3 + k), size = (13 + at(i * 7 + k) * 15) * u * (0.8 + k * 0.28), g = y(x) + 4;
-      if (kind > 0.72) continue;
-      c.fillStyle = mix(tone, theme.ground, 0.22); c.fillRect(x - size * 0.12, g - size * 1.1, size * 0.24, size * 1.2);
-      c.fillStyle = mix(tone, theme.trim, 0.2);
-      c.beginPath();
-      if (kind < 0.3) c.arc(x, g - size * 1.6, size, 0, 7);
-      else if (kind < 0.55) for (const j of [0, 1, 2]) { const v = g - size * (0.5 + j * 0.75), q = size * (1 - j * 0.24); c.moveTo(x - q, v); c.quadraticCurveTo(x, v + size * 0.18, x + q, v); c.lineTo(x, v - size * 1.2); }
-      else { c.ellipse(x - size * 0.6, g - size * 0.3, size * 0.8, size * 0.65, 0, 0, 7); c.ellipse(x + size * 0.5, g - size * 0.4, size * 0.95, size * 0.8, 0, 0, 7); }
+  const { every, high, draw } = SHAPES[scene];
+  LAYERS.forEach(({ pace, base, size, tone }, k) => {
+    const slide = cam.x * px * pace, foot = H * base - Math.max(-90 * u, Math.min(90 * u, cam.y * px * pace * 0.35)), step = every * u * size, reach = Math.ceil((high * 2.6 * u) / step);
+    const body = mix(mix(theme.sky, theme.far, 0.9), theme.ground, 0.05 + tone * 0.2), pale = c.createLinearGradient(0, foot - high * size * u, 0, foot + 70 * u);
+    const top = mix(haze, body, 0.3 + tone * 0.7);
+    pale.addColorStop(0, top); pale.addColorStop(1, mix(top, haze, 0.6));
+    c.fillStyle = pale; c.beginPath();
+    const first = Math.floor(slide / step) - reach, last = Math.ceil((slide + W) / step) + reach;
+    const each = (go: (s: number, q: number) => void) => {
+      for (let i = first; i <= last; i++) {
+        const q = at(i * 1.7 + k * 31), s = high * size * (0.55 + at(i + k * 77) * 0.6);
+        c.save(); c.translate((i + (at(i * 2.9 + k * 13) - 0.5) * 0.5) * step - slide, foot + 2); c.scale(u, u); go(s, q); c.restore();
+      }
+    };
+    each((s, q) => draw(c, s, q));
+    c.rect(0, foot, W, H - foot); c.fill('nonzero');
+    if (scene === 'peaks' && k < 2) {
+      c.fillStyle = mix(top, '#ffffff', 0.45); c.beginPath();
+      each((s, q) => { const m = (q - 0.5) * s * 0.3; c.moveTo(m - s * 0.24, -s * 0.8); c.lineTo(m - s * 0.1, -s * 0.95); c.quadraticCurveTo(m, -s * 1.02, m + s * 0.1, -s * 0.95); c.lineTo(m + s * 0.2, -s * 0.8); c.lineTo(m + s * 0.08, -s * 0.72); c.lineTo(m, -s * 0.8); c.lineTo(m - s * 0.12, -s * 0.71); });
       c.fill();
     }
-    c.fillStyle = tone;
-    c.beginPath(); c.moveTo(0, H);
-    for (let x = 0; x <= W + 24; x += 24) c.lineTo(x, y(x));
-    c.lineTo(W + 24, H); c.fill();
-  }
+    if (night && k) {
+      c.fillStyle = mix(top, '#ffe08a', 0.5); c.beginPath();
+      each((s, q) => { const w = 34 + q * 26 + s * 0.06; for (let y = 22; y < s - 12; y += 26) for (let x = -1; x < 2; x++) if (at(y * 3.1 + x * 7 + q * 900) > 0.62) c.rect(x * w * 0.55 - 4, -s + y - 6, 8, 11); });
+      c.fill();
+    }
+    if (scene === 'isles') {
+      c.fillStyle = '#ffffff40';
+      for (let i = Math.floor(slide / (170 * u)) - 1; i * 170 * u < slide + W; i++) { const q = at(i + k * 9); c.beginPath(); c.roundRect((i + q) * 170 * u - slide, foot + (12 + q * 34) * u, (50 + q * 60) * u, 3.4 * u, 2 * u); c.fill(); }
+    }
+  });
 }
 
 /** A slab of ground: soft earth with pebbles in it, and turf that droops over the edge. */

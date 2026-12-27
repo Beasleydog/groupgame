@@ -1,6 +1,7 @@
 /** npx tsx tests/pad.ts <base-url> [outdir]: the controls with real touches, and every menu, on a phone joined to a real host. */
 import { devices } from 'playwright';
 import { launch } from './browser.ts';
+import { LEVELS } from '../src/game/levels/index.ts';
 const [base, out] = process.argv.slice(2);
 const browser = await launch();
 const ok = (name: string, pass: boolean, extra: unknown = '') => { console.log(pass ? 'ok  ' : 'FAIL', name, extra); if (!pass) process.exitCode = 1; };
@@ -70,12 +71,16 @@ async function menus() {
   const fits = async (p: typeof ana, name: string) => { const over = await p.evaluate(() => [...document.querySelectorAll<HTMLElement>('#panel button')].filter((e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1 || e.getBoundingClientRect().bottom > innerHeight).map((e) => e.textContent)); ok(name + ' fits', !over.length, over.join()); if (out) await p.screenshot({ path: `${out}/menu-${name}.png` }); };
   if (out) await ana.screenshot({ path: `${out}/menu-lobby.png` });
   await ana.locator('#note button').tap(); await screen('select'); await both('Pick a level'); await fits(ana, 'levels');
-  await bo.locator('.acts button').nth(6).tap(); await fits(bo, 'levels-late');
-  ok('locked levels cannot be tapped', await bo.locator('.grid button').first().isDisabled());
-  ok('the other phone stays on its own page', (await ana.locator('.acts .on').textContent())!.startsWith('First'));
+  const on = (t: string) => Promise.all([host.waitForFunction((t) => (document.querySelector('.shelf .selected span') ?? document.querySelector('.shelf .selected'))?.textContent === t, t, { timeout: 3000 }), ...phones.map((p) => p.waitForFunction((t) => document.querySelector('.go span')?.textContent === t, t, { timeout: 3000 }))]).then(() => ok('everywhere on ' + t, true), () => ok('everywhere on ' + t, false));
+  const count = async (n: number) => ok(n + ' levels to see, and no more', await host.locator('.card').count() === n && await ana.locator('.strip button').count() === n && !/\?\?\?|\d\/\d/.test((await host.textContent('#ui'))! + await ana.textContent('#panel')));
+  await count(2); await on('Baby Steps');
+  await bo.locator('.arrow').nth(1).tap(); await on('Stand On Me'); if (out) await host.screenshot({ path: out + '/shelf-new.png' });
+  await ana.locator('.arrow').nth(1).tap(); await on('Back to lobby'); await ana.locator('.arrow').first().tap(); await on('Stand On Me');
+  await ana.locator('.strip button').first().tap(); await on('Baby Steps');
+  await bo.locator('.arrow').first().tap(); await on('Baby Steps');
   await ana.locator('#menu').tap(); await screen('lobby');
   await bo.locator('#note button').tap(); await screen('select'); await both('Pick a level');
-  await Promise.all([ana.locator('.grid button').first().tap(), bo.locator('.grid button').nth(1).tap()]); await screen('play');
+  await Promise.all([ana.locator('.go').tap(), bo.locator('.go').tap()]); await screen('play');
   await bo.waitForFunction(() => document.querySelector<HTMLElement>('#panel')!.hidden); ok('the pad is back', true);
   await bo.locator('#menu').tap(); await screen('pause'); await both('Paused'); await fits(ana, 'pause');
   const volume = () => ana.locator('.rows small', { hasText: 'Volume' }).first().textContent();
@@ -90,6 +95,36 @@ async function menus() {
   await bo.context().setOffline(true); await bo.close(); await screen('lost');
   await ana.waitForFunction(() => document.querySelector('#panel p')?.textContent === 'Bo disconnected'); await ana.waitForTimeout(500); await fits(ana, 'lost');
   await ana.locator('.go').tap(); await screen('play');
+}
+/** Far into the campaign: the level screen has to be as easy to read as on the first day. */
+async function later() {
+  const ids = LEVELS.slice(0, 30).map((l) => l.id), ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  await ctx.addInitScript(([key, ids]) => localStorage.setItem(key as string, JSON.stringify({ version: 1, levels: Object.fromEntries((ids as string[]).map((id) => [id, { cleared: true, plays: 1, best: { 1: 61.5 }, fewestDeaths: 0 }])) })), ['groupgame.save', ids] as const);
+  const host = await ctx.newPage(); host.on('pageerror', (e) => ok('later error', false, e.message));
+  await host.goto(base + '/host'); await host.waitForFunction(() => /^[A-Z]{4}$/.test(document.querySelector('.invite strong')?.textContent ?? ''));
+  // A keyboard joins by jumping.
+  await host.keyboard.press('KeyW');
+  const p = await (await browser.newContext({ ...devices['iPhone 13 landscape'] })).newPage(); p.on('pageerror', (e) => ok('later phone error', false, e.message));
+  await p.goto(`${base}/${await host.textContent('.invite strong')}`); await p.locator('#name').fill('Cy'); await p.locator('#join').click(); await p.locator('#note button').tap();
+  await p.waitForSelector('.strip'); await p.waitForTimeout(700);
+  const now = () => host.evaluate(() => document.querySelector('.card.near span')!.textContent), wide = () => host.evaluate(() => Math.round(document.querySelector('.card.near')!.getBoundingClientRect().width));
+  ok('opens on the next one', (await now()) === LEVELS[30].name, await now()); ok('and it is big', (await wide()) > 600, await wide());
+  ok('32 levels to see', (await host.locator('.card').count()) === 32); ok('only the near ones are drawn', (await host.locator('.card:visible').count()) <= 5);
+  ok('the strip opens there too', await p.evaluate(() => { const r = document.querySelector('.strip .on')!.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }));
+  if (out) { await host.screenshot({ path: out + '/shelf-late.png' }); await p.screenshot({ path: out + '/shelf-phone.png' }); }
+  const b = (await p.locator('.arrow').first().boundingBox())!, cdp = await p.context().newCDPSession(p);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: b.x + 40, y: b.y + 60 }] }); await p.waitForTimeout(1500);
+  if (out) await host.screenshot({ path: out + '/shelf-moving.png' });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(400);
+  const a = await now(); await p.waitForTimeout(500); const far = LEVELS.findIndex((l) => l.name === a);
+  ok('holding an arrow runs, and lifting stops it', far < 26 && (await now()) === a, a);
+  // A test browser may draw slowly, and it moves once every few frames. Holding on for longer must not go past the end.
+  const runs = async (key: string, to: string) => { await host.keyboard.down(key); await host.waitForFunction((to) => document.querySelector('.card.near span')!.textContent === to, to, { timeout: 15000 }).catch(() => {}); await host.waitForTimeout(700); };
+  await runs('KeyA', LEVELS[0].name); await host.keyboard.up('KeyA'); ok('held keys run to the first one and stop', (await now()) === LEVELS[0].name, await now());
+  await runs('KeyD', LEVELS[31].name); ok('and back to the last, not out of the door', (await now()) === LEVELS[31].name && (await host.locator('.card.selected').count()) === 1, await now()); await host.keyboard.up('KeyD');
+  await host.waitForTimeout(100); await host.locator('.card').nth(30).evaluate((e) => { const r = e.getBoundingClientRect(); return { x: r.right - 60, y: r.top + 80 }; }).then((q) => host.mouse.click(q.x, q.y)); await host.waitForTimeout(400); ok('a click on a neighbour goes there', (await now()) === LEVELS[30].name, await now());
+  if (out) await host.screenshot({ path: out + '/shelf-click.png' });
+  await host.locator('.card.selected').click(); await host.waitForSelector('.hud'); ok('a click on the big one plays it', true);
 }
 /** One phone with bots, to get to the end of a level. */
 async function results() {
@@ -106,6 +141,6 @@ async function results() {
   await p.waitForTimeout(500); if (out) await p.screenshot({ path: `${out}/menu-results.png` });
   await p.locator('.go').tap(); await host.waitForFunction(() => document.querySelector<HTMLElement>('#ui')!.dataset.screen === 'play', undefined, { timeout: 4000 }).then(() => ok('next level from the phone', true), () => ok('next level from the phone', false));
 }
-const all = await Promise.allSettled([controls(false), controls(true), menus(), results()]);
+const all = await Promise.allSettled([controls(false), controls(true), menus(), later(), results()]);
 for (const r of all) if (r.status === 'rejected') ok('finished', false, String(r.reason).slice(0, 600));
 await browser.close();

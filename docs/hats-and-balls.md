@@ -1,7 +1,7 @@
 # Hats, snacks, sheds and prizes
 
 ## One button
-Action does the most useful thing here: use the hat you wear, else poke the thing in front of you, else the level's own move (shove, grab, stone).
+Action does the most useful thing here: use the hat you wear, else poke the thing in front of you, else the level's own move (grab, stone).
 
 ## Tools
 Hats stay on until you swap them. There is one of each, so whoever wears it has to be told what the rest need.

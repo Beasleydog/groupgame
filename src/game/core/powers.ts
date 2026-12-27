@@ -26,7 +26,7 @@ export function usePower(p: Player, w: World) {
     const v = o.owner as Player;
     if (v.stone || v.heldBy) continue;
     // Nothing here kills. It is only ever inconvenient, unless you wanted it.
-    if (kind === 'fire') v.launch(v.body.vx, -560);
+    if (kind === 'fire') v.launch(v.body.vx, -POP);
     if (kind === 'water') { v.launch(d * 260, -120); v.stun = 0.12; }
     if (kind === 'wind') { v.launch(d * GUST.vx, -GUST.vy); v.thrown = 0.5; }
     if (kind === 'spark') { v.stun = 0.5; v.body.vy = -200; }
@@ -34,6 +34,8 @@ export function usePower(p: Player, w: World) {
     w.emit({ type: 'buzz', player: v.slot, ms: 60 });
   }
 }
+/** How hard a flame under somebody sends them straight up: nearly five tiles, twice what a jump does. */
+export const POP = 960;
 /** How a gust sends a person off: about eight tiles. */
 export const GUST = { vx: 500, vy: 690 };
 

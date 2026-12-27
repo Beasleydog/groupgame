@@ -12,7 +12,6 @@ export const effects = {
   steal: [740, 300, 150],
   unlock: [380, 870, 220],
   coin: [1100, 1510, 115],
-  shove: [170, 62, 135],
   grab: [220, 400, 110],
   throw: [570, 95, 265],
   crumble: [115, 38, 360],
@@ -62,7 +61,7 @@ export const uiSounds = {
 };
 type Cue = readonly [Clip, number, number]; // sample, gain, playback rate
 const foley: Partial<Record<SoundName, Cue>> = {
-  shove: ['hit', .57, 1.08], grab: ['pop', .29, .76], throw: ['air', .43, 1.32],
+  grab: ['pop', .29, .76], throw: ['air', .43, 1.32],
   press: ['pat', .25, 1.1], release: ['toe', .17, 1.42], gate: ['latch', .35, 1.3],
   unlock: ['latch', .32, 1.55], coin: ['coin', .23, 1.27], key: ['coin', .32, .9],
   drum: ['drum', .53, .86], gong: ['chink', .16, .72], crumble: ['rustle', .42, .86],
@@ -227,14 +226,10 @@ export class Audio {
         }
         const cue = foley[e.name];
         if (cue) this.sample(pan, ...cue);
-        if (this.bank && (e.name === 'shove' || e.name === 'throw' || e.name === 'grab' ||
+        if (this.bank && (e.name === 'throw' || e.name === 'grab' ||
           e.name === 'coin' || e.name === 'thud' || e.name === 'stone' || e.name === 'clap')) return;
         const [a, b, d] = effects[e.name];
         play(a, b, d);
-        if (e.name === 'shove') {
-          this.noise(1500, 350, 130, pan, 0.55);
-          this.tone(330, 110, 130, pan, 0.01, 0.24, 'triangle');
-        }
         if (e.name === 'grab') this.noise(700, 1300, 90, pan, 0.35);
         if (e.name === 'throw') this.noise(500, 2400, 260, pan, 0.5);
         if (e.name === 'stone') this.noise(420, 160, 170, pan, 0.6);

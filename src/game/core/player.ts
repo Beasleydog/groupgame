@@ -24,7 +24,7 @@ export class Player {
   dead = false;
   /** Through the exit door. */
   exited = false;
-  /** Seconds without control after being shoved. */
+  /** Seconds without control. */
   stun = 0;
   /** Flying after a throw: no steering until this runs out or we land. */
   thrown = 0;
@@ -42,7 +42,7 @@ export class Player {
   /** What it last ate, until it wears off. */
   snack: { kind: Snack; until: number } | null = null;
   /** The last thing its hands did, for drawing. */
-  act: { kind: 'shove' | 'grab' | 'throw' | 'poke' | 'power'; at: number } | null = null;
+  act: { kind: 'grab' | 'throw' | 'poke' | 'power'; at: number } | null = null;
   /** Turned to stone: cannot move, be moved, or be hurt. */
   stone = false;
   /** World time of the last jump. Mechanics about jumping together read this. */
@@ -109,6 +109,9 @@ export class Player {
     b.vy = fall * Math.min(PLAYER.maxFall, b.vy * fall + PLAYER.gravity * TICK);
   }
 
+  /** Was at the edge of the screen when its feet were last on the ground. */
+  pinned = false;
+
   jump(w: World, scale = 1) {
     const load = Math.min(3, w.physics.loadOn(this.body).size);
     this.body.vy = -PLAYER.jumpVelocity * PLAYER.loadedJump[load] * scale * (this.upside ? -1 : 1);
@@ -116,7 +119,6 @@ export class Player {
     this.rising = true;
     this.grounded = false;
     this.jumpedAt = w.time;
-    w.stats[this.slot].jumps++;
     w.emit({ type: 'jump', x: this.body.cx, y: this.body.bottom, player: this.slot });
   }
 

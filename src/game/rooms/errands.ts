@@ -200,7 +200,9 @@ export const errands = (sheds: Shed[], { wants = [], heavy = false, keep = [], g
       // What is still going to be needed after each step, so nobody puts a useful hat back.
       const jobs = new Errands(bot, r, sheds, [...order.map((i) => KEY[sheds[i].lock!]), ...wants, ...keep].filter((t): t is Tool => !!t));
       const place = bot.at(r('home')) + (bot.slot - (bot.n - 1) / 2) * (PLAYER.w + 4);
-      function* wait(spot: number, done: () => boolean): Script { while (!done()) { if (Math.abs(spot - bot.b.cx) > 22) yield* jobs.travel(spot, done); yield* bot.idle(0.05); } }
+      // Not so far off that whoever is fetching something runs into the edge of the screen.
+      const reach = () => Math.min(...bot.w.players.filter((p) => p.present).map((p) => p.body.cx)) + 560 + bot.slot * 28;
+      function* wait(want: number, done: () => boolean): Script { while (!done()) { const spot = Math.min(want, reach()); if (Math.abs(spot - bot.b.cx) > 22) yield* jobs.travel(spot, () => done() || spot > reach() + 90); yield* bot.idle(0.05); } }
       let turn = 0;
       for (const i of order) {
         const done = () => jobs.open(i), { lock } = sheds[i], me = () => jobs.actor(turn, KEY[lock!], lock === 'shelf') === bot.p;
@@ -224,6 +226,9 @@ export const errands = (sheds: Shed[], { wants = [], heavy = false, keep = [], g
         }
         yield* bot.idle(0.5);
       }
+      if (!heavy) yield* wait(place, () => bot.w.players.every((p) => !p.present || p.body.cx > place - 480));
+      // Everybody out of the sheds: nothing after this knows its way round one.
+      for (let k = 0; !heavy && k < 12 && Math.abs(place - bot.b.cx) > 60; k++) { yield* jobs.travel(place); yield; }
       yield* jobs.travel(heavy ? bot.at(r('gate')) + 40 : place);
     },
   };

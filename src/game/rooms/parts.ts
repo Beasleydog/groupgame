@@ -3,6 +3,7 @@ import { PLAYER, TILE } from '../core/constants.ts';
 import { Button, type ButtonProps } from '../entities/button.ts';
 import { Mover, type MoverProps } from '../entities/mover.ts';
 import type { LevelBuilder } from '../level/builder.ts';
+import type { Ref } from './room.ts';
 
 /** Door frame up to the sky with a gate in it, open while `when` holds. */
 export function gate(b: LevelBuilder, when: string, mark: string, o: Partial<MoverProps> = {}) {
@@ -24,6 +25,20 @@ export function bridge(b: LevelBuilder, tiles: number, when: string, o: Partial<
   const w = tiles * TILE;
   b.add(Mover, { x: b.x - w, y: b.y + 1, w, h: 22, dx: w, when, speed: 420, returnSpeed: 900, slick: true, look: 'platform', ...o });
   return b.gap(tiles);
+}
+
+/**
+ * Something too high to get up to, across a pit, with a button on top. Pressing it lets everybody else walk through underneath.
+ * Marks 'edge', 'loft' and 'open'.
+ */
+export function loft(b: LevelBuilder, r: Ref, o: { gap: number; up: number; wide: number }) {
+  const { gap, up, wide } = o, DOOR = 60;
+  b.mark(r('edge'));
+  if (gap) bridge(b, gap, r('open'), { stay: true });
+  b.block(0, up / TILE, wide, (up - DOOR) / TILE).mark(r('loft'));
+  b.add(Mover, { x: b.x, y: b.y - DOOR, w: 24, h: DOOR, dy: -DOOR + 4, when: r('open'), stay: true, look: 'gate', speed: 300 });
+  b.add(Button, { x: b.x + wide * TILE - 60, y: b.y - up, w: 52, emits: r('open'), latch: true }).mark(r('open'), wide * TILE - 34);
+  return b.flat(wide);
 }
 
 /** Ground that is really a trapdoor. Looks almost like the real thing. */

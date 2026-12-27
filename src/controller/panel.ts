@@ -1,4 +1,4 @@
-import type { MenuItem, PadMenu } from '../shared/protocol';
+import { LEVEL_PICKS, type MenuItem, type PadMenu } from '../shared/protocol';
 
 /** How long something that cannot be undone has to be held. The fill in the stylesheet takes as long. */
 const HOLD = 900;
@@ -37,15 +37,68 @@ function button(item: MenuItem, pick: (id: number) => void, cls = '') {
   return b;
 }
 
-/** Which act somebody was looking at, for as long as the list is up. */
-let act = -1;
+/** Held, an arrow keeps going. The timer outlives nothing: lifting anywhere stops it. */
+let running = 0;
+const halt = () => clearInterval(running);
+for (const type of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(type, halt);
+function arrow(sign: string, name: string, step: () => void) {
+  const b = el('button', 'arrow', sign);
+  b.setAttribute('aria-label', name);
+  b.onpointerdown = () => {
+    halt();
+    step();
+    const from = performance.now();
+    running = window.setInterval(() => {
+      if (!b.isConnected || !b.offsetParent) halt();
+      else if (performance.now() - from > 400) step();
+    }, 110);
+  };
+  return b;
+}
+type Levels = Extract<PadMenu, { kind: 'levels' }>;
+/** The big screen has the picture. Here are two arrows and a button too big to miss, and a strip for going far. */
+function drawLevels(box: HTMLElement, menu: Levels, pick: (id: number) => void) {
+  // Built once per visit: replacing a button under a thumb would let go of it.
+  if (!box.querySelector('.strip')) {
+    const top = el('div', 'turn'),
+      strip = el('div', 'strip'),
+      go = el('button', 'go');
+    go.append(el('small', '', 'Play'), el('span'));
+    go.onclick = () => pick(LEVEL_PICKS.go);
+    top.append(arrow('‹', 'Level before', () => pick(LEVEL_PICKS.back)), go, arrow('›', 'Level after', () => pick(LEVEL_PICKS.on)));
+    for (const l of menu.levels) {
+      const b = el('button'),
+        n = el('em', '', l.cleared ? '✓' : String(l.id + 1));
+      n.style.background = l.color;
+      b.dataset.id = String(l.id);
+      b.append(n, el('span', '', l.name));
+      b.onclick = () => pick(l.id);
+      strip.append(b);
+    }
+    const all = el('div', 'browse');
+    all.append(top, strip);
+    box.replaceChildren(all);
+  }
+  const real = menu.levels.some((l) => l.id === menu.at.id);
+  box.querySelector('.go span')!.textContent = menu.at.label;
+  box.querySelector<HTMLElement>('.go small')!.hidden = !real;
+  for (const b of box.querySelectorAll<HTMLElement>('.strip button')) {
+    const on = b.dataset.id === String(menu.at.id);
+    b.classList.toggle('on', on);
+    // Not scrollIntoView, which moves the page as well.
+    const strip = b.parentElement!;
+    if (on) strip.scrollLeft = b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2;
+  }
+}
+
 let shown = -1;
 /** Draws a menu from the big screen. `id` says which one, so that one that only changed a number keeps its place. */
 export function drawMenu(box: HTMLElement, id: number, menu: Exclude<PadMenu, { kind: 'extra' }>, choose: (id: number) => void) {
   const fresh = id !== shown;
   if (fresh) {
     shown = id;
-    act = -1;
+    halt();
+    box.replaceChildren();
     box.dataset.since = String(performance.now());
   }
   const pick = (n: number) => {
@@ -64,26 +117,5 @@ export function drawMenu(box: HTMLElement, id: number, menu: Exclude<PadMenu, { 
     box.append(side);
     return;
   }
-  if (act < 0) act = menu.at;
-  const tabs = el('div', 'acts'),
-    grid = el('div', 'grid');
-  menu.acts.forEach((a, i) => {
-    const b = el('button', i === act ? 'on' : '', a.name);
-    b.append(el('small', '', a.levels.filter((l) => l.cleared).length + '/' + a.levels.length));
-    b.onclick = () => {
-      act = i;
-      drawMenu(box, id, menu, choose);
-    };
-    tabs.append(b);
-  });
-  for (const l of menu.acts[act].levels) {
-    const b = el('button'),
-      n = el('em', '', l.cleared ? '✓' : String(l.id + 1));
-    n.style.background = l.color;
-    b.append(n, el('span', '', l.name ?? '???'));
-    b.disabled = l.name === null;
-    b.onclick = () => pick(l.id);
-    grid.append(b);
-  }
-  box.replaceChildren(tabs, grid);
+  drawLevels(box, menu, pick);
 }

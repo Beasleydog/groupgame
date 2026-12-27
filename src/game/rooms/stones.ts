@@ -13,6 +13,7 @@ export const steppingStones = (o: { stones?: number; sign?: string } = {}): Room
   const stones = (n: number) => o.stones ?? (n < 4 ? 1 : 2);
   return {
     lay(b, r) {
+      b.uses('stone');
       const k = Math.min(stones(b.n), b.n - 1);
       if (o.sign) b.sign(o.sign, 0, 5);
       b.flat(5).mark(r('edge')).spikes(HOP * (k + 1), r('safe')).mark(r('far')).flat(1.5);

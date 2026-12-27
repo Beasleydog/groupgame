@@ -2,7 +2,7 @@ import { Entity } from '../core/entity.ts';
 import { mix, type Gfx } from '../core/gfx.ts';
 import type { World } from '../core/world.ts';
 
-/** A wall that has seen better days. Somebody running flat out on a chili goes straight through it. */
+/** A wall that has seen better days. Somebody running flat out on a chili goes straight through it, and so does somebody thrown at it with their mouth on fire. */
 export class Cracked extends Entity<{ x: number; y: number; w: number; h: number }, { gone: boolean }> {
   override state = { gone: false };
   override persistent = true;
@@ -12,7 +12,7 @@ export class Cracked extends Entity<{ x: number; y: number; w: number; h: number
   override move(w: World) {
     if (this.state.gone) return;
     const b = this.wall;
-    const p = w.playersIn({ x: b.x - 8, y: b.y, w: b.w + 16, h: b.h }).find((p) => p.snack?.kind === 'chili' && Math.abs(p.body.vx) > 230 && Math.sign(b.cx - p.body.cx) === Math.sign(p.body.vx));
+    const p = w.playersIn({ x: b.x - 8, y: b.y, w: b.w + 16, h: b.h }).find((p) => p.snack?.kind === 'chili' && (p.thrown > 0 || (Math.abs(p.body.vx) > 230 && Math.sign(b.cx - p.body.cx) === Math.sign(p.body.vx))));
     if (!p) return;
     this.smash(w);
   }

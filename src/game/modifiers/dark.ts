@@ -3,7 +3,8 @@ import { Watcher } from '../entities/watcher.ts';
 import { apart } from '../core/body.ts';
 import type { Gfx } from '../core/gfx.ts';
 import type { World } from '../core/world.ts';
-import type { Modifier } from '../level/types.ts';
+import type { Area, Modifier } from '../level/types.ts';
+import { applies } from './area.ts';
 
 /**
  * Lights out. Everybody glows a little, and people standing close together glow a lot, so the group
@@ -11,6 +12,9 @@ import type { Modifier } from '../level/types.ts';
  */
 export class Dark implements Modifier {
   readonly name = 'dark';
+  area?: Area;
+  /** How dark it is by now: it falls as people walk in. */
+  private night = 0;
   private cloth?: HTMLCanvasElement;
   private glow = new Map<number, number>();
   constructor(private near = 95) {}
@@ -24,6 +28,9 @@ export class Dark implements Modifier {
     return 95 + 235 * (w.n < 2 ? 1 : Math.min(1, friends / Math.min(3, w.n - 1)));
   }
   draw(g: Gfx, w: World) {
+    const inside = w.players.filter((p) => applies(this, w, p)).length / Math.max(1, w.players.filter((p) => p.present).length);
+    this.night = this.area ? this.night * 0.95 + Math.min(1, inside * 1.5) * 0.05 : 1;
+    if (this.night < 0.01) return;
     const c = g.c, m = c.getTransform(), { width, height } = c.canvas;
     const k = (this.cloth ??= document.createElement('canvas'));
     if (k.width !== width >> 1 || k.height !== height >> 1) { k.width = width >> 1; k.height = height >> 1; }
@@ -31,7 +38,7 @@ export class Dark implements Modifier {
     d.setTransform(1, 0, 0, 1, 0, 0);
     d.globalCompositeOperation = 'source-over';
     d.clearRect(0, 0, k.width, k.height);
-    d.fillStyle = 'rgba(16,12,30,.965)'; d.fillRect(0, 0, k.width, k.height);
+    d.fillStyle = `rgba(16,12,30,${0.965 * this.night})`; d.fillRect(0, 0, k.width, k.height);
     d.globalCompositeOperation = 'destination-out';
     d.setTransform(m.a / 2, 0, 0, m.d / 2, m.e / 2, m.f / 2);
     // Backlight the code display and symbols so two separated players can still call them.

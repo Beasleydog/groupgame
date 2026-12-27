@@ -2,7 +2,7 @@ import { Gfx, INK, PAPER, GOLD } from '../game/core/gfx';
 import type { World } from '../game/core/world';
 import type { Player } from '../game/core/player';
 import type { GameEvent } from '../game/core/events';
-import { TILE } from '../game/core/constants';
+import { SCREEN, TILE } from '../game/core/constants';
 import { Swap } from '../game/modifiers/swap';
 import { Sign } from '../game/entities/sign';
 import { Checkpoint } from '../game/entities/checkpoint';
@@ -192,8 +192,9 @@ export class Renderer {
         }),
       );
       const width = clamp(
-        lobby ? bounds.right + 100 : Math.max(right - left + 400, ((tall + 360) * W) / H),
-        22 * TILE,
+        // Always the same size. Only people on different floors, too far apart for the height of it, get more.
+        lobby ? bounds.right + 100 : ((tall + 130) * W) / H,
+        SCREEN,
         46 * TILE,
       );
       const x =
@@ -202,7 +203,7 @@ export class Renderer {
           : clamp((left + right) / 2, width / 2 - 45, bounds.right - width / 2 + 45);
       const y = lobby
         ? ((-width * H) / W) * 0.31
-        : Math.min(low - ((width * H) / W) * 0.23, (low + high) / 2 - 65);
+        : Math.min(low - ((width * H) / W) * 0.23, (low + high) / 2 - 24);
       const k = fresh || !cam.width ? 1 : 1 - Math.exp(-dt * 6);
       cam.width += (width - cam.width) * k;
       cam.x += (x - cam.x) * k;
@@ -210,7 +211,7 @@ export class Renderer {
     }
     if (!cam.width) Object.assign(cam, this.views[1 - cam.dim], { dim: cam.dim });
     const scale = W / cam.width;
-    backdrop(c, theme, W, H, cam, scale, w.time);
+    backdrop(c, theme, W, H, cam, w.time);
     c.save();
     c.translate(W / 2 + this.shake * (Math.random() - 0.5), H / 2 + this.shake * (Math.random() - 0.5));
     c.scale(scale, scale);
@@ -324,8 +325,6 @@ export class Renderer {
         c.restore();
         const secret = whisper(p.slot);
         if (secret) whispers.push({ x, y, text: secret });
-        else if (w.waiting?.slot === p.slot && w.time - w.waiting.at < 0.5)
-          whispers.push({ x, y, text: 'Waiting for ' + (names[w.controls[w.waiting.behind]] ?? 'the others') });
         else if (lobby || w.time < this.showUntil)
           labels.push({ x, y: y - 65, text: names[w.controls[p.slot]] ?? '', slot: p.slot });
       }

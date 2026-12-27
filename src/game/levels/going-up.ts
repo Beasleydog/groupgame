@@ -1,31 +1,41 @@
-import { checkpoint, defineLevel, drumLedge, exit, ferry, grumps, jellyLedge, lift, seesaw, start, run, hangout } from '../rooms/index.ts';
+import { airlift, breather, checkpoint, crateWall, defineLevel, drumLedge, exit, ferry, highHoop, hoop, humanStairs, run, seesaw, start, stompLaunch, throwGap } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
-/** Three ways up, all of them needing everybody. */
+/** Every way up there is, all of them needing everybody. */
 export const goingUp = defineLevel({
   id: 'going-up', name: 'Going Up', hint: 'The lift waits for everyone. Please stop jumping in the lift.',
-  theme: THEMES.sky, ability: 'shove',
+  theme: THEMES.sky, ability: 'grab',
   rooms: () => [
     start(),
     run('up popper up perch'),
     checkpoint(),
-    lift(),
+    hoop({ lid: 'held' }),
+    checkpoint(),
+    humanStairs({ toss: true }),
+    checkpoint(),
+    stompLaunch(),
     checkpoint(),
     run('ledge grump crumble spikes'),
     checkpoint(),
     seesaw(),
     checkpoint(),
-    hangout('bounce'),
+    breather(),
+    highHoop(),
+    checkpoint(),
+    airlift(),
     checkpoint(),
     run('crumble gap poppers stomper'),
     checkpoint(),
     drumLedge({ up: 8 }),
     checkpoint(),
+    crateWall(),
+    checkpoint(),
     run('down popper grump perch'),
     checkpoint(),
-    jellyLedge({ up: 7 }),
-    grumps(),
+    throwGap({ far: 'gong' }),
+    checkpoint(),
     ferry(),
+    checkpoint(),
     exit(),
   ],
 });

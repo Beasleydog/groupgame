@@ -12,7 +12,7 @@ import * as R from '../../src/game/rooms/index.ts';
 
 /** One flat room with a hazard in the middle, and one player put next to it. */
 function scene<T>(kind: abstract new (...a: any[]) => T, lay: (b: LevelBuilder) => void) {
-  const w = new World(R.defineLevel({ id: 't', name: '', hint: '', theme: THEMES.mango, ability: 'shove', teams: false, rooms: () => [R.start(), R.terrain((b) => { b.flat(12); lay(b); b.flat(14); }), R.exit()] }), 1);
+  const w = new World(R.defineLevel({ id: 't', name: '', hint: '', theme: THEMES.mango, ability: 'grab', teams: false, rooms: () => [R.start(), R.terrain((b) => { b.flat(12); lay(b); b.flat(14); }), R.exit()] }), 1);
   const it = w.entities.find((e) => e instanceof kind) as T, p = w.players[0], causes: string[] = [];
   const run = (secs: number, each?: () => void) => {
     for (let i = 0; i < secs * 60; i++) { each?.(); w.step([NO_INPUT]); for (const e of w.drainEvents()) if (e.type === 'death') causes.push(e.cause); }
