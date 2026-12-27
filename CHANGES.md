@@ -18,6 +18,15 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 5. Hold The Door (`hold-the-door`)
+- **Hydraulic Sink Pads (`SinkPad`):** added a reusable pressure button mounted over a spike pit (`src/game/entities/sink-pad.ts`) — standing on it sends its signal while steadily sinking you toward the spikes underneath! Also added white crusher teeth + crate-jam spark/clank feedback in `Mover`, and solid-wall/closed-gate collision in `EvilLevi` so gates can physically cage Evil Levis.
+- **Doorstop (`doorstop`):** a giant orange toothed crusher with no far button — boost pushers onto a 3.0-tile grate, hold the crusher open, shove the crate into its jaws, and let go so the crate physically jams the crusher open.
+- **Hot Seat (`hotSeat`):** juggle `SinkPad`s over spikes (2 pads at 2–3p; 3 pads requiring any 2 lit at 4–7p) to keep a flush bridge raised under a low ceiling while teammates heave a heavy crate across.
+- **Bad Dog! (`badDog`):** hold a raised Control Booth button to retract Gate A, stand on the Bait Perch to lure awake Evil Levi(s) (1 at 2–3p; normal + RC-Car Evil Levi at 4–7p) out of a `44px`-laser crawlspace onto the Trap Pen floor button, and slam Gate A shut to unlock Gate B.
+- **Chomp Corridor (`chompCorridor`):** cycle a `SinkPad` ON → OFF → ON to alternate 3 orange crushers while runners dash cubby-to-cubby and stack onto a 3.0-tile balcony (3–7p) to hit the Master Latch.
+- **The Vault (`theVault`):** finale combining `SinkPad` juggling, RC-Car Evil Levi patrolling the vault floor, and a Reverse Doorstop pushed LEFT back into the crusher jaws from an overhead steel mezzanine.
+- Cut duplicate/off-theme rooms (`hoop`, `twoLanes`, `crateShield`, `crateWall`, `humanStairs`, `throwGap`, second `relay`) and scaled runs by player count (`levi`, `rclevi`, `sleeplevi`, `launcher`).
+
 ### 4. Heave Ho (`heave-ho`)
 - **Trampoline Crate (`Box({ bouncy: true })`):** added a spring-topped pushable crate in `entities/box.ts` & `entities/ball.ts` that bounces players sky-high (`vy = -940`) and launches falling balls (`vx = dir * 255, vy = -860`).
 - **Moving Day (`movingDay`):** replaced the solo-crate `crateDoor` opener with a Trampoline Crate + exact-split two-loft puzzle — launch exact groups onto the left and right one-way lofts while moving the crate beneath them.

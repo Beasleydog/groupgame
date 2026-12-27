@@ -2,6 +2,7 @@
 export * from './room.ts';
 export * from './basics.ts';
 export * from './buttons.ts';
+export * from './crushers.ts';
 export * from './stairs.ts';
 export * from './wells.ts';
 export * from './towers.ts';

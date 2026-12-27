@@ -12,6 +12,8 @@ const W = 44, H = 36, DAZE = 4.2;
 export interface EvilLeviProps {
   /** Patrol bounds [x, to], y is the floor. */
   x: number; to: number; y: number;
+  /** Optional starting x position inside [x, to]. */
+  startX?: number;
   speed?: number;
   /** Drives his red remote-control car with red sunglasses: faster and wider. */
   rc?: boolean;
@@ -30,7 +32,7 @@ export class EvilLevi extends Entity<EvilLeviProps, { gone: boolean }> {
   override state = { gone: false };
   override persistent = true;
   override z = 41;
-  x = (this.props.x + this.props.to) / 2;
+  x = this.props.startX ?? (this.props.x + this.props.to) / 2;
   dir = -1;
   /** Seconds left sitting dizzy after a nose/head boop. */
   daze = 0;
@@ -117,10 +119,20 @@ export class EvilLevi extends Entity<EvilLeviProps, { gone: boolean }> {
           this.lunging = true;
         }
       }
+      const prevX = this.x;
       this.x += this.dir * spd * TICK;
       if (rc && w.ticks % 7 === 0) w.emit({ type: 'burst', x: this.x - this.dir * 24, y: y - 4, color: '#ffffff', n: 1 });
       if (this.x < x + this.w / 2) { this.x = x + this.w / 2; this.dir = 1; }
       if (this.x > to - this.w / 2) { this.x = to - this.w / 2; this.dir = -1; }
+      // Respect closed doors and solid walls (so gates can physically cage Evil Levi!).
+      const hit = this.area;
+      for (const s of w.physics.bodies) {
+        if (!s.active || !s.solid || s.dynamic || s.oneWay || apart(s, this) || !overlaps(hit, s)) continue;
+        const leftSide = prevX < s.cx;
+        this.x = Math.max(x + this.w / 2, Math.min(to - this.w / 2, leftSide ? s.x - this.w / 2 - 1 : s.right + this.w / 2 + 1));
+        this.dir = leftSide ? -1 : 1;
+        break;
+      }
     }
 
     const me = this.area;

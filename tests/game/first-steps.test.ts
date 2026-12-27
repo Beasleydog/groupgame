@@ -228,3 +228,42 @@ describe('heave ho puzzles', () => {
     expect(w.signals.test('1/in1')).toBe(false);
   });
 });
+
+describe('hold the door puzzles', () => {
+  const runInputs = (w: World, s: number, of: (i: number, t: number) => Partial<Input>) => {
+    for (let t = 0; t < s * 60; t++) w.step(w.players.map((_, i) => ({ ...NO_INPUT, ...of(i, t) })));
+  };
+  it('doorstop slams shut before the holder can sprint from the button under the crusher', () => {
+    const w = new World(fixture('doorstop'), 2);
+    const hold = w.level.marks['1/hold'], gate = w.level.marks['1/gate'];
+    w.players[0].body.x = hold - 14; w.players[1].body.x = hold - 60;
+    runInputs(w, 0.6, () => ({}));
+    runInputs(w, 2, (i) => (i === 0 ? { right: true } : {}));
+    expect(w.players[0].body.right).toBeLessThanOrEqual(gate + 88);
+  });
+  it('doorstop stops a solo jump from reaching the 3.2t crate grate', () => {
+    const w = new World(fixture('doorstop'), 2);
+    const grate = w.level.marks['1/grate'];
+    w.players[0].body.x = grate - 28; w.players[1].body.x = grate - 80;
+    runInputs(w, 0.2, () => ({}));
+    runInputs(w, 1.4, (i, t) => (i === 0 ? { right: true, jump: t < 25, jumpPressed: t === 0 } : {}));
+    expect(w.players[0].body.bottom).toBeGreaterThan(-120);
+  });
+  it('hotSeat blocks a solo jump and low-ceiling throw from crossing the 6.2t pit without the bridge', () => {
+    const w = new World(fixture('hotSeat'), 2);
+    const bridge = w.level.marks['1/bridge'];
+    w.players[0].body.x = bridge - 56; w.players[1].body.x = bridge - 28;
+    runInputs(w, 0.2, () => ({}));
+    runInputs(w, 0.1, (i, t) => (i === 0 ? { right: true, action: t === 0, actionPressed: t === 0 } : {}));
+    runInputs(w, 1.5, (i, t) => (i === 0 ? { right: true, action: t === 4, actionPressed: t === 4 } : { right: true }));
+    expect(w.players[1].present && w.players[1].body.bottom <= 0 ? w.players[1].body.right : 0).toBeLessThan(bridge + 6.2 * 40);
+  });
+  it('badDog keeps Gate B locked even if players ignore the Trap Pen and walk straight to the crawlspace', () => {
+    const w = new World(fixture('badDog'), 2);
+    const crawl = w.level.marks['1/crawl'], gateB = w.level.marks['1/gateB'];
+    w.players[0].body.x = crawl - 20; w.players[0].body.y = 96 - 36;
+    w.players[1].body.x = crawl - 54; w.players[1].body.y = 96 - 36;
+    runInputs(w, 2.5, () => ({ right: true }));
+    expect(w.players.every((p) => p.body.right <= gateB + 4)).toBe(true);
+  });
+});
