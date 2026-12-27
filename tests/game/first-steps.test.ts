@@ -137,3 +137,41 @@ describe('the airlock', () => {
     expect(Math.max(...w.players.map((p) => p.body.right))).toBeLessThanOrEqual(w.level.marks['1/gate']);
   });
 });
+
+describe('stand on me puzzles', () => {
+  const runInputs = (w: World, s: number, of: (i: number, t: number) => Partial<Input>) => {
+    for (let t = 0; t < s * 60; t++) w.step(w.players.map((_, i) => ({ ...NO_INPUT, ...of(i, t) })));
+  };
+  it('skylight stops a solo jump and a floor throw from reaching the attic', () => {
+    const w = new World(fixture('skylight'), 2);
+    const hole = w.level.marks['1/hole0'];
+    w.players[0].body.x = hole - 26; w.players[1].body.x = hole - 2;
+    runInputs(w, 0.2, () => ({}));
+    // Solo jump under chimney
+    runInputs(w, 1.5, (i, t) => (i === 1 ? { jump: t < 25, jumpPressed: t === 0, right: t > 10 } : {}));
+    expect(w.players[1].body.bottom).toBeGreaterThan(-120);
+    // Floor grab + throw inside chimney
+    w.players[0].body.x = hole - 26; w.players[1].body.x = hole - 4;
+    runInputs(w, 0.2, () => ({}));
+    runInputs(w, 0.1, (i, t) => (i === 0 ? { right: true, action: t === 0, actionPressed: t === 0 } : {}));
+    runInputs(w, 1.5, (i, t) => (i === 0 ? { right: true, action: t === 5, actionPressed: t === 5 } : { right: true }));
+    expect(w.players[1].body.bottom).toBeGreaterThan(-120);
+  });
+  it('standingRoom blocks side-by-side overcrowding without stacking at 4 players', () => {
+    const w = new World(fixture('standingRoom'), 4);
+    const pad = w.level.marks['1/pad'];
+    // Try squeezing 3 players side-by-side on the 72px white pad: at least one must spill onto red.
+    w.players[0].body.x = pad - 42; w.players[1].body.x = pad - 14; w.players[2].body.x = pad + 14; w.players[3].body.x = pad - 140;
+    runInputs(w, 0.5, () => ({}));
+    expect(w.signals.test('1/pad & !1/red')).toBe(false);
+  });
+  it('curbService prevents a carrier from jumping up the 50px curb while carrying', () => {
+    const w = new World(fixture('curbService'), 2);
+    const curb = w.level.marks['1/curb'];
+    w.players[0].body.x = curb - 60; w.players[1].body.x = curb - 32;
+    runInputs(w, 0.2, () => ({}));
+    runInputs(w, 0.1, (i, t) => (i === 0 ? { right: true, action: t === 0, actionPressed: t === 0 } : {}));
+    runInputs(w, 1.5, (i, t) => (i === 0 ? { right: true, jump: t % 30 < 20, jumpPressed: t % 30 === 0 } : {}));
+    expect(w.players[0].body.right).toBeLessThanOrEqual(curb + 2);
+  });
+});

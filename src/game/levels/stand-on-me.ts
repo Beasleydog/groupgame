@@ -1,30 +1,27 @@
-import { breather, checkpoint, defineLevel, exit, humanStairs, keyShelf, pinGrump, run, start, throwGap, towerWallRoom } from '../rooms/index.ts';
+import { breather, checkpoint, curbService, defineLevel, exit, humanStairs, run, skylight, standingRoom, start } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
-/** Towers of people. The last one is as tall as the group can build. */
+/** Heads are floors: a chimney to climb, a narrow pad to pack onto, a doorstep to get scooped off, and human stairs to the top. */
 export const standOnMe = defineLevel({
   id: 'stand-on-me', name: 'Stand On Me', hint: 'Heads are floors.',
   theme: THEMES.mint, ability: 'grab',
   rooms: () => [
     start(),
-    run('gap grump spikes perch'),
+    skylight(),
     checkpoint(),
-    towerWallRoom({ max: 1 }),
+    run('gap grump perch'),
     checkpoint(),
-    run('spikes gap ledge wide'),
-    checkpoint(),
-    throwGap(),
+    standingRoom(),
     checkpoint(),
     breather(),
-    pinGrump(),
+    curbService(),
+    run('ledge spikes wide'),
     checkpoint(),
     humanStairs(),
     checkpoint(),
-    run('perch ledge grumps spikes'),
+    run('perch grumps'),
     checkpoint(),
-    humanStairs({ toss: true }),
-    checkpoint(),
-    keyShelf(),
+    humanStairs({ toss: true, key: true }),
     exit({ locked: true }),
   ],
 });

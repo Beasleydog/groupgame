@@ -1,6 +1,7 @@
 import { PLAYER, TILE } from '../core/constants.ts';
 import type { Body } from '../core/body.ts';
 import { Bramble } from '../entities/bramble.ts';
+import { Key } from '../entities/key.ts';
 import { crowd } from '../level/scale.ts';
 import { loft } from './parts.ts';
 import type { Bot, Script } from '../bots/bot.ts';
@@ -37,21 +38,25 @@ function* climb(bot: Bot, columns: () => Body[], floor: number, give: () => bool
  *
  * `toss`: the ledge is too far to jump to, so whoever is on top of the stairs throws the one who ran up them.
  * `bush`: there are thorns in front of the button, so it matters who runs.
+ * `key`: puts the exit key up on the loft beside the button.
  */
-export const humanStairs = ({ toss = false, bush = false }: { toss?: boolean; bush?: boolean } = {}): Room => {
-  const GAP = toss ? 4.4 : 2.2;
-  return {
+export const humanStairs = ({ toss = false, bush = false, key = false }: { toss?: boolean; bush?: boolean; key?: boolean } = {}): Room => ({
   lay(b, r) {
     b.uses('stack');
-    const steps = STEPS[Math.min(7, Math.max(2, b.n))], up = steps[0] * PLAYER.h + (toss ? 50 : 66), wide = bush ? 6.2 : 3;
+    const steps = STEPS[Math.min(7, Math.max(2, b.n))], twoStepToss = toss && steps[0] === 2;
+    const gap = toss ? (twoStepToss ? 4.7 : 4.4) : 2.2;
+    const up = steps[0] * PLAYER.h + (toss ? (twoStepToss ? 62 : 50) : 66), wide = bush ? 6.2 : key ? 4.2 : 3;
     if (toss) b.uses('throw');
     b.flatPx(crowd(b.n) + 120);
-    loft(b, r, { gap: GAP, up, wide });
+    loft(b, r, { gap, up, wide });
+    if (key) b.add(Key, { x: b.x - wide * TILE + 56, y: b.y - up - 30 });
     if (bush) { b.block(2 - wide, up / TILE + 30, 1.6, 27); const x = b.x - (wide - 2) * TILE; b.mark(r('bush'), x - b.x).add(Bramble, { x: x + 2, y: b.y - up, w: 60, h: 120 }); }
     b.flat(3);
   },
   *solve(bot, r) {
-    const steps = STEPS[bot.n], edge = bot.at(r('edge')), open = () => bot.on(r('open'));
+    const steps = STEPS[bot.n], twoStepToss = toss && steps[0] === 2;
+    const gap = toss ? (twoStepToss ? 4.7 : 4.4) : 2.2;
+    const edge = bot.at(r('edge')), open = () => bot.on(r('open'));
     // Who goes where, in the order they climb: two of the tall one, the lower steps, then whoever needs those to get up.
     const spots = steps.flatMap((h, c) => Array.from({ length: h }, (_, k) => ({ c, k }))).sort((a, z) => +(a.k > 1) - +(z.k > 1));
     const x = (c: number) => edge - 16 - c * PITCH, line = yield* bot.decide(() => {
@@ -93,8 +98,8 @@ export const humanStairs = ({ toss = false, bush = false }: { toss?: boolean; bu
         yield* bot.until(() => bot.p.heldBy !== null || bot.b.bottom === floor);
         yield* bot.until(() => bot.p.heldBy === null);
         while (!bot.p.grounded) { bot.right = true; yield; }
-        if (bot.b.cx < edge + GAP * TILE - 20) continue;
-      } else yield* bot.leap(() => bot.b.cx > edge + GAP * TILE + 10);
+        if (bot.b.cx < edge + gap * TILE - 20) continue;
+      } else yield* bot.leap(() => bot.b.cx > edge + gap * TILE + 10);
       if (bush) {
         const at = bot.at(r('bush')), thorns = bot.w.entities.find((e): e is Bramble => e instanceof Bramble && Math.abs(e.props.x - at) < 4)!;
         yield* bot.walk(at - 30);
@@ -104,6 +109,6 @@ export const humanStairs = ({ toss = false, bush = false }: { toss?: boolean; bu
       yield* bot.go(bot.at(r('open')));
     }
     yield* bot.idle(0.6 + me * 0.12);
+    if (key && !bot.hasKey()) yield* bot.until(() => bot.doorOpen());
   },
-};
-};
+});

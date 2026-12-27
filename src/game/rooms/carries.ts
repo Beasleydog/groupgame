@@ -250,3 +250,115 @@ export const airlock = (o: { crush?: boolean } = {}): Room => ({
     yield* bot.idle(0.3);
   },
 });
+
+/**
+ * Curb Service: Level 1's PairDoor atop a 1.25-tile (50px) curb with a single-player-wide (28px) doorstep.
+ * Carrying a friend cuts jump height to 29px, so you cannot hop the curb while carrying, and two players cannot stand
+ * side-by-side on the doorstep. One jumps up alone, the partner hops onto their head, and the stander scoops them off
+ * their own head and walks through. With an odd group, somebody returns onto the tiny doorstep to scoop the last friend.
+ */
+export const curbService = (): Room => ({
+  checkpoint: true,
+  lay(b, r) {
+    b.uses('throw');
+    b.uses('stack');
+    const h = 84, w = 32;
+    b.flatPx(crowd(b.n)).flat(3).mark(r('curb'));
+    b.risePx(50).flatPx(28);
+    b.block(0, 30, w / TILE, 30 - h / TILE);
+    b.add(PairDoor, { x: b.x, y: b.y, w, h }).mark(r('door')).flatPx(w);
+    b.add(Arrival, { x: b.x + 14, emits: r('all') }).flat(2.5).checkpoint(r('flag')).flat(1);
+    gate(b, r('all'), r('gate')).flat(1);
+  },
+  *solve(bot, r) {
+    const curb = bot.at(r('curb')), x = bot.at(r('door')), past = x + 32, { n, w } = bot, flag = bot.at(r('flag'));
+    const lowFloor = bot.floorAt(r('curb')), highFloor = bot.floorAt(r('door'));
+    const order = w.players.map((p) => p.slot).reverse(), place = order.indexOf(bot.slot), who = (i: number) => w.players[order[i]];
+    const over = (i: number) => who(i).body.x > past && !who(i).heldBy && !who(i).holding && who(i).grounded;
+    const spot = (i: number) => flag + ((n - 1) / 2 - i) * 34;
+    const onStep = (i: number) => who(i).grounded && who(i).body.bottom === highFloor && who(i).body.cx >= curb && who(i).body.right <= x + 1;
+    const mountStep = function* (): Script {
+      while (!(bot.p.grounded && bot.b.bottom === highFloor && bot.b.cx >= curb && bot.b.right <= x + 1)) {
+        if (bot.b.bottom === lowFloor) {
+          yield* bot.go(curb - 34, { tol: 5, max: 2 });
+          bot.jump = true; bot.right = true; yield;
+          for (let t = 0; t < 35; t++) {
+            bot.jump = bot.b.vy < 0;
+            bot.right = bot.b.cx < x - 14;
+            yield;
+            if (bot.p.grounded && bot.b.bottom === highFloor) break;
+          }
+        } else {
+          yield* bot.walk(x - 14);
+        }
+        yield;
+      }
+      while (bot.p.facing < 0) { bot.right = true; yield; }
+    };
+    const scoop = function* (riderIdx: number): Script {
+      yield* mountStep();
+      while (!bot.p.holding) {
+        if (!(bot.p.grounded && bot.b.bottom === highFloor && bot.b.cx >= curb)) yield* mountStep();
+        if (bot.p.facing < 0) { bot.right = true; yield; continue; }
+        const rBody = who(riderIdx).body;
+        if (who(riderIdx).grounded && Math.abs(rBody.bottom - bot.b.y) <= 2 && Math.abs(rBody.cx - bot.b.cx) < 10) {
+          yield* bot.press();
+        }
+        yield;
+      }
+      while (bot.b.x < past + 30) { bot.right = true; yield; }
+      yield* bot.until(() => !bot.p.holding);
+    };
+    const hopOn = function* (carrierIdx: number): Script {
+      yield* bot.go(curb - 74, { tol: 6 });
+      yield* bot.until(() => onStep(carrierIdx));
+      while (!bot.p.heldBy) {
+        if (bot.p.grounded && bot.b.bottom === highFloor) {
+          // Accidentally landed on the doorstep instead of the carrier's head: step back down.
+          while (bot.b.bottom === highFloor) { bot.left = true; yield; }
+          yield* bot.until(() => bot.p.grounded);
+          continue;
+        }
+        if (bot.p.grounded && bot.b.bottom === lowFloor) {
+          if (!onStep(carrierIdx)) { yield* bot.go(curb - 74, { tol: 6, max: 1 }); yield* bot.until(() => onStep(carrierIdx)); }
+          yield* bot.go(curb - 34, { tol: 5, max: 2 });
+          bot.jump = true; yield;
+          for (let t = 0; t < 40 && !bot.p.heldBy; t++) {
+            bot.jump = bot.b.vy < 0;
+            const d = who(carrierIdx).body.cx - bot.b.cx;
+            if (Math.abs(d) > 2) bot.steer(Math.sign(d - bot.b.vx * 0.04));
+            yield;
+            if (bot.p.grounded && bot.b.bottom <= highFloor - 30) break;
+          }
+        }
+        yield;
+      }
+      yield* bot.until(() => bot.b.x > past + 26);
+      while (bot.p.heldBy) { bot.jump = w.ticks % 6 < 3; yield; }
+      while (!bot.p.grounded) { bot.right = true; yield; }
+    };
+    yield* bot.lineUp(curb - 36, order);
+    const odd = n % 2 === 1, last = n - 1;
+    if (odd && place === last) {
+      // Stranded on the floor: wait for rescuer to return onto the doorstep, then hop onto their head!
+      yield* bot.until(() => over(last - 2) && onStep(last - 1));
+      yield* hopOn(last - 1);
+    } else {
+      const pair = place - (place % 2);
+      yield* bot.until(() => !pair || (over(pair - 1) && over(pair - 2)));
+      if (place % 2 === 0) yield* scoop(place + 1);
+      else yield* hopOn(place - 1);
+      if (odd && place === last - 1) {
+        // Walk back left through the PairDoor onto the tiny doorstep to scoop the stranded friend!
+        yield* bot.go(past + 40, { tol: 8 });
+        yield* bot.until(() => over(place - 1) && who(place - 1).body.x > bot.b.right + 12); yield* bot.idle(0.4);
+        while (bot.b.cx > x - 14) { bot.left = true; yield; }
+        yield* bot.until(() => Math.abs(bot.b.vx) < 15);
+        yield* scoop(last);
+      }
+    }
+    yield* bot.go(spot(place));
+    yield* bot.until(() => bot.on(r('all')));
+    yield* bot.idle(0.3);
+  },
+});

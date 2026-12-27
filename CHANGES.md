@@ -8,6 +8,12 @@ STATUS: DONE
 - **The Red Carpet (`redCarpet`):** replaced the repeated lethal `throwGap` with a flat red floor leading right up to an open gate under a low roof. Throw a friend clear over the carpet and through the doorway so they can hold the far pad open for everyone else.
 - **The Airlock (`airlock`):** moved `lastPassenger` earlier and added a finale that combines `PairDoor` with an `n - 1` holding button. One carrier drops a friend into the airlock chamber and walks back left to re-open the gate; with even groups (2, 4, 6), one final holder is stranded behind the `PairDoor` and has to be rescued.
 
+### 2. Stand On Me (`stand-on-me`)
+- **The Skylight (`skylight`):** replaced the throw-cheatable `towerWallRoom({ max: 1 })` with narrow 1.6-tile ceiling chimneys (1–3 depending on group size) into simultaneous attic switches.
+- **Standing Room Only (`standingRoom`):** replaced the repeated `throwGap` with a narrow white `n - 1` button flanked by red carpets under a sliding ceiling hatch — players have to stack vertically on the white strip to fit without touching red.
+- **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
+- **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
+
 ## A new Baby Steps
 
 Nobody gets left behind: a friend is somebody to wait for, then something to throw, then somebody to go back for.
