@@ -212,6 +212,10 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   ejectorSeat: { room: () => R.ejectorSeat() },
   panicButtons: { room: () => R.panicButtons() },
   crashTheParty: { room: () => R.crashTheParty() },
+  fireBrigade: { room: () => nest([R.hat('fire', 0), R.fireBrigade()]) },
+  skyServe: { room: () => nest([R.hat('wind', 0), R.skyServe()]) },
+  dogWash: { room: () => R.dogWash() },
+  fullWardrobe: { room: () => nest([R.hat('water', 0), R.hat('spark', 1), R.fullWardrobe()]) },
   newMail: { room: () => R.hatMail() },
   riftCode: { room: () => R.rift([splitCode()]) },
 };

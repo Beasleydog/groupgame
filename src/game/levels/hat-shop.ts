@@ -1,4 +1,5 @@
-import { PUZZLES, ballShot, blaze, breather, cannon, checkpoint, defineLevel, exit, grumps, hat, jellyShelf, liveWire, run, start, thicket, throwGap } from '../rooms/index.ts';
+import { breather, cannon, checkpoint, defineLevel, exit, hat, hatsOff, run, start, steamLift, throwGap } from '../rooms/index.ts';
+import { dogWash, fireBrigade, fullWardrobe, skyServe } from '../rooms/hat-shop-rooms.ts';
 import { THEMES } from './themes.ts';
 
 /** Four hats, and as many uses for them on each other as on anything else. */
@@ -7,30 +8,30 @@ export const hatShop = defineLevel({
   theme: THEMES.mint, ability: 'grab',
   rooms: (n) => [
     start(),
-    run('grump gap popper stomper'),
+    run(n >= 4 ? 'levi gap popper stomper' : 'grump gap popper'),
     checkpoint(),
     hat('fire', 0),
     throwGap({ far: 'bush' }),
     checkpoint(),
-    PUZZLES.trade(),
-    thicket(),
-    blaze(),
+    fireBrigade(),
     checkpoint(),
-    run('stomper gap gap spikes'),
+    steamLift({ up: 8.5 }),
     checkpoint(),
-    // Small groups let go of the fire, which has done its job, and keep the water.
-    jellyShelf('wind', (n) => (n > 2 ? 2 : 0)),
+    run(n >= 4 ? 'sleeplevi spitter gap stomper' : 'levi spitter gap'),
+    checkpoint(),
+    breather(),
+    hat('wind', (n) => (n > 2 ? 2 : 1)),
     cannon(),
     checkpoint(),
-    breather(),
-    run('spitter gap ledge stomper'),
+    skyServe(),
     checkpoint(),
-    grumps(),
-    ballShot(),
+    run(n >= 4 ? 'launcher rclevi wide stomper' : 'launcher gap stomper'),
+    checkpoint(),
+    hatsOff(),
+    dogWash(),
     checkpoint(),
     breather(),
-    PUZZLES.upstairs(),
-    liveWire({ spare: 'water' }),
+    fullWardrobe(),
     checkpoint(),
     exit(),
   ],

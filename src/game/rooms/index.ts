@@ -44,3 +44,4 @@ export * from './chain-rooms.ts';
 export * from './hot-potato-rooms.ts';
 export * from './nope-rooms.ts';
 export * from './swap-rooms.ts';
+export * from './hat-shop-rooms.ts';

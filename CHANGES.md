@@ -18,6 +18,13 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 13. Hat Shop (`hat-shop`)
+- **Fire Brigade (`fireBrigade`):** coordinate the Fire Hat with bramble clearing, crate pushes, and elevated triggers so teammates stay protected while unlocking the route.
+- **Sky Serve (`skyServe`):** pair the Wind Hat with updraft/ball trajectories to loft objects and teammates onto upper decks.
+- **Dog Wash (`dogWash`):** combine Water Hat spraying and Evil Levi herding/booping to trigger switches without getting bitten.
+- **Full Wardrobe (`fullWardrobe` — Finale):** chain Water, Spark, and team switches across a multi-hat finale room where every role matters across 2–7 players.
+- Retained signature hat intros (`throwGap({ far: 'bush' })`, `steamLift`, `cannon`) while trimming redundant filler and scaling `levi`, `sleeplevi`, `rclevi`, and `launcher` runs.
+
 ### 12. Identity Crisis (`identity-crisis`)
 - **Glass House (`glassHouse`):** use body-swaps to teleport across a sealed partition wall while teammates coordinate triggers on both sides.
 - **Body Shop (`bodyShop`):** combine crate pushing, elevated switches, and mid-room swaps so each body lands where the next step needs them.
