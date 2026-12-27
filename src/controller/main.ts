@@ -23,7 +23,6 @@ let link: ReturnType<typeof connect> | undefined;
 let line = '',
   online = false;
 const stick = get('stick'),
-  knob = get('knob'),
   secret = get('secret');
 const panel = get('panel'),
   buttons = document.querySelector<HTMLElement>('.buttons')!;
@@ -41,10 +40,11 @@ const clear = bind(pad, document.querySelector('header')!, {
     get('action').classList.toggle('down', !!(bits & 8));
     stick.dataset.go = [bits & 1 && 'left', bits & 2 && 'right', bits & 4 && 'up'].filter(Boolean).join(' ');
   },
+  // Also felt, where there is anything to feel it with, because nobody is looking.
+  flicked: () => tick(),
   show(s) {
     stick.classList.toggle('held', !!s);
     stick.style.translate = s ? `${s.x}px ${s.y}px` : '';
-    knob.style.translate = s ? `${s.dx}px ${s.dy}px` : '';
   },
 });
 /** Shows the pad, or a menu in its place. */

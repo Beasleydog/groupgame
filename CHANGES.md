@@ -4,7 +4,7 @@ STATUS: DONE
 
 ## Controls you never have to look at, and menus on every phone
 
-- **Nudge and flick.** The joystick is gone. Nudge a thumb left or right to run, wherever it is, and flick up to jump. There is no middle to find. The whole right half is Action.
+- **Nudge and flick.** The joystick is gone. Nudge a thumb left or right to run, wherever it is, and flick up to jump. There is no middle to find. The whole right half is Action. A small quick flick is enough, every flick is a full jump, and iPhones tick when one is caught.
 - **Menus on every phone.** Picking a level, pausing, what comes after a level and carrying on without somebody. The first tap wins. Restarting and leaving a level have to be held.
 - **No autocorrect** on the room code.
 

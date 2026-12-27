@@ -338,7 +338,7 @@ header > #menu {
   padding-bottom: var(--bottom);
 }
 .buttons::before {
-  /* The stick can start anywhere on this side. */
+  /* A thumb can land anywhere on this side. */
   content: '';
   position: absolute;
   inset: 14px 51% calc(14px + var(--bottom)) max(14px, var(--l));
@@ -347,7 +347,7 @@ header > #menu {
 }
 #stick {
   /* Moved with `translate` from the top left of the pad while a thumb is on it. */
-  --size: min(250px, 66vmin);
+  --size: min(210px, 56vmin);
   position: fixed;
   left: 0;
   top: 0;
@@ -355,9 +355,6 @@ header > #menu {
   height: var(--size);
   margin: calc(var(--size) / -2);
   translate: calc(25vmax + var(--l) / 2) 59vmin;
-  border: 6px solid var(--ink);
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--paper) 78%, transparent);
   display: grid;
   place-items: center;
   pointer-events: none;
@@ -396,9 +393,15 @@ header > #menu {
   border-radius: 50%;
   background: var(--player);
   z-index: 1;
+  transition: translate 0.18s ease-out;
 }
 .held #knob {
   background: var(--ink);
+}
+#stick[data-go~='up'] #knob {
+  /* Hops along with you. */
+  translate: 0 -34%;
+  transition-duration: 0.05s;
 }
 #action {
   /* The whole half counts, wherever the finger lands. */

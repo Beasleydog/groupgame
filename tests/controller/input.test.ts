@@ -32,14 +32,43 @@ it('runs whichever way the thumb was last nudged, wherever it is', () => {
   s.move(374, 190, 900); expect(s.bits).toBe(1);
   s.end(); expect(s.bits).toBe(0);
 });
-it('jumps on a quick push up only, without turning round, and again after a dip', () => {
-  const s = new Flick();
-  s.start(100, 200, 0);
-  s.move(130, 200, 30); expect(s.bits).toBe(2);
-  // Creeping up while running.
-  for (let i = 1; i <= 20; i++) s.move(130 + i, 200 - i * 3, 30 + i * 40);
-  expect(s.bits).toBe(2);
-  s.move(146, 118, 850); s.move(144, 100, 870); expect(s.bits).toBe(6);
-  s.move(144, 116, 900); expect(s.bits).toBe(2);
-  s.move(146, 88, 940); expect(s.bits).toBe(6);
+/** Moves a thumb like a thumb: slow, fast, slow, seen 60 times a second. Says how many flicks it was. */
+function sweep(f: Flick, at: { x: number; y: number; t: number }, dx: number, dy: number, ms: number) {
+  const { x, y, t } = at;
+  let flicks = 0;
+  for (let gone = 16; gone < ms + 16; gone += 16) {
+    const k = Math.min(1, gone / ms), e = k * k * (3 - 2 * k);
+    Object.assign(at, { x: x + dx * e, y: y + dy * e, t: t + gone });
+    if (f.move(at.x, at.y, at.t)) flicks++;
+  }
+  return flicks;
+}
+it('takes a small quick push up for one jump, at any slant, without turning round', () => {
+  for (const [size, ms] of [[18, 60], [18, 110], [25, 120], [40, 200], [60, 90], [90, 160]])
+    for (const slant of [-0.5, 0, 0.5]) {
+      const f = new Flick(), at = { x: 100, y: 200, t: 0 };
+      f.start(100, 200, 0);
+      expect(sweep(f, at, 40, 0, 80)).toBe(0);
+      // Resting on the glass, which sends nothing at all.
+      at.t += 400;
+      expect(sweep(f, at, slant * size, -size, ms), `${size}px in ${ms}ms, slant ${slant}`).toBe(1);
+      expect(f.bits).toBe(2);
+    }
+});
+it('jumps once for each of several flicks, however little the thumb comes back', () => {
+  for (const back of [0.3, 0.6, 1]) {
+    const f = new Flick(), at = { x: 100, y: 250, t: 0 };
+    f.start(100, 250, 0);
+    let n = 0;
+    for (let i = 0; i < 5; i++) { n += sweep(f, at, 0, -35, 90); n += sweep(f, at, 0, 35 * back, 110); }
+    expect(n, `back ${back}`).toBe(5);
+  }
+});
+it('does not take running, turning round or creeping up for a flick', () => {
+  const f = new Flick(), at = { x: 200, y: 200, t: 0 };
+  f.start(200, 200, 0);
+  let n = sweep(f, at, 60, -10, 120);
+  for (let i = 0; i < 6; i++) n += sweep(f, at, i % 2 ? 60 : -60, i % 2 ? 20 : -20, 130);
+  n += sweep(f, at, 5, -70, 1200);
+  expect(n).toBe(0);
 });

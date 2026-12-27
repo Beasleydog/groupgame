@@ -30,10 +30,13 @@ async function controls(tall: boolean) {
   await press(1, 0.2, 0.6); await is('landing does nothing', none);
   await drag(1, 40, 0); await is('nudge right', 'Right');
   await drag(1, -20, 0); await is('turn round', 'Left');
-  await drag(1, 0, -45); await is('flick up on the run', 'Left + Jump');
+  await drag(1, 0, -45); await is('flick up on the run', 'Left + Jump'); await p.waitForTimeout(350); await is('and it ends by itself', 'Left');
+  await drag(1, 0, 14); await drag(1, 0, -24);
   await press(2, 0.8, 0.9); await is('the whole right is action', 'Left + Jump + Action');
   if (out) await p.screenshot({ path: `${out}/flick-${tag}.png` });
-  await up(); await is('lift', none);
+  await up(); await p.waitForTimeout(350); await is('lift', none);
+  await press(1, 0.2, 0.7); await drag(1, 30, 0); await p.waitForTimeout(60); await drag(1, 5, -30); await p.waitForTimeout(40); await up(); await is('a thumb that flies off keeps going', 'Right + Jump');
+  await p.waitForTimeout(350); await is('until the jump is over', none);
   // What makes an iPhone tick while the thumb is moving: the switch beneath has to be found on its other side.
   const beneath = () => p.evaluate(() => parseFloat(document.querySelector<HTMLElement>('.under input')!.style.left));
   const top = await p.evaluate(([x, y]) => document.elementFromPoint(x, y)!.closest('.under') !== null, (({ x, y }) => [x, y])(real({ id: 0, x: 0.2 * W, y: 200 })));
