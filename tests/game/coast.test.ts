@@ -52,7 +52,7 @@ describe('two leaders and five passengers', () => {
     'headwind', 'stormCrate', 'statuesBeam', 'statuesWind', 'stones', 'bigGuyWalls',
     'bigGuyEscort', 'bombRelay', 'dance', 'danceSecret', 'codeLock', 'watchedFlat',
     'ration', 'oneEach', 'standIn', 'shoulders', 'overbooked', 'riftGates', 'riftMirage',
-    'riftCode', 'sharedRelay', 'comboWatchedBomb',
+    'riftCode', 'sharedRelay', 'comboWatchedBomb', 'redCarpet', 'airlock',
   ];
   // Not here: teamWalls and sieve. Each side has to open the way for the other, but walking on is all it takes.
   it.each(names)('%s blocks or requires the passengers to contribute', name => expect(coast(name)).toBe(false), 15000);

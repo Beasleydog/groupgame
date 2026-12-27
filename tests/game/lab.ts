@@ -159,6 +159,8 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   softGap: { room: () => R.throwGap({ soft: true }) },
   farRelay: { room: () => R.relay({ latch: true, away: 5 }) },
   lastPassenger: { room: () => R.lastPassenger() },
+  redCarpet: { room: () => R.redCarpet() },
+  airlock: { room: () => R.airlock() },
   newMail: { room: () => R.hatMail() },
   riftCode: { room: () => R.rift([splitCode()]) },
 };

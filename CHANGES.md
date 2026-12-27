@@ -2,6 +2,12 @@ STATUS: DONE
 
 # Changes
 
+## Campaign level improvements
+
+### 1. Baby Steps (`baby-steps`)
+- **The Red Carpet (`redCarpet`):** replaced the repeated lethal `throwGap` with a flat red floor leading right up to an open gate under a low roof. Throw a friend clear over the carpet and through the doorway so they can hold the far pad open for everyone else.
+- **The Airlock (`airlock`):** moved `lastPassenger` earlier and added a finale that combines `PairDoor` with an `n - 1` holding button. One carrier drops a friend into the airlock chamber and walks back left to re-open the gate; with even groups (2, 4, 6), one final holder is stranded behind the `PairDoor` and has to be rescued.
+
 ## A new Baby Steps
 
 Nobody gets left behind: a friend is somebody to wait for, then something to throw, then somebody to go back for.

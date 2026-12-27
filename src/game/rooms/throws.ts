@@ -1,6 +1,7 @@
 import { TILE } from '../core/constants.ts';
 import type { Bot, Script } from '../bots/bot.ts';
 import { Bramble } from '../entities/bramble.ts';
+import { Button } from '../entities/button.ts';
 import { Glance } from '../entities/glance.ts';
 import { Gong } from '../entities/gong.ts';
 import { Key } from '../entities/key.ts';
@@ -174,5 +175,49 @@ export const throwForKey = (o: { sign?: string } = {}): Room => ({
   *solve(bot, r) {
     yield* throwOver(bot, r);
     if (bot.role > 0) yield* bot.idle(0.8 + bot.role * 0.1);
+  },
+});
+
+/**
+ * The door ahead is already open, until anybody steps on the red carpet in front of it. No pit, no spikes:
+ * throw a friend clean over the red floor and through the open doorway so they can hold the far pad for the rest.
+ */
+export const redCarpet = (o: { tiles?: number; crush?: boolean } = {}): Room => ({
+  lay(b, r) {
+    const tiles = o.tiles ?? 5.4, w = tiles * TILE, h = 140;
+    b.uses('throw');
+    b.flatPx(crowd(b.n)).flat(2).mark(r('edge'));
+    // A low roof over the approach and carpet fits a full throw arc (4.2 tiles) while stopping high head-towers.
+    b.block(-2.5, 30, tiles + 2.5, 30 - 4.4);
+    b.add(Button, { x: b.x, y: b.y, w, emits: r('red'), need: 1, evil: true, linger: 0.7 }).flatPx(w);
+    b.block(0, 30, 0.8, 30 - h / TILE);
+    b.add(Mover, { x: b.x, y: b.y - 2 * h + 6, w: 32, h, dy: h - 6, when: `${r('red')} & !${r('open')}`, look: 'gate', speed: 1200, returnSpeed: 420, crush: o.crush });
+    b.mark(r('gate'), 16).flat(0.8).flat(1.5);
+    button(b, r('open'), 1).flat(2.5);
+  },
+  *solve(bot, r) {
+    const edge = bot.at(r('edge')), gateX = bot.at(r('gate')), open = bot.at(r('open'));
+    const order = bot.w.players.map((p) => p.slot).reverse(), place = order.indexOf(bot.slot), flyer = bot.w.players[order[0]];
+    yield* bot.lineUp(edge - 26, order);
+    if (place === 1) {
+      yield* bot.go(edge - 60, { tol: 4 });
+      yield* bot.until(() => flyer.grounded && Math.abs(flyer.body.cx - edge + 26) < 8 && Math.abs(flyer.body.vx) < 10);
+      bot.right = true; yield; yield* bot.idle(0.1);
+      while (!bot.p.holding) yield* bot.press();
+      yield* bot.go(edge - 18, { tol: 3 });
+      yield* bot.until(() => Math.abs(bot.b.vx) < 15);
+      while (bot.p.facing < 0) { bot.right = true; yield; }
+      yield* bot.press();
+    } else if (place === 0) {
+      yield* bot.go(edge - 26, { tol: 4 });
+      yield* bot.until(() => bot.p.heldBy !== null);
+      yield* bot.until(() => bot.p.heldBy === null);
+      while (!bot.p.grounded) { bot.right = true; yield; }
+      yield* bot.hold(open, () => bot.w.players.every((p) => p.body.x > gateX + 24));
+      return;
+    }
+    yield* bot.until(() => bot.on(r('open')));
+    yield* bot.idle(0.25);
+    yield* bot.go(open + 36 + (bot.n - 1 - place) * 36, { through: true });
   },
 });

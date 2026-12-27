@@ -1,7 +1,7 @@
-import { breather, checkpoint, defineLevel, exit, lastPassenger, relay, run, start, terrain, throwGap } from '../rooms/index.ts';
+import { airlock, breather, checkpoint, defineLevel, exit, lastPassenger, redCarpet, relay, run, start, terrain, throwGap } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
-/** Nobody gets left behind: a friend is somebody to wait for, then something to throw, then somebody to go back for. */
+/** Nobody gets left behind: a friend is somebody to wait for, something to throw, and somebody you have to come back for. */
 export const babySteps = defineLevel({
   id: 'baby-steps', name: 'Baby Steps', hint: 'Action picks up a friend. Action again throws them.',
   theme: THEMES.mango, ability: 'grab',
@@ -15,11 +15,12 @@ export const babySteps = defineLevel({
     throwGap({ soft: true }),
     checkpoint(),
     breather(),
-    run('ledge spikes wide'),
-    checkpoint(),
-    throwGap(),
+    redCarpet(),
     checkpoint(),
     lastPassenger(),
+    run('ledge spikes wide'),
+    checkpoint(),
+    airlock(),
     exit(),
   ],
 });

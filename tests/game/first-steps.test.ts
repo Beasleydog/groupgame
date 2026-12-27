@@ -68,3 +68,72 @@ describe('the soft pit', () => {
     expect(r.deaths).toBe(0); expect(w.players.map((p) => p.body.bottom)).toEqual([0, 0, 0]); expect(far).toBeGreaterThan(edge);
   });
 });
+
+describe('the red carpet', () => {
+  const at = (n: number) => {
+    const w = new World(fixture('redCarpet'), n);
+    const edge = w.level.marks['1/edge'], gate = w.level.marks['1/gate'];
+    const step = (s: number, of: (i: number, t: number) => Partial<Input>) => {
+      for (let t = 0; t < s * 60; t++) w.step(w.players.map((_, i) => ({ ...NO_INPUT, ...of(i, t) })));
+    };
+    return { w, edge, gate, step };
+  };
+  it('slams shut if somebody walks across it and waits at the gate', () => {
+    const { w, edge, gate, step } = at(2);
+    w.players[0].body.x = edge - 40; w.players[1].body.x = edge - 80;
+    step(2, (i) => (i === 0 ? { right: true } : {}));
+    step(2, () => ({}));
+    step(2, (i) => (i === 0 ? { right: true } : {}));
+    expect(w.players[0].body.right).toBeLessThanOrEqual(gate);
+  });
+  it('stops a solo jump and a jump-and-dash from the edge', () => {
+    for (const lead of [0, 6, 12, 18, 24]) {
+      const { w, edge, gate, step } = at(2);
+      w.players[0].body.x = edge - 60 - lead; w.players[1].body.x = edge - 140;
+      step(4, (i, t) => (i === 0 ? { right: true, jump: t >= 8 && t < 34, jumpPressed: t === 8 } : {}));
+      expect(w.players[0].body.right, `lead ${lead}`).toBeLessThanOrEqual(gate);
+    }
+  });
+  it('stops a stacked jump under the roof from clearing the red floor', () => {
+    const { w, edge, gate, step } = at(4);
+    w.players.forEach((p, i) => { p.body.x = edge - 30; p.body.y = -36 * (i + 1); });
+    step(0.2, () => ({}));
+    step(3, (i, t) => (i === 3 ? { right: true, jump: t < 30, jumpPressed: t === 0 } : {}));
+    expect(w.players[3].body.right).toBeLessThanOrEqual(gate);
+  });
+  it('stops a 7-player tower outside the roof from clearing the red floor', () => {
+    const { w, edge, gate, step } = at(7);
+    w.players.forEach((p, i) => { p.body.x = edge - 135; p.body.y = -36 * (i + 1); });
+    step(0.2, () => ({}));
+    step(3, (i, t) => (i === 6 ? { right: true, jump: t < 30, jumpPressed: t === 0 } : {}));
+    expect(w.players[6].body.right).toBeLessThanOrEqual(gate);
+  });
+});
+
+describe('the airlock', () => {
+  const at = (n: number) => {
+    const w = new World(fixture('airlock'), n), door = w.entities.find((e): e is PairDoor => e instanceof PairDoor)!;
+    const mid = w.level.marks['1/mid'];
+    const step = (s: number, of: (i: number, t: number) => Partial<Input>) => {
+      for (let t = 0; t < s * 60; t++) w.step(w.players.map((_, i) => ({ ...NO_INPUT, ...of(i, t) })));
+    };
+    return { w, door, mid, step };
+  };
+  it('shuts the airlock gate before a carrier can dash or throw straight through from the button', () => {
+    const { w, door, mid, step } = at(2);
+    const hold = w.level.marks['1/hold'];
+    w.players[0].body.x = hold - 14; w.players[1].body.x = hold + 12;
+    step(0.5, () => ({}));
+    // Pick up passenger on the button and sprint through PairDoor, then throw inside the chamber.
+    step(0.05, (i, t) => (i === 0 ? { right: true, action: t === 0, actionPressed: t === 0 } : {}));
+    step(2, (i) => (i === 0 ? { right: true, action: w.players[0].body.x > door.slab.right + 4, actionPressed: w.players[0].body.x > door.slab.right + 4 && !!w.players[0].holding } : { right: true }));
+    expect(Math.max(...w.players.map((p) => p.body.right))).toBeLessThanOrEqual(mid);
+  });
+  it('keeps the exit gate shut if an even group leaves the last holder behind the PairDoor', () => {
+    const { w, door, mid, step } = at(4);
+    w.players[0].body.x = door.slab.x - 50;
+    for (let i = 1; i < 4; i++) w.players[i].body.x = mid + 60 + i * 36;
+    step(3, (i) => (i > 0 ? { right: true } : {}));
+    expect(Math.max(...w.players.map((p) => p.body.right))).toBeLessThanOrEqual(w.level.marks['1/gate']);
+  });
+});

@@ -161,3 +161,92 @@ export const lastPassenger = (): Room => ({
     yield* bot.idle(0.3);
   },
 });
+
+/**
+ * The airlock: n-1 people must hold the near button to lift the far gate, which leaves one spare person who cannot pass
+ * the PairDoor alone. Somebody has to abandon the button to carry them into the chamber, walk back left through the
+ * return flap to re-open the gate, and let them latch the far side. With an even group, the remaining n-1 holders are
+ * odd, so one last friend gets stranded behind the PairDoor and has to be fetched.
+ */
+export const airlock = (o: { crush?: boolean } = {}): Room => ({
+  checkpoint: true,
+  lay(b, r) {
+    b.uses('throw');
+    const h = 84, w = 32;
+    b.flat(1.5);
+    button(b, r('hold'), Math.max(1, b.n - 1), { until: r('open') }).flat(1.5);
+    b.block(0, 30, w / TILE, 30 - h / TILE);
+    b.add(PairDoor, { x: b.x, y: b.y, w, h }).mark(r('door')).flatPx(w).flat(3);
+    gate(b, `${r('hold')} | ${r('open')}`, r('mid'), { returnSpeed: 500, crush: o.crush }).flat(1.5);
+    button(b, r('open'), 1, { latch: true }).flat(1.5);
+    b.add(Arrival, { x: b.x + 14, emits: r('all') }).flat(2.5).checkpoint(r('flag')).flat(1);
+    gate(b, r('all'), r('gate')).flat(1);
+  },
+  *solve(bot, r) {
+    const x = bot.at(r('door')), past = x + 32, mid = bot.at(r('mid')), { n, w } = bot, flag = bot.at(r('flag'));
+    const order = w.players.map((p) => p.slot).reverse(), place = order.indexOf(bot.slot), who = (i: number) => w.players[order[i]];
+    const spot = (i: number) => flag + ((n - 1) / 2 - i) * 34;
+    const over = (i: number) => who(i).body.x > mid + 24 && !who(i).heldBy && !who(i).holding && who(i).grounded;
+    const carry = function* (i: number, toX: number): Script {
+      while (!bot.p.holding) {
+        yield* bot.go(x - 62, { tol: 4 });
+        yield* bot.until(() => who(i).grounded && Math.abs(who(i).body.cx - x + 28) < 9 && Math.abs(who(i).body.vx) < 10);
+        yield* bot.until(() => bot.p.grounded && bot.b.bottom === bot.floorAt(r('door')));
+        while (bot.p.facing < 0) { bot.right = true; yield; }
+        yield* bot.press(); yield* bot.idle(0.1);
+      }
+      while (bot.b.x < toX) { bot.right = true; yield; }
+      yield* bot.until(() => !bot.p.holding);
+    };
+    const ride = function* (toX: number): Script {
+      yield* bot.go(x - 28, { tol: 4 });
+      yield* bot.until(() => !!bot.p.heldBy); yield* bot.until(() => bot.b.x > toX);
+      while (bot.p.heldBy) { bot.jump = w.ticks % 6 < 3; yield; }
+      while (!bot.p.grounded) { bot.right = true; yield; }
+    };
+    // Phase 1: place 1 carries place 0 into the airlock, then returns to hold with places 2..n-1.
+    if (place === 0) {
+      yield* ride(past + 24);
+      yield* bot.go(past + 60, { tol: 8 });
+      yield* bot.until(() => bot.on(r('hold')));
+      yield* bot.idle(0.35);
+      yield* bot.hold(bot.at(r('open')), () => bot.on(r('open')));
+      yield* bot.go(spot(0));
+      if (n === 2) {
+        yield* bot.idle(0.4);
+        yield* bot.walk(x - 28);
+        yield* ride(past + 26);
+        yield* bot.go(spot(0));
+      }
+      yield* bot.until(() => bot.on(r('all')));
+      yield* bot.idle(0.3);
+      return;
+    }
+    if (place === 1) {
+      yield* carry(0, past + 28);
+      yield* bot.walk(bot.spread(r('hold'), n - 2, n - 1));
+    }
+    yield* bot.hold(bot.spread(r('hold'), n - 1 - place, n - 1), () => bot.on(r('open')));
+    yield* bot.idle(0.25);
+    // Phase 2: remaining n-1 holders (places 1..n-1) pair through the PairDoor.
+    const idx = place - 1, left = n - 1, odd = left % 2 === 1, last = left - 1;
+    if (odd && idx === last) {
+      const rescuer = n === 2 ? 0 : place - 1;
+      yield* bot.until(() => who(rescuer).body.right < x && who(rescuer).grounded && (n === 2 || over(place - 2)));
+      yield* carry(rescuer, past + 30);
+    } else {
+      const pair = idx - (idx % 2);
+      yield* bot.until(() => !pair || (over(pair) && over(pair - 1)));
+      if (idx % 2) yield* carry(place - 1, past + 30); else yield* ride(past + 26);
+      if (odd && idx === last - 1) {
+        yield* bot.go(spot(place));
+        yield* bot.until(() => over(place - 1) && who(place - 1).body.x > mid + 60); yield* bot.idle(0.5);
+        yield* bot.walk(x - 28);
+        yield* ride(past + 26);
+      }
+    }
+    yield* bot.go(spot(place));
+    yield* bot.until(() => bot.on(r('all')));
+    yield* bot.idle(0.3);
+  },
+});
