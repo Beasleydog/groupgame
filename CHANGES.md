@@ -2,9 +2,10 @@ STATUS: DONE
 
 # Changes
 
-## Baby Steps v2, next to the original
+## A new Baby Steps
 
-- **A second version of level 1** to compare with the first. It is listed right after it when watching bots, and to play on `/host?v2`. The original has not changed.
+Nobody gets left behind: a friend is somebody to wait for, then something to throw, then somebody to go back for.
+
 - **You First:** the door you hold for each other comes first now, far enough from its button that you see it shut.
 - **Practice Pit:** the first throw is over a hole with a floor and steps, so a bad throw hurts nobody. The camera looks down to show it, and the switch raises the floor.
 - **The Last Passenger:** a door that only lets you through carrying a friend, though anybody can walk back. With an odd number of you, somebody has to come back for the last one.

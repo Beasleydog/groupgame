@@ -1,10 +1,9 @@
 /** npx tsx tests/game/report.ts [level-id] [n] [seconds]: how the bots did, and where they got stuck. */
 import { fork } from 'node:child_process';
 import { availableParallelism } from 'node:os';
-import { DRAFTS, LEVELS as CAMPAIGN } from '../../src/game/levels/index.ts';
+import { LEVELS } from '../../src/game/levels/index.ts';
 import { play } from '../../src/game/bots/play.ts';
 
-const LEVELS = [...CAMPAIGN, ...DRAFTS];
 const SIZES = [2, 3, 4, 5, 6, 7];
 const [id, only, seconds = '300'] = process.argv.slice(2);
 const detail = !!id && !process.send;

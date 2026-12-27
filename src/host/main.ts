@@ -4,7 +4,7 @@ import './style.css';
 import QRCode from 'qrcode';
 import { World } from '../game/core/world';
 import { NO_INPUT, dirOf } from '../game/core/input';
-import { ACTS, DRAFTS, isDraft, LEVELS, lobby } from '../game/levels';
+import { ACTS, LEVELS, lobby } from '../game/levels';
 import { POWERS } from '../game/core/powers';
 import { abilities } from '../game/abilities';
 import { BotCrew } from '../game/bots/bot';
@@ -32,15 +32,6 @@ const options = new URLSearchParams(location.search);
 /** ?watch: seven bots play whatever level is picked, and nobody joins. */
 const watch = options.has('watch');
 if (watch && !options.get('bots')) options.set('bots', '');
-/** Drafts are listed right after the level they might replace, for whoever is comparing them. */
-if (watch || options.has('v2') || DRAFTS.some((d) => d.id === options.get('level')))
-  for (const d of DRAFTS)
-    for (const list of [LEVELS, ...ACTS.map((a) => a.levels)]) {
-      const i = list.findIndex((l) => d.id === l.id + '-v2');
-      if (i >= 0) list.splice(i + 1, 0, d);
-    }
-/** What it says on a level's button. A draft does not move the numbers of the rest. */
-const number = (i: number) => (isDraft(LEVELS[i]) ? 'v2' : String(LEVELS.slice(0, i + 1).filter((l) => !isDraft(l)).length));
 let speed = Math.min(20, Math.max(0.1, Number(options.get('speed')) || 1));
 const escapeText = (s: string) =>
   s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -492,7 +483,7 @@ function levels() {
       '<h3>' + act.name + '</h3><div>' +
       act.levels
         .map((d) => {
-          return button('', '<i style="background:' + d.theme.sky + '">' + number(i) + '</i><span>' + d.name + '</span>');
+          return button('', '<i style="background:' + d.theme.sky + '">' + (i + 1) + '</i><span>' + d.name + '</span>');
         })
         .join('') +
       '</div>'
@@ -516,7 +507,7 @@ function shelf() {
           const l = LEVELS[i];
           return (
             '<button class="card' + (save.level(l.id).cleared ? ' cleared' : '') + '" data-i="' + i + '" style="--ground:' + l.theme.ground + '"><img alt="" draggable="false"><b>' +
-            number(i) + '<span>' + l.name + '</span></b></button>'
+            (i + 1) + '<span>' + l.name + '</span></b></button>'
           );
         })
         .join('') +
@@ -533,7 +524,7 @@ function shelf() {
     card.style.visibility = far > 2 ? 'hidden' : '';
     // The next few either side are fetched early, so they are there by the time they slide in.
     const img = card.querySelector('img')!;
-    if (far < 5 && !img.src) img.src = pictures['./pictures/' + LEVELS[open[j]].id.replace(/-v2$/, '') + '.webp'] ?? '';
+    if (far < 5 && !img.src) img.src = pictures['./pictures/' + LEVELS[open[j]].id + '.webp'] ?? '';
   });
   const time = d && save.level(d.id).best[all.length];
   box.querySelector('.about')!.innerHTML = d ? d.hint + (time ? ' <b>Best ' + fmt(time) + '</b>' : '') : 'Go and mess about';

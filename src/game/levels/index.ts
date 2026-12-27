@@ -1,5 +1,4 @@
 import { babySteps } from './baby-steps.ts';
-import { babySteps2 } from './baby-steps-2.ts';
 import { standOnMe } from './stand-on-me.ts';
 import { onThree } from './on-three.ts';
 import { heaveHo } from './heave-ho.ts';
@@ -53,10 +52,6 @@ export const ACTS: { name: string; levels: RoomLevel[] }[] = [
   { name: 'All At Once', levels: [stoneCold, lightsOut, tiedUp, rushHour, airMail, weatherWarning, shotgun] },
   { name: 'Finals', levels: [bombSquad, musicalChairs, eclipse, parallelLives, graduation] },
 ];
-
-/** Other versions of levels, to compare with the real ones before one of them goes. `<id>-v2` is listed after `<id>` when watching bots, and on /host?v2. */
-export const DRAFTS: RoomLevel[] = [babySteps2];
-export const isDraft = (l: RoomLevel) => DRAFTS.includes(l);
 
 /** Play order. To add a level, write its file and put it in an act; the tests pick it up from here. */
 export const LEVELS: RoomLevel[] = ACTS.flatMap((a) => a.levels);

@@ -1,4 +1,4 @@
-> Written by Astra 6.3 (low) from [improve-level.md](../improve-level.md). Nothing here is built.
+> Written by Astra 6.3 (low) from [improve-level.md](../improve-level.md). A, C and D are built, in `src/game/levels/baby-steps.ts`, with the fixes below. The pit ended up 6 tiles deep with two steps.
 >
 > **Checked against the code afterwards:**
 > - **A, The Last Passenger:** works for 2 to 7. With an odd group, exactly one person has to come back.

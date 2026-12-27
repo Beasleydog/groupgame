@@ -1,27 +1,25 @@
-import { breather, checkpoint, defineLevel, exit, relay, run, start, terrain, throwGap } from '../rooms/index.ts';
+import { breather, checkpoint, defineLevel, exit, lastPassenger, relay, run, start, terrain, throwGap } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
-/** Throwing each other over holes, and holding doors for each other. */
+/** Nobody gets left behind: a friend is somebody to wait for, then something to throw, then somebody to go back for. */
 export const babySteps = defineLevel({
   id: 'baby-steps', name: 'Baby Steps', hint: 'Action picks up a friend. Action again throws them.',
   theme: THEMES.mango, ability: 'grab',
   rooms: () => [
     start(),
-    terrain((b) => b.rise(1).flat(3).rise(1).flat(4).gap(2.5).flat(3)),
-    run('grump gap spikes perch'),
+    terrain((b) => b.rise(1).flat(3).rise(1).flat(3)),
+    relay({ latch: true, away: 5 }),
+    checkpoint(),
+    run('gap grump'),
+    checkpoint(),
+    throwGap({ soft: true }),
+    checkpoint(),
+    breather(),
+    run('ledge spikes wide'),
     checkpoint(),
     throwGap(),
     checkpoint(),
-    breather(),
-    terrain((b) => b.spikes(2).flat(2)),
-    relay({ latch: true }),
-    checkpoint(),
-    run('ledge perch wide'),
-    checkpoint(),
-    throwGap({ far: 'gong' }),
-    checkpoint(),
-    relay(),
-    checkpoint(),
+    lastPassenger(),
     exit(),
   ],
 });

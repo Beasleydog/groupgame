@@ -1,21 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { DRAFTS, LEVELS } from '../../src/game/levels/index.ts';
-import { run } from '../../src/game/bots/play.ts';
 import { World } from '../../src/game/core/world.ts';
 import { NO_INPUT, type Input } from '../../src/game/core/input.ts';
 import { PairDoor } from '../../src/game/entities/pair-door.ts';
-import { solverFor } from '../../src/game/rooms/index.ts';
 import { fixture } from './lab.ts';
-
-describe.each(DRAFTS.map((d) => [d.name, d] as const))('%s', (_, d) => {
-  it.each([2, 3, 4, 5, 6, 7])('can be finished by %i', (n) => {
-    const r = run(new World(d, n), solverFor(d, n), 300);
-    expect(r.won, r.log.join(' | ')).toBe(true);
-    expect([r.deaths, r.resets], r.log.join(' | ')).toEqual([0, 0]);
-  }, 60_000);
-});
-
-it('every draft belongs to a level', () => { for (const d of DRAFTS) expect(LEVELS.map((l) => l.id + '-v2')).toContain(d.id); });
 
 describe('the door for two', () => {
   const at = (n: number) => {

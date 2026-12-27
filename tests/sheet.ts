@@ -1,6 +1,6 @@
 /**
  * npx tsx tests/sheet.ts <outdir> [n] [level-id...]: bots play a level as fast as the computer can, and moments from all the
- * way through come out as one picture, drawn by the real renderer. `baby-steps-v2` is the draft of a level. Every death gets
+ * way through come out as one picture, drawn by the real renderer. Every death gets
  * its own picture with a red edge. Starts its own server.
  * To look closer: FROM=12 TO=20 SHOTS=12 (seconds, and how many). PEOPLE=1 for bots that fumble, with that seed.
  * COLS=2 for a narrower picture.
@@ -8,10 +8,10 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createServer } from 'vite';
 import { launch } from './browser.ts';
-import { DRAFTS, LEVELS } from '../src/game/levels/index.ts';
+import { LEVELS } from '../src/game/levels/index.ts';
 
 const [out, n = '4', ...asked] = process.argv.slice(2), { FROM = '0', TO, SHOTS = '20', PEOPLE, COLS = '4' } = process.env;
-const queue = asked.length ? asked : LEVELS.map((l) => l.id), known = new Set([...LEVELS.map((l) => l.id), ...DRAFTS.map((l) => l.id)]);
+const queue = asked.length ? asked : LEVELS.map((l) => l.id), known = new Set(LEVELS.map((l) => l.id));
 for (const id of queue) if (!known.has(id)) throw new Error(`no such level "${id}"`);
 mkdirSync(out, { recursive: true });
 const server = await createServer({ server: { port: 0, hmr: false, watch: null }, logLevel: 'error' });
@@ -29,8 +29,8 @@ await Promise.all(Array.from({ length: Math.min(4, queue.length) }, async () => 
     const start = Date.now();
     const { jpg, note } = await page.evaluate(async ({ id, n, from, to, shots, people, cols }) => {
       const load = (p: string) => import(/* @vite-ignore */ p);
-      const [{ World }, { LEVELS, DRAFTS }, { BotCrew }, { HumanCrew }, { solverFor }, { Renderer }] = await Promise.all(['/src/game/core/world.ts', '/src/game/levels/index.ts', '/src/game/bots/bot.ts', '/src/game/bots/human.ts', '/src/game/rooms/index.ts', '/src/host/renderer.ts'].map(load));
-      const def = [...LEVELS, ...DRAFTS].find((l: any) => l.id === id), seed = people || 1;
+      const [{ World }, { LEVELS }, { BotCrew }, { HumanCrew }, { solverFor }, { Renderer }] = await Promise.all(['/src/game/core/world.ts', '/src/game/levels/index.ts', '/src/game/bots/bot.ts', '/src/game/bots/human.ts', '/src/game/rooms/index.ts', '/src/host/renderer.ts'].map(load));
+      const def = LEVELS.find((l: any) => l.id === id), seed = people || 1;
       const shot = document.createElement('canvas'), view = new Renderer(shot), names = Array.from({ length: n }, (_, i) => `P${i + 1}`);
       /** Play it all, calling `look` after every tick. The same every time, so it can be played once to see how long it takes. */
       const go = (look: (w: any, died: string | null) => void, end: number) => {

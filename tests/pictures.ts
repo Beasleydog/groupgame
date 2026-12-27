@@ -7,7 +7,7 @@ import { launch } from './browser.ts';
 import { LEVELS } from '../src/game/levels/index.ts';
 
 const AT: Record<string, number> = {
-  'baby-steps': 32,
+  'baby-steps': 34.5,
   'stand-on-me': 47,
   'heave-ho': 66,
   'going-up': 44.2,
