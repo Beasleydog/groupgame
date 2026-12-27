@@ -1,8 +1,10 @@
 import { TILE } from '../core/constants.ts';
 import type { Bot, Script } from '../bots/bot.ts';
 import { Bramble } from '../entities/bramble.ts';
+import { Glance } from '../entities/glance.ts';
 import { Gong } from '../entities/gong.ts';
 import { Key } from '../entities/key.ts';
+import { Mover } from '../entities/mover.ts';
 import { Spring } from '../entities/spring.ts';
 import { crowd } from '../level/scale.ts';
 import { bridge, button } from './parts.ts';
@@ -17,6 +19,8 @@ export interface ThrowProps {
   landing?: number;
   /** switch: they step on it and a bridge comes. gong: everybody jumps together, on both sides. bush: that switch is behind thorns, so it matters who flies. */
   far?: 'switch' | 'gong' | 'bush';
+  /** Falling in does no harm: there is a floor down there and a step back out. The switch brings the floor up. */
+  soft?: boolean;
 }
 /** Who has to go: whoever can do something about thorns, and otherwise whoever is in front. */
 const crewOrder = (bot: Bot) => {
@@ -25,10 +29,26 @@ const crewOrder = (bot: Bot) => {
   return [first, hands, ...rest.filter((s) => s !== hands)];
 };
 
+/**
+ * A hole nobody dies in. There are steps on the side people came from, too far from the other side to jump. It is just
+ * too deep for jumping off somebody's head while they jump, which two people do by accident before they ever think of
+ * throwing. A bridge would shut people in, so the floor comes up instead, with whoever is standing on it.
+ */
+function softPit(b: LevelBuilder, when: string) {
+  const wide = 1.2, up = 2, floors = 3;
+  for (let i = 1; i <= floors; i++) {
+    const x = (i - 1) * wide, dy = -i * up * TILE;
+    b.add(Mover, { x: b.x + x * TILE, y: b.y - dy, w: (i < floors ? wide : THROW_GAP - x) * TILE, h: 1000, dy, when, stay: true, look: 'wall', speed: 130 * i });
+  }
+  b.add(Glance, { x: b.x, y: b.y + floors * up * TILE, w: THROW_GAP * TILE, until: when });
+  return b.gap(THROW_GAP);
+}
+
 /** Room to line up, and a hole too wide to jump. */
-function launch(b: LevelBuilder, r: Ref, far: ThrowProps['far'] = 'switch') {
+function launch(b: LevelBuilder, r: Ref, far: ThrowProps['far'] = 'switch', soft = false) {
   b.uses('throw');
   b.flatPx(crowd(b.n)).flat(3).mark(r('edge'));
+  if (soft) return softPit(b, r('over'));
   return bridge(b, THROW_GAP, far === 'gong' ? r('rung') : r('over'), { stay: true });
 }
 
@@ -71,7 +91,7 @@ function* throwOver(bot: Bot, r: Ref, far: ThrowProps['far'] = 'switch'): Script
 export const throwGap = (o: ThrowProps = {}): Room => ({
   lay(b, r) {
     const { far = 'switch' } = o, landing = o.landing ?? 2;
-    launch(b, r, far).flat(far === 'bush' ? 3.6 : landing);
+    launch(b, r, far, o.soft).flat(far === 'bush' ? 3.6 : landing);
     if (far === 'bush') { b.mark(r('bush')).block(0, 30, 1.6, 27); b.add(Bramble, { x: b.x + 2, y: b.y, w: 60, h: 120 }).flat(1.6).flat(1); }
     if (far !== 'gong') { button(b, r('over'), 1, { latch: true }).flat(landing); return; }
     button(b, r('over'), 1, { linger: 1.3 }).flat(landing);

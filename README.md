@@ -22,7 +22,7 @@ Host at http://localhost:5180/host. Phones on the same wifi use the address on t
 | `npx tsx tests/game/density.ts [players]` | How much there is to avoid in each level |
 | `bash tests/game/all.sh` | Every room and level at every size, about 20 seconds, printing only problems |
 | `npx tsx tests/map.ts <outdir> <url> [players] [level]` | A picture of each whole level |
-| `npx tsx tests/sheet.ts <outdir> <url> [players] [level...]` | Eight real-screen moments of each level in one picture |
+| `npx tsx tests/sheet.ts <outdir> [players] [level...]` | Bots play each level at full speed: 20 moments and every death in one picture |
 | `npx tsx tests/party.ts <url>` | A real host page and three phone pages playing together |
 | `npx tsx tests/pad.ts <url> [outdir]` | The phone controls with real touches, and every phone menu |
 | `npx tsx tests/film.ts <outdir> <url> [players] [at-once] [level...]` | A video of each level, with sound, played by bots that act like people. Films faster than real time |
@@ -64,4 +64,4 @@ Gamepads join by pressing a button. Pressing both shoulder buttons splits one pa
 - `src/controller` is the phone pad. `src/server` only passes messages and hands out room codes.
 - `src/shared/protocol.ts` is what phones and host say to each other.
 
-To add levels, rooms or mechanics, read [docs/building.md](docs/building.md). For things worth adding, [docs/ideas.md](docs/ideas.md).
+To add levels, rooms or mechanics, read [docs/building.md](docs/building.md). For things worth adding, [docs/ideas.md](docs/ideas.md). To have an agent improve the levels one by one, [docs/improve-all.md](docs/improve-all.md).

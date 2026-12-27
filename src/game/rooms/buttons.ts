@@ -1,3 +1,4 @@
+import { TILE } from '../core/constants.ts';
 import { crowd, share } from '../level/scale.ts';
 import { bridge, button, gate } from './parts.ts';
 import type { Room } from './room.ts';
@@ -6,13 +7,14 @@ import type { Room } from './room.ts';
  * Some hold a door for the others, who then hold it from the far side.
  * `latch`: the second button stays down, so only the first group has to be trusted.
  * `crush`: the door does not wait for people standing under it.
+ * `away`: at least this many tiles from the first button to the door, so whoever runs for it sees it close.
  */
-export const relay = (o: { fraction?: number; latch?: boolean; crush?: boolean; sign?: string } = {}): Room => {
+export const relay = (o: { fraction?: number; latch?: boolean; crush?: boolean; away?: number; sign?: string } = {}): Room => {
   const holders = (n: number) => share(n, o.fraction ?? 0.5), rest = (n: number) => Math.max(1, n - holders(n));
   return {
     lay(b, r) {
       if (o.sign) b.sign(o.sign, 0, 4).flat(2);
-      button(b, r('near'), holders(b.n), o.latch ? { until: r('far') } : {}).flatPx(crowd(rest(b.n))).flat(1);
+      button(b, r('near'), holders(b.n), o.latch ? { until: r('far') } : {}).flatPx(Math.max(crowd(rest(b.n)) + TILE, (o.away ?? 0) * TILE));
       gate(b, `${r('near')} | ${r('far')}`, r('gate'), o.crush ? { crush: true, returnSpeed: 900 } : {}).flat(2);
       button(b, r('far'), rest(b.n), { latch: o.latch }).flat(2);
     },

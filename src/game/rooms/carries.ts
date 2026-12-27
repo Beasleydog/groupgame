@@ -1,6 +1,8 @@
 // Reasons to pick somebody up that have nothing to do with throwing them over a hole.
 import { TILE } from '../core/constants.ts';
+import { Arrival } from '../entities/arrival.ts';
 import { Cracked } from '../entities/cracked.ts';
+import { PairDoor } from '../entities/pair-door.ts';
 import { Shy } from '../entities/shy.ts';
 import { Plate } from '../entities/snack.ts';
 import { Watcher } from '../entities/watcher.ts';
@@ -96,5 +98,66 @@ export const express = (o: { tiles?: number } = {}): Room => ({
     yield* stride(wall + 2 * TILE);
     yield* bot.hold(bot.at(r('safe')) - 12 - (bot.n - 1) * 17 + (bot.p === carrier ? bot.n - 2 : bot.slot) * 34, () => bot.on(r('safe')));
     yield* bot.idle(0.2);
+  },
+});
+
+/**
+ * A door that only opens for somebody carrying a friend, though anybody can walk back through it. With an odd number of
+ * you there is one left over, and somebody who has made it has to go back. Its flag is on the far side, and the way on
+ * stays shut until everybody is through, or the others could leave without the last one.
+ */
+export const lastPassenger = (): Room => ({
+  checkpoint: true,
+  lay(b, r) {
+    b.uses('throw');
+    const h = 84, w = 32;
+    b.flatPx(crowd(b.n)).flat(3).block(0, 30, w / TILE, 30 - h / TILE);
+    b.add(PairDoor, { x: b.x, y: b.y, w, h }).mark(r('door')).flatPx(w);
+    b.add(Arrival, { x: b.x + 14, emits: r('all') }).flat(2.5).checkpoint(r('flag')).flat(1);
+    gate(b, r('all'), r('gate')).flat(1);
+  },
+  *solve(bot, r) {
+    const x = bot.at(r('door')), past = x + 32, { n, w } = bot, flag = bot.at(r('flag'));
+    const order = w.players.map((p) => p.slot).reverse(), place = order.indexOf(bot.slot), who = (i: number) => w.players[order[i]];
+    const over = (i: number) => who(i).body.x > past && !who(i).heldBy && !who(i).holding && who(i).grounded;
+    // First over goes furthest, so there is always room behind the door.
+    const spot = (i: number) => flag + ((n - 1) / 2 - i) * 34;
+    const carry = function* (i: number): Script {
+      while (!bot.p.holding) {
+        yield* bot.go(x - 62, { tol: 4 });
+        yield* bot.until(() => who(i).grounded && Math.abs(who(i).body.cx - x + 28) < 9 && Math.abs(who(i).body.vx) < 10);
+        // May have come down on somebody's head on the way.
+        yield* bot.until(() => bot.p.grounded && bot.b.bottom === bot.floorAt(r('door')));
+        while (bot.p.facing < 0) { bot.right = true; yield; }
+        yield* bot.press(); yield* bot.idle(0.1);
+      }
+      while (bot.b.x < past + 30) { bot.right = true; yield; }
+      yield* bot.until(() => !bot.p.holding);
+    };
+    const ride = function* (): Script {
+      yield* bot.go(x - 28, { tol: 4 });
+      yield* bot.until(() => !!bot.p.heldBy); yield* bot.until(() => bot.b.x > past + 26);
+      while (bot.p.heldBy) { bot.jump = w.ticks % 6 < 3; yield; }
+      while (!bot.p.grounded) { bot.right = true; yield; }
+    };
+    yield* bot.lineUp(x - 28, order);
+    const odd = n % 2 === 1, last = n - 1;
+    if (odd && place === last) {
+      yield* bot.until(() => who(last - 1).body.right < x && who(last - 1).grounded && over(last - 2));
+      yield* carry(last - 1);
+    } else {
+      const pair = place - (place % 2);
+      yield* bot.until(() => !pair || (over(pair - 1) && over(pair - 2)));
+      if (place % 2) yield* carry(place - 1); else yield* ride();
+      if (odd && place === last - 1) {
+        // Somebody is missing.
+        yield* bot.until(() => over(place - 1) && who(place - 1).body.x > past + 70); yield* bot.idle(0.6);
+        yield* bot.walk(x - 28);
+        yield* ride();
+      }
+    }
+    yield* bot.go(spot(place));
+    yield* bot.until(() => bot.on(r('all')));
+    yield* bot.idle(0.3);
   },
 });

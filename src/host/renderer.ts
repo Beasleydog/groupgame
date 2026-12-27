@@ -5,6 +5,7 @@ import type { GameEvent } from '../game/core/events';
 import { SCREEN, TILE } from '../game/core/constants';
 import { Swap } from '../game/modifiers/swap';
 import { Sign } from '../game/entities/sign';
+import { Glance } from '../game/entities/glance';
 import { Checkpoint } from '../game/entities/checkpoint';
 import { Exit } from '../game/entities/exit';
 import { Button } from '../game/entities/button';
@@ -201,9 +202,12 @@ export class Renderer {
         width > bounds.right
           ? bounds.right / 2
           : clamp((left + right) / 2, width / 2 - 45, bounds.right - width / 2 + 45);
+      const half = (width * H) / W / 2;
+      // Something down there that people should see before they jump.
+      const deep = w.entities.filter((e): e is Glance => e instanceof Glance && !apart(e, cam) && x > e.props.x - 330 && x < e.props.x + e.props.w + 200 && !(e.props.until && w.signals.test(e.props.until)));
       const y = lobby
         ? ((-width * H) / W) * 0.31
-        : Math.min(low - ((width * H) / W) * 0.23, (low + high) / 2 - 24);
+        : Math.max(Math.min(low - half * 0.46, (low + high) / 2 - 24), ...deep.map((e) => e.props.y + 24 - half));
       const k = fresh || !cam.width ? 1 : 1 - Math.exp(-dt * 6);
       cam.width += (width - cam.width) * k;
       cam.x += (x - cam.x) * k;

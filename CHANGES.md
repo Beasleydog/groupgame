@@ -2,6 +2,15 @@ STATUS: DONE
 
 # Changes
 
+## Baby Steps v2, next to the original
+
+- **A second version of level 1** to compare with the first. It is listed right after it when watching bots, and to play on `/host?v2`. The original has not changed.
+- **You First:** the door you hold for each other comes first now, far enough from its button that you see it shut.
+- **Practice Pit:** the first throw is over a hole with a floor and steps, so a bad throw hurts nobody. The camera looks down to show it, and the switch raises the floor.
+- **The Last Passenger:** a door that only lets you through carrying a friend, though anybody can walk back. With an odd number of you, somebody has to come back for the last one.
+- `tests/sheet.ts` now plays at full speed: a whole level in one picture in seconds, with every death marked.
+- `docs/improve-level.md` is a prompt for having an agent redesign one level.
+
 ## No more counting heads
 
 - **Gone:** buttons and floors that only asked everybody else to stand somewhere while one person did the puzzle. That was the 0/6 before every throw, under the first wall and the key shelf in Stand On Me, and at every hurdle in the shared-jump puzzles, and pads where the whole group stood to go on: at the eye, the ropes, the sun beams, the team walls and the other dimension.

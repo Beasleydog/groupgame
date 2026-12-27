@@ -4,3 +4,4 @@ dist/
 *.key
 .env*
 videos/
+sheets/
