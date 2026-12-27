@@ -18,6 +18,13 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 29. Two Places (`two-places` — Act 6 Finale)
+- **Phantom Steps (`phantomSteps`):** record stepping-stone Echoes in Dimension 0, cross the Rift into Dimension 1, and bounce across your own solid past-self ghost heads over spikes.
+- **Hotline Code (`hotlineCode`):** hold cross-dimension `SinkPad`s to raise flush bridges while calling out a split-phone `CodeLock` across the Rift.
+- **Kennel Shift (`kennelShift`):** boop RC-Car Evil Levi dizzy in Dimension 0 while Dimension 1 sneaks past Sleeping Evil Levi and rides an `Updraft` overpass.
+- **Paradox Vault (`paradoxVault`):** dual-dimension `Echo` + `CodeLock` heist where both halves record pad holds and hit runes simultaneously.
+- **Curtain Call (`curtainCall` — Finale):** springs a `FakeExit` prank lifting a False Backstage Wall to reveal an overhead `LeviLauncher`, RC-Car Evil Levi, and Trampoline Crate cliff launch.
+
 ### 28. Together Apart (`together-apart`)
 - **Silent Draft (`silentDraft`):** coordinate an `Updraft` in Dimension 1 with Sleeping Evil Levi stealth in Dimension 0 across the Rift.
 - **Ghost Bounce (`ghostBounce`):** push synced Trampoline Crates across both dimensions to bounce teammates onto opposite elevated controls.

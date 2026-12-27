@@ -1,35 +1,28 @@
-import { baitDoor, blocked, breather, checkpoint, defineLevel, exit, flipBridge, headers, mirages, rift, run, shared, splitCode, standIn, start, swapped, tied, watched } from '../rooms/index.ts';
+import { breather, checkpoint, defineLevel, exit, rift, run, start } from '../rooms/index.ts';
+import { curtainCall, hotlineCode, kennelShift, paradoxVault, phantomSteps } from '../rooms/two-places-rooms.ts';
 import { THEMES } from './themes.ts';
 
-/** Act finale: secrets, echoes and dimensions together. */
+/** Act 6 finale: two places — and two times — at once. */
 export const twoPlaces = defineLevel({
-  id: 'two-places', name: 'Two Places at Once', hint: 'Talk to the other half of the screen.',
+  id: 'two-places', name: 'Two Places at Once', hint: 'Be in two places — and two times — at once.',
   theme: THEMES.slate, ability: 'grab', otherSide: THEMES.rift,
   rooms: () => [
     start(),
     run('crumble belt grump wide'),
     checkpoint(),
-    rift([splitCode()]),
+    phantomSteps(),
+    checkpoint(),
+    rift([hotlineCode()]),
+    checkpoint(),
+    breather(),
+    checkpoint(),
+    rift([kennelShift()]),
     checkpoint(),
     run('spitter beam popper perch'),
     checkpoint(),
-    rift([mirages(0, 'udu'), mirages(1, 'duu')]),
+    rift([paradoxVault()]),
     checkpoint(),
-    breather(),
-    watched([rift([shared(flipBridge())])]),
-    checkpoint(),
-    rift([shared(standIn())]),
-    checkpoint(),
-    baitDoor(),
-    checkpoint(),
-    rift([shared(headers())]),
-    checkpoint(),
-    run('belt spitter beam spikes'),
-    checkpoint(),
-    swapped([tied([standIn()])]),
-    checkpoint(),
-    rift([blocked(0, 'spikes'), blocked(1, 'bridge'), splitCode()]),
-    checkpoint(),
+    curtainCall(),
     exit(),
   ],
 });

@@ -60,3 +60,4 @@ export * from './whispers-rooms.ts';
 export * from './other-side-rooms.ts';
 export * from './second-take-rooms.ts';
 export * from './together-apart-rooms.ts';
+export * from './two-places-rooms.ts';
