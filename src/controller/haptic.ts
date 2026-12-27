@@ -6,11 +6,14 @@
  */
 export function tickOnTap(area: HTMLElement) {
   if (!('switch' in HTMLInputElement.prototype)) return;
-  const tick = document.createElement('input');
-  tick.type = 'checkbox';
-  tick.setAttribute('switch', '');
-  tick.setAttribute('aria-hidden', 'true');
-  tick.tabIndex = -1;
-  tick.className = 'tick';
-  area.append(tick);
+  // One for each half, so two thumbs do not share. The left one is only there when that half is a button.
+  for (const side of ['left', 'right']) {
+    const tick = document.createElement('input');
+    tick.type = 'checkbox';
+    tick.setAttribute('switch', '');
+    tick.setAttribute('aria-hidden', 'true');
+    tick.tabIndex = -1;
+    tick.className = 'tick ' + side;
+    area.append(tick);
+  }
 }

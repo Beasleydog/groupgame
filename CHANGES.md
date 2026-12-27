@@ -2,6 +2,18 @@ STATUS: DONE
 
 # Changes
 
+## Controls you never have to look at, and menus on every phone
+
+- **Five ways to play**, picked with the gamepad button at the top of the phone. Each phone remembers its own.
+  - **Slide**, the new normal: nudge a thumb left or right to run, wherever it is. There is no middle to find. Jump and Action are on the right.
+  - **Flick**: the same, and a quick push up jumps. The whole right half is Action.
+  - **Buttons**: left, right, Jump and Action, all big.
+  - **Tilt**: tip the phone to run. One thumb jumps, the other acts.
+  - **Joystick**: the old one.
+- **Buttons come to your thumbs.** The border between two buttons shifts towards where you really press.
+- **Menus on every phone.** Picking a level, pausing, what comes after a level and carrying on without somebody. The first tap wins. Restarting and leaving a level have to be held.
+- **No autocorrect** on the room code.
+
 ## A button you can feel
 
 - **The Action button taps back on iPhones.** You feel it as your finger lifts, which is the only moment Safari allows.

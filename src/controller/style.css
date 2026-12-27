@@ -309,6 +309,20 @@ header button {
   border-width: 0;
   background: transparent;
 }
+header > #menu,
+header > #feel {
+  flex: none;
+}
+#feel {
+  display: grid;
+  place-items: center;
+}
+#feel svg {
+  width: 72%;
+}
+#feel.on {
+  background: var(--gold);
+}
 header > #menu {
   border: 3px solid;
   font: bold clamp(20px, 3vmax, 30px) sans-serif;
@@ -418,6 +432,13 @@ header > #menu {
   margin: 0;
   opacity: 0;
 }
+.tick.left {
+  display: none;
+  inset: 0 50% 0 0;
+}
+[data-mode='tilt'] .tick.left {
+  display: block;
+}
 strong {
   display: grid;
   place-items: center;
@@ -476,4 +497,233 @@ strong {
 }
 .invited #error {
   order: -1;
+}
+/* Which parts there are, and where, for each way of playing. The borders move, see Pair. */
+#pad {
+  --walk: 0.5;
+  --press: 0.44;
+}
+#jump,
+#walk {
+  display: none;
+  position: absolute;
+  place-items: center;
+  pointer-events: none;
+}
+[data-mode='slide'] #jump,
+[data-mode='buttons'] #jump,
+[data-mode='tilt'] #jump,
+[data-mode='buttons'] #walk {
+  display: grid;
+}
+[data-mode='slide'] #jump,
+[data-mode='buttons'] #jump {
+  inset: calc(var(--press) * 100% + 5px) max(14px, var(--r)) calc(14px + var(--bottom)) 51%;
+}
+[data-mode='slide'] #action,
+[data-mode='buttons'] #action {
+  bottom: calc((1 - var(--press)) * 100% + 5px);
+}
+[data-mode='slide'] #action strong,
+[data-mode='buttons'] #action strong {
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 5vmax;
+}
+[data-mode='slide'] #action.down strong,
+[data-mode='buttons'] #action.down strong {
+  background: var(--ink);
+  color: white;
+}
+[data-mode='tilt'] #jump {
+  inset: 14px 51% calc(14px + var(--bottom)) max(14px, var(--l));
+}
+[data-mode='buttons'] #walk {
+  inset: 14px 51% calc(14px + var(--bottom)) max(14px, var(--l));
+  grid-template-columns: calc(var(--walk) * 100% - 5px) 1fr;
+  gap: 10px;
+}
+#walk[data-go~='left'] strong:first-child,
+#walk[data-go~='right'] strong:last-child {
+  transform: scale(0.95);
+  background: var(--ink);
+  color: white;
+}
+[data-mode='buttons'] #stick,
+[data-mode='tilt'] #stick,
+[data-mode='buttons'] .buttons::before,
+[data-mode='tilt'] .buttons::before {
+  display: none;
+}
+[data-mode='slide'] #stick {
+  height: calc(var(--size) * 0.5);
+  margin-top: calc(var(--size) / -4);
+}
+[data-mode='slide'] #stick {
+  border-radius: 99px;
+}
+[data-mode='slide'] #stick u {
+  display: none;
+}
+[data-mode='slide'] #knob {
+  width: 34%;
+  height: auto;
+  aspect-ratio: 1;
+}
+/* A menu from the big screen, or the choice of controls, where the pad was. */
+#note.title {
+  font: clamp(18px, 3vmax, 28px)/1.2 var(--face);
+}
+#note button {
+  width: auto;
+  aspect-ratio: auto;
+  border: 3px solid;
+  border-radius: 30px;
+  padding: 7px 20px 11px;
+  background: var(--gold);
+  font: clamp(17px, 2.8vmax, 24px)/1 var(--face);
+}
+#panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 12px;
+  padding: 12px max(14px, var(--r)) calc(12px + var(--bottom)) max(14px, var(--l));
+}
+#panel button {
+  min-width: 0;
+  padding: 0 8px 4px;
+  border: 4px solid var(--ink);
+  border-radius: 20px;
+  background: white;
+  color: var(--ink);
+  font: clamp(16px, 2.8vmax, 26px)/1.1 var(--face);
+  position: relative;
+  overflow: hidden;
+}
+#panel small {
+  display: block;
+  font: 800 clamp(10px, 1.6vmax, 14px)/1.25 'M PLUS Rounded 1c', sans-serif;
+  opacity: 0.7;
+}
+#panel .go {
+  flex: 1.1;
+  border-width: 6px;
+  border-radius: 34px;
+  background: var(--player);
+  color: var(--text);
+  font-size: clamp(26px, 5.4vmax, 54px);
+}
+#panel .go small {
+  font-size: clamp(13px, 2.1vmax, 20px);
+}
+#panel p {
+  flex: 1;
+  margin: auto;
+  text-align: center;
+  font: clamp(18px, 3.3vmax, 32px)/1.2 var(--face);
+}
+#panel .rows {
+  flex: 1.5;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rows > div {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(max-content, 1fr);
+  gap: 10px;
+}
+.rows > div:last-child:not(:first-child) button {
+  /* Settings: more of them, with less to say. */
+  padding: 0 6px 3px;
+  font-size: clamp(15px, 2.3vmax, 22px);
+}
+.hold span {
+  position: relative;
+}
+.hold::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.hold.holding::before {
+  transform: none;
+  transition: transform 0.9s linear;
+}
+#panel .acts {
+  flex: 0 0 32%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 1fr;
+  gap: 8px;
+}
+#panel .acts button {
+  border-width: 3px;
+  border-radius: 14px;
+  text-align: left;
+  font-size: clamp(13px, 2vmax, 20px);
+  line-height: 1;
+}
+#panel .acts small {
+  line-height: 1.1;
+}
+#panel .on {
+  background: var(--ink);
+  color: white;
+}
+#panel .grid {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 8px;
+}
+#panel .grid button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  text-align: left;
+  border-width: 3px;
+  border-radius: 16px;
+  font-size: clamp(14px, 2.15vmax, 21px);
+}
+#panel .grid button:disabled {
+  opacity: 0.4;
+}
+.grid em {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 3px solid;
+  border-radius: 10px;
+  font: 800 14px 'M PLUS Rounded 1c', sans-serif;
+}
+#panel.modes button {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.modes svg {
+  width: 100%;
+  max-width: 150px;
+}
+.modes .fill {
+  fill: var(--player);
+}
+.modes b {
+  font: clamp(18px, 3vmax, 28px)/1 var(--face);
 }

@@ -21,6 +21,7 @@ import { PRIZES, wear } from './wardrobe';
 import { resume } from '../game/core/resume';
 import { Renderer, color } from './renderer';
 import type { PlayerSource, SourceEvents } from './source';
+import type { PadMenu } from '../shared/protocol';
 
 const ui = document.querySelector<HTMLElement>('#ui')!;
 const view = new Renderer(document.querySelector('canvas')!);
@@ -51,6 +52,8 @@ let code = '····',
 let copy = false,
   drive = 0,
   serial = 0,
+  /** Counts screens, so a late tap on a phone cannot choose from the wrong one. */
+  visit = 0,
   buttons: string[] = [],
   lastDir = 0;
 let prize: Prize | undefined,
@@ -148,8 +151,76 @@ function tell() {
       team: active && !waiting && hero >= 0 && world.def.teams ? world.players[hero]?.team : undefined,
     });
   });
+  offer();
+}
+/** The same choices as on the big screen, for thumbs. Ids are what `choose` takes, but for quieter. */
+const QUIETER = 7;
+function phoneMenu(): PadMenu | null {
+  const settings = save.settings;
+  if (screen === 'lobby') return { kind: 'extra', item: { id: 0, label: 'Pick a level' } };
+  if (screen === 'select') {
+    let i = 0;
+    const acts = ACTS.map((act) => ({
+      name: act.name,
+      levels: act.levels.map((d) => ({ id: i, name: playable(i++) ? d.name : null, color: d.theme.sky, cleared: save.level(d.id).cleared })),
+    }));
+    return { kind: 'levels', title: 'Pick a level', acts, at: Math.max(0, acts.findIndex((a) => a.levels.some((l) => l.id === index))) };
+  }
+  if (screen === 'pause') {
+    const volume = 'Volume ' + Math.round(settings.volume * 100) + '%';
+    return {
+      kind: 'choices',
+      title: 'Paused',
+      main: { id: 0, label: 'Resume' },
+      rows: [
+        [{ id: 1, label: 'Back to checkpoint' }],
+        [{ id: 2, label: 'Restart level', hold: true }, { id: 3, label: 'Level select', hold: true }],
+        [
+          { id: 4, label: settings.mode, small: 'Deaths' },
+          { id: QUIETER, label: '−', small: volume },
+          { id: 5, label: '+', small: volume },
+          { id: 6, label: settings.music ? 'On' : 'Off', small: 'Music' },
+        ],
+      ],
+    };
+  }
+  if (screen === 'lost') {
+    const gone = team.filter((s) => !s.connected).map((s) => s.label);
+    return { kind: 'choices', title: 'Connection lost', text: gone.join(', ') + ' disconnected', main: { id: 0, label: 'Carry on without them' }, rows: [] };
+  }
+  if (screen === 'results') {
+    const next = LEVELS[index + 1];
+    return {
+      kind: 'choices',
+      title: 'Everybody made it!',
+      main: next ? { id: 0, label: 'Next level', small: next.name } : { id: 0, label: 'All levels' },
+      rows: [[{ id: 1, label: 'Retry' }], ...(next ? [[{ id: 2, label: 'Level select' }]] : [])],
+    };
+  }
+  return null;
+}
+function offer() {
+  const m = { t: 'menu' as const, id: visit, menu: phoneMenu() };
+  for (const s of all) s.send(m);
+}
+function pick(menu: number, id: number) {
+  // The first tap wins. Anybody else's was for a screen that has gone.
+  if (menu !== visit) return;
+  if (screen === 'lobby') {
+    audio.ui('pick');
+    show('select');
+  } else if (screen === 'pause' && id === QUIETER) {
+    save.settings.volume = Math.max(0, Math.round(save.settings.volume * 10 - 1) / 10);
+    audio.setVolume(save.settings.volume);
+    audio.ui('pick');
+    save.saveSettings();
+    render();
+    offer();
+  } else if (screen === 'pause' && id === 5 && save.settings.volume >= 1) return;
+  else choose(id);
 }
 function show(next: Screen) {
+  if (next !== screen) visit++;
   screen = next;
   cursor = next === 'select' ? index : 0;
   ui.dataset.screen = next;
@@ -282,6 +353,7 @@ const keyboard = new Keyboard(events);
 const pads = new Gamepads(events);
 const net = new Net({
   ...events,
+  pick: (_, menu, id) => pick(menu, id),
   online(up) {
     online = up;
     render();
@@ -333,6 +405,7 @@ function choose(i: number) {
     if (i >= 4) {
       save.saveSettings();
       render();
+      offer();
     }
   } else if (screen === 'lost') {
     const missing = team.filter((s) => !s.connected);

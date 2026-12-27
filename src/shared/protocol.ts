@@ -52,9 +52,21 @@ export type PadMessage =
   /** An index into REACTIONS. */
   | { t: 'emote'; id: number }
   | { t: 'menu' }
+  /** Something in the menu on show. `menu` is the id it came with, so a tap on one that has gone does nothing. */
+  | { t: 'pick'; menu: number; id: number }
   | { t: 'profile'; name: string }
   | { t: 'pong'; at: number }
   | { t: 'rtc'; signal: RtcSignal };
+
+export interface MenuItem { id: number; label: string; small?: string;
+  /** Has to be held down, because it throws away what everybody did. */ hold?: true }
+/** A menu for every phone to show, so anybody can choose. */
+export type PadMenu =
+  /** The pad stays, with one extra button. */
+  | { kind: 'extra'; item: MenuItem }
+  | { kind: 'choices'; title: string; text?: string; main: MenuItem; rows: MenuItem[][] }
+  | { kind: 'levels'; title: string; /** Which act to open. */ at: number;
+      acts: { name: string; levels: { id: number; /** null while locked. */ name: string | null; color: string; cleared: boolean }[] }[] };
 
 /** Host -> pad. */
 export type HostMessage =
@@ -63,6 +75,7 @@ export type HostMessage =
       /** Something only this person is told. */ secret?: string;
       /** Sun (0) or moon (1), in levels where it matters. */ team?: 0 | 1 }
   | { t: 'buzz'; ms: number | number[] }
+  | { t: 'menu'; id: number; menu: PadMenu | null }
   | { t: 'ping'; at: number }
   | { t: 'rtc'; signal: RtcSignal };
 

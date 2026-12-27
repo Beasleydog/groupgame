@@ -24,6 +24,7 @@
             maxlength="4"
             autocapitalize="characters"
             autocomplete="off"
+            autocorrect="off"
             spellcheck="false"
             placeholder="••••"
             enterkeyhint="next"
@@ -65,13 +66,21 @@
         <div id="badge"><span></span><b></b><em id="team"></em></div>
         <div id="note"></div>
         <div id="faces"></div>
+        <button id="feel" aria-label="Change the controls"
+          ><svg viewBox="0 0 28 20" width="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3h12c4 0 6 5 6 10 0 5-4 5-6 1H8c-2 4-6 4-6-1C2 8 4 3 8 3Z" />
+            <path d="M9 6.500v5M6.500 9h5M19.500 9h.01" /></svg
+        ></button>
         <button id="menu" aria-label="Menu">☰</button>
       </header>
       <div class="buttons">
+        <div id="walk"><strong>◀</strong><strong>▶</strong></div>
         <div id="stick" aria-label="Move, and up to jump"><u></u><div id="knob"></div></div>
         <div id="secret" hidden><small>Only you can see this. Tell them.</small><span></span></div>
+        <div id="jump"><strong>Jump</strong></div>
         <div id="action"><strong>Action</strong></div>
       </div>
+      <div id="panel" hidden></div>
     </main>
     <script type="module" src="/src/controller/main.ts"></script>
   </body>

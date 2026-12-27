@@ -13,7 +13,12 @@ import {
 import type { PlayerSource, SourceEvents } from './source';
 import { Buttons } from './input/buttons';
 
-type Events = SourceEvents & { room(code: string, url: string): void; online(up: boolean): void };
+type Events = SourceEvents & {
+  room(code: string, url: string): void;
+  online(up: boolean): void;
+  /** Somebody chose something in the menu with this id, on their phone. */
+  pick?(s: PlayerSource, menu: number, id: number): void;
+};
 const delta = (n: number, old: number) => {
   const d = (n - old + 256) % 256;
   // A reload can reset a high counter to zero. Only accept a wrap within the queue window.
@@ -58,7 +63,10 @@ class Phone extends Buttons implements PlayerSource {
     this.net.kick(this.id);
   }
   send(m: HostMessage) {
-    if (m.t === 'you' || m.t === 'state') this.cache.set(m.t, m);
+    // Long, and offered often, so only when it says something new. A phone that comes back gets it again.
+    const old = this.cache.get(m.t);
+    if (m.t === 'menu' && old && old !== m && JSON.stringify(old) === JSON.stringify(m)) return;
+    if (m.t === 'you' || m.t === 'state' || m.t === 'menu') this.cache.set(m.t, m);
     if (this.connected) this.net.send({ t: 'to', to: this.id, m });
   }
   ping() {
@@ -252,6 +260,9 @@ export class Net {
             break;
           case 'menu':
             this.events.menu(p);
+            break;
+          case 'pick':
+            this.events.pick?.(p, msg.menu, msg.id);
             break;
           case 'emote':
             this.events.emote(p, msg.id);

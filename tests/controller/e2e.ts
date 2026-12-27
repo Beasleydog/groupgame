@@ -120,7 +120,7 @@ try {
     await Promise.all(
       pads.map(async (p) => {
         for (let i = 0; i < 50; i++) {
-          await p.touchscreen.tap(710, 220);
+          await p.touchscreen.tap(710, 100);
           await p.waitForTimeout(20);
         }
       }),
@@ -143,7 +143,7 @@ try {
   const ids = await host.evaluate(() => Object.keys(window.counts));
   await pads[0].reload();
   await pads[0].waitForSelector('#pad');
-  await pads[0].touchscreen.tap(710, 220);
+  await pads[0].touchscreen.tap(710, 100);
   await host.waitForFunction(() => Object.values(window.counts).some((s) => s.relay === 51));
   assert.deepEqual(await host.evaluate(() => Object.keys(window.counts)), ids);
   console.log('Seat retained');
