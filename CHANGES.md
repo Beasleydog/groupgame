@@ -18,6 +18,14 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 11. Nope (`nope`)
+- **Sink and Spring (`sinkAndSpring`):** ride a `SinkPad` and bounce off a Trampoline Crate ahead of a relentless `Chaser` wall, scaling pad count and timing across 2–7 players.
+- **Ring and Run (`ringAndRun`):** coordinate synchronized `Bells` / loft switches under pursuit without stalling stragglers in the wall's path.
+- **Quiet Push (`quietPush`):** push a heavy crate past Sleeping Evil Levi(s) without jumping and waking them while the `Chaser` closes in from behind.
+- **Sit, Levi, Sit (`sitLeviSit`):** boop Evil Levi(s) dizzy onto weight-2 switches to retract shutters mid-chase.
+- **Court Clearance (`courtClearance` — Finale):** score on the run through lidded hoop(s) and sprint past the final barrier before the wall catches the group.
+- Replaced repetitive generic chases with 5 dedicated chase puzzles and `n`-scaled Evil Levi / `launcher` runs.
+
 ### 10. Hot Potato (`hot-potato`)
 - **Hot Grate (`hotGrate`):** pass a ticking fuse across a grate-and-loft gauntlet while holding open the escape shutter before the timer pops.
 - **Chomp Pass (`chompPass`):** juggle `SinkPad`s and pass the live Ember underneath cycling orange toothed crushers so nobody stalls holding the bomb.

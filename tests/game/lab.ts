@@ -201,6 +201,11 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   chompPass: { room: () => R.chompPass() },
   hotBounce: { room: () => R.hotBounce() },
   carryOn: { room: () => R.carryOn() },
+  sinkAndSpring: { room: () => R.sinkAndSpring() },
+  ringAndRun: { room: () => R.ringAndRun() },
+  quietPush: { room: () => R.quietPush() },
+  sitLeviSit: { room: () => R.sitLeviSit() },
+  courtClearance: { room: () => R.courtClearance() },
   newMail: { room: () => R.hatMail() },
   riftCode: { room: () => R.rift([splitCode()]) },
 };
