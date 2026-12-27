@@ -1,4 +1,5 @@
-import { PUZZLES, baitDoor, breather, chase, checkpoint, defineLevel, exit, heavyLift, hoist, ration, run, scales, start, swapped, teamWalls, terrain, watched } from '../rooms/index.ts';
+import { breather, checkpoint, defineLevel, exit, heavyLift, hoist, run, scales, start, watched } from '../rooms/index.ts';
+import { dogHoist, dogScales, exactFare, thinIce } from '../rooms/weight-rooms.ts';
 import { THEMES } from './themes.ts';
 
 /** Counting heads. Splitting up is the puzzle. */
@@ -7,30 +8,28 @@ export const deadWeight = defineLevel({
   theme: THEMES.moss, ability: 'grab',
   rooms: () => [
     start(),
-    run('stomper belt perch wide'),
+    run('stomper ice perch wide'),
     checkpoint(),
     scales(),
     checkpoint(),
-    heavyLift(),
+    thinIce(),
     checkpoint(),
     hoist(),
     checkpoint(),
+    heavyLift(),
+    checkpoint(),
     breather(),
-    baitDoor(),
+    run('sleeplevi ice beam perch'),
     checkpoint(),
-    run('spitter beam crumble perch'),
+    exactFare(),
     checkpoint(),
-    PUZZLES.countOff(),
+    dogScales(),
     checkpoint(),
-    swapped([ration({ hurdles: ['gap', 'wall'] })]),
-    checkpoint(),
-    teamWalls({ count: 2 }),
-    checkpoint(),
-    run('beam spitter grumps spikes'),
+    run('launcher ice rclevi spikes'),
     checkpoint(),
     watched([scales()]),
     checkpoint(),
-    chase([terrain((b) => b.flat(6)), hoist()], { speed: () => 48 }),
+    dogHoist(),
     checkpoint(),
     exit(),
   ],

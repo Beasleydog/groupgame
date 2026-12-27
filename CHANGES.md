@@ -18,6 +18,13 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 21. Dead Weight (`dead-weight`)
+- **Slippery Ice & Overweight Slammers (`Ice`, `Button({ overload })`, `Hoist`):** added reusable `Ice` (`src/game/entities/ice.ts`), `overload` signals on exact-count buttons, and `EvilLevi` weight support on `Hoist`.
+- **Thin Ice (`thinIce`):** brake together on glossy cyan `Ice` bridges to hit exact-count scales without sliding into overload and dropping Toothed Overweight Slammers.
+- **Exact Fare (`exactFare`):** combine exact-count balconies with a strict jump `Ration` budget so players spend only one shared hop to distribute weights across platforms.
+- **Dog Scales (`dogScales`):** lure Evil Levi (and RC-Car Evil Levi at 4–7p) onto exact-count scales using dog-sized fetch balls and boop him dizzy (weight 2) without triggering the overweight slammer.
+- **Dog Hoist (`dogHoist` — Finale):** ride an ice-approached `Hoist` deck while teammates boop Evil Levi onto the hoist plate to hit the exact lift height below an Overload Ceiling Laser.
+
 ### 20. Sun And Moon (`sun-and-moon` — Act 5 Opener)
 - **Lunar Bubbles (`MoonZone`):** added reusable low-gravity `MoonZone` (`src/game/entities/moon-zone.ts`) that lifts players, balls, and crates into giant slow-motion arcs while powered by team signals.
 - **Split Decision (`splitDecision`):** Sun and Moon teams split across upper/lower team-gated halls with Evil Levi patrolling the lower corridor so each half unlocks the other's gate.
