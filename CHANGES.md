@@ -18,6 +18,15 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 8. Yeet (`yeet`)
+- **Skip the Pond (`skipThePond`):** push a Trampoline Crate to the cliff lip (and hold the near button at 4–7p) to arc thrown friends onto a 4.6-tile Far Loft above a 3.0-tile bottom gate.
+- **Doggy Bounce (`doggyBounce`):** twin pits split by an Evil Levi center island — throw across Pit 1, boop Evil Levi for a high bounce across Pit 2, and extend twin bridges back for the group.
+- **Alley-Oop (`alleyOop`):** throw a header partner onto a sunken center island beneath a 5.0-tile anti-cheat lintel to redirect kicked beach balls into a far elevated Hoop.
+- **VIP Booth (`vipBooth`):** toss DJ(s) up to an elevated booth to drop the Blast Shield over an incoming Spitter while the group hits the `DanceFloor` below.
+- **Slingshot Squad (`slingshotSquad`):** time a `Stomper` dropping onto a `Catapult` to rocket teammates across a 5.6-tile Sky Gap onto alternating Sky Ledges.
+- **Bucket Brigade (`bucketBrigade` — Finale):** juggle `SinkPad`(s) to hold open a Far Crusher Shutter while chaining mid-air throws across twin pits to reach the locked-exit Key.
+- Scaled action stretches with `sleeplevi`, `rclevi`, and `launcher`.
+
 ### 7. Trust Issues (`trust-issues` — Act 2 Opener)
 - **Tiptoe Trap (`tiptoeTrap`):** red buttons sit flush along a trapdoor hallway directly beneath a sealed 3.2-tile Glass Loft housing Sleeping Evil Levi(s) — jumping over a red button wakes the dog(s) overhead, triggering the trapdoors and toothed gate unless the crew coordinates timing or holds the safe zone.
 - **Shield Spring (`shieldSpring`):** push a Trampoline Crate flush against a 0.4-tile curb to cover most of a red strip, leaving a narrow 24 px danger sliver to clear before launching cleanly onto the 3.0-tile balcony.

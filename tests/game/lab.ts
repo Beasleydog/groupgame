@@ -186,13 +186,19 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   dropTheBass: { room: () => R.dropTheBass() },
   wrongLever: { room: () => R.wrongLever() },
   doubleCross: { room: () => R.doubleCross() },
+  skipThePond: { room: () => R.skipThePond() },
+  doggyBounce: { room: () => R.doggyBounce() },
+  alleyOop: { room: () => R.alleyOop() },
+  vipBooth: { room: () => R.vipBooth() },
+  slingshotSquad: { room: () => R.slingshotSquad() },
+  bucketBrigade: { room: () => R.bucketBrigade() },
   newMail: { room: () => R.hatMail() },
   riftCode: { room: () => R.rift([splitCode()]) },
 };
 
 export function fixture(name: string) {
   const { room, ability = 'grab' } = ROOMS[name];
-  const key = ['keyShelf', 'throwForKey', 'guardedKey', 'doubleCross'].includes(name);
+  const key = ['keyShelf', 'throwForKey', 'guardedKey', 'doubleCross', 'bucketBrigade'].includes(name);
   return R.defineLevel({ id: name, name, hint: '', theme: THEMES.mango, ability, teams: true, rooms: (k) => [R.start(), room(k), ...(key ? [] : [R.checkpoint()]), R.exit({ locked: key })] });
 }
 

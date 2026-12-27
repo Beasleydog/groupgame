@@ -1,34 +1,31 @@
-import { airlift, breather, checkpoint, crateWall, danceFloor, defineLevel, exit, headers, hoop, run, shelled, start, stompLaunch, throwForKey, throwGap } from '../rooms/index.ts';
+import { breather, checkpoint, defineLevel, exit, run, start } from '../rooms/index.ts';
+import { alleyOop, bucketBrigade, doggyBounce, skipThePond, slingshotSquad, vipBooth } from '../rooms/yeet-rooms.ts';
 import { THEMES } from './themes.ts';
 
 /** Throwing people, for their own good. */
 export const yeet = defineLevel({
   id: 'yeet', name: 'Yeet', hint: 'Everybody flies today.',
   theme: THEMES.candy, ability: 'grab',
-  rooms: () => [
+  rooms: (n) => [
     start(),
-    run('crumble wide stomper'),
+    run(n >= 4 ? 'crumble sleeplevi stomper' : 'crumble wide stomper'),
     checkpoint(),
-    airlift(),
+    skipThePond(),
     checkpoint(),
-    hoop({ sway: true }),
+    doggyBounce(),
     checkpoint(),
-    shelled([throwGap({ far: 'gong' })]),
-    checkpoint(),
-    run('spitgap perch popper spitter'),
+    run(n >= 4 ? 'spitgap perch launcher spitter' : 'spitgap perch spitter'),
     checkpoint(),
     breather(),
-    crateWall(),
+    alleyOop(),
     checkpoint(),
-    headers(),
+    vipBooth(),
     checkpoint(),
-    shelled([danceFloor({ rounds: 2 })]),
+    run(n >= 4 ? 'rclevi popper crumble launcher' : 'sleeplevi popper crumble wide'),
     checkpoint(),
-    run('grumps popper crumble wide'),
+    slingshotSquad(),
     checkpoint(),
-    stompLaunch({ up: 8 }),
-    checkpoint(),
-    throwForKey(),
+    bucketBrigade(),
     exit({ locked: true }),
   ],
 });
