@@ -1,6 +1,7 @@
 import { PLAYER, TILE } from '../core/constants.ts';
 import type { Bot, Script } from '../bots/bot.ts';
 import { Box } from '../entities/box.ts';
+import { Button } from '../entities/button.ts';
 import { Cord } from '../entities/cord.ts';
 import { Laser } from '../entities/laser.ts';
 import { Spikes } from '../entities/spikes.ts';
@@ -111,17 +112,19 @@ export const stopgap = (o: { fraction?: number } = {}): Room => {
   };
 };
 
-/** Three bells too high for anybody, and not one of them rings for long. The crate gets you up there, if it never stops. */
+/** Three (or four at 5-7p) bells too high for anybody, and not one of them rings for long. The crate gets you up there, if it never stops. */
 export const scaffold = (o: { linger?: number } = {}): Room => {
-  const TALL = 60, BELL = 210, APART = 5, bells = [0, 1, 2];
+  const TALL = 60, BELL = 210, APART = 5;
+  const bellList = (n: number) => (n >= 5 ? [0, 1, 2, 3] : [0, 1, 2]);
   return {
     lay(b, r) {
+      const bells = bellList(b.n);
       b.flatPx(crowd(b.n)).mark(r('crate')).add(Box, { x: b.x, y: b.y, w: 90, h: TALL, need: share(b.n - 1, 0.6) }).flat(5);
-      for (const i of bells) b.mark(r('bell' + i)).add(Cord, { x: b.x, y: b.y - BELL, top: b.y - BELL - 170, emits: r('ring' + i), linger: o.linger ?? 5.4 }).flat(i < 2 ? APART : 4.5);
+      for (const i of bells) b.mark(r('bell' + i)).add(Cord, { x: b.x, y: b.y - BELL, top: b.y - BELL - 170, emits: r('ring' + i), linger: o.linger ?? (b.n >= 5 ? 6.8 : 5.4) }).flat(i < bells.length - 1 ? APART : 4.5);
       gate(b, bells.map((i) => r('ring' + i)).join(' & '), r('gate'), { stay: true }).flat(3);
     },
     *solve(bot, r) {
-      const { w } = bot, crate = w.entities.find((e): e is Box => e instanceof Box && e.props.x === bot.at(r('crate')))!.crate, rider = w.players[bot.n - 1], last = bot.at(r('bell2'));
+      const bells = bellList(bot.n), { w } = bot, crate = w.entities.find((e): e is Box => e instanceof Box && e.props.x === bot.at(r('crate')))!.crate, rider = w.players[bot.n - 1], last = bot.at(r('bell' + (bells.length - 1)));
       const slab = w.entities.find((e): e is Mover => e instanceof Mover && e.props.x === bot.at(r('gate')) - 16)!, open = () => slab.state.gone, up = () => rider.grounded && rider.body.bottom === crate.y;
       yield* bot.lineUp(crate.x - 24);
       if (bot.role) {
@@ -142,3 +145,91 @@ export const scaffold = (o: { linger?: number } = {}): Room => {
     },
   };
 };
+
+/**
+ * Moving Day: introduces the Trampoline Crate (Box with bouncy: true). Bounce exactly half the group onto Loft A
+ * (5.5t high) to hold the Crate Gate open, while the exact remaining half pushes the Trampoline Crate through into
+ * Zone 2 and bounces onto Loft B to latch both gates permanently.
+ */
+export const movingDay = (o: { crush?: boolean } = {}): Room => ({
+  lay(b, r) {
+    const leftNeed = Math.max(1, Math.floor(b.n / 2)), rightNeed = leftNeed, pushNeed = b.n - leftNeed;
+    const up = 5.5, loftW = b.n >= 6 ? 4.2 : 3.5, padW = Math.max(48, leftNeed * 36 + 8);
+    b.flatPx(crowd(b.n, 0)).flat(1);
+    // Zone 1 + Loft A (one-way so players bounce cleanly up through the floor from the Trampoline Crate)
+    const z1 = b.x;
+    b.block(0.8, up, loftW, 0.45, true);
+    const padAX = z1 + (0.8 + loftW / 2) * TILE - padW / 2;
+    b.add(Button, { x: padAX, y: b.y - up * TILE, w: padW, emits: r('a'), need: leftNeed, until: r('b') });
+    b.mark(r('a'), padAX - z1 + padW / 2);
+    b.flat(1.5).mark(r('crate')).add(Box, { x: b.x, y: b.y, w: 96, h: 60, need: pushNeed, bouncy: true }).flat(6.5);
+    // Crate Gate (3t tall opening)
+    gate(b, `${r('a')} | ${r('b')}`, r('mid'), { returnSpeed: 420, crush: o.crush });
+    // Zone 2 + Loft B (one-way)
+    const z2 = b.x;
+    b.block(1.2, up, loftW, 0.45, true);
+    const padBX = z2 + (1.2 + loftW / 2) * TILE - padW / 2;
+    b.add(Button, { x: padBX, y: b.y - up * TILE, w: padW, emits: r('b'), need: rightNeed, latch: true });
+    b.mark(r('b'), padBX - z2 + padW / 2);
+    b.flat(8);
+    gate(b, r('b'), r('gate'), { stay: true }).flat(2);
+  },
+  *solve(bot, r) {
+    const leftNeed = Math.max(1, Math.floor(bot.n / 2)), crateStart = bot.at(r('crate'));
+    const padA = bot.at(r('a')), padB = bot.at(r('b'));
+    const floor = bot.floorAt(r('crate')), loftY = floor - 5.5 * TILE;
+    const crate = bot.w.entities.find((e): e is Box => e instanceof Box && e.props.x === crateStart)!.crate;
+    const done = () => bot.on(r('b'));
+    const isLoftA = bot.role < leftNeed;
+    const bounceTo = function* (targetX: number): Script {
+      while (bot.b.bottom > loftY + 4 && !done()) {
+        if (bot.p.grounded && bot.b.bottom === floor) {
+          // Hop onto the trampoline crate!
+          const approach = crate.cx < targetX ? crate.x - 24 : crate.right + 24;
+          if (Math.abs(bot.b.cx - approach) > 16) yield* bot.go(approach, { tol: 10, max: 1.5 });
+          bot.jump = true; yield;
+          for (let t = 0; t < 35 && bot.b.vy > -750 && !done(); t++) {
+            bot.jump = bot.b.vy < 0;
+            bot.steer(Math.sign(crate.cx - bot.b.cx));
+            yield;
+          }
+        }
+        // Riding the big -940 launch up to the loft!
+        while ((!bot.p.grounded || bot.b.vy < 0) && !done()) {
+          if (Math.abs(bot.b.cx - targetX) > 6) bot.steer(Math.sign(targetX - bot.b.cx));
+          yield;
+        }
+        yield;
+      }
+    };
+    if (isLoftA) {
+      const spotA = padA + (bot.role - (leftNeed - 1) / 2) * 30;
+      yield* bounceTo(spotA);
+      while (!done()) {
+        if (bot.b.bottom > loftY + 4) yield* bounceTo(spotA);
+        if (Math.abs(bot.b.cx - spotA) > 8) bot.steer(Math.sign(spotA - bot.b.cx));
+        yield;
+      }
+      // Drop off Loft A and walk right through the permanently open gates.
+      while (bot.b.bottom < floor - TILE) { bot.right = true; yield; }
+      yield* bot.idle(0.25);
+      return;
+    }
+    // Pushers: wait until Loft A opens the middle gate, push the Trampoline Crate under Loft B, then bounce onto Loft B!
+    const pushIdx = bot.role - leftNeed;
+    yield* bot.go(crateStart - 40 - pushIdx * 32, { tol: 8 });
+    yield* bot.until(() => bot.on(r('a')) || done());
+    yield* bot.idle(0.35);
+    yield* heave(bot, crateStart, (c) => c.cx >= padB - 10 || done());
+    if (!done()) {
+      const spotB = padB + (pushIdx - (leftNeed - 1) / 2) * 30;
+      if (pushIdx < leftNeed) yield* bounceTo(spotB);
+      while (!done()) {
+        if (pushIdx < leftNeed && bot.b.bottom <= loftY + 4 && Math.abs(bot.b.cx - spotB) > 8) bot.steer(Math.sign(spotB - bot.b.cx));
+        yield;
+      }
+    }
+    while (bot.b.bottom < floor - TILE) { bot.right = true; yield; }
+    yield* bot.idle(0.3);
+  },
+});

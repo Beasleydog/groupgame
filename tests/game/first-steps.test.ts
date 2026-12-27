@@ -206,3 +206,25 @@ describe('on three puzzles', () => {
     expect(w.signals.test('1/p0')).toBe(false);
   });
 });
+
+describe('heave ho puzzles', () => {
+  const runInputs = (w: World, s: number, of: (i: number, t: number) => Partial<Input>) => {
+    for (let t = 0; t < s * 60; t++) w.step(w.players.map((_, i) => ({ ...NO_INPUT, ...of(i, t) })));
+  };
+  it('movingDay stops a 4-player human tower from reaching Loft A without the Trampoline Crate', () => {
+    const w = new World(fixture('movingDay'), 4);
+    const padA = w.level.marks['1/a'];
+    w.players.forEach((p, i) => { p.body.x = padA - 120; p.body.y = -36 * (i + 1); });
+    runInputs(w, 0.2, () => ({}));
+    runInputs(w, 1.5, (i, t) => (i === 3 ? { right: true, jump: t < 25, jumpPressed: t === 0 } : {}));
+    expect(w.players[3].body.bottom).toBeGreaterThan(-210);
+  });
+  it('skyHook blocks a floor jump-kick from reaching the 6.5t hoop without the Trampoline Crate', () => {
+    const w = new World(fixture('skyHook'), 2);
+    const ballX = w.level.marks['1/ball'];
+    w.players[0].body.x = ballX - 42; w.players[1].body.x = ballX - 90;
+    runInputs(w, 0.2, () => ({}));
+    runInputs(w, 2.5, (i, t) => (i === 0 ? { right: t < 20, jump: t >= 6 && t < 20, jumpPressed: t === 6, action: t === 8, actionPressed: t === 8 } : {}));
+    expect(w.signals.test('1/in1')).toBe(false);
+  });
+});

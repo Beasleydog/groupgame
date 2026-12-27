@@ -18,6 +18,14 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 4. Heave Ho (`heave-ho`)
+- **Trampoline Crate (`Box({ bouncy: true })`):** added a spring-topped pushable crate in `entities/box.ts` & `entities/ball.ts` that bounces players sky-high (`vy = -940`) and launches falling balls (`vx = dir * 255, vy = -860`).
+- **Moving Day (`movingDay`):** replaced the solo-crate `crateDoor` opener with a Trampoline Crate + exact-split two-loft puzzle — launch exact groups onto the left and right one-way lofts while moving the crate beneath them.
+- **Walk the Dog (`walkTheDog`):** sealed glass kennels where Evil Levis chase rolled balls onto switches to raise a flush crate bridge! Scales from 1 kennel (2 Evil Levis) at 2–3 players to 2 kennels (RC-Car Levi + Sleeping Levi) at 4–7 players.
+- **Scaffold (`scaffold`):** upgraded the moving-crate bell sprint to add a 4th bell at 5–7 players so bigger groups have more runway to coordinate.
+- **Sky Hook (`skyHook`):** finale combining the Trampoline Crate, a red carpet, and sky-high hoops — kick balls onto the spring crate to slam-dunk hoops far above normal kick height, adding a second `Bells`-lidded hoop at 4–7 players while teammates jump together on three to open the lid mid-shot.
+- Scaled action runs between rooms by player count (`sleeplevi`, `rclevi`, `launcher`).
+
 ### 3. On Three (`on-three`)
 - **Air Traffic (`airTraffic`):** throw a friend at a closed shutter across a 5.8-tile pit and jump together while they fly so `Bells` pops the shutter open before they hit it.
 - **Pop the Lid (`popTheLid`):** stand on a friend's head under a closed split ceiling hatch and jump all together (base included!) on three to shoot into the attic.

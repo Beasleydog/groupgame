@@ -5,6 +5,7 @@ import { edge, GOLD, PAPER, type Gfx } from '../core/gfx.ts';
 import type { Power } from '../core/powers.ts';
 import { Player } from '../core/player.ts';
 import type { World } from '../core/world.ts';
+import { Box } from './box.ts';
 import { Grump } from './grump.ts';
 import { Hoop } from './hoop.ts';
 
@@ -114,6 +115,12 @@ export class Ball extends Entity<BallProps, { teed: boolean; out: boolean }> {
       const v = head.body.vx, s = Math.abs(b.vx) > 60 ? Math.sign(b.vx) : 0;
       // Coming straight down it goes off the way they are looking, so it cannot sit there bouncing.
       this.send(s * HEAD.vx + v * (s ? 0.35 : 0.9) + (s || Math.abs(v) > 60 ? 0 : head.facing * HEAD.vx * 0.5), HEAD.vy + Math.max(0, -head.body.vy) * 0.25, head, w);
+    } else if (floor?.owner instanceof Box && floor.owner.props.bouncy && (this.fall > 60 || this.flying)) {
+      // Trampoline Crate rockets the ball sky-high with a steady horizontal arc!
+      const dir = Math.sign(b.vx) || 1;
+      b.vx = dir * 255; b.vy = -860; b.rx = b.ry = 0; this.flying = true; this.squash = 1; this.idle = 0;
+      w.emit({ type: 'sound', name: 'boing', x: b.cx, y: b.bottom });
+      w.emit({ type: 'burst', x: b.cx, y: b.bottom, color: GOLD, n: 10 });
     } else if (floor && this.fall > 130) { b.vy = -this.fall * BOUNCE.floor; b.vx *= 0.9; this.squash = Math.min(1, this.fall / 600); }
     else if (floor && b.vy >= 0) this.flying = false;
     if (this.flying) for (const e of w.entities) if (e instanceof Grump && overlaps(b, e.area)) e.boot(Math.sign(b.vx) || 1, w);

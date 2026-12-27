@@ -36,6 +36,8 @@ export class EvilLevi extends Entity<EvilLeviProps, { gone: boolean }> {
   daze = 0;
   /** Still curled up asleep until somebody jumps nearby. */
   asleep = !!this.props.sleep;
+  /** Grace window right after waking from sleep before he can bite. */
+  private wake = 0;
   /** Currently chasing a player or a ball at sprint speed. */
   lunging = false;
   private bark = 0;
@@ -74,6 +76,7 @@ export class EvilLevi extends Entity<EvilLeviProps, { gone: boolean }> {
   override update(w: World) {
     this.squash *= 0.86;
     this.bark = Math.max(0, this.bark - TICK);
+    this.wake = Math.max(0, this.wake - TICK);
     if (this.exit) {
       const e = this.exit; e.t += TICK; this.x += e.vx * TICK; e.dy += e.vy * TICK; e.vy += 1500 * TICK; e.turn += e.vx * TICK * 0.03;
       if (e.t > 2) this.exit = null;
@@ -88,7 +91,7 @@ export class EvilLevi extends Entity<EvilLeviProps, { gone: boolean }> {
     if (this.asleep) {
       const loud = w.players.some((p) => p.present && !apart(p.body, this) && p.body.cx > x - 40 && p.body.cx < to + 40 && Math.abs(p.body.bottom - y) < 120 && (w.time - p.jumpedAt < 0.15 || p.thrown > 0));
       if (loud) {
-        this.asleep = false; this.bark = 0.6; this.squash = 0.9;
+        this.asleep = false; this.bark = 0.7; this.wake = 0.65; this.squash = 0.9;
         w.emit({ type: 'sound', name: 'growl', x: this.x, y }); w.emit({ type: 'shake', amount: 4 });
       }
       return;
@@ -97,11 +100,12 @@ export class EvilLevi extends Entity<EvilLeviProps, { gone: boolean }> {
     this.lunging = false;
     if (!this.daze) {
       let spd = baseSpeed;
-      // Fetch! If a ball is inside his patrol zone, Evil Levi chases the ball enthusiastically.
+      // Fetch! If a ball is inside his patrol zone, Evil Levi chases the ball and parks eagerly right under it.
       const ball = w.entities.find((e): e is Ball => e instanceof Ball && e.state.out && !apart(e, this) && e.skin.cx > x + 8 && e.skin.cx < to - 8 && Math.abs(e.skin.bottom - y) < 130);
       if (ball) {
         const d = ball.skin.cx - this.x;
         if (Math.abs(d) > 8) { this.dir = Math.sign(d); spd = baseSpeed * 1.9; this.lunging = true; }
+        else { spd = 0; }
       } else if (lunge) {
         // Lunge toward a nearby player inside his patrol zone.
         const prey = w.players.filter((p) => p.present && !p.stone && !apart(p.body, this) && p.body.cx > x + 6 && p.body.cx < to - 6 && Math.abs(p.body.bottom - y) < 95)
@@ -130,7 +134,7 @@ export class EvilLevi extends Entity<EvilLeviProps, { gone: boolean }> {
         this.daze = DAZE; this.squash = 1.5; p.launch(p.body.vx, -580);
         w.emit({ type: 'sound', name: 'boing', x: this.x, y: me.y });
         w.emit({ type: 'burst', x: this.x, y: me.y, color: '#3c88d8', n: 8 });
-      } else if (!this.daze) {
+      } else if (!this.daze && this.wake <= 0) {
         w.kill(p, rc ? 'run over by Evil Levi' : 'bitten by Evil Levi');
         return;
       }

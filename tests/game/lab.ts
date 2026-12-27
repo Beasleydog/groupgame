@@ -168,6 +168,9 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   airTraffic: { room: () => R.airTraffic() },
   popTheLid: { room: () => R.popTheLid() },
   splitTheSky: { room: () => R.splitTheSky() },
+  movingDay: { room: () => R.movingDay() },
+  walkTheDog: { room: () => R.walkTheDog() },
+  skyHook: { room: () => R.skyHook() },
   newMail: { room: () => R.hatMail() },
   riftCode: { room: () => R.rift([splitCode()]) },
 };

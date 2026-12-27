@@ -1,32 +1,30 @@
-import { breather, checkpoint, crateWall, defineLevel, exit, highHoop, hoop, run, scaffold, start, stopgap, throwGap } from '../rooms/index.ts';
+import { breather, checkpoint, defineLevel, exit, hoop, movingDay, run, scaffold, skyHook, start, stopgap, walkTheDog } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
-/** Crates: something to stand on, to ride on, to fill a hole with. */
+/** Crates, balls, and Evil Levis: push together, bounce together, walk the dog, and sky-hook it home. */
 export const heaveHo = defineLevel({
   id: 'heave-ho', name: 'Heave Ho', hint: 'The number on the crate is how many of you it takes.',
   theme: THEMES.coral, ability: 'grab',
-  rooms: () => [
+  rooms: (n) => [
     start(),
-    run('stomper gap gap'),
-    checkpoint(),
     stopgap(),
     checkpoint(),
-    crateWall(),
+    run(n >= 4 ? 'stomper levi wide' : 'stomper wide'),
     checkpoint(),
-    run('grump gap gap stompers'),
+    scaffold(),
     checkpoint(),
-    hoop(),
+    movingDay(),
     checkpoint(),
     breather(),
-    scaffold(),
+    run(n >= 4 ? 'sleeplevi popper stompers' : 'sleeplevi stomper'),
     checkpoint(),
     hoop({ lid: 'jump' }),
     checkpoint(),
-    run('popper stomper gap gap'),
+    walkTheDog(),
     checkpoint(),
-    throwGap({ far: 'gong' }),
+    run(n >= 4 ? 'launcher rclevi stomper' : 'launcher rclevi'),
     checkpoint(),
-    highHoop(),
+    skyHook(),
     checkpoint(),
     exit(),
   ],
