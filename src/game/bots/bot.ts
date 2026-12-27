@@ -7,6 +7,7 @@ import type { World } from '../core/world.ts';
 import { Button } from '../entities/button.ts';
 import { Checkpoint } from '../entities/checkpoint.ts';
 import { Crumble } from '../entities/crumble.ts';
+import { EvilLevi } from '../entities/evil-levi.ts';
 import { Exit } from '../entities/exit.ts';
 import { Grump } from '../entities/grump.ts';
 import { Key } from '../entities/key.ts';
@@ -124,12 +125,13 @@ export class Bot {
         if (gap > -10 && rel > 0 && gap < rel * this.notice) { this.dodging = this.jump = true; this.upright = hole(); }
       }
       // Standing in its way. Walking is `look`'s business.
-      if (e instanceof Grump && e.awake && !v && Math.abs(e.props.y - b.bottom) < 4) {
+      if ((e instanceof Grump || e instanceof EvilLevi) && e.awake && !v && Math.abs(e.props.y - b.bottom) < 4) {
         const gap = e.dir > 0 ? b.x - e.area.x - e.area.w : e.area.x - b.right;
-        if (gap > -8 && gap < 9) this.dodging = this.jump = true;
-      } else if (e instanceof Grump && e.awake && v && !this.perched && Math.abs(e.props.y - b.bottom) < 4) {
+        if (gap > -8 && gap < (e instanceof EvilLevi ? 22 : 9)) this.dodging = this.jump = true;
+      } else if ((e instanceof Grump || e instanceof EvilLevi) && e.awake && v && !this.perched && Math.abs(e.props.y - b.bottom) < 4) {
         const gap = v > 0 ? e.area.x - b.right : b.x - e.area.x - e.area.w;
-        if (gap > -8 && gap < (e.dir * v < 0 ? 46 : 26)) this.dodging = this.jump = true;
+        const margin = e instanceof EvilLevi ? (e.dir * v < 0 ? 74 : 42) : (e.dir * v < 0 ? 46 : 26);
+        if (gap > -8 && gap < margin) this.dodging = this.jump = true;
       }
     }
   }
@@ -354,9 +356,10 @@ export class Bot {
       if (near > -4 && near < 14 && near < dist) return 'jump';
     }
     // Take off so as to come down behind it.
-    for (const e of this.near) if (e instanceof Grump && e.awake && Math.abs(e.props.y - feet) < 4) {
+    for (const e of this.near) if ((e instanceof Grump || e instanceof EvilLevi) && e.awake && Math.abs(e.props.y - feet) < 4) {
       const near = s > 0 ? e.area.x - b.right : b.x - e.area.x - e.area.w, closing = e.dir === -s;
-      if (near > -20 && near < (closing ? 58 : 34) && near < dist) return 'jump';
+      const reach = e instanceof EvilLevi ? (closing ? 88 : 48) : (closing ? 58 : 34);
+      if (near > -20 && near < reach && near < dist) return 'jump';
     }
     const beam = this.near.some((e) => e instanceof Laser && !e.short(b.y) && (e.props.x - b.cx) * s > 0 && (e.props.x - b.cx) * s < 190 && !this.clear(e, 1));
     let wall = feet;
@@ -374,7 +377,7 @@ export class Bot {
     }
     if (wall < feet && feet - wall <= 97) {
       // Not into the arms of whatever lives up there.
-      const home = this.near.some((e) => e instanceof Grump && e.awake && Math.abs(e.props.y - wall) < 4 && (e.x - b.cx) * s > -20 && (e.x - b.cx) * s < 185);
+      const home = this.near.some((e) => (e instanceof Grump || e instanceof EvilLevi) && e.awake && Math.abs(e.props.y - wall) < 4 && (e.x - b.cx) * s > -20 && (e.x - b.cx) * s < 185);
       return home ? beware() : 'jump';
     }
     // Wait until whoever jumped before us has landed, and until nobody is standing on our head.

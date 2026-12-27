@@ -8,7 +8,7 @@ import { LevelBuilder } from '../../src/game/level/builder.ts';
 import { LEVELS } from '../../src/game/levels/index.ts';
 
 /** Where along the level each kind of entity is dangerous. */
-const DEADLY = /^(Spikes|Laser|Grump|Bully|Crumble|Shy|Blaze|Stomper|Popper|Spitter|BigGuy)$/;
+const DEADLY = /^(Spikes|Laser|Grump|EvilLevi|Bully|Crumble|Shy|Blaze|Stomper|Popper|Spitter|BigGuy)$/;
 export function density(l: (typeof LEVELS)[number], n: number) {
   const w = new World(l, n, 'together', 1), width = w.level.bounds.right / TILE;
   // A pit is a stretch with no deep ground under it.

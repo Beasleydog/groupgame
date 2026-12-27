@@ -4,6 +4,7 @@ import { TICK } from '../core/constants.ts';
 import { Player } from '../core/player.ts';
 import { DANGER, INK, type Gfx } from '../core/gfx.ts';
 import type { World } from '../core/world.ts';
+import { EvilLevi } from './evil-levi.ts';
 import { Grump } from './grump.ts';
 import { Mover } from './mover.ts';
 
@@ -60,8 +61,9 @@ export class Button extends Entity<ButtonProps, { down: boolean }> {
     const extra = far === undefined ? 0 : Math.max(0, w.players.filter(p => p.body.cx >= far).length - 1);
     // Somebody who ate a bun counts as several.
     const heavy = [...people].reduce((n, b) => n + (b.owner instanceof Player ? b.owner.weight : 1), 0);
-    // It does not care whose feet they are.
-    const pests = w.entities.filter((e) => e instanceof Grump && !e.state.gone && e.props.y === y && Math.abs(e.x - x - this.width / 2) < this.width / 2).length;
+    // It does not care whose feet they are (and a booped Evil Levi sitting on a pad counts double!).
+    const pests = w.entities.filter((e) => e instanceof Grump && !e.state.gone && e.props.y === y && Math.abs(e.x - x - this.width / 2) < this.width / 2).length
+      + w.entities.filter((e): e is EvilLevi => e instanceof EvilLevi && !e.state.gone && e.props.y === y && Math.abs(e.x - x - this.width / 2) < this.width / 2).reduce((sum, e) => sum + e.weight, 0);
     this.have = box ? need : heavy + extra + pests;
     const pressed = exact ? this.have === need : this.have >= need;
     this.left = pressed ? linger : this.left - TICK;

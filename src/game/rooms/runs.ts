@@ -1,6 +1,7 @@
 import { TILE } from '../core/constants.ts';
 import { Conveyor } from '../entities/conveyor.ts';
 import { Crumble } from '../entities/crumble.ts';
+import { EvilLevi } from '../entities/evil-levi.ts';
 import { Grump } from '../entities/grump.ts';
 import { Laser } from '../entities/laser.ts';
 import { Popper } from '../entities/popper.ts';
@@ -31,6 +32,14 @@ export const PARTS = {
   grump: (b) => b.flat(1).add(Grump, { x: b.x, to: b.x + 5 * TILE, y: b.y }).flat(5).flat(1.5),
   /** Two on the same beat, at different speeds. */
   grumps: (b) => b.flat(1).add(Grump, { x: b.x, to: b.x + 5 * TILE, y: b.y }).flat(5.5).add(Grump, { x: b.x, to: b.x + 5 * TILE, y: b.y, speed: 78 }).flat(5).flat(1.5),
+  /** Evil Levi: curly black doodle that lunges when you enter his turf; boop his head to make him sit. */
+  levi: (b) => b.flat(1).add(EvilLevi, { x: b.x, to: b.x + 6 * TILE, y: b.y }).flat(6).flat(1.5),
+  /** Two Evil Levis patrolling back-to-back. */
+  levis: (b) => b.flat(1).add(EvilLevi, { x: b.x, to: b.x + 5.5 * TILE, y: b.y }).flat(6).add(EvilLevi, { x: b.x, to: b.x + 5.5 * TILE, y: b.y, speed: 84 }).flat(5.5).flat(1.5),
+  /** Evil Levi tearing around in his red remote-control car. */
+  rclevi: (b) => b.flat(1.5).add(EvilLevi, { x: b.x, to: b.x + 7.5 * TILE, y: b.y, rc: true }).flat(7.5).flat(1.5),
+  /** Sleeping Evil Levi: sneak past on tiptoe, because jumping wakes him furious. */
+  sleeplevi: (b) => b.flat(1.5).add(EvilLevi, { x: b.x, to: b.x + 6 * TILE, y: b.y, sleep: true }).flat(6).flat(1.5),
   popper: (b) => b.gap(1.25).add(Popper, { x: b.x, y: b.y, phase: b.x / 400 }).gap(1.25).flat(3),
   /** Two in a row, half a beat apart. */
   poppers: (b) => b.gap(1.25).add(Popper, { x: b.x, y: b.y }).gap(1.25).flat(3.5).gap(1.25).add(Popper, { x: b.x, y: b.y, phase: 1.4 }).gap(1.25).flat(3),

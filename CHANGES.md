@@ -4,6 +4,10 @@ STATUS: DONE
 
 ## Campaign level improvements
 
+### Evil Levi enemies (`EvilLevi`)
+- Added **Evil Levi** (`src/game/entities/evil-levi.ts`), a curly-coated black doodle dog modeled after Levi: tan stitched collar with bright blue tag, glowing red eyes, sharp fangs, poodle-pom tail, lunge-on-sight behavior, ball fetching, and **boop-to-sit** (stomp his head for a high bounce and make him sit dizzy with spinning bones and a pink tongue, counting as **weight 2** on buttons!).
+- Added three variants (`levi`, `levis`, `rclevi` in his red RC car with red sunglasses, and `sleeplevi` that wakes up angry if anyone jumps nearby) in `rooms/runs.ts`, and placed Evil Levi into Levels 1 (`baby-steps`) and 2 (`stand-on-me`).
+
 ### 1. Baby Steps (`baby-steps`)
 - **The Red Carpet (`redCarpet`):** replaced the repeated lethal `throwGap` with a flat red floor leading right up to an open gate under a low roof. Throw a friend clear over the carpet and through the doorway so they can hold the far pad open for everyone else.
 - **The Airlock (`airlock`):** moved `lastPassenger` earlier and added a finale that combines `PairDoor` with an `n - 1` holding button. One carrier drops a friend into the airlock chamber and walks back left to re-open the gate; with even groups (2, 4, 6), one final holder is stranded behind the `PairDoor` and has to be rescued.
