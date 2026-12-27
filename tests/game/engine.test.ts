@@ -84,7 +84,14 @@ describe('boxes, buttons and doors', () => {
     const box = (w.entities[0] as Box).crate;
     w.players.forEach((p, i) => { p.body.x = 400 - 30 * (3 - i); });
     run(w, 40, NO_INPUT, R, R); expect(box.x).toBe(400);
+    const scrapes = () => w.events.filter(e => e.type === 'sound' && e.name === 'slide').length;
+    expect(scrapes()).toBe(0);
     run(w, 60, R, R, R); expect(box.x).toBeGreaterThan(460);
+    expect(scrapes()).toBeGreaterThanOrEqual(3);
+    expect(scrapes()).toBeLessThanOrEqual(4);
+    const count = scrapes();
+    run(w, 30);
+    expect(scrapes()).toBe(count);
   });
   it('counts everyone in a tower standing on a button', () => {
     const w = make(3, (b) => b.start().add(Button, { x: 400, y: 0, emits: 'a', need: 3 }).flat(20));

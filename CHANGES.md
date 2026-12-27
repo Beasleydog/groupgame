@@ -2,6 +2,12 @@ STATUS: DONE
 
 # Changes
 
+## Sound on the big screen
+
+- Four footfalls alternate as you walk. Landing, shoving, grabbing and throwing each have their own sound. A heavy crate scrapes only when enough people get it moving.
+- Each of the six reactions has a distinct sound, pitched by player. The same set of 26 edited clips also gives the switches, gates, pickups, powers, checkpoints and finish extra detail.
+- Footsteps share a short cooldown so seven players can hear the puzzles. The host downloads one sound file and keeps the synthesized cues available while it loads or if it fails.
+
 ## Controls you never have to look at, and menus on every phone
 
 - **Nudge and flick.** The joystick is gone. Nudge a thumb left or right to run, wherever it is, and flick up to jump. There is no middle to find. The whole right half is Action. A small quick flick is enough, every flick is a full jump, and iPhones tick when one is caught.

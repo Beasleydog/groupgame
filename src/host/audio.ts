@@ -1,5 +1,9 @@
 import type { GameEvent, SoundName } from '../game/core/events';
+import { clips, type Clip } from './clips';
+import { REACTIONS, type Reaction } from '../game/core/reactions';
+
 export const effects = {
+  slide: [145, 95, 180],
   press: [320, 150, 90],
   release: [160, 290, 75],
   gate: [95, 235, 320],
@@ -56,6 +60,27 @@ export const uiSounds = {
   leave: [470, 175, 250],
   start: [220, 880, 320],
 };
+type Cue = readonly [Clip, number, number]; // sample, gain, playback rate
+const foley: Partial<Record<SoundName, Cue>> = {
+  shove: ['hit', .57, 1.08], grab: ['pop', .29, .76], throw: ['air', .43, 1.32],
+  press: ['pat', .25, 1.1], release: ['toe', .17, 1.42], gate: ['latch', .35, 1.3],
+  unlock: ['latch', .32, 1.55], coin: ['coin', .23, 1.27], key: ['coin', .32, .9],
+  drum: ['drum', .53, .86], gong: ['chink', .16, .72], crumble: ['rustle', .42, .86],
+  stone: ['crunch', .4, .76], thud: ['drum', .38, 1.24], stomp: ['hit', .5, .78],
+  pass: ['pop', .28, 1.38], kick: ['hit', .44, 1.3], munch: ['crunch', .34, 1.5],
+  growl: ['growl', .25, 1.4], squeak: ['squeal', .17, 1.5], clap: ['clap', .25, 1.45],
+  hat: ['pop', .31, 1.18], bounce: ['whip', .27, 1.55], boing: ['pop', .32, .82],
+  swap: ['whip', .26, 1.23], rewind: ['whip', .26, .9], zap: ['crackle', .31, 1.8],
+  splash: ['splash', .33, 1.6], fire: ['gust', .32, .83], gust: ['air', .37, .9],
+  spark: ['crackle', .32, 1.65], wrong: ['squeal', .17, .95], light: ['coin', .16, 1.5],
+};
+const reactions: Record<Reaction, Cue> = {
+  laugh: ['giggle', .32, 1], rage: ['growl', .4, .87], dance: ['clap', .3, 1],
+  dead: ['drum', .47, .7], cry: ['horn', .26, .98], cheer: ['whistle', .31, 1.16],
+};
+const feet = ['toe', 'heel', 'tap', 'pat'] as const;
+const scrapes = ['drag', 'slide', 'scrape'] as const;
+
 /** The compressor keeps a crowd in check, so there is room to turn it all up. */
 const LOUD = 2;
 export class Audio {
@@ -66,7 +91,9 @@ export class Audio {
   private active = 0;
   private last = new Map<string, number>();
   private playing = false;
-  private left = false;
+  private bank?: AudioBuffer;
+  private strides = new Uint8Array(7);
+  private scrape = 0;
   private timer?: number;
   private hiss?: AudioBuffer;
   /** Browsers keep a page silent until somebody touches this computer. A phone does not count. */
@@ -83,6 +110,10 @@ export class Audio {
       this.bus.threshold.value = -16;
       this.bus.ratio.value = 10;
       this.bus.connect(this.master).connect(c.destination);
+      // A single request. Keep the synth playable offline and while decoding.
+      void fetch(new URL('./foley.wav', import.meta.url))
+        .then(r => r.arrayBuffer()).then(data => c.decodeAudioData(data))
+        .then(bank => { this.bank = bank; }).catch(() => {});
       this.music(this.playing);
     }
     if (this.ctx.state === 'suspended') void this.ctx.resume().catch(() => {});
@@ -156,15 +187,32 @@ export class Audio {
     src.start(t, Math.random() * 0.5);
     src.stop(stop + 0.01);
   }
-  private allowed(key: string) {
+  private sample(pan: number, clip: Clip, level: number, rate: number, delay = 0) {
+    const c = this.ctx;
+    if (!this.bank || !c || !this.bus || c.state !== 'running' || this.active >= 24) return;
+    const src = c.createBufferSource(), gain = c.createGain(), stereo = c.createStereoPanner();
+    const [start, duration] = clips[clip];
+    src.buffer = this.bank;
+    src.playbackRate.value = rate;
+    gain.gain.value = level;
+    stereo.pan.value = Math.max(-1, Math.min(1, pan));
+    src.connect(gain).connect(stereo).connect(this.bus);
+    this.active++;
+    src.onended = () => { this.active--; src.disconnect(); };
+    src.start(c.currentTime + delay, start / 1000, duration / 1000);
+  }
+  private allowed(key: string, gap = 25) {
     const t = performance.now();
-    if (!this.ctx || t - (this.last.get(key) ?? -100) < 25) return false;
+    if (!this.ctx || t - (this.last.get(key) ?? -Infinity) < gap) return false;
     this.last.set(key, t);
     return true;
   }
   ui(name: keyof typeof uiSounds) {
     const [f, e, d] = uiSounds[name];
-    if (this.allowed(name)) this.tone(f, e, d);
+    if (!this.allowed(name)) return;
+    if (name === 'pick' || name === 'join') this.sample(0, 'pop', .23, name === 'pick' ? 1.36 : .96);
+    if (name === 'prize' || name === 'start') this.sample(0, 'coin', .19, 1.1);
+    this.tone(f, e, d);
   }
   event(e: GameEvent, pan = 0) {
     const key = e.type === 'sound' ? e.name : e.type === 'jump' || e.type === 'land' || e.type === 'step' || e.type === 'emote' ? e.type + e.player : e.type;
@@ -173,6 +221,14 @@ export class Audio {
       this.tone(a, b, d, pan, 0, l, 'triangle');
     switch (e.type) {
       case 'sound': {
+        if (this.bank && e.name === 'slide') {
+          this.sample(pan, scrapes[this.scrape++ % scrapes.length], .29, 1.32);
+          return;
+        }
+        const cue = foley[e.name];
+        if (cue) this.sample(pan, ...cue);
+        if (this.bank && (e.name === 'shove' || e.name === 'throw' || e.name === 'grab' ||
+          e.name === 'coin' || e.name === 'thud' || e.name === 'stone' || e.name === 'clap')) return;
         const [a, b, d] = effects[e.name];
         play(a, b, d);
         if (e.name === 'shove') {
@@ -194,6 +250,11 @@ export class Audio {
         break;
       }
       case 'power':
+        if (this.bank) {
+          const cue = foley[e.kind === 'wind' ? 'gust' : e.kind === 'water' ? 'splash' : e.kind]!;
+          this.sample(pan, ...cue);
+          return;
+        }
         if (e.kind === 'fire') { this.tone(180, 70, 260, pan, 0, 0.14, 'sawtooth'); this.noise(900, 300, 320, pan, 0.6); }
         if (e.kind === 'water') this.noise(2600, 700, 240, pan, 0.55);
         if (e.kind === 'wind') this.noise(500, 1500, 420, pan, 0.75);
@@ -201,21 +262,37 @@ export class Audio {
         break;
       case 'jump': {
         const f = [262, 330, 392, 494, 523, 659, 784][e.player % 7];
+        if (this.bank) {
+          if (!this.allowed('jumpGroup', 34)) return;
+          this.sample(pan, 'pop', .24, 1 + e.player * .046);
+          this.tone(f, f * 1.72, 150, pan, 0, .115);
+          return;
+        }
         this.tone(f, f * 1.72, 195, pan, 0, 0.28);
         this.noise(700, 1500, 80, pan, 0.35);
         break;
       }
       case 'land':
+        if (this.bank) {
+          if (this.allowed('landGroup', 46)) this.sample(pan, 'drum', .26, 1.25 + e.player * .048);
+          return;
+        }
         play(170, 80, 96, 0.26);
         this.noise(620, 220, 85, pan, 0.8);
         break;
       case 'step':
         // A little pitch each, and a left and a right foot, so a crowd sounds like a crowd.
-        this.left = !this.left;
-        this.noise((this.left ? 900 : 1120) + (e.player % 7) * 70, 480, 48, pan, 0.42);
-        play(this.left ? 210 : 235, 120, 45, 0.08);
+        const foot = (this.strides[e.player % 7]++ + e.player) % feet.length;
+        if (!this.allowed('footGroup', 58) || this.active >= 12) return;
+        if (this.bank) {
+          this.sample(pan, feet[foot], .115, 1.08 + e.player * .035);
+          return;
+        }
+        this.noise((foot % 2 ? 900 : 1120) + (e.player % 7) * 70, 480, 48, pan, 0.42);
+        play(foot % 2 ? 210 : 235, 120, 45, 0.08);
         break;
       case 'death':
+        this.sample(pan, 'hit', .43, .87);
         for (const [i, f] of [294, 247, 196].entries())
           this.tone(
             f,
@@ -231,16 +308,26 @@ export class Audio {
         play(134, 540, 405);
         break;
       case 'checkpoint':
+        this.sample(pan, 'coin', .26, 1.06);
         play(490, 550, 250);
         this.tone(740, 740, 340, pan, 0.1);
         break;
       case 'exit':
+        this.sample(pan, 'pop', .26, 1.5);
         play(350, 1020, 290);
         break;
       case 'emote':
+        if (this.bank && REACTIONS[e.id]) {
+          if (!this.allowed('reactionGroup', 110)) return;
+          const id = REACTIONS[e.id].id;
+          const [clip, level, rate] = reactions[id];
+          this.sample(pan, clip, level, rate * (.94 + e.player * .035), id === 'dead' ? .3 : 0);
+          if (id !== 'dance' && id !== 'dead' && id !== 'cheer') return;
+        }
         this.reaction(e.id, [0, 3, 7, -4, 5, -2, 9][e.player % 7], pan);
         break;
       case 'win':
+        this.sample(0, 'clap', .29, 1.06, .45);
         for (const [i, f] of [392, 523, 659, 587, 784, 1046].entries()) {
           this.tone(f, f, i === 5 ? 900 : 320, 0, i * 0.125, 0.2, 'triangle');
           this.tone(f * 0.5, f * 0.5, 380, 0, i * 0.125, 0.12);

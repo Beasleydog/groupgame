@@ -11,8 +11,13 @@ export class Box extends Entity<{ x: number; y: number; w?: number; h?: number; 
     x: this.props.x, y: this.props.y - (this.props.h ?? 60), w: this.props.w ?? 60, h: this.props.h ?? 60,
     dynamic: true, pushable: true,
   });
+  private nextScrape = 0;
   override update(w: World) {
     const b = this.crate;
+    if (this.pushers >= this.heavy && b.movedX !== b.carriedX && w.time >= this.nextScrape) {
+      w.emit({ type: 'sound', name: 'slide', x: b.cx, y: b.bottom });
+      this.nextScrape = w.time + 0.31;
+    }
     if (b.y > w.level.bounds.killY) { b.x = this.props.x; b.y = this.props.y - b.h; b.vy = 0; }
   }
   override draw(g: Gfx) {
