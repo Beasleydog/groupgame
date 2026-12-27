@@ -18,6 +18,13 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 24. The Climb (`the-climb` — Act 5 Grand Finale)
+- **Eclipse Chimney (`eclipseChimney`):** ascend a Z-switchback chimney of split Sun/Moon `TeamBlock` walls and 24 px laser slits using coordinated `Updraft` climbs.
+- **Bounce and Sink (`bounceAndSink`):** alternate a recessed Moon Booth `SinkPad` and a right Sun Booth `SinkPad` with a Trampoline Crate bumper stop to lift both teams up the cliff.
+- **Moonbrella Skywalk (`moonbrellaSkywalk`):** traverse a Sun Skywalk beneath triple downward Blue Moon Lasers over a 5.5-tile canyon guarded by RC-Car Evil Levi.
+- **Doghouse Scales (`doghouseScales`):** two-story alpine kennel pairing Normal Evil Levi on Ground Exact Pad A with RC-Car Evil Levi on Second Floor Exact Pad B to extend the cliff stairs.
+- **False Summit (`falseSummit` — Finale):** triggers a `FakeExit` prank before launching Suns left and Moons right off a Grand Summit Drum onto opposite clouds to power the Victory Updraft and Bridge (fixes pre-existing 7p baseline failure!).
+
 ### 23. Bodyguard (`bodyguard`)
 - **Crossfire (`crossfire`):** split Sun and Moon duties across a Blue Moon Laser, `SinkPad`, safe perch, and patrolling Evil Levi floor so teammates cover each other's approach.
 - **Armored Convoy (`armoredConvoy`):** heave a Trampoline Crate riot shield against low `LeviLauncher` tennis balls and dual Orange Sun Lasers before bouncing up to the 5.6-tile RC-Car Evil Levi loft.

@@ -1,41 +1,29 @@
-import { PUZZLES, breather, chase, checkpoint, crateWall, defineLevel, drumLedge, exit, flipTower, hatsOff, highHoop, hoist, jellyLedge, run, rungs, start, steamLift, swapped, terrain, tied } from '../rooms/index.ts';
+import { breather, checkpoint, defineLevel, exit, run, start } from '../rooms/index.ts';
+import { bounceAndSink, doghouseScales, eclipseChimney, falseSummit, moonbrellaSkywalk } from '../rooms/climb-rooms.ts';
 import { THEMES } from './themes.ts';
 
-/** Act finale: every way of climbing so far, stacked into one tower. */
+/** Act 5 Grand Finale: Better Halves — Sun and Moon climb all the way to the false (and true) summit together. */
 export const theClimb = defineLevel({
   id: 'the-climb', name: 'The Climb', hint: 'Up. All of you. No, further up.',
   theme: THEMES.sky, ability: 'grab', teams: true,
-  rooms: () => [
+  rooms: (n) => [
     start(),
-    run('ledge popper up beamgap'),
+    run(n >= 4 ? 'up popper levi up beamgap' : 'up popper up beamgap'),
     checkpoint(),
-    flipTower({ floors: 4 }),
+    eclipseChimney(),
     checkpoint(),
-    run('poppers ledge spitgap'),
+    run(n >= 4 ? 'ledge rclevi poppers up' : 'ledge poppers up'),
     checkpoint(),
-    rungs(),
-    checkpoint(),
-    crateWall(),
+    bounceAndSink(),
     checkpoint(),
     breather(),
-    PUZZLES.pantry(),
-    steamLift({ up: 9 }),
-    hatsOff(),
+    moonbrellaSkywalk(),
     checkpoint(),
-    tied([jellyLedge({ up: 7 })]),
+    run(n >= 4 ? 'launcher stomper sleeplevi up' : 'launcher stomper up'),
     checkpoint(),
-    run('gap grump stomper'),
+    doghouseScales(),
     checkpoint(),
-    hoist(),
-    checkpoint(),
-    highHoop(),
-    checkpoint(),
-    run('stompers beam perch'),
-    checkpoint(),
-    swapped([rungs({ count: 5 })]),
-    checkpoint(),
-    swapped([chase([terrain((b) => b.flat(6)), drumLedge({ up: 12 })], { speed: () => 50 })]),
-    checkpoint(),
+    falseSummit(),
     exit(),
   ],
 });

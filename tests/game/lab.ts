@@ -262,6 +262,11 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   armoredConvoy: { room: () => R.armoredConvoy() },
   rearguardDetail: { room: () => R.rearguardDetail() },
   changingOfTheGuard: { room: () => R.changingOfTheGuard() },
+  eclipseChimney: { room: () => R.eclipseChimney() },
+  bounceAndSink: { room: () => R.bounceAndSink() },
+  moonbrellaSkywalk: { room: () => R.moonbrellaSkywalk() },
+  doghouseScales: { room: () => R.doghouseScales() },
+  falseSummit: { room: () => R.falseSummit() },
   newMail: { room: () => R.hatMail() },
   riftCode: { room: () => R.rift([splitCode()]) },
 };

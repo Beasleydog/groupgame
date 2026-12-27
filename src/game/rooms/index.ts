@@ -55,3 +55,4 @@ export * from './lunar-rooms.ts';
 export * from './weight-rooms.ts';
 export * from './pinball-rooms.ts';
 export * from './bodyguard-rooms.ts';
+export * from './climb-rooms.ts';
