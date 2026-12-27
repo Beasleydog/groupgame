@@ -1,4 +1,4 @@
-import { checkpoint, defineLevel, drumLedge, exit, ferry, grumps, jellyLedge, lift, seesaw, start } from '../rooms/index.ts';
+import { checkpoint, defineLevel, drumLedge, exit, ferry, grumps, jellyLedge, lift, seesaw, start, run, hangout } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
 /** Three ways up, all of them needing everybody. */
@@ -7,11 +7,21 @@ export const goingUp = defineLevel({
   theme: THEMES.sky, ability: 'shove',
   rooms: () => [
     start(),
+    run('up popper up perch'),
+    checkpoint(),
     lift(),
+    checkpoint(),
+    run('ledge grump crumble spikes'),
     checkpoint(),
     seesaw(),
     checkpoint(),
+    hangout('bounce'),
+    checkpoint(),
+    run('crumble gap poppers stomper'),
+    checkpoint(),
     drumLedge({ up: 8 }),
+    checkpoint(),
+    run('down popper grump perch'),
     checkpoint(),
     jellyLedge({ up: 7 }),
     grumps(),

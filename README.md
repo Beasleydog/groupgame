@@ -18,6 +18,8 @@ Host at http://localhost:5180/host. Phones on the same wifi use the address on t
 | `npm test` | Unit tests, plus bots finishing every level with 2 to 7 players |
 | `npm run typecheck` | Types |
 | `npx tsx tests/game/report.ts [level] [players]` | How bots did, level by level |
+| `npx tsx tests/game/people.ts [players] [seeds] [level...]` | How bots that act like people get on |
+| `npx tsx tests/game/density.ts [players]` | How much there is to avoid in each level |
 | `bash tests/game/all.sh` | Every room and level at every size, about 20 seconds, printing only problems |
 | `npx tsx tests/map.ts <outdir> <url> [players] [level]` | A picture of each whole level |
 | `npx tsx tests/sheet.ts <outdir> <url> [players] [level...]` | Eight real-screen moments of each level in one picture |
@@ -31,6 +33,7 @@ Phones ask for a name, and deaths are announced by it. Anyone can join at any ti
 
 ## Trying things alone
 
+- `/host?watch` lets you pick a level and watch seven bots play it. It is on the front page too.
 - `/host?level=yeet&n=5&bots` starts a level with five bots. Press **W** to take over the first one. Add `&speed=3` to go faster.
 - `/host?level=yeet&n=4` starts it with four dummies you move yourself.
 - Add `&skip=30` to start 30 seconds in, with bots.

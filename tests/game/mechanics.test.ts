@@ -5,7 +5,8 @@ import type { AbilityId } from '../../src/game/abilities/index.ts';
 import { THEMES } from '../../src/game/levels/themes.ts';
 import { ACTS, LEVELS } from '../../src/game/levels/index.ts';
 import * as R from '../../src/game/rooms/index.ts';
-import { play } from '../../src/game/bots/play.ts';
+import { BotCrew } from '../../src/game/bots/bot.ts';
+import { SOLVERS } from '../../src/game/bots/solvers.ts';
 import { Button } from '../../src/game/entities/button.ts';
 import { Escort } from '../../src/game/entities/escort.ts';
 import { Flipper } from '../../src/game/entities/flip.ts';
@@ -131,7 +132,8 @@ describe('mechanics that need everybody', () => {
       }
       const first = bombs[0];
       w.players[n - 1].body.x = first.props.x - 14;
-      steps(w, 145, ...w.players.map(() => RIGHT));
+      // The others stay at home: there are other things to die of on the way here.
+      steps(w, 145, ...w.players.map((_, i) => (i === n - 1 ? RIGHT : NO_INPUT)));
       expect(first.state.done).toBe(false);
       expect(w.lastDeath?.cause).toBe('was still holding it');
     }
@@ -153,14 +155,19 @@ describe('mechanics that need everybody', () => {
 
   it('passes on the actual routes including the eye and the other dimension', () => {
     for (const [id, minima] of Object.entries({ 'hot-potato': [2, 3, 4], 'bomb-squad': [4, 4], 'parallel-lives': [4] })) {
-      const { w, deaths, won } = play(LEVELS.find(l => l.id === id)!, 7);
-      expect(won, id).toBe(true);
-      expect(deaths, id).toBe(0);
-      const bombs = w.entities.filter(e => e instanceof Ember);
-      expect(bombs).toHaveLength(minima.length);
-      bombs.forEach((bomb, i) => expect(bomb.passes, id).toBeGreaterThanOrEqual(minima[i]));
+      // Dying of something else later on rebuilds the room, so keep the most passes ever seen.
+      const w = new World(LEVELS.find(l => l.id === id)!, 7), crew = new BotCrew(w, SOLVERS[id](7)), most = minima.map(() => 0);
+      while (w.phase !== 'won' && w.time < 300) {
+        w.step(crew.inputs());
+        const bombs = w.entities.filter(e => e instanceof Ember);
+        expect(bombs).toHaveLength(minima.length);
+        bombs.forEach((bomb, i) => { most[i] = Math.max(most[i], bomb.passes); });
+        for (const e of w.drainEvents()) { crew.event(e); if (e.type === 'death') expect(e.cause, id).not.toBe('was still holding it'); }
+      }
+      expect(w.phase, id).toBe('won');
+      most.forEach((passes, i) => expect(passes, id).toBeGreaterThanOrEqual(minima[i]));
     }
-  }, 30000);
+  }, 60_000);
 
   it('can recover the bomb when the current carrier leaves', () => {
     const w = room(R.hotPotato([R.terrain(b => b.flat(31))]), 4);

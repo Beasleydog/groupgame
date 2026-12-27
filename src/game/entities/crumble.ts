@@ -11,6 +11,8 @@ export class Crumble extends Entity<{ x: number; y: number; w: number; delay?: n
   private phase: 'solid' | 'shaking' | 'gone' = 'solid';
 
   get ready() { return this.phase === 'solid'; }
+  /** Seconds it can still be stood on. */
+  get left() { return this.phase === 'solid' ? Infinity : this.phase === 'gone' ? 0 : (this.props.delay ?? 0.6) - this.t; }
 
   override update(w: World) {
     const { delay = 0.6, back = 2.5 } = this.props, b = this.slab;

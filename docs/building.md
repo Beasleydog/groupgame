@@ -50,6 +50,9 @@ export const snackRun = defineLevel({
 | dances | `danceFloor` (`secret`: only one phone knows the move) |
 | shafts | `flipDrop` `sieve` `slalom` going down, `rungs` going up |
 | rations | `ration` `oneEach` |
+| runs | `run('gap grump popper')`: obstacles by name, see `PARTS` |
+| perils | `baitDoor` `twoLanes` `cannonDoor` `patrolled` `underFire`: a puzzle and a danger at once |
+| hangouts | `hangout('disco')`, or `ball` `bounce` `jelly` `prank`: safe, with toys |
 | echoes | `standIn` `ownShoulders` `overbooked` |
 
 ### Rooms that wrap rooms
@@ -59,15 +62,18 @@ This is where most of the variety comes from. Any of these can go round rooms yo
 | Wrapper | What it adds |
 | --- | --- |
 | `chase([...])` | Teeth come after everybody |
+| `shelled([...])` | A cannon behind you rolls something along the floor. Crates and doors stop it. Not for rooms where people must stand still or carry crates for long |
 | `watched([...])` | An eye opens now and then, and nobody may move |
 | `hotPotato([terrain])` | A bomb has to be carried and passed on. Terrain only |
 | `rift([shared(room)])` | The same room across both dimensions: half the group in each |
 | `rift([apiece(a, b)])` | A different room for each side, at the same time |
 | `rift([blocked(0, 'gate'), mirages(1), splitCode()])` | Stretches where one side opens the way for the other |
 
-So `chase([danceFloor()])` and `watched([codeLock()])` need no new code. Add a fixture and a two-leader case in `tests/game/coast.test.ts` for a new main room. Try a combination in `tests/game/lab.ts` first: `npx tsx tests/game/lab.ts name` runs it alone with 2 to 7 players.
+So `chase([danceFloor()])` and `watched([codeLock()])` need no new code. Add a fixture and a two-leader case in `tests/game/coast.test.ts` for a new main room. To watch bots play a level, open `/host?watch`. Try a combination in `tests/game/lab.ts` first: `npx tsx tests/game/lab.ts name` runs it alone with 2 to 7 players.
 
 ### How the campaign is put together
+
+See [level-design.md](level-design.md) for how full a level should be. `npx tsx tests/game/density.ts` counts yours, and `npx tsx tests/game/pairs.ts` plays every two obstacles next to each other with a full group.
 
 Each act teaches its own tricks, then asks for them on top of the earlier ones. Inside a level: show it safely, make it harder, turn it around, then combine it with something from before. End on a combination, not on a longer copy of the first room.
 

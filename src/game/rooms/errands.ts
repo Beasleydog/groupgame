@@ -6,6 +6,7 @@ import { SNACKS, type Snack } from '../core/snacks.ts';
 import { Bramble } from '../entities/bramble.ts';
 import { Button } from '../entities/button.ts';
 import { Cracked } from '../entities/cracked.ts';
+import { Grump } from '../entities/grump.ts';
 import { Hat } from '../entities/hat.ts';
 import { Mover } from '../entities/mover.ts';
 import { Plate } from '../entities/snack.ts';
@@ -46,9 +47,11 @@ export function plan(sheds: readonly Shed[], goals: readonly Tool[]): number[] {
   return order;
 }
 
-function laySheds(sheds: readonly Shed[], b: LevelBuilder, r: Ref) {
+function laySheds(sheds: readonly Shed[], b: LevelBuilder, r: Ref, guard = false) {
   const from = b.x, high = sheds.some((s) => s.lock === 'shelf');
   sheds.forEach(({ lock, holds }, i) => {
+    // Somebody lives halfway along, and everything worth having is on the other side of them.
+    if (guard && i === Math.ceil(sheds.length / 2)) b.flat(2.6).add(Grump, { x: b.x, to: b.x + 4.4 * TILE, y: b.y }).flat(6.6);
     const thing = (x: number, up = 0) => { if (isSnack(holds)) b.add(Plate, { x, y: b.y - up, kind: holds }); else b.add(Hat, { x, y: b.y - up, kind: holds }); b.mark(r('thing' + i), x - b.x); };
     if (lock === 'held') button(b, r('pad' + i), Math.max(1, b.n - 1)).flat(1);
     b.flat(1.8);
@@ -180,13 +183,15 @@ export interface ErrandProps {
   heavy?: boolean;
   /** Hats people already have and will still want, which nobody should put down in here. */
   keep?: Power[];
+  /** A Grump halfway along, to get past on every errand. Hats and snacks are good for more than doors. */
+  guard?: boolean;
 }
 /** Sheds, and a way out that needs what is in some of them. */
-export const errands = (sheds: Shed[], { wants = [], heavy = false, keep = [] }: ErrandProps): Room => {
+export const errands = (sheds: Shed[], { wants = [], heavy = false, keep = [], guard = true }: ErrandProps): Room => {
   const goals: Tool[] = [...wants, ...(heavy ? ['bun' as const] : [])], order = plan(sheds, goals);
   return {
     lay(b, r) {
-      b.flatPx(crowd(b.n, 0)); laySheds(sheds, b, r);
+      b.flatPx(crowd(b.n, 0)); laySheds(sheds, b, r, guard);
       if (!heavy) { b.mark(r('home'), crowd(b.n) / 2).flatPx(crowd(b.n)); return; }
       button(b, r('all'), b.n + 2, { latch: true, w: crowd(b.n, 3) }).flat(1.5); b.mark(r('home'), -crowd(b.n, 3) / 2 - 60);
       gate(b, r('all'), r('gate'), { stay: true }).flat(1.5);
@@ -241,7 +246,7 @@ export const PUZZLES = {
   /** Two hats that need each other, on two different heads. */
   pantry: () => errands([{ lock: 'bush', holds: 'chili' }, { lock: 'crack', holds: 'water' }, { lock: 'hole', holds: 'fire' }, { holds: 'pea' }], { wants: ['fire', 'water'] }),
   /** Rain is behind a wall, lightning is upstairs. */
-  storm: () => errands([{ lock: 'shelf', holds: 'spark' }, { holds: 'chili' }, { lock: 'crack', holds: 'cake' }, { lock: 'held', holds: 'water' }], { wants: ['spark', 'water'] }),
+  storm: () => errands([{ lock: 'shelf', holds: 'spark' }, { holds: 'chili' }, { lock: 'crack', holds: 'cake' }, { lock: 'held', holds: 'water' }], { wants: ['spark', 'water'], guard: false }),
   /** The wind is locked up behind something small, behind something everybody has to hold. */
   draught: () => errands([{ lock: 'hole', holds: 'wind' }, { lock: 'held', holds: 'pea' }], { wants: ['wind'] }),
   /** A bun, thorns, and a door that needs exactly the right people on the right side of it. */
@@ -253,5 +258,5 @@ export const PUZZLES = {
   /** One light, and somebody small has to fetch it. */
   lamp: () => errands([{ lock: 'hole', holds: 'fire' }, { holds: 'pea' }], { wants: ['fire'] }),
   /** Everything. */
-  banquet: () => errands([{ lock: 'hole', holds: 'cake' }, { lock: 'bush', holds: 'bun' }, { lock: 'shelf', holds: 'fire' }, { holds: 'chili' }, { lock: 'crack', holds: 'pea' }], { heavy: true }),
+  banquet: () => errands([{ lock: 'hole', holds: 'cake' }, { lock: 'bush', holds: 'bun' }, { lock: 'shelf', holds: 'fire' }, { holds: 'chili' }, { lock: 'crack', holds: 'pea' }], { heavy: true, guard: false }),
 } satisfies Record<string, () => Room>;

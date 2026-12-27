@@ -144,6 +144,32 @@ footer span {
 #pause {
   margin-left: auto;
 }
+#speed {
+  margin-left: auto;
+  font: inherit;
+  padding: 0.4em 0.9em;
+}
+#speed + #pause {
+  margin-left: 0;
+}
+/* Watching on a phone: smaller than any television, so everything on top gets bigger. */
+@media (max-height: 480px) {
+  :root {
+    font-size: min(1.9vw, 3.3vh);
+  }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  body::after {
+    content: 'Turn your phone sideways';
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: grid;
+    place-items: center;
+    background: var(--paper);
+    font: 30px var(--face);
+  }
+}
 #hint,
 #banner {
   position: absolute;

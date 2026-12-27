@@ -17,6 +17,7 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   blaze: { room: () => nest([R.hat('water', 0), R.blaze()]) },
   steamLift: { room: () => nest([R.hat('fire', 0), R.hat('water', 1), R.steamLift()]) },
   ballShot: { room: () => nest([R.hat('wind', 0), R.ballShot()]) },
+  liveWireSpare: { room: () => nest([R.hat('spark', 0), R.liveWire({ spare: 'water' })]) },
   liveWire: { room: () => nest([R.hat('water', 1), R.hat('spark', 0), R.liveWire()]) },
   jellyLedge: { room: () => R.jellyLedge() },
   relay: { room: () => R.relay() },
@@ -111,6 +112,19 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   sharedRation: { room: () => R.rift([shared(R.ration({ hurdles: ['gap', 'wall'] }))]) },
   sharedWatched: { room: () => R.rift([shared(R.watched([terrain((b) => b.flat(9).gap(2.4).flat(4))]))]) },
   ...Object.fromEntries(Object.entries(R.PUZZLES).map(([k, room]) => ['puzzle-' + k, { room }])),
+  ...Object.fromEntries(['gap wide', 'spikes perch', 'up down', 'ledge', 'grump grumps', 'popper poppers', 'stomper stompers', 'crumble', 'beam beamgap', 'spitter', 'spitgap', 'belt', 'grump popper stomper spitter gap'].map((k) => ['run-' + k.replaceAll(' ', '-'), { room: () => R.run(k) }])),
+  ...Object.fromEntries(Object.entries({
+    relay: () => R.relay(), code: () => R.codeLock(), dance: () => R.danceFloor({ rounds: 2 }), scales: () => R.scales(), 
+    gong: () => R.gong(), throwGap: () => R.throwGap(), hoist: () => R.hoist(), flip: () => R.flipBridge(), everyone: () => R.everyone(), standIn: () => R.standIn(),
+    potato: () => R.hotPotato([terrain((b) => b.flat(12).rise(1).flat(8).gap(2).flat(10))]), guy: () => R.bigGuy({ tiles: 16, walls: [10] }), piggyback: () => R.piggyback({ tiles: 9 }), wind: () => R.headwind({ tiles: 9 }), 
+  }).map(([k, room]) => ['shelled-' + k, { room: () => R.shelled([room()]), ability: k === 'throwGap' ? 'grab' as const : 'shove' as const }])),
+  ...Object.fromEntries((['disco', 'ball', 'bounce', 'jelly', 'prank'] as const).map((k) => ['hangout-' + k, { room: () => R.hangout(k) }])),
+  baitDoor: { room: () => R.baitDoor() },
+  twoLanes: { room: () => R.twoLanes() },
+  twoLanesBeams: { room: () => R.twoLanes({ beams: true, legs: 3 }) },
+  cannonDoor: { room: () => R.cannonDoor() },
+  patrolled: { room: () => R.patrolled() },
+  underFire: { room: () => R.underFire() },
   riftCode: { room: () => R.rift([splitCode()]) },
 };
 

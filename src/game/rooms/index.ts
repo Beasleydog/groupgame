@@ -25,3 +25,6 @@ export * from './dances.ts';
 export * from './hats.ts';
 export * from './grumps.ts';
 export * from './errands.ts';
+export * from './hangouts.ts';
+export * from './runs.ts';
+export * from './perils.ts';

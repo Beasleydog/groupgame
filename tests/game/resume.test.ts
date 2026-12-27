@@ -8,10 +8,10 @@ import { BotCrew } from '../../src/game/bots/bot.ts';
 import { Checkpoint } from '../../src/game/entities/checkpoint.ts';
 
 const level = (id: string) => LEVELS.find((l) => l.id === id)!;
-/** Play until the first flag. */
-function toFlag(id: string, n: number) {
+/** Play until that many flags are up. */
+function toFlag(id: string, n: number, flags: number) {
   const w = new World(level(id), n), crew = new BotCrew(w, SOLVERS[id](n));
-  for (let seen = false; !seen && w.time < 120;) { w.step(crew.inputs()); for (const e of w.drainEvents()) { crew.event(e); seen ||= e.type === 'checkpoint'; } }
+  for (let seen = 0; seen < flags && w.time < 120;) { w.step(crew.inputs()); for (const e of w.drainEvents()) { crew.event(e); seen += +(e.type === 'checkpoint'); } }
   return w;
 }
 const finish = (w: World) => {
@@ -24,10 +24,10 @@ vi.setConfig({ testTimeout: 60_000 });
 
 describe('people coming and going halfway through', () => {
   it.each([[2, [0, 1, null]], [4, [0, 1, 2, 3, null, null, null]], [3, [0, 2]], [7, [1, 2, 3, 4, 5, 6]]])('%i people turn into %j and still finish', (n, was) => {
-    const old = toFlag('hat-shop', n), w = resume(old, was);
+    const old = toFlag('hat-shop', n, 2), w = resume(old, was);
     expect(w.players).toHaveLength(was.length);
     expect(w.time).toBe(old.time);
-    const flag = w.entities.find((e) => e instanceof Checkpoint)!;
+    const flag = w.entities.filter((e) => e instanceof Checkpoint)[1];
     expect(flag.state).toMatchObject({ done: true });
     for (const p of w.players) expect(p.body.cx).toBeGreaterThan(flag.props.x - 200);
     // The fire and the water are both still wanted.

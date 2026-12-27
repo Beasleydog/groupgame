@@ -1,6 +1,6 @@
 import { Coin } from '../entities/coin.ts';
 import { Tether } from '../modifiers/tether.ts';
-import { checkpoint, defineLevel, everyone, exit, gong, grumps, start, terrain } from '../rooms/index.ts';
+import { checkpoint, defineLevel, everyone, exit, gong, grumps, start, terrain, run, hangout } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
 /** With a rope, plain gaps stop being a solo job. */
@@ -9,7 +9,13 @@ export const chainGang = defineLevel({
   theme: THEMES.sand, ability: 'shove', modifiers: () => [new Tether()],
   rooms: () => [
     start({ room: 2 }),
+    run('gap up gap grump'),
+    checkpoint(),
     terrain((b) => b.gap(2).flat(5).gap(2.5).flat(5).rise(1).flat(3).rise(1).flat(4)),
+    checkpoint(),
+    hangout('disco'),
+    checkpoint(),
+    run('down gap grump'),
     checkpoint(),
     terrain((b) => {
       b.flat(4);

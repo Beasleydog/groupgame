@@ -137,7 +137,8 @@ export const jellyShelf = (kind: Power, by: Taker = 0, o: { sign?: string } = {}
         if (first && onTop()) { if (bot.p.grounded) { yield* bot.go(x - 15, { max: 2 }); yield* use(bot, x); yield* bot.idle(0.2); } yield; continue; }
         if (Math.abs(bot.b.cx - bot.spread(r('jelly'))) > 14 && bot.p.grounded) yield* bot.go(bot.spread(r('jelly')), { max: 2.5 });
         if (first && jelly.size > 0.93 && bot.p.grounded) { yield* bot.hop(); while (!bot.p.grounded || bot.b.vy < 0) { if (Math.abs(x - bot.b.cx) > 6) bot.steer(Math.sign(x - bot.b.cx)); yield; } }
-        else { yield* bot.press(); yield* bot.idle(0.13); }
+        // Not up there: that would swap hats.
+        else { if (!onTop()) yield* bot.press(); yield* bot.idle(0.13); }
         yield;
       }
       yield* bot.idle(0.2 + bot.role * 0.12);
@@ -207,14 +208,19 @@ export const ballShot = (o: { sign?: string } = {}): Room => {
 };
 
 /** The motor is behind bars, and the gutter that runs to it is dry. */
-export const liveWire = (o: { sign?: string } = {}): Room => ({
+/** `spare`: a hat waiting by the door, in case the one that is needed got left behind somewhere. */
+export const liveWire = (o: { sign?: string; spare?: Power } = {}): Room => ({
   lay(b, r) {
     if (o.sign) b.sign(o.sign, 0, 6);
+    if (o.spare) b.flat(1.5).mark(r('spare')).add(Hat, { x: b.x, y: b.y, kind: o.spare }).flat(1);
     b.flat(2).flatPx(crowd(b.n, 0)).mark(r('gutter')).add(Trough, { x: b.x, y: b.y, w: 9 * TILE, emits: r('on') }).flat(5.6);
     gate(b, r('on'), r('gate'), { stay: true }).flat(3.5);
   },
   *solve(bot, r) {
     const x = bot.at(r('gutter')), on = () => bot.on(r('on')), gutter = bot.w.entities.find((e): e is Trough => e instanceof Trough && e.props.emits === r('on'))!;
+    yield* bot.sync();
+    const lost = yield* bot.decide(() => !!o.spare && !wearer(bot, o.spare));
+    if (lost && takes(bot, 0)) while (!wears(bot, o.spare!)) { yield* bot.go(bot.at(r('spare')) - 16, { max: 5 }); yield* use(bot, bot.at(r('spare'))); yield* bot.idle(0.25); }
     const wet = wears(bot, 'water'), hot = wears(bot, 'spark');
     while (!on()) {
       yield* bot.go(wet ? x + 40 : hot ? x + 84 : x - 30 - bot.role * 30, { max: 4 });

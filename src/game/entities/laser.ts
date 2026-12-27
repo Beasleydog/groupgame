@@ -23,6 +23,9 @@ export class Laser extends Entity<LaserProps> {
   private warn = false;
   private beam = { x: 0, y: 0, w: 0, h: 0 };
 
+  /** Does it stop on something before it gets down to this height? */
+  short(y: number) { return this.props.aim === 'down' && this.beam.h > 0 && this.beam.y + this.beam.h <= y; }
+
   override update(w: World) {
     const { x, y, aim, range = 1600, off, on = 0, pause = 0, phase = 0 } = this.props;
     const cycle = on + pause, t = cycle ? (w.time + phase) % cycle : 0;

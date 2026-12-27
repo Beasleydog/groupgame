@@ -66,7 +66,8 @@ export class Grump extends Entity<{ x: number; to: number; y: number; speed?: nu
       // Coming down on any part of it will do. Only walking into it is a mistake.
       // Once is enough: nobody gets stuck bouncing on the same one.
       if (this.daze && p.body.vy > 0) continue;
-      if (p.body.vy > 60) {
+      // Feet near the top of it count as well: a low jump with a friend on your head should not be a trap.
+      if (p.body.vy > 60 || (p.body.vy > -40 && p.body.bottom < me.y + 14)) {
         this.daze = DAZE; this.squash = 1.4; p.launch(p.body.vx, -520);
         w.emit({ type: 'sound', name: 'boing', x: this.x, y: me.y });
       } else if (!this.daze) { w.kill(p, 'upset a Grump'); return; }

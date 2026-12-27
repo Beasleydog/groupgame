@@ -25,7 +25,10 @@ import type { PlayerSource, SourceEvents } from './source';
 const ui = document.querySelector<HTMLElement>('#ui')!;
 const view = new Renderer(document.querySelector('canvas')!);
 const options = new URLSearchParams(location.search);
-const speed = Math.min(20, Math.max(0.1, Number(options.get('speed')) || 1));
+/** ?watch: seven bots play whatever level is picked, and nobody joins. */
+const watch = options.has('watch');
+if (watch) options.set('bots', 'people');
+let speed = Math.min(20, Math.max(0.1, Number(options.get('speed')) || 1));
 const escapeText = (s: string) =>
   s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const fmt = (t: number) => {
@@ -75,6 +78,7 @@ let best = false,
 const people = options.get('bots') === 'people';
 const practice = () => options.has('bots') || team.some(dummy);
 function playable(i: number) {
+  if (watch) return true;
   const ids = LEVELS.map((d) => d.id);
   const cleared = (id: string) => save.level(id).cleared;
   return cleared(ids[i]) || ids.slice(0, i).filter((id) => !cleared(id)).length < 2;
@@ -153,6 +157,10 @@ function show(next: Screen) {
   render();
 }
 function refreshLobby() {
+  if (watch) {
+    location.href = '/';
+    return;
+  }
   const old = world,
     prior = team;
   team = [...all];
@@ -244,7 +252,7 @@ function menu() {
 }
 const events: SourceEvents = {
   join(s) {
-    if (all.includes(s)) return;
+    if (watch || all.includes(s)) return;
     audio.ui('join');
     if (screen === 'play' && s.kind === 'keyboard' && team.every(dummy)) {
       all[all.indexOf(team[0])] = s;
@@ -292,7 +300,7 @@ const net = new Net({
     );
   },
 });
-net.start();
+if (!watch) net.start();
 function choose(i: number) {
   audio.ui('pick');
   if (screen === 'select') {
@@ -363,21 +371,22 @@ function list(items: string[], cls = '') {
 }
 /** One row per act. */
 function levels() {
-  buttons = [...LEVELS.map((d) => d.name), 'Back to lobby'];
+  const back = watch ? 'Back' : 'Back to lobby';
+  buttons = [...LEVELS.map((d) => d.name), back];
   let i = 0;
   const button = (cls: string, inside: string) =>
     '<button data-i="' + i + '" class="' + cls + (i++ === cursor ? ' selected' : '') + '">' + inside + '</button>';
   const rows = ACTS.map((act) => {
     const done = act.levels.filter((d) => save.level(d.id).cleared).length;
     return (
-      '<h3>' + act.name + '<small>' + done + '/' + act.levels.length + '</small></h3><div>' +
+      '<h3>' + act.name + (watch ? '' : '<small>' + done + '/' + act.levels.length + '</small>') + '</h3><div>' +
       act.levels
         .map((d) => {
           const record = save.level(d.id),
             open = playable(i);
           return button(
-            open ? (record.cleared ? 'cleared' : '') : 'locked',
-            '<i style="background:' + d.theme.sky + '">' + (record.cleared ? '✓' : i + 1) + '</i><span>' + (open ? d.name : '???') + '</span>',
+            open ? (record.cleared && !watch ? 'cleared' : '') : 'locked',
+            '<i style="background:' + d.theme.sky + '">' + (record.cleared && !watch ? '✓' : i + 1) + '</i><span>' + (open ? d.name : '???') + '</span>',
           );
         })
         .join('') +
@@ -389,7 +398,7 @@ function levels() {
   return (
     '<div class="levels">' + rows + '</div><p class="about">' +
     (!d ? 'Go and mess about' : playable(cursor) ? d.hint + (time ? ' <b>Best ' + fmt(time) + '</b>' : '') : 'Clear the ones before it first') +
-    '</p>' + button('', 'Back to lobby')
+    '</p>' + button('', back)
   );
 }
 function roster() {
@@ -451,9 +460,10 @@ function render() {
       (deaths() === 1 ? ' death' : ' deaths') +
       '</b>' +
       (waiting ? '<b>' + waiting + ' joining at the next flag</b>' : '') +
+      (watch ? '<button id="speed">Speed ' + speed + '×</button>' : '') +
       '<button id="pause">' +
-      join +
-      '　Ⅱ</button></div><section id="hint"><h2>' +
+      (watch ? 'Levels' : join + '　Ⅱ') +
+      '</button></div><section id="hint"><h2>' +
       world.def.name +
       '</h2>' +
       world.def.hint +
@@ -464,7 +474,7 @@ function render() {
     let title = '',
       content = '';
     if (screen === 'select') {
-      title = 'Pick a level';
+      title = watch ? 'Watch bots play' : 'Pick a level';
       content = levels();
     } else if (screen === 'pause') {
       title = 'Paused';
@@ -500,7 +510,7 @@ function render() {
         (deaths() === 1 ? ' death</p>' : ' deaths</p>') +
         (prize?.by != null ? '<p>' + chip(team[prize.by], prize.by) + ' won the ' + prize.item.name + '</p>' : '') +
         awardList() +
-        list([index + 1 < LEVELS.length ? 'Next level' : 'All levels', 'Retry', 'Level select'], 'row');
+        list([index + 1 < LEVELS.length ? 'Next level' : 'All levels', watch ? 'Watch again' : 'Retry', 'Level select'], 'row');
     }
     html =
       '<div class="overlay"><section><h1>' +
@@ -528,7 +538,13 @@ function hud() {
 ui.onclick = (e) => {
   const b = (e.target as HTMLElement).closest('button');
   if (!b) return;
-  if (b.id === 'pause') menu();
+  if (b.id === 'speed') {
+    speed = speed >= 3 ? 1 : Math.floor(speed) + 1;
+    render();
+  } else if (b.id === 'pause') {
+    if (watch) show('select');
+    else menu();
+  }
   else choose(Number(b.dataset.i));
 };
 window.addEventListener('keydown', (e) => {
@@ -696,9 +712,10 @@ setInterval(() => {
   if (r) r.innerHTML = roster();
 }, 1000);
 const initial = LEVELS.findIndex((d) => d.id === options.get('level'));
-const count = Math.min(12, Math.max(0, Number(options.get('n')) || (initial >= 0 ? 2 : 0)));
+const count = Math.min(12, Math.max(0, Number(options.get('n')) || (watch ? 7 : initial >= 0 ? 2 : 0)));
 for (let i = 0; i < count; i++) addDummy();
 if (initial >= 0) start(initial);
+else if (watch) show('select');
 else refreshLobby();
 // ?skip=30 starts half a minute in, for looking at something far into a level.
 for (let i = Math.min(600, Number(options.get('skip')) || 0) * 60; i > 0; i--) tick();

@@ -2,6 +2,18 @@ STATUS: DONE
 
 # Changes
 
+## Fuller levels, with room to breathe
+
+- **Twice as much to avoid.** Levels were counted against fourteen from Super Mario Bros. (docs/level-design.md). For their length they met danger a third as often. Now they come close to Mario, and are twice as long.
+- **Three new things that want you dead.** The Stomper drops on whoever comes near, Poppers jump out of pits, and a Spitter rolls things along the floor.
+- **Danger that is part of the puzzle.** Bait a Stomper onto a button too stiff for people. Get out of the way so a cannon can shoot a wall down. Two paths, one over the other, where each half makes the way safe for the other. Buttons on a Grump's daily walk. Old puzzles under cannon fire, with crates as cover.
+- **Grumps live between the sheds**, so every errand goes past one.
+- **Hangouts.** Every level has safe spots with something to mess about with: a disco floor that lights up when people pull faces, a ball and basket, springs, a pudding, and a button that drops your friends down a small hole.
+- **Watch bots play** from the front page: pick any level and seven bots play it live, at up to three times the speed.
+- **Checkpoints after each hard part**, and a wall of teeth waits until nobody is far behind before it sets off.
+- **Hat puzzles cannot be lost.** There is a spare water hat where the last puzzle needs one.
+- **Bots waste less time.** They still fumble, shove and pull faces, but think and wander about a third as long.
+
 ## Hats, snacks, enemies and puzzles
 
 - **Real puzzles.** Rooms where you picked something up and used it on the spot are gone. In their place are rows of sheds you can see into: each is shut in its own way and holds what opens another, usually one you already walked past. The longest takes five steps.

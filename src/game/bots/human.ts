@@ -13,9 +13,12 @@ import { Echo } from '../entities/echo.ts';
 import { Ember } from '../entities/ember.ts';
 import { Flipper } from '../entities/flip.ts';
 import { Gale } from '../entities/gale.ts';
+import { Grump } from '../entities/grump.ts';
 import { Laser } from '../entities/laser.ts';
 import { Ration } from '../entities/ration.ts';
+import { Popper } from '../entities/popper.ts';
 import { Spikes } from '../entities/spikes.ts';
+import { Stomper } from '../entities/stomper.ts';
 import { Watcher } from '../entities/watcher.ts';
 import { Tether } from '../modifiers/tether.ts';
 import { Bot, BotCrew, type Script, type Solver } from './bot.ts';
@@ -37,13 +40,13 @@ export interface Temper {
 
 /** One for each seat. The last one spawns in front, so leads the way. */
 export const TEMPERS: Temper[] = [
-  { name: 'Dozy', reaction: 0.42, clumsy: 0.02, restless: 0.12, mischief: 0.01, bouncy: 0.02 },
-  { name: 'Joker', reaction: 0.22, clumsy: 0.014, restless: 0.4, mischief: 0.16, bouncy: 0.2 },
-  { name: 'Newbie', reaction: 0.34, clumsy: 0.04, restless: 0.2, mischief: 0.03, bouncy: 0.1 },
-  { name: 'Careful', reaction: 0.28, clumsy: 0.006, restless: 0.08, mischief: 0, bouncy: 0 },
-  { name: 'Bouncy', reaction: 0.18, clumsy: 0.018, restless: 0.55, mischief: 0.05, bouncy: 0.45 },
-  { name: 'Pro', reaction: 0.12, clumsy: 0.003, restless: 0.25, mischief: 0.07, bouncy: 0.12 },
-  { name: 'Leader', reaction: 0.16, clumsy: 0.01, restless: 0.2, mischief: 0.03, bouncy: 0.08 },
+  { name: 'Dozy', reaction: 0.16, clumsy: 0.02, restless: 0.05, mischief: 0.004, bouncy: 0.02 },
+  { name: 'Joker', reaction: 0.09, clumsy: 0.014, restless: 0.14, mischief: 0.05, bouncy: 0.12 },
+  { name: 'Newbie', reaction: 0.13, clumsy: 0.035, restless: 0.08, mischief: 0.01, bouncy: 0.06 },
+  { name: 'Careful', reaction: 0.11, clumsy: 0.006, restless: 0.04, mischief: 0, bouncy: 0 },
+  { name: 'Bouncy', reaction: 0.07, clumsy: 0.018, restless: 0.2, mischief: 0.015, bouncy: 0.25 },
+  { name: 'Pro', reaction: 0.05, clumsy: 0.003, restless: 0.08, mischief: 0.02, bouncy: 0.08 },
+  { name: 'Leader', reaction: 0.06, clumsy: 0.01, restless: 0.08, mischief: 0.01, bouncy: 0.05 },
 ];
 
 const face = (id: Reaction) => REACTIONS.findIndex((r) => r.id === id);
@@ -102,9 +105,21 @@ export class Human extends Bot {
   override *enter(room: string): Script {
     if (this.tied || this.seen.has(room) || this.w.entities.some((e) => e instanceof Chaser && e.x > this.b.x - 900 && e.x < e.props.endAt && e.x > e.props.x)) return;
     this.seen.add(room);
-    const think = this.rng.range(0.6, 2.2) * (0.5 + this.temper.reaction * 2);
-    if (this.temper.reaction < 0.2 && this.rng.next() < 0.6 && this.open(1, 200) && !this.touchy(220)) yield* this.go(this.b.cx + this.rng.range(50, 130), { max: 1.2 });
+    const think = this.rng.range(0.05, 0.5);
+    if (this.temper.reaction < 0.08 && this.rng.next() < 0.6 && this.open(1, 200) && !this.touchy(220)) yield* this.go(this.b.cx + this.rng.range(50, 130), { max: 0.5 });
     yield* this.idle(think);
+  }
+
+  /** A few seconds of nonsense, and then somebody says come on. */
+  override *play(end: number): Script {
+    const { rng } = this;
+    yield* this.go(Math.min(end - 40, this.b.cx + rng.range(140, Math.max(160, end - this.b.cx - 60))), { max: 2.5 });
+    for (let t = this.w.time + rng.range(2, 4.5); this.w.time < t;) {
+      if (rng.next() < 0.5) { this.p.react(this.w, rng.pick([face('dance'), face('dance'), face('cheer'), face('laugh')])); yield* this.idle(rng.range(0.6, 1.6)); }
+      else if (rng.next() < 0.45) yield* this.pester(null);
+      else yield* this.bounce(1 + rng.int(2));
+      yield* this.idle(0.15);
+    }
   }
 
   // --- hands ---------------------------------------------------------------------
@@ -120,10 +135,12 @@ export class Human extends Bot {
   /** Three, two, one, and never quite at the same time. */
   override *hop(): Script {
     let wait = this.temper.reaction * this.rng.next() * 0.7;
-    if (this.rng.next() < this.temper.clumsy * 2.5 * this.loose) wait += 0.45;
+    if (this.rng.next() < this.temper.clumsy * 2.5 * this.loose) wait += 0.3;
     for (let t = 0; t < wait; t += TICK) yield;
     yield* super.hop();
   }
+  /** Now and then a bit late to jump, which is cutting it fine. */
+  protected override get notice() { return 0.15 - (Math.floor(this.w.time * 2) * 7 + this.slot * 3) % 11 * 0.004 * this.loose; }
   protected override look(s: number, dist: number) {
     const v = super.look(s, dist);
     if (v !== 'jump') { if (v === 'wait' || this.late <= 0) this.late = -1; return v; }
@@ -238,6 +255,7 @@ export class Human extends Bot {
     const { b, w } = this, feet = b.bottom;
     const strip: Rect = { x: s > 0 ? b.x : b.x - d, y: feet - 130, w: b.w + d, h: 140 };
     if (w.entities.some((e) => !apart(e, b) && ((e instanceof Spikes && overlaps(strip, { ...e.props, h: 20 }))
+      || ((e instanceof Stomper || e instanceof Popper || e instanceof Grump) && Math.abs(e.props.x - (strip.x + strip.w / 2)) < strip.w / 2 + 110)
       || (e instanceof Laser && Math.abs(e.props.x - (strip.x + strip.w / 2)) < strip.w / 2 + 30)
       || (e instanceof Button && e.props.evil && overlaps(strip, { x: e.props.x, y: e.props.y - 10, w: 48, h: 12 }))))) return false;
     for (let k = 0; k <= d; k += 20) {
@@ -276,13 +294,13 @@ export class HumanCrew extends BotCrew {
   constructor(w: World, solver: Solver, seed = 1) { super(w, solver, (i) => new Human(w, i, solver, seed)); }
   get names() { return this.bots.map((b) => b.temper.name); }
   /** They get a while longer than bots before somebody picks "Back to checkpoint". */
-  override patience = 60;
+  override patience = 80;
   override event(e: GameEvent) {
     super.event(e);
     if (e.type === 'death' && this.w.lastDeath?.player === e.player) for (const b of this.bots) b.someoneDied(e.player, e.blame);
-    if (e.type === 'respawn') { this.fails++; for (const b of this.bots) b.loose = this.fails > 5 ? 0 : 0.55 ** this.fails; }
+    if (e.type === 'respawn') { this.fails++; this.patience += 20; for (const b of this.bots) b.loose = this.fails > 5 ? 0 : 0.55 ** this.fails; }
     if (e.type === 'checkpoint') {
-      this.fails = 0;
+      this.fails = 0; this.patience = 80;
       for (const b of this.bots) { b.loose = 1; if (b.temper.restless > 0.18) b.feel(b.slot % 2 ? 'cheer' : 'dance', 1); }
     }
     if (e.type === 'sound' && e.name === 'swap') for (const b of this.bots) b.swapped();

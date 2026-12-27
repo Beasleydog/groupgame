@@ -3,6 +3,9 @@ import { TICK } from '../core/constants.ts';
 import { DANGER, INK, PAPER, type Gfx } from '../core/gfx.ts';
 import type { World } from '../core/world.ts';
 
+/** It waits for people further back than this, so nobody pays for a friend who runs ahead. */
+const LATE = 420;
+
 /** A wall of teeth that sweeps right once somebody crosses `startAt`, and stops at `endAt`. */
 export class Chaser extends Entity<{ x: number; startAt: number; endAt: number; speed: number; top: number; bottom: number }> {
   override z = 70;
@@ -12,7 +15,7 @@ export class Chaser extends Entity<{ x: number; startAt: number; endAt: number; 
   override update(w: World) {
     const { startAt, endAt, speed } = this.props;
     if (!this.running) {
-      if (this.x < endAt && w.players.some((p) => p.present && p.body.x > startAt && p.body.x < endAt)) {
+      if (this.x < endAt && w.players.some((p) => p.present && p.body.x > startAt && p.body.x < endAt) && w.players.every((p) => !p.present || p.body.x > startAt - LATE)) {
         this.running = true;
         w.emit({ type: 'shake', amount: 8 }); w.emit({ type: 'sound', name: 'thud', x: this.x, y: 0 });
       }

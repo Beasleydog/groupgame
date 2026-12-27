@@ -6,12 +6,16 @@ import { Player } from '../core/player.ts';
 import type { World } from '../core/world.ts';
 import { Button } from '../entities/button.ts';
 import { Checkpoint } from '../entities/checkpoint.ts';
+import { Crumble } from '../entities/crumble.ts';
 import { Exit } from '../entities/exit.ts';
 import { Grump } from '../entities/grump.ts';
 import { Key } from '../entities/key.ts';
 import { Laser } from '../entities/laser.ts';
 import { Spikes } from '../entities/spikes.ts';
+import { Popper } from '../entities/popper.ts';
+import { Spitter } from '../entities/spitter.ts';
 import { Spring } from '../entities/spring.ts';
+import { Stomper } from '../entities/stomper.ts';
 
 import { Tether } from '../modifiers/tether.ts';
 
@@ -34,6 +38,8 @@ export class Bot {
   stage = 0;
   /** Waiting for its turn at an edge. Others line up behind instead of climbing over. */
   queued = false;
+  /** Waiting for something dangerous to pass, or behind somebody who is. Nobody climbs over that queue. */
+  private wary = false;
   private perched = false;
   private waited = 0;
   peers: Bot[] = [];
@@ -82,10 +88,12 @@ export class Bot {
   }
   tick(): Input {
     this.left = this.right = this.jump = this.action = this.queued = false;
+    if (this.p.grounded && !this.dodging) this.wary = false;
     if (this.p.present && this.w.phase === 'play' && this.stage < this.solver.length && !this.frozen) {
       this.script ??= this.attempt();
       if (this.script.next().done) { this.script = null; this.stage++; }
     } else this.queued = false;
+    this.dodge();
     this.perform();
     if (this.w.caller === this.slot) this.action = !this.before.action;
     const i = {
@@ -96,11 +104,47 @@ export class Bot {
     return i;
   }
 
+  /** Whatever else we are doing, jump over what is coming at us. */
+  private dodge() {
+    const { b, p } = this;
+    if (!p.present || p.upside) { this.dodging = false; return; }
+    if (this.dodging) {
+      if (b.vy < 0) this.jump = true; else if (p.grounded) this.dodging = false;
+      // Straight up and down, if we were waiting for something.
+      if (this.wary || this.upright) this.left = this.right = false;
+    }
+    if (!p.grounded || this.jump || this.before.jump) return;
+    // With a hole ahead that this jump would come down in, straight up is the way.
+    this.upright = false;
+    const hole = () => { const s = this.right ? 1 : this.left ? -1 : 0; return !!s && !this.cliff(s, 30) && [70, 110, 150, 185].some((k) => this.cliff(s, k)); };
+    const v = this.right ? PLAYER.speed : this.left ? -PLAYER.speed : 0;
+    for (const e of this.near) {
+      if (e instanceof Spitter && Math.abs(e.props.y - b.bottom) < 40) for (const s of e.shots) {
+        const gap = s.dir > 0 ? b.x - s.x - 13 : s.x - 13 - b.right, rel = e.speed - v * s.dir;
+        if (gap > -10 && rel > 0 && gap < rel * this.notice) { this.dodging = this.jump = true; this.upright = hole(); }
+      }
+      // Standing in its way. Walking is `look`'s business.
+      if (e instanceof Grump && e.awake && !v && Math.abs(e.props.y - b.bottom) < 4) {
+        const gap = e.dir > 0 ? b.x - e.area.x - e.area.w : e.area.x - b.right;
+        if (gap > -8 && gap < 9) this.dodging = this.jump = true;
+      } else if (e instanceof Grump && e.awake && v && !this.perched && Math.abs(e.props.y - b.bottom) < 4) {
+        const gap = v > 0 ? e.area.x - b.right : b.x - e.area.x - e.area.w;
+        if (gap > -8 && gap < (e.dir * v < 0 ? 46 : 26)) this.dodging = this.jump = true;
+      }
+    }
+  }
+  private dodging = false;
+  private upright = false;
+  /** Seconds before something hits that we jump. */
+  protected get notice() { return 0.15; }
+
   // --- for bots with more of a character, see human.ts ----------------------------
   /** Not reacting at all right now. */
   protected get frozen() { return false; }
   /** A last change to the buttons, once the script has decided. */
   protected perform() {}
+  /** Somewhere safe with toys in it, up to x. Bots have no use for that. */
+  *play(_x: number): Script {}
   /** About to start on a room of the level. */
   *enter(_room: string): Script {}
 
@@ -265,11 +309,28 @@ export class Bot {
     const { b, w } = this, feet = b.bottom;
     const ahead = (d: number, width = b.w): Rect => ({ x: s > 0 ? b.right + d : b.x - d - width, y: b.y, w: width, h: b.h });
 
+    this.wary = false;
+    const beware = () => { this.wary = true; return 'wait' as const; };
     for (const e of this.near) {
-      if (!(e instanceof Laser) || (e.props.aim !== 'down' && e.props.aim !== 'up')) continue;
+      if (!(e instanceof Laser) || (e.props.aim !== 'down' && e.props.aim !== 'up') || e.short(b.y)) continue;
       const gap = s > 0 ? e.props.x - 4 - b.right : b.x - e.props.x - 4;
       if (gap < -40 || gap > 46 || gap > dist) continue;
-      if (gap > -2 && !this.clear(e, 0.55)) return 'wait';
+      if (gap > -2 && !this.clear(e, 0.55)) return beware();
+    }
+    for (const e of this.near) {
+      if (e instanceof Stomper && Math.abs(e.props.y - feet) < 4) {
+        const gap = s > 0 ? e.props.x - b.right : b.x - e.props.x - e.w;
+        // Near enough to set it off, not near enough to be under it.
+        if (gap > -3 && gap < 38 && gap < dist && (!e.clear(0.4 + (gap + e.w + b.w) / PLAYER.speed) || this.jammed(s > 0 ? e.props.x + e.w : e.props.x, s))) return beware();
+      }
+      if (e instanceof Popper && Math.abs(e.props.y - feet) < 60) {
+        const gap = (e.props.x - b.cx) * s;
+        if (gap > 0 && gap < 86 && gap < dist + 40 && !e.clear(this.w, 0.72)) return beware();
+      }
+      if (e instanceof Crumble && Math.abs(e.props.y - feet) < 60 && e.left < 1) {
+        const gap = s > 0 ? e.props.x - b.right : b.x - e.props.x - e.props.w;
+        if (gap > -10 && gap < 86 && gap < dist) return beware();
+      }
     }
     for (const e of this.near) {
       const danger = (e instanceof Button && e.props.evil) || e instanceof Spring;
@@ -284,12 +345,13 @@ export class Bot {
       const near = s > 0 ? e.area.x - b.right : b.x - e.area.x - e.area.w, closing = e.dir === -s;
       if (near > -20 && near < (closing ? 58 : 34) && near < dist) return 'jump';
     }
-    const beam = this.near.some((e) => e instanceof Laser && (e.props.x - b.cx) * s > 0 && (e.props.x - b.cx) * s < 190 && !this.clear(e, 1));
+    const beam = this.near.some((e) => e instanceof Laser && !e.short(b.y) && (e.props.x - b.cx) * s > 0 && (e.props.x - b.cx) * s < 190 && !this.clear(e, 1));
     let wall = feet;
     for (const o of w.physics.bodies) {
       if (!this.hard(o) || o === b || o.oneWay || !overlaps(ahead(0, 14), o)) continue;
       const v = o.owner;
       if (v instanceof Player) {
+        if (dist > 44 && this.peers[v.slot]?.wary && this.waited < 9) return beware();
         if (dist > 44 && this.peers[v.slot]?.queued && this.waited < 2.5 + v.slot * 0.2) return 'wait';
         if (v.dir === s || v.body.vx * s > 40) continue;
         if (v.dir === 0 && dist > 44 && !beam && [50, 75, 100, 125, 150].every((k) => this.floor({ x: b.x + s * k, y: feet, w: b.w, h: 2 }))) return 'jump';
@@ -297,14 +359,19 @@ export class Bot {
         if (v.dir === 0 && dist > 44 && (beam || this.waited < 4)) return 'wait';
       } else wall = Math.min(wall, o.y);
     }
-    if (wall < feet && feet - wall <= 97) return 'jump';
+    if (wall < feet && feet - wall <= 97) {
+      // Not into the arms of whatever lives up there.
+      const home = this.near.some((e) => e instanceof Grump && e.awake && Math.abs(e.props.y - wall) < 4 && (e.x - b.cx) * s > -20 && (e.x - b.cx) * s < 185);
+      return home ? beware() : 'jump';
+    }
     // Wait until whoever jumped before us has landed, and until nobody is standing on our head.
     const crowded = w.physics.ridersOf(b).length > 0 || w.players.some((o) => o !== this.p && o.present && !apart(o.body, b) && !o.grounded && (o.body.cx - b.cx) * s > 0 && (o.body.cx - b.cx) * s < 120);
     const under = (d: number) => this.floor({ x: b.x + s * d, y: feet, w: b.w, h: 2 });
     // The body is wide, so its trailing edge holds it up until it is a full width past the ledge.
     if ([8, 12, 16, 20, 24, 30].every(under)) return 'walk';
     if (this.drop(b.x + s * 30, feet) && this.drop(b.x + s * 70, feet)) return 'walk';
-    if (crowded) return 'wait';
+    // Unless what we are standing on is about to go.
+    if (crowded && !(w.physics.groundUnder(b)?.owner instanceof Crumble)) return 'wait';
     for (let d = 32; d < REACH; d += 6) {
       const r = { x: b.x + s * (b.w + d), y: feet - 90, w: 6, h: 230 };
       if (!w.physics.bodies.some((o) => this.hard(o) && (!(o.owner instanceof Player) || o.owner.stone) && overlaps(r, o) && o.y >= r.y)) continue;
@@ -312,6 +379,8 @@ export class Bot {
     }
     return 'wait';
   }
+  /** Is somebody standing about just past x? */
+  private jammed(x: number, s: number) { return this.w.players.some((p) => p !== this.p && p.present && !apart(p.body, this.b) && Math.abs(p.body.vx) < 60 && (p.body.cx - x) * s > -60 && (p.body.cx - x) * s < 44); }
   /** Everything in the dimension we are in. */
   private get near() { return this.w.entities.filter((e) => !apart(e, this.b)); }
   /** In the way, for this particular bot. */
