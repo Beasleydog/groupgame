@@ -18,6 +18,13 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 30. Stone Cold (`stone-cold` — Act 7 Opener)
+- **Diving Bell (`divingBell`):** turn to Stone to sink down through roaring `Updraft` wells onto sunken buttons that lift toothed crusher gates overhead.
+- **Turret Cart (`turretCart`):** ride as a Stone shield atop a bouncy Trampoline Cart to block a floor-level horizontal laser while teammates shove you into the Launch Chimney dock.
+- **Totem Kennel (`totemKennel`):** stack a 2-high Stone Totem Pole at 4–7p to plug twin cliff-face lasers while teammates boop RC-Car Evil Levi dizzy onto the weight-`n+2` kennel button.
+- **Going Under (`goingUnder`):** dive on `SinkPad`s as Stone statues beneath spikes, then shelter divers from a roaring `Gale` as a Stone Windbreak before booping Evil Levi.
+- **Last Stand (`lastStand` — Finale):** 3-stage Stone relay ahead of a chasing wall, crossing spikes, plugging lasers, and riding an `Updraft` up to the Sky Exit Deck (0 deaths in all 5 puzzle rooms across 2–7p!).
+
 ### 29. Two Places (`two-places` — Act 6 Finale)
 - **Phantom Steps (`phantomSteps`):** record stepping-stone Echoes in Dimension 0, cross the Rift into Dimension 1, and bounce across your own solid past-self ghost heads over spikes.
 - **Hotline Code (`hotlineCode`):** hold cross-dimension `SinkPad`s to raise flush bridges while calling out a split-phone `CodeLock` across the Rift.

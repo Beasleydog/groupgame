@@ -1,4 +1,6 @@
-import { bellWell, breather, chase, checkpoint, defineLevel, exit, hoop, rift, run, shared, splitCode, start, statues, steppingStones, swapped, terrain, tied, watched } from '../rooms/index.ts';
+import { lerpN } from '../level/scale.ts';
+import { breather, chase, checkpoint, defineLevel, exit, run, start, steppingStones, terrain } from '../rooms/index.ts';
+import { divingBell, goingUnder, lastStand, totemKennel, turretCart } from '../rooms/stone-cold-rooms.ts';
 import { THEMES } from './themes.ts';
 
 /** A new action button: be scenery for your friends. */
@@ -7,28 +9,24 @@ export const stoneCold = defineLevel({
   theme: THEMES.slate, ability: 'stone',
   rooms: (n) => [
     start(),
-    run('spitter crumble gap beamgap'),
+    run(n >= 4 ? 'launcher beam levi spikes' : 'beam spitter levi spikes'),
     checkpoint(),
     steppingStones({ stones: 1 }),
     checkpoint(),
-    run('stomper popper ledge spitgap'),
+    divingBell(),
     checkpoint(),
-    statues(),
+    run(n >= 4 ? 'launcher rclevi beamgap popper' : 'levi beamgap popper spitter'),
     checkpoint(),
-    hoop({ lid: 'echo' }),
+    turretCart(),
     checkpoint(),
     breather(),
-    watched([steppingStones({ stones: n < 3 ? 1 : 2 })]),
+    totemKennel(),
     checkpoint(),
-    swapped([rift([shared(bellWell())])]),
+    goingUnder(),
     checkpoint(),
-    run('grumps gap popper stomper'),
+    run(n >= 4 ? 'launcher sleeplevi beamgap rclevi' : 'sleeplevi spitter beamgap levi'),
     checkpoint(),
-    tied([statues({ with: 'wind', tiles: 20 })]),
-    checkpoint(),
-    rift([splitCode()]),
-    checkpoint(),
-    chase([terrain((b) => b.flat(6)), steppingStones({ stones: 1 })], { speed: () => 60 }),
+    chase([terrain((b) => b.flat(6)), lastStand()], { speed: (n) => lerpN(n, 52, 46) }),
     checkpoint(),
     exit(),
   ],

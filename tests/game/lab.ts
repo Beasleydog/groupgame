@@ -293,6 +293,11 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   kennelShift: { room: () => R.rift([R.kennelShift()]) },
   paradoxVault: { room: () => R.rift([R.paradoxVault()]) },
   curtainCall: { room: () => R.curtainCall() },
+  divingBell: { room: () => R.divingBell(), ability: 'stone' },
+  turretCart: { room: () => R.turretCart(), ability: 'stone' },
+  totemKennel: { room: () => R.totemKennel(), ability: 'stone' },
+  goingUnder: { room: () => R.goingUnder(), ability: 'stone' },
+  lastStand: { room: () => R.chase([terrain((b) => b.flat(6)), R.lastStand()], { speed: () => 48 }), ability: 'stone' },
   newMail: { room: () => R.hatMail() },
   riftCode: { room: () => R.rift([splitCode()]) },
 };
