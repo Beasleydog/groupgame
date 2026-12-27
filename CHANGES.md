@@ -18,6 +18,14 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 27. Second Take (`second-take`)
+- **Double Booked (`doubleBooked`):** record your Echoes holding the near pad, then play back while the live team holds the far pad simultaneously.
+- **Ghost Umbrella (`ghostUmbrella`):** record Echoes standing beneath a multi-laser curtain so your past selves physically shield the live crew strolling through.
+- **Against the Tape (`againstTheTape`):** record Echoes holding the bridge switch while all live players huddle together into a roaring `Gale`.
+- **Ghost Elevator (`ghostElevator`):** combine a `Ration` jump budget with `Echo` + `Updraft` so live players ride flush on their own Echo's head up to the cliff with zero jumps spent.
+- **Party of Nine (`partyOfNine`):** stack live players, past Echoes, and a booped weight-2 Evil Levi on an exact-count scale (`= 6` to `= 16`).
+- **Phantom Bounce (`phantomBounce` — Finale):** record Echoes bouncing off a Trampoline Crate onto a 5.4-tile balcony, then heave the crate silently past Sleeping Evil Levi to jam open the toothed Crusher Gate (fixes pre-existing 7p baseline failure!).
+
 ### 26. The Other Side (`other-side`)
 - **Cross-Dimension Cargo Portals (`Portal`):** added reusable paired warp pads and wall arches (`src/game/entities/portal.ts`) plus `homeDim` on `Box` and `Ball` so crates and balls teleport between dimensions across the Rift.
 - **Twin Pistons (`twinPistonsA`, `twinPistonsB`):** alternate `SinkPad` holds across Dimension 0 and Dimension 1 to guide each half through mirrored vertical hazards.

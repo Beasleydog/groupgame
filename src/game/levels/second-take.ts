@@ -1,36 +1,31 @@
-import { breather, chase, checkpoint, defineLevel, exit, hoop, overbooked, ownShoulders, ration, rift, run, shared, shelled, shyGhost, standIn, start, swapped, terrain, tied, watched } from '../rooms/index.ts';
+import { breather, checkpoint, defineLevel, exit, run, start } from '../rooms/index.ts';
+import { againstTheTape, doubleBooked, ghostElevator, ghostUmbrella, partyOfNine, phantomBounce } from '../rooms/second-take-rooms.ts';
 import { THEMES } from './themes.ts';
 
 /** Working with recordings of yourselves. The film only helps if the whole group acted it out. */
 export const secondTake = defineLevel({
   id: 'second-take', name: 'Second Take', hint: 'You are going to need more of you.',
   theme: THEMES.coral, ability: 'grab',
-  rooms: () => [
+  rooms: (n) => [
     start(),
-    run('grump gap wide stomper'),
+    run(n >= 4 ? 'gap beam levi popper' : 'gap beam popper'),
     checkpoint(),
-    standIn(),
+    doubleBooked(),
     checkpoint(),
-    shelled([standIn()]),
+    ghostUmbrella(),
     checkpoint(),
-    run('stomper belt popper wide'),
+    run(n >= 4 ? 'launcher sleeplevi wide stomper' : 'launcher sleeplevi wide'),
     checkpoint(),
-    ownShoulders(),
+    againstTheTape(),
     checkpoint(),
     breather(),
-    hoop({ lid: 'echo' }),
+    ghostElevator(),
     checkpoint(),
-    run('spitgap beam belt perch'),
+    run(n >= 4 ? 'rclevi beamgap crumble poppers' : 'rclevi beamgap crumble'),
     checkpoint(),
-    shyGhost(),
+    partyOfNine(),
     checkpoint(),
-    overbooked(),
-    checkpoint(),
-    rift([shared(standIn())]),
-    checkpoint(),
-    chase([terrain((b) => b.flat(6)), ration({ hurdles: ['wall', 'gap'] })], { speed: () => 50 }),
-    checkpoint(),
-    swapped([watched([tied([standIn()])])]),
+    phantomBounce(),
     checkpoint(),
     exit(),
   ],

@@ -277,6 +277,12 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   silentKennel: { room: () => R.rift([R.silentKennel()]) },
   portalDunk: { room: () => R.rift([R.portalDunk()]) },
   blindTailwind: { room: () => R.rift([R.blindSpotter(), R.tailwindRun()]) },
+  doubleBooked: { room: () => R.doubleBooked() },
+  ghostUmbrella: { room: () => R.ghostUmbrella() },
+  againstTheTape: { room: () => R.againstTheTape() },
+  ghostElevator: { room: () => R.ghostElevator() },
+  partyOfNine: { room: () => R.partyOfNine() },
+  phantomBounce: { room: () => R.phantomBounce() },
   newMail: { room: () => R.hatMail() },
   riftCode: { room: () => R.rift([splitCode()]) },
 };
