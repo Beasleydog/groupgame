@@ -258,6 +258,10 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   twinChutes: { room: () => R.twinChutes() },
   pinballAlley: { room: () => R.pinballAlley() },
   terminalVelocity: { room: () => R.terminalVelocity() },
+  crossfire: { room: () => R.crossfire() },
+  armoredConvoy: { room: () => R.armoredConvoy() },
+  rearguardDetail: { room: () => R.rearguardDetail() },
+  changingOfTheGuard: { room: () => R.changingOfTheGuard() },
   newMail: { room: () => R.hatMail() },
   riftCode: { room: () => R.rift([splitCode()]) },
 };

@@ -18,6 +18,12 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 23. Bodyguard (`bodyguard`)
+- **Crossfire (`crossfire`):** split Sun and Moon duties across a Blue Moon Laser, `SinkPad`, safe perch, and patrolling Evil Levi floor so teammates cover each other's approach.
+- **Armored Convoy (`armoredConvoy`):** heave a Trampoline Crate riot shield against low `LeviLauncher` tennis balls and dual Orange Sun Lasers before bouncing up to the 5.6-tile RC-Car Evil Levi loft.
+- **Rearguard Detail (`rearguardDetail`):** carry a backward-facing Looker to freeze a chasing `Shy` ghost while crossing `SinkPad`s past Sleeping Evil Levi and a Retractable Laser Wall.
+- **Changing of the Guard (`changingOfTheGuard` — Finale):** swap Sun and Moon laser escorts across single-deck (2–3p) and dual-deck (4–7p) double-escort halls with rescue bridges.
+
 ### 22. Long Way Down (`long-way-down`)
 - **Neon Pinball Bumpers (`Bumper`):** added reusable springy circular pinball `Bumper` (`src/game/entities/bumper.ts`) with `'ping'` audio feedback that ricochets both players and `Ball`s into crisp arcade arcs.
 - **Pinball Drop (`pinballDrop`):** drop through a neon V-triangle bumper pit onto Sun/Moon alcoves (`TeamBlock(0)` / `TeamBlock(1)`) to open the bottom gate together.
