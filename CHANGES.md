@@ -18,6 +18,13 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 15. Flip Out (`flip-out`)
+- **Tiptoe Toggle (`tiptoeToggle`):** walk past Sleeping Evil Levi(s) across alternating Pink/Teal FlipBlocks without jumping out of turn and dropping the crew into spikes.
+- **Trampoline Flip (`trampolineFlip`):** coordinate a Trampoline Crate launch with mid-air jump-flips so airborne teammates land on freshly toggled platforms.
+- **Flip Flue (`flipFlue`):** ride an `Updraft` chimney while teammates time jump-flips and `SinkPad` holds to alternate the shaft's Pink/Teal baffles.
+- **Doggy Drop (`doggyDrop`):** synchronize a flip drop with Evil Levi / RC-Car Levi patrols to trigger the exit latch cleanly across 2–7 players.
+- **Flip Gauntlet (`flipGauntlet` — Finale):** swapped chase finale combining alternating FlipBlocks, red traps, and last-vote discipline, with `ceilingWalk` preserved to reinforce snacks.
+
 ### 14. Snack Time (`snack-time`)
 - **Heavy Balance (`heavyBalance`):** eat heavy snacks to tip counterweight `Balance` scales and lift teammates to elevated controls across 2–7 players.
 - **Floor Crack (`floorCrack`):** use heavy-snack ground stomps and timing to crack reinforced floors and open recessed vaults.

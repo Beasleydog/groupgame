@@ -1,37 +1,34 @@
-import { PUZZLES, ballShot, breather, ceilingWalk, chase, checkpoint, defineLevel, exit, flipBridge, flipDrop, flipTower, hoop, run, shelled, start, swapped, terrain, tied } from '../rooms/index.ts';
+import { lerpN } from '../level/scale.ts';
+import { doggyDrop, flipFlue, flipGauntlet, tiptoeToggle, trampolineFlip } from '../rooms/flip-rooms.ts';
+import { breather, ceilingWalk, chase, checkpoint, defineLevel, exit, flipTower, run, start, swapped, terrain } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
-/** One person hopping for fun drops everybody. Up, across, down, then back across. */
+/** One person hopping for fun drops everybody. Tiptoe, bounce, float, drop, and climb on the flip! */
 export const flipOut = defineLevel({
-  id: 'flip-out', name: 'Flip Out', hint: 'Towers flip on any jump. Bridges and drops take turns.',
+  id: 'flip-out', name: 'Flip Out', hint: 'Jumps flip pink and teal. Tiptoe, throw, float, and hold the last vote!',
   theme: THEMES.lagoon, ability: 'grab',
-  rooms: () => [
-    start({ room: 6 }),
-    run('popper ledge stomper'),
+  rooms: (n) => [
+    start({ room: 5 }),
+    run('popper levi stomper'),
     checkpoint(),
     flipTower({ floors: 3 }),
     checkpoint(),
-    run('belt gap grump stomper'),
+    tiptoeToggle(),
     checkpoint(),
-    flipBridge(),
+    run(n >= 4 ? 'belt gap rclevi launcher' : 'belt gap rclevi'),
     checkpoint(),
-    shelled([flipBridge()]),
+    trampolineFlip(),
     checkpoint(),
     breather(),
-    PUZZLES.upAndOver(),
-    ballShot(),
-    checkpoint(),
-    tied([flipTower({ floors: 4 })]),
+    flipFlue(),
     checkpoint(),
     run('spitgap gap stomper'),
     checkpoint(),
-    flipDrop({ floors: 3 }),
-    checkpoint(),
-    hoop({ lid: 'jump', sway: true }),
-    checkpoint(),
-    swapped([chase([terrain((b) => b.flat(6)), flipBridge()], { speed: () => 50 })]),
+    doggyDrop(),
     checkpoint(),
     ceilingWalk(),
+    checkpoint(),
+    swapped([chase([terrain((b) => b.flat(5)), flipGauntlet()], { speed: (k) => lerpN(k, 44, 38) })]),
     checkpoint(),
     exit(),
   ],
