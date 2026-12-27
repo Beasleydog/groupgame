@@ -18,6 +18,13 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 10. Hot Potato (`hot-potato`)
+- **Hot Grate (`hotGrate`):** pass a ticking fuse across a grate-and-loft gauntlet while holding open the escape shutter before the timer pops.
+- **Chomp Pass (`chompPass`):** juggle `SinkPad`s and pass the live Ember underneath cycling orange toothed crushers so nobody stalls holding the bomb.
+- **Hot Bounce (`hotBounce`):** combine a Trampoline Crate with live-bomb passing to launch carriers onto elevated perches and hand off mid-run.
+- **Carry On (`carryOn` — Finale):** chain throws, crate pushes, and live-fuse passes across twin hazards to defuse the final Ember at the goal.
+- Kept `bombMail` and the opening `hotPotato` relay while adding `n`-scaled Evil Levi (`levi`, `sleeplevi`, `rclevi`) and `launcher` stretches.
+
 ### 9. Chain Gang (`chain-gang`)
 - **Bungee Loft (`bungeeBounce`):** push a Trampoline Crate under a 2.6-tile Low Ceiling into a flush spike pit, then synchronize a group bounce so grounded rope neighbors don't yank jumpers back below the 4.2-tile Loft.
 - **Under the Bridge (`wreckingBall`):** lower 1–2 danglers under an 11.5-tile trapdoor catwalk rigged with 2 Red Buttons to ring under-bridge `Cord` bells before climbing up through a flush one-way Exit Hatch.

@@ -155,7 +155,7 @@ describe('mechanics that need everybody', () => {
   });
 
   it('passes on the actual routes including the eye and the other dimension', () => {
-    for (const [id, minima] of Object.entries({ 'hot-potato': [2, 3, 4], 'bomb-squad': [4, 4], 'parallel-lives': [4] })) {
+    for (const [id, minima] of Object.entries({ 'hot-potato': [4, 1, 2, 4, 4, 4], 'bomb-squad': [4, 4], 'parallel-lives': [4] })) {
       // Dying of something else later on rebuilds the room, so keep the most passes ever seen.
       const w = new World(LEVELS.find(l => l.id === id)!, 7), crew = new BotCrew(w, SOLVERS[id](7)), most = minima.map(() => 0);
       while (w.phase !== 'won' && w.time < 300) {

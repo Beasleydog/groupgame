@@ -1,34 +1,31 @@
-import { bellWell, bombMail, breather, checkpoint, crateWall, defineLevel, exit, headers, hoop, hotPotato, run, shelled, start, terrain, tied } from '../rooms/index.ts';
+import { carryOn, chompPass, hotBounce, hotGrate } from '../rooms/hot-potato-rooms.ts';
+import { bombMail, breather, checkpoint, defineLevel, exit, hotPotato, run, start, terrain } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
-/** Learn to pass, cross a gap, then save a handoff for the spikes. */
+/** Learn to pass, bounce, leapfrog crushers, and throw a live fuse across the finale. */
 export const hotPotatoLevel = defineLevel({
   id: 'hot-potato', name: 'Hot Potato', hint: 'Do not be the one holding it.',
   theme: THEMES.ember, ability: 'grab',
-  rooms: () => [
+  rooms: (n) => [
     start(),
-    run('beam popper grump'),
+    run(n >= 4 ? 'beam levi popper' : 'beam popper'),
     checkpoint(),
-    hotPotato([terrain((b) => b.flat(14).rise(1).flat(8).rise(-1).flat(9))]),
-    checkpoint(),
-    headers(),
-    checkpoint(),
-    run('beamgap crumble popper spikes'),
-    checkpoint(),
-    shelled([hotPotato([terrain((b) => b.flat(12).rise(1).flat(8).gap(2).flat(10))])]),
-    checkpoint(),
-    breather(),
-    bellWell(),
-    checkpoint(),
-    tied([hoop({ lid: 'crate' })]),
-    checkpoint(),
-    run('stomper spitter beam perch'),
+    hotPotato([terrain((b) => b.flat(6).rise(1.5).flat(5).gap(2).flat(5).rise(-1.5).flat(6))], { fuse: 2.4 }),
     checkpoint(),
     bombMail(),
     checkpoint(),
-    crateWall(),
+    hotGrate(),
     checkpoint(),
-    hotPotato([terrain((b) => b.flat(8).rise(1).flat(8).gap(2).flat(8).rise(1).flat(7).gap(2).flat(8).rise(-2).flat(7).spikes(1.4).flat(11))]),
+    breather(),
+    run(n >= 4 ? 'sleeplevi launcher popper' : 'sleeplevi launcher'),
+    checkpoint(),
+    chompPass(),
+    checkpoint(),
+    hotBounce(),
+    checkpoint(),
+    run(n >= 4 ? 'launcher rclevi stompers' : 'launcher rclevi stomper'),
+    checkpoint(),
+    carryOn(),
     checkpoint(),
     exit(),
   ],

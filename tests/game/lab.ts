@@ -197,6 +197,10 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   hookLineLevi: { room: () => R.tied([R.hookLineLevi()]) },
   pitShot: { room: () => R.tied([R.pitShot()]) },
   winchVault: { room: () => R.tied([R.winchVault()]) },
+  hotGrate: { room: () => R.hotGrate() },
+  chompPass: { room: () => R.chompPass() },
+  hotBounce: { room: () => R.hotBounce() },
+  carryOn: { room: () => R.carryOn() },
   newMail: { room: () => R.hatMail() },
   riftCode: { room: () => R.rift([splitCode()]) },
 };
