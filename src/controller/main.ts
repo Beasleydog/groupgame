@@ -2,9 +2,9 @@ import '@fontsource/darumadrop-one/latin-400.css';
 import '@fontsource/m-plus-rounded-1c/latin-800.css';
 import './style.css';
 import { CODE_ALPHABET, CODE_LENGTH, MAX_NAME, type PadMenu } from '../shared/protocol';
-import { bind, type Mode } from './input';
-import { MODES, drawMenu, drawModes } from './panel';
-import { tickOnTap } from './haptic';
+import { bind } from './input';
+import { drawMenu } from './panel';
+import { haptics } from './haptic';
 import { connect } from './link';
 import { REACTIONS } from '../game/core/reactions';
 import { face } from '../game/core/faces';
@@ -27,74 +27,40 @@ const stick = get('stick'),
   secret = get('secret');
 const panel = get('panel'),
   buttons = document.querySelector<HTMLElement>('.buttons')!;
-/** What the big screen is asking, and whether this phone is choosing its controls instead. */
-let asked: { id: number; menu: PadMenu | null } = { id: 0, menu: null },
-  choosing = false;
-/** Tilting needs a phone that says how it is held, which it only does on a secure page. */
-const canTilt = isSecureContext && 'DeviceOrientationEvent' in window && navigator.maxTouchPoints > 0;
-let mode = (MODES.find((m) => m.id === localStorage.getItem('controls') && (m.id !== 'tilt' || canTilt))?.id ?? 'slide') as Mode;
-pad.dataset.mode = mode;
+/** What the big screen is asking. */
+let asked: { id: number; menu: PadMenu | null } = { id: 0, menu: null };
+const tick = haptics(buttons);
+let held = 0;
 const clear = bind(pad, document.querySelector('header')!, {
-  mode: () => mode,
   live: () => !!panel.hidden,
   change(bits) {
+    if (bits & ~held & 8) tick();
+    held = bits;
     link?.change(bits);
     if (trying()) say(['Left', 'Right', 'Jump', 'Action'].filter((_, i) => bits & (1 << i)).join(' + '));
     get('action').classList.toggle('down', !!(bits & 8));
-    get('jump').classList.toggle('down', !!(bits & 4));
-    get('walk').dataset.go = stick.dataset.go = [bits & 1 && 'left', bits & 2 && 'right', bits & 4 && 'up'].filter(Boolean).join(' ');
+    stick.dataset.go = [bits & 1 && 'left', bits & 2 && 'right', bits & 4 && 'up'].filter(Boolean).join(' ');
   },
   show(s) {
     stick.classList.toggle('held', !!s);
     stick.style.translate = s ? `${s.x}px ${s.y}px` : '';
     knob.style.translate = s ? `${s.dx}px ${s.dy}px` : '';
   },
-  borders(walk, press) {
-    pad.style.setProperty('--walk', String(walk));
-    pad.style.setProperty('--press', String(press));
-  },
 });
-/** iPhones only say how they are held after asking, and only ask because of a tap. */
-async function allowTilt() {
-  const ask = (window.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> } | undefined)?.requestPermission;
-  if (!ask) return true;
-  return (await ask.call(DeviceOrientationEvent).catch(() => 'denied')) === 'granted';
-}
-/** Decides what is below the strip: the pad, a menu, or the choice of controls. */
+/** Shows the pad, or a menu in its place. */
 function layout() {
   const menu = asked.menu?.kind === 'extra' ? null : asked.menu;
-  const covered = choosing || !!menu;
-  if (covered && panel.hidden) clear();
-  panel.hidden = !covered;
-  buttons.hidden = covered;
-  if (choosing)
-    drawModes(panel, mode, (m) => m !== 'tilt' || canTilt, async (m) => {
-      const ok = m !== 'tilt' || (await allowTilt());
-      if (ok) {
-        mode = m;
-        pad.dataset.mode = m;
-        localStorage.setItem('controls', m);
-      }
-      choosing = false;
-      layout();
-      if (!ok) {
-        note.textContent = 'Tilting was not allowed';
-      }
-    });
-  else if (menu) drawMenu(panel, asked.id, menu, (id) => link?.relay({ t: 'pick', menu: asked.id, id }));
-  get('feel').classList.toggle('on', choosing);
+  if (menu && panel.hidden) clear();
+  panel.hidden = !menu;
+  buttons.hidden = !!menu;
+  if (menu) drawMenu(panel, asked.id, menu, (id) => link?.relay({ t: 'pick', menu: asked.id, id }));
   if (!trying()) {
-    const back = asked.menu?.kind === 'levels';
+    const back = menu?.kind === 'levels';
     get('menu').textContent = back ? '←' : '☰';
     get('menu').setAttribute('aria-label', back ? 'Back to the lobby' : 'Menu');
   }
   showNote();
 }
-get('feel').onclick = () => {
-  choosing = !choosing;
-  layout();
-};
-tickOnTap(buttons);
 const faces = get('faces');
 REACTIONS.forEach((r, id) => {
   const button = document.createElement('button');
@@ -121,8 +87,6 @@ function practise() {
   if (link) return;
   const on = trying();
   if (!on) clear();
-  choosing = false;
-  layout();
   home.hidden = on;
   pad.hidden = !on;
   document.body.classList.toggle('playing', on);
@@ -152,7 +116,6 @@ if (/Android/i.test(navigator.userAgent)) {
     { once: true },
   );
 }
-pad.addEventListener('click', () => mode === 'tilt' && void allowTilt(), { once: true });
 pad.oncontextmenu = (e) => e.preventDefault();
 function tint(color: string) {
   const ctx = document.createElement('canvas').getContext('2d')!;
@@ -165,9 +128,8 @@ function tint(color: string) {
 }
 function showNote() {
   const menu = asked.menu;
-  note.classList.toggle('title', choosing || (!!menu && menu.kind !== 'extra'));
+  note.classList.toggle('title', !!menu && menu.kind !== 'extra');
   if (!online) note.textContent = 'Reconnecting…';
-  else if (choosing) note.textContent = 'Pick your controls';
   else if (menu?.kind === 'extra') {
     // Kept if it is there already, so that a tap is never on something being swapped out.
     if (note.firstElementChild?.textContent !== menu.item.label) {
@@ -200,8 +162,6 @@ function start() {
     player.focus();
     return;
   }
-  // Has to be asked from the tap on Join. A page that came back by itself gets another go at the first touch.
-  if (mode === 'tilt') void allowTilt();
   join.disabled = true;
   join.textContent = 'Joining…';
   localStorage.setItem('name', name);
@@ -217,7 +177,6 @@ function start() {
     failed(reason) {
       clear();
       asked = { id: 0, menu: null };
-      choosing = false;
       layout();
       home.hidden = false;
       pad.hidden = true;

@@ -309,20 +309,6 @@ header button {
   border-width: 0;
   background: transparent;
 }
-header > #menu,
-header > #feel {
-  flex: none;
-}
-#feel {
-  display: grid;
-  place-items: center;
-}
-#feel svg {
-  width: 72%;
-}
-#feel.on {
-  background: var(--gold);
-}
 header > #menu {
   border: 3px solid;
   font: bold clamp(20px, 3vmax, 30px) sans-serif;
@@ -432,12 +418,18 @@ header > #menu {
   margin: 0;
   opacity: 0;
 }
-.tick.left {
-  display: none;
+.under {
+  /* The one beneath the moving thumb is far bigger than this, and only this much of it can be touched. */
+  position: absolute;
   inset: 0 50% 0 0;
+  overflow: hidden;
+  opacity: 0;
 }
-[data-mode='tilt'] .tick.left {
-  display: block;
+.under input {
+  all: revert;
+  position: absolute;
+  top: 0;
+  margin: 0;
 }
 strong {
   display: grid;
@@ -498,79 +490,7 @@ strong {
 .invited #error {
   order: -1;
 }
-/* Which parts there are, and where, for each way of playing. The borders move, see Pair. */
-#pad {
-  --walk: 0.5;
-  --press: 0.44;
-}
-#jump,
-#walk {
-  display: none;
-  position: absolute;
-  place-items: center;
-  pointer-events: none;
-}
-[data-mode='slide'] #jump,
-[data-mode='buttons'] #jump,
-[data-mode='tilt'] #jump,
-[data-mode='buttons'] #walk {
-  display: grid;
-}
-[data-mode='slide'] #jump,
-[data-mode='buttons'] #jump {
-  inset: calc(var(--press) * 100% + 5px) max(14px, var(--r)) calc(14px + var(--bottom)) 51%;
-}
-[data-mode='slide'] #action,
-[data-mode='buttons'] #action {
-  bottom: calc((1 - var(--press)) * 100% + 5px);
-}
-[data-mode='slide'] #action strong,
-[data-mode='buttons'] #action strong {
-  background: var(--paper);
-  color: var(--ink);
-  font-size: 5vmax;
-}
-[data-mode='slide'] #action.down strong,
-[data-mode='buttons'] #action.down strong {
-  background: var(--ink);
-  color: white;
-}
-[data-mode='tilt'] #jump {
-  inset: 14px 51% calc(14px + var(--bottom)) max(14px, var(--l));
-}
-[data-mode='buttons'] #walk {
-  inset: 14px 51% calc(14px + var(--bottom)) max(14px, var(--l));
-  grid-template-columns: calc(var(--walk) * 100% - 5px) 1fr;
-  gap: 10px;
-}
-#walk[data-go~='left'] strong:first-child,
-#walk[data-go~='right'] strong:last-child {
-  transform: scale(0.95);
-  background: var(--ink);
-  color: white;
-}
-[data-mode='buttons'] #stick,
-[data-mode='tilt'] #stick,
-[data-mode='buttons'] .buttons::before,
-[data-mode='tilt'] .buttons::before {
-  display: none;
-}
-[data-mode='slide'] #stick {
-  height: calc(var(--size) * 0.5);
-  margin-top: calc(var(--size) / -4);
-}
-[data-mode='slide'] #stick {
-  border-radius: 99px;
-}
-[data-mode='slide'] #stick u {
-  display: none;
-}
-[data-mode='slide'] #knob {
-  width: 34%;
-  height: auto;
-  aspect-ratio: 1;
-}
-/* A menu from the big screen, or the choice of controls, where the pad was. */
+/* A menu from the big screen, where the pad was. */
 #note.title {
   font: clamp(18px, 3vmax, 28px)/1.2 var(--face);
 }
@@ -708,22 +628,4 @@ strong {
   border: 3px solid;
   border-radius: 10px;
   font: 800 14px 'M PLUS Rounded 1c', sans-serif;
-}
-#panel.modes button {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-.modes svg {
-  width: 100%;
-  max-width: 150px;
-}
-.modes .fill {
-  fill: var(--player);
-}
-.modes b {
-  font: clamp(18px, 3vmax, 28px)/1 var(--face);
 }

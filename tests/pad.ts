@@ -1,4 +1,4 @@
-/** npx tsx tests/pad.ts <base-url> [outdir]: every way of playing with real touches, and every menu, on a phone joined to a real host. */
+/** npx tsx tests/pad.ts <base-url> [outdir]: the controls with real touches, and every menu, on a phone joined to a real host. */
 import { devices } from 'playwright';
 import { launch } from './browser.ts';
 const [base, out] = process.argv.slice(2);
@@ -27,42 +27,24 @@ async function controls(tall: boolean) {
   const up = async () => { down.length = 0; await send('touchEnd'); };
   const is = async (name: string, want: string) => { await p.waitForFunction((w) => document.querySelector('#note')!.textContent === w, want, { timeout: 400 }).catch(() => {}); const got = await p.textContent('#note'); ok(`${tag} ${name}`, got === want, got === want ? '' : `${got}, not ${want}`); };
   const none = 'Just trying it out';
-  const use = async (name: string) => {
-    await p.locator('#feel').click(); await p.waitForTimeout(80);
-    if (name === 'Flick' && out) await p.screenshot({ path: `${out}/controls-${tag}.png` });
-    await p.locator('#panel button', { hasText: name }).first().click(); await p.waitForTimeout(150);
-    if (out) await p.screenshot({ path: `${out}/${name.toLowerCase()}-${tag}.png` });
-  };
-  await use('Slide');
-  await press(1, 0.2, 0.5); await is('slide: landing does nothing', none);
-  await drag(1, 40, 0); await is('slide: nudge right', 'Right');
-  await press(2, 0.75, 0.8); await is('slide: jump on the run', 'Right + Jump');
-  if (out) await p.screenshot({ path: `${out}/slide-run-${tag}.png` });
-  await drag(1, -20, 0); await is('slide: turn round in the air', 'Left + Jump');
-  await up(); await is('slide: lift', none);
-  await press(2, 0.75, 0.15); await is('slide: action', 'Action'); await up();
-  await use('Flick');
-  await press(1, 0.25, 0.6); await drag(1, -30, 0); await is('flick: nudge left', 'Left');
-  await drag(1, 0, -45); await is('flick: up on the run', 'Left + Jump');
-  await press(2, 0.8, 0.9); await is('flick: whole right is action', 'Left + Jump + Action'); await up();
-  await use('Buttons');
-  await press(1, 0.1, 0.5); await is('buttons: left', 'Left');
-  await drag(1, 0.25 * W, 0); await is('buttons: roll over to right', 'Right');
-  await press(2, 0.7, 0.8); await is('buttons: and jump', 'Right + Jump'); await up();
-  await is('buttons: lift', none);
-  await use('Joystick');
-  await press(1, 0.25, 0.5); await drag(1, 40, -40); await is('stick: up and right', 'Right + Jump'); await up();
-  if (await p.evaluate(() => isSecureContext)) {
-    await use('Tilt');
-    const tip = (beta: number, gamma: number) => p.evaluate(([beta, gamma]) => dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta, gamma })), [beta, gamma]);
-    // Flat on a lap. The emulated page always says it is not turned.
-    await tip(tall ? 15 : 0, tall ? 0 : 15); await is('tilt: right', 'Right');
-    await press(1, 0.2, 0.5); await is('tilt: left thumb jumps', 'Right + Jump'); await up();
-    await press(1, 0.8, 0.5); await is('tilt: right thumb acts', 'Right + Action'); await up();
-    await tip(0, 0); await is('tilt: level', none);
-  }
-  await p.reload(); await p.waitForSelector('#pad:not([hidden])');
-  ok(`${tag} remembers the choice`, (await p.getAttribute('#pad', 'data-mode')) !== 'slide');
+  await press(1, 0.2, 0.6); await is('landing does nothing', none);
+  await drag(1, 40, 0); await is('nudge right', 'Right');
+  await drag(1, -20, 0); await is('turn round', 'Left');
+  await drag(1, 0, -45); await is('flick up on the run', 'Left + Jump');
+  await press(2, 0.8, 0.9); await is('the whole right is action', 'Left + Jump + Action');
+  if (out) await p.screenshot({ path: `${out}/flick-${tag}.png` });
+  await up(); await is('lift', none);
+  // What makes an iPhone tick while the thumb is moving: the switch beneath has to be found on its other side.
+  const beneath = () => p.evaluate(() => parseFloat(document.querySelector<HTMLElement>('.under input')!.style.left));
+  const top = await p.evaluate(([x, y]) => document.elementFromPoint(x, y)!.closest('.under') !== null, (({ x, y }) => [x, y])(real({ id: 0, x: 0.2 * W, y: 200 })));
+  ok(`${tag} a switch lies under the thumb`, top);
+  await press(1, 0.2, 0.6); await drag(1, 40, 0); await p.waitForTimeout(260);
+  ok(`${tag} moving alone does not tick`, (await beneath()) === 0);
+  await press(2, 0.8, 0.5); ok(`${tag} action flips it`, (await beneath()) === -3000);
+  await drag(1, 6, 0); await p.waitForTimeout(200); ok(`${tag} and it stays flipped once felt`, (await beneath()) === -3000);
+  await up(); await p.waitForTimeout(60); ok(`${tag} ready for the next touch`, (await beneath()) === 0);
+  await press(1, 0.2, 0.6); await p.waitForTimeout(260); await press(2, 0.8, 0.5); await p.waitForTimeout(220);
+  ok(`${tag} a thumb that keeps still gets no late tick`, (await beneath()) === 0); await up();
   await ctx.close();
 }
 

@@ -24,7 +24,7 @@ Host at http://localhost:5180/host. Phones on the same wifi use the address on t
 | `npx tsx tests/map.ts <outdir> <url> [players] [level]` | A picture of each whole level |
 | `npx tsx tests/sheet.ts <outdir> <url> [players] [level...]` | Eight real-screen moments of each level in one picture |
 | `npx tsx tests/party.ts <url>` | A real host page and three phone pages playing together |
-| `npx tsx tests/pad.ts <url> [outdir]` | Every kind of phone control with real touches, and every phone menu |
+| `npx tsx tests/pad.ts <url> [outdir]` | The phone controls with real touches, and every phone menu |
 | `npx tsx tests/film.ts <outdir> <url> [players] [at-once] [level...]` | A video of each level, with sound, played by bots that act like people. Films faster than real time |
 | `bash deploy/deploy.sh` | Tests, builds and releases to the server set in `.env.deploy` (`GROUPGAME_TARGET`, `GROUPGAME_SSH_KEY`) |
 
