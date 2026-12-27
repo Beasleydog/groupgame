@@ -3,6 +3,7 @@ import '@fontsource/m-plus-rounded-1c/latin-800.css';
 import './style.css';
 import { CODE_ALPHABET, CODE_LENGTH, MAX_NAME } from '../shared/protocol';
 import { bind } from './input';
+import { tickOnTap } from './haptic';
 import { connect } from './link';
 import { REACTIONS } from '../game/core/reactions';
 import { face } from '../game/core/faces';
@@ -33,6 +34,7 @@ const clear = bind(pad, document.querySelector('header')!, (bits) => {
   stick.style.translate = s ? `${s.x}px ${s.y}px` : '';
   knob.style.translate = s ? `${s.dx}px ${s.dy}px` : '';
 });
+tickOnTap(document.querySelector('.buttons')!);
 const faces = get('faces');
 REACTIONS.forEach((r, id) => {
   const button = document.createElement('button');

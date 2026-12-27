@@ -408,6 +408,16 @@ header > #menu {
   place-items: center;
   pointer-events: none;
 }
+.tick {
+  /* An iPhone's own switch, for the tap you feel. It must be there to touch, so it is see-through and not hidden. */
+  all: revert;
+  position: absolute;
+  inset: 0 0 0 50%;
+  width: 50%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+}
 strong {
   display: grid;
   place-items: center;

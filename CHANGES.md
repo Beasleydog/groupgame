@@ -2,6 +2,10 @@ STATUS: DONE
 
 # Changes
 
+## A button you can feel
+
+- **The Action button taps back on iPhones.** You feel it as your finger lifts, which is the only moment Safari allows.
+
 ## Fuller levels, with room to breathe
 
 - **Twice as much to avoid.** Levels were counted against fourteen from Super Mario Bros. (docs/level-design.md). For their length they met danger a third as often. Now they come close to Mario, and are twice as long.
