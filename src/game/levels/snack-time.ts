@@ -1,38 +1,35 @@
-import { PUZZLES, breather, ceilingWalk, checkpoint, defineLevel, exit, hat, hatMail, hatsOff, humanStairs, run, start, thicket } from '../rooms/index.ts';
+import { breather, ceilingWalk, checkpoint, defineLevel, exit, hatMail, hatsOff, run, start } from '../rooms/index.ts';
+import { chiliCannon, floorCrack, grandBuffet, heavyBalance, roofRunners } from '../rooms/snack-rooms.ts';
 import { THEMES } from './themes.ts';
 
 /** Four things to eat, what each of them does to you, and what that is good for to everybody else. */
 export const snackTime = defineLevel({
   id: 'snack-time', name: 'Snack Time', hint: 'Action eats. It wears off when it wants to.',
   theme: THEMES.candy, ability: 'grab',
-  rooms: () => [
+  rooms: (n) => [
     start(),
-    run('gap ledge stomper stomper'),
+    run(n >= 4 ? 'gap levi stomper' : 'gap grump stomper'),
     checkpoint(),
-    PUZZLES.goBack(),
+    heavyBalance(),
     checkpoint(),
-    PUZZLES.peaRun(),
+    floorCrack(),
     checkpoint(),
-    run('spitter gap perch stomper'),
+    run(n >= 4 ? 'launcher sleeplevi gap stomper' : 'launcher gap stomper'),
     checkpoint(),
-    hatsOff(),
-    hat('fire', 0),
-    humanStairs({ toss: true, bush: true }),
+    roofRunners(),
     checkpoint(),
     breather(),
-    PUZZLES.overhead(),
-    checkpoint(),
     ceilingWalk(),
     checkpoint(),
-    run('stomper gap gap popper'),
+    run(n >= 4 ? 'rclevi popper levi wide' : 'rclevi popper wide'),
     checkpoint(),
-    PUZZLES.breakIn(),
+    chiliCannon(),
     checkpoint(),
-    thicket(),
     hatsOff(),
     hatMail(),
+    hatsOff(),
     checkpoint(),
-    PUZZLES.banquet(),
+    grandBuffet(),
     checkpoint(),
     exit(),
   ],

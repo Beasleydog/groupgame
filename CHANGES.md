@@ -18,6 +18,13 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 14. Snack Time (`snack-time`)
+- **Heavy Balance (`heavyBalance`):** eat heavy snacks to tip counterweight `Balance` scales and lift teammates to elevated controls across 2–7 players.
+- **Floor Crack (`floorCrack`):** use heavy-snack ground stomps and timing to crack reinforced floors and open recessed vaults.
+- **Roof Runners (`roofRunners`):** invert gravity onto the ceiling with flip snacks while ground teammates manage switches and hazards below.
+- **Chili Cannon (`chiliCannon`):** ride fiery chili speed boosts past traps and Evil Levi patrols to hit timed targets and unlock the far barrier.
+- **Grand Buffet (`grandBuffet` — Finale):** chain all four snack effects together across a multi-stage finale while retaining `ceilingWalk`, `hatMail`, and scaled Evil Levi / `launcher` runs.
+
 ### 13. Hat Shop (`hat-shop`)
 - **Fire Brigade (`fireBrigade`):** coordinate the Fire Hat with bramble clearing, crate pushes, and elevated triggers so teammates stay protected while unlocking the route.
 - **Sky Serve (`skyServe`):** pair the Wind Hat with updraft/ball trajectories to loft objects and teammates onto upper decks.

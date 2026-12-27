@@ -216,6 +216,11 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   skyServe: { room: () => nest([R.hat('wind', 0), R.skyServe()]) },
   dogWash: { room: () => R.dogWash() },
   fullWardrobe: { room: () => nest([R.hat('water', 0), R.hat('spark', 1), R.fullWardrobe()]) },
+  heavyBalance: { room: () => R.heavyBalance() },
+  floorCrack: { room: () => R.floorCrack() },
+  roofRunners: { room: () => R.roofRunners() },
+  chiliCannon: { room: () => R.chiliCannon() },
+  grandBuffet: { room: () => R.grandBuffet() },
   newMail: { room: () => R.hatMail() },
   riftCode: { room: () => R.rift([splitCode()]) },
 };
