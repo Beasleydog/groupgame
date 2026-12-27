@@ -49,3 +49,4 @@ export * from './snack-rooms.ts';
 export * from './flip-rooms.ts';
 export * from './wind-rooms.ts';
 export * from './big-guy-rooms.ts';
+export * from './watcher-rooms.ts';

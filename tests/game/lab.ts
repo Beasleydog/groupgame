@@ -236,6 +236,10 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   giantDoorstop: { room: () => R.giantDoorstop() },
   shieldConvoy: { room: () => R.shieldConvoy() },
   galeConvoy: { room: () => R.chase([terrain((b) => b.flat(4)), R.galeConvoy()], { speed: () => 38 }) },
+  tiptoeFreeze: { room: () => R.tiptoeFreeze() },
+  sitStay: { room: () => R.sitStay() },
+  sinkingFeeling: { room: () => R.sinkingFeeling() },
+  skyFreeze: { room: () => R.skyFreeze() },
   newMail: { room: () => R.hatMail() },
   riftCode: { room: () => R.rift([splitCode()]) },
 };

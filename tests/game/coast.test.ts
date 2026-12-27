@@ -34,7 +34,7 @@ function coast(name: string) {
       // Deliberate exceptions. A jam can stop a whole line under the eye.
       // Pushing and touch passes all work with horizontal input alone.
       if (name === 'stormCrate') return pushers < 5;
-      if (name === 'watchedFlat') return !froze;
+      if (name === 'watchedFlat' || name === 'tiptoeFreeze') return !froze;
       if (name === 'comboWatchedBomb') return !froze || !bomb?.state.done || bomb.passes < 4;
       return true;
     }
@@ -68,6 +68,7 @@ describe('two leaders and five passengers', () => {
     'tiptoeToggle', 'trampolineFlip', 'flipFlue', 'doggyDrop', 'flipGauntlet',
     'windbreak', 'boomerang', 'foxhole', 'windShift', 'jetstream',
     'safariBus', 'flipEscalator', 'giantDoorstop', 'shieldConvoy', 'galeConvoy',
+    'tiptoeFreeze', 'sitStay', 'sinkingFeeling', 'skyFreeze',
   ];
   // Not here: teamWalls and sieve. Each side has to open the way for the other, but walking on is all it takes.
   it.each(names)('%s blocks or requires the passengers to contribute', name => expect(coast(name)).toBe(false), 15000);

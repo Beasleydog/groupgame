@@ -1,4 +1,5 @@
-import { bigGuy, breather, checkpoint, defineLevel, exit, express, headwind, hoop, rearView, redButtons, run, shyGhost, start, terrain, watched } from '../rooms/index.ts';
+import { bigGuy, breather, checkpoint, defineLevel, exit, express, run, start, watched } from '../rooms/index.ts';
+import { sinkingFeeling, sitStay, skyFreeze, tiptoeFreeze } from '../rooms/watcher-rooms.ts';
 import { THEMES } from './themes.ts';
 
 /** Red light, green light. Somebody who is being carried is not moving, which is good to know. */
@@ -7,31 +8,25 @@ export const nobodyMove = defineLevel({
   theme: THEMES.night, ability: 'grab',
   rooms: () => [
     start(),
-    watched([terrain((b) => b.flat(14))], { shut: 2 }),
+    tiptoeFreeze(),
     checkpoint(),
-    run('popper gap grump spitgap'),
-    checkpoint(),
-    watched([terrain((b) => b.flat(4).gap(2.4).flat(5).rise(1).flat(5).gap(2.4).flat(4))]),
+    run('sleeplevi gap launcher'),
     checkpoint(),
     express(),
     checkpoint(),
     breather(),
-    shyGhost(),
+    run('rclevi popper stomper'),
     checkpoint(),
-    run('spitter belt gap stomper'),
+    sitStay(),
     checkpoint(),
-    watched([hoop({ lid: 'jump' })]),
-    checkpoint(),
-    watched([redButtons({ count: 3 })]),
-    checkpoint(),
-    headwind({ tiles: 11, spikes: true }),
-    checkpoint(),
-    run('ledge spitter poppers perch'),
+    sinkingFeeling(),
     checkpoint(),
     breather(),
-    rearView(),
+    run('launcher beamgap perch'),
     checkpoint(),
-    watched([bigGuy({ tiles: 15 })]),
+    skyFreeze(),
+    checkpoint(),
+    watched([bigGuy({ tiles: 19, walls: [5, 10, 15] })], { shut: 2.8, open: 1.4 }),
     checkpoint(),
     exit(),
   ],

@@ -18,6 +18,13 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 18. Nobody Move (`nobody-move`)
+- **Tiptoe Freeze (`tiptoeFreeze`):** pair the Watcher's red-light freeze with Sleeping Evil Levi and traps so rushing triggers both the eye and the dog.
+- **Sit! Stay! (`sitStay`):** freeze on cue while booping RC-Car Evil Levi dizzy onto switches under the Watcher's gaze.
+- **Sinking Feeling (`sinkingFeeling`):** juggle hydraulic `SinkPad`s over spikes while timing Watcher cycles so nobody gets trapped mid-sink when the eye opens.
+- **Air Traffic Freeze (`skyFreeze`):** ride `Updraft`s and carry/position crates beneath the Watcher's beam to reach the elevated exit deck.
+- Retained `express` and the watched `BigGuy` finale while adding `sleeplevi`, `rclevi`, and `launcher` runs.
+
 ### 17. Big Guy (`big-guy`)
 - **Safari Bus (`safariBus`):** drive `BigGuy` on an elevated track above a spiked pen to herd Evil Levi(s) onto the caged floor switch unlocking the exit gate.
 - **Flip Escalator (`flipEscalator`):** coordinate `BigGuy`'s group-jump with Teal/Pink FlipBlocks so riders toggle steps upward without flipping out the apron beneath him.
