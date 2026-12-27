@@ -18,6 +18,14 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 31. Lights Out (`lights-out`)
+- **Don't Wake the Dog (`dontWakeTheDog`):** navigate a dark `SinkPad` and loft ambush while tiptoeing past a Sleeping Evil Levi waiting 2.6 tiles ahead in the shadows.
+- **Spotlight Patrol (`spotlightPatrol`):** carry a Fire Hat along a 4.2-tile upper catwalk to illuminate the lower crusher corridor below for teammates navigating in the dark.
+- **Magpie Blackout (`magpieBlackout`):** heave a Trampoline Crate SWAT shield against incoming tennis balls while clearing dark brambles with the Fire Hat.
+- **Phantom Lanterns (`phantomLanterns`):** split across the purple Rift so cross-dimension phantom light illuminates both halves' traps and portals simultaneously.
+- **Storm Lantern (`stormLantern`):** push a Trampoline Crate through a dark Headwind into a flush pit and launch across an upper Tailwind abyss.
+- **Red-Eye Gallery (`redEyeGallery` — Finale):** enter a split `CodeLock` (`▲ ●` / `■ ★`) beneath a backlit Watcher eye glowing in the darkness (fixes pre-existing 7p baseline failure!).
+
 ### 30. Stone Cold (`stone-cold` — Act 7 Opener)
 - **Diving Bell (`divingBell`):** turn to Stone to sink down through roaring `Updraft` wells onto sunken buttons that lift toothed crusher gates overhead.
 - **Turret Cart (`turretCart`):** ride as a Stone shield atop a bouncy Trampoline Cart to block a floor-level horizontal laser while teammates shove you into the Launch Chimney dock.

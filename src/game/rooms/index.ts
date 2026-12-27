@@ -62,3 +62,4 @@ export * from './second-take-rooms.ts';
 export * from './together-apart-rooms.ts';
 export * from './two-places-rooms.ts';
 export * from './stone-cold-rooms.ts';
+export * from './lights-out-rooms.ts';
