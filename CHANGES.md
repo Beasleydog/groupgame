@@ -27,6 +27,7 @@ STATUS: DONE
 - **Big red buttons.** One floor between all of you. Whoever treads on one is left standing, watching everybody else fall.
 - **Coat hooks** take your hat off before a puzzle that needs both hands. Hats last one level, as before.
 - **New backgrounds.** Hills, mountains, mesas, woods, islands and a city at night, large and hazy, and steady when the camera changes size. Nothing back there looks like something to stand on.
+- **Watching bots** shows the ones that know every level, not the ones that fumble. Add `?watch&bots=people` for those.
 - **The ball is a real mechanic.** It bounces off floors, walls, the ring, the board and heads. A run-up kicks it further. Score to open the way, with lids to hold up, moving baskets, a pit it only crosses from head to head, and echoes that hold a lid for you.
 - **Nothing without a purpose.** The toy areas, the coins, the awards after a level and the "Waiting for" label are gone. Breathing room is a short empty strip.
 - **Pick a level** shows one big picture at a time, with its neighbours at the sides. It only has levels you have reached, and never says how many there are. Phones get two big arrows, a Play button and a strip to scroll. `tests/pictures.ts` makes the pictures.

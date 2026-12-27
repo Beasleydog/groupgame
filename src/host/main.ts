@@ -31,7 +31,7 @@ const view = new Renderer(document.querySelector('canvas')!);
 const options = new URLSearchParams(location.search);
 /** ?watch: seven bots play whatever level is picked, and nobody joins. */
 const watch = options.has('watch');
-if (watch) options.set('bots', 'people');
+if (watch && !options.get('bots')) options.set('bots', '');
 let speed = Math.min(20, Math.max(0.1, Number(options.get('speed')) || 1));
 const escapeText = (s: string) =>
   s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -308,7 +308,7 @@ function hire(seed: number) {
       : undefined;
   if (crew instanceof HumanCrew) crew.names.forEach((label, i) => dummy(team[i]) && Object.assign(team[i], { label }));
   // Whoever won something in the levels before this one is wearing it.
-  if (people) {
+  if (people || watch) {
     costumes = new Map();
     LEVELS.slice(0, index).forEach((d, i) => {
       const s = team[lucky(i, team.length)];
@@ -711,7 +711,7 @@ function tick() {
       // In turn, so that nobody wins every tie.
       const order = team.map((_, i) => (i + Math.floor(p.t * 60)) % team.length);
       const quick = order.find((i) => reads.get(team[i])?.actionPressed);
-      const bot = crew && p.t > 2.4 ? order.find((i) => dummy(team[i]) && (!people || i === lucky(index, team.length))) : undefined;
+      const bot = crew && p.t > 2.4 ? order.find((i) => dummy(team[i]) && (!(people || watch) || i === lucky(index, team.length))) : undefined;
       const seat = quick ?? bot;
       if (seat !== undefined) {
         p.claim(seat);
@@ -751,7 +751,7 @@ function tick() {
       if (s === first && target && !copy) inputs[i] = NO_INPUT;
     });
   }
-  if (people && crew?.stuck) world.respawn();
+  if ((people || watch) && crew?.stuck) world.respawn();
   view.before(world);
   world.step(inputs);
   const now = [...world.secrets].join() + world.players.map((p) => p.power).join();
