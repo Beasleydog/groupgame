@@ -267,6 +267,11 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   moonbrellaSkywalk: { room: () => R.moonbrellaSkywalk() },
   doghouseScales: { room: () => R.doghouseScales() },
   falseSummit: { room: () => R.falseSummit() },
+  flipCode: { room: () => R.flipCode() },
+  whisperBridge: { room: () => R.whisperBridge() },
+  silentDisco: { room: () => R.swapped([R.silentDisco()]) },
+  dontOpenThat: { room: () => R.dontOpenThat() },
+  emergencyBroadcast: { room: () => R.emergencyBroadcast() },
   newMail: { room: () => R.hatMail() },
   riftCode: { room: () => R.rift([splitCode()]) },
 };

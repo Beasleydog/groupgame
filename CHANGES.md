@@ -18,6 +18,14 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 25. Whispers (`whispers` — Act 6 Opener)
+- **Secret Bridges & Secret Doors (`SecretBridge`, `SecretDoors`, `CodeLock`):** added reusable phone-clue entities (`src/game/entities/secret-bridge.ts`, `src/game/entities/secret-doors.ts`) and custom `CodeLock` heights/panels (`ys`, `panelY`) so players must call out private phone clues to unlock safe paths.
+- **Flip Code (`flipCode`):** enter a split-phone `CodeLock` across Pink/Teal FlipBlocks where every headbutt also toggles the floor beneath teammates.
+- **Whisper Bridge (`whisperBridge`):** call out safe green tiles across a `SecretBridge` spike pit from elevated lookouts while teammates cross step-by-step.
+- **Silent Disco (`silentDisco`):** swapped secret `DanceFloor` with Sleeping Evil Levi patrolling the dance hall so players emote quietly without jumping.
+- **Don't Open That (`dontOpenThat`):** combine a `CodeLock` with a `SecretDoors` crate bay and a Trampoline Crate loft while dodging Evil Levi.
+- **Emergency Broadcast (`emergencyBroadcast` — Finale):** dual-deck `CodeLock` broadcast where upper and lower teams hold `SinkPad`s, dodge Evil Levi / RC-Car Levi, and hit runes in sequence.
+
 ### 24. The Climb (`the-climb` — Act 5 Grand Finale)
 - **Eclipse Chimney (`eclipseChimney`):** ascend a Z-switchback chimney of split Sun/Moon `TeamBlock` walls and 24 px laser slits using coordinated `Updraft` climbs.
 - **Bounce and Sink (`bounceAndSink`):** alternate a recessed Moon Booth `SinkPad` and a right Sun Booth `SinkPad` with a Trampoline Crate bumper stop to lift both teams up the cliff.
