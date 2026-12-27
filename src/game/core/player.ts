@@ -49,6 +49,8 @@ export class Player {
   jumpedAt = -9;
   /** Extra horizontal ground speed this tick, set by conveyors. */
   drift = 0;
+  /** Ground traction multiplier (1 = normal ground, <1 = slippery Ice). */
+  slip = 1;
   private coyote = 0;
   private buffer = 0;
   private rising = false;
@@ -96,10 +98,12 @@ export class Player {
     if (dir) this.facing = dir;
     const hot = this.snack?.kind === 'chili' && !this.stone, fall = this.upside ? -1 : 1;
     const top = PLAYER.speed * (this.holding ? 0.8 : 1) * (hot ? HOT : 1);
+    const groundFric = PLAYER.friction * this.slip;
+    const groundAccel = PLAYER.accelGround * (this.slip < 1 ? Math.max(0.24, this.slip * 2.8) : 1);
     // Already going faster than running (thrown, bounced): steering that way must not slow you down.
-    if (dir && b.vx * dir > top) b.vx = approach(b.vx, dir * top, (this.grounded ? PLAYER.friction : PLAYER.airFriction * 0.3) * TICK);
-    else if (dir) b.vx = approach(b.vx, dir * top, (this.grounded ? PLAYER.accelGround : PLAYER.accelAir) * TICK);
-    else if (this.thrown <= 0) b.vx = approach(b.vx, 0, (this.grounded && this.stun <= 0 ? PLAYER.friction : PLAYER.airFriction) * TICK);
+    if (dir && b.vx * dir > top) b.vx = approach(b.vx, dir * top, (this.grounded ? groundFric : PLAYER.airFriction * 0.3) * TICK);
+    else if (dir) b.vx = approach(b.vx, dir * top, (this.grounded ? groundAccel : PLAYER.accelAir) * TICK);
+    else if (this.thrown <= 0) b.vx = approach(b.vx, 0, (this.grounded && this.stun <= 0 ? groundFric : PLAYER.airFriction) * TICK);
 
     this.coyote = this.grounded ? PLAYER.coyote : this.coyote - TICK;
     this.buffer = i.jumpPressed ? PLAYER.jumpBuffer : this.buffer - TICK;

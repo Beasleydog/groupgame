@@ -20,4 +20,4 @@ export type SoundName =
   | 'grab' | 'throw' | 'crumble' | 'zap' | 'swap' | 'tick' | 'thud' | 'honk'
   | 'gong' | 'drum' | 'flip' | 'stone' | 'rune' | 'wrong' | 'pass' | 'fuse' | 'stomp'
   | 'growl' | 'boo' | 'caw' | 'squeak' | 'munch' | 'burp' | 'fire' | 'splash' | 'gust' | 'spark' | 'hat' | 'boing' | 'crank' | 'kick' | 'hiss' | 'light'
-  | 'creak' | 'stare' | 'clap' | 'rewind';
+  | 'creak' | 'stare' | 'clap' | 'rewind' | 'ping';

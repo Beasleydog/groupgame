@@ -4,6 +4,7 @@ import { Bells } from '../entities/bells.ts';
 import { BigGuy } from '../entities/big-guy.ts';
 import { Box } from '../entities/box.ts';
 import { Bramble } from '../entities/bramble.ts';
+import { Bumper } from '../entities/bumper.ts';
 import { Button } from '../entities/button.ts';
 import { Catapult } from '../entities/catapult.ts';
 import { Chaser } from '../entities/chaser.ts';
@@ -18,8 +19,11 @@ import { Gale } from '../entities/gale.ts';
 import { Gong } from '../entities/gong.ts';
 import { Hat } from '../entities/hat.ts';
 import { Hoist } from '../entities/hoist.ts';
+import { MoonZone } from '../entities/moon-zone.ts';
 import { Ration } from '../entities/ration.ts';
 import { Rift } from '../entities/rift.ts';
+import { SecretBridge } from '../entities/secret-bridge.ts';
+import { SecretDoors } from '../entities/secret-doors.ts';
 import { SinkPad } from '../entities/sink-pad.ts';
 import { Plate } from '../entities/snack.ts';
 import { Spitter } from '../entities/spitter.ts';
@@ -41,7 +45,7 @@ const RULES: Record<string, Skill> = { tether: 'rope', swap: 'swap', dark: 'dark
 const SIGNS: [abstract new (...a: any[]) => Entity<any, any>, Skill][] = [
   [Gong, 'together'], [Drum, 'together'], [Bells, 'together'], [Box, 'crate'], [Ball, 'ball'], [Balance, 'ride'], [Catapult, 'ride'], [Spitter, 'cannon'], [DanceFloor, 'dance'], [Ember, 'bomb'], [Chaser, 'chase'],
   [Hat, 'hat'], [Bramble, 'hat'], [Plate, 'snack'], [Flipper, 'flip'], [Gale, 'wind'], [BigGuy, 'giant'], [Watcher, 'eye'], [Ration, 'ration'], [TeamBlock, 'teams'], [Escort, 'teams'], [Hoist, 'count'],
-  [CodeLock, 'code'], [Rift, 'rift'], [Echo, 'echo'], [SinkPad, 'hold'], [Updraft, 'ride'],
+  [CodeLock, 'code'], [SecretBridge, 'code'], [SecretDoors, 'code'], [Rift, 'rift'], [Echo, 'echo'], [SinkPad, 'hold'], [Updraft, 'ride'], [MoonZone, 'ride'], [Bumper, 'ride'],
 ];
 
 /** What each room of a level asks people to be able to do. A plain run asks for nothing. */

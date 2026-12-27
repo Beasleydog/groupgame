@@ -14,6 +14,8 @@ export class Box extends Entity<{ x: number; y: number; w?: number; h?: number; 
   });
   private nextScrape = 0;
   private pop = 0;
+  private homeDim?: 0 | 1;
+  override init() { this.homeDim = this.dim; }
   override update(w: World) {
     const b = this.crate;
     this.pop *= 0.85;
@@ -31,7 +33,7 @@ export class Box extends Entity<{ x: number; y: number; w?: number; h?: number; 
         }
       }
     }
-    if (b.y > w.level.bounds.killY) { b.x = this.props.x; b.y = this.props.y - b.h; b.vy = 0; }
+    if (b.y > w.level.bounds.killY) { this.dim = b.dim = this.homeDim; b.x = this.props.x; b.y = this.props.y - b.h; b.vy = 0; }
   }
   override draw(g: Gfx) {
     const b = this.crate;

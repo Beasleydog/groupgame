@@ -49,6 +49,7 @@ export const effects = {
   stare: [880, 440, 260],
   clap: [1400, 300, 60],
   rewind: [300, 1500, 380],
+  ping: [980, 1760, 140],
 } satisfies Record<SoundName, number[]>;
 export const uiSounds = {
   prize: [660, 1320, 320],
@@ -71,7 +72,7 @@ const foley: Partial<Record<SoundName, Cue>> = {
   hat: ['pop', .31, 1.18], bounce: ['whip', .27, 1.55], boing: ['pop', .32, .82],
   swap: ['whip', .26, 1.23], rewind: ['whip', .26, .9], zap: ['crackle', .31, 1.8],
   splash: ['splash', .33, 1.6], fire: ['gust', .32, .83], gust: ['air', .37, .9],
-  spark: ['crackle', .32, 1.65], wrong: ['squeal', .17, .95], light: ['coin', .16, 1.5],
+  spark: ['crackle', .32, 1.65], wrong: ['squeal', .17, .95], light: ['coin', .16, 1.5], ping: ['coin', .26, 1.55],
 };
 const reactions: Record<Reaction, Cue> = {
   laugh: ['giggle', .32, 1], rage: ['growl', .4, .87], dance: ['clap', .3, 1],

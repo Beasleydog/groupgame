@@ -1,3 +1,4 @@
+import { apart } from '../core/body.ts';
 import { Entity } from '../core/entity.ts';
 import { TICK } from '../core/constants.ts';
 import { INK, PAPER, type Gfx } from '../core/gfx.ts';
@@ -21,9 +22,9 @@ export class BigGuy extends Entity<{ x: number; y: number; w: number; h: number;
   get speed() { return 150; }
 
   override move(w: World) {
-    const b = this.back, riders = w.players.filter((p) => p.present && p.body.right > b.x && p.body.x < b.right && p.body.bottom <= b.y + 2 && p.body.bottom > b.y - 330);
+    const b = this.back, riders = w.players.filter((p) => p.present && !apart(p.body, this) && p.body.right > b.x && p.body.x < b.right && p.body.bottom <= b.y + 2 && p.body.bottom > b.y - 330);
     this.aboard = riders.length;
-    const living = w.players.filter((p) => p.present).length;
+    const living = w.players.filter((p) => p.present && !apart(p.body, this)).length;
     this.awake = this.aboard >= living && living > 0;
     if (!this.awake) { this.lean = 0; b.vx *= 0.8; return; }
     const mean = riders.reduce((s, p) => s + p.body.cx - b.cx, 0) / riders.length / (b.w * 0.25);
@@ -57,7 +58,7 @@ export class BigGuy extends Entity<{ x: number; y: number; w: number; h: number;
     c.beginPath(); c.lineWidth = 4; c.strokeStyle = INK;
     if (asleep) c.arc(b.cx + face, ey + 20, 5, 0, 7); else c.arc(b.cx + face, ey + 12, 12, 0.3, Math.PI - 0.3);
     c.stroke();
-    if (asleep && this.aboard) g.count(this.aboard, w.players.filter((p) => p.present).length, b.cx, b.y - 74);
+    if (asleep && this.aboard) g.count(this.aboard, w.players.filter((p) => p.present && !apart(p.body, this)).length, b.cx, b.y - 74);
     // Which way he thinks you mean.
     g.box(b.cx - 44, b.bottom - 25, 88, 9, PAPER, 5, 2.5); g.circle(b.cx + this.lean * 38, b.bottom - 20.5, 7, '#ffc531', 2.5);
   }

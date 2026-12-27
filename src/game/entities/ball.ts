@@ -1,4 +1,4 @@
-import { overlaps, type Rect } from '../core/body.ts';
+import { apart, overlaps, type Dim, type Rect } from '../core/body.ts';
 import { PLAYER, TICK } from '../core/constants.ts';
 import { Entity } from '../core/entity.ts';
 import { edge, GOLD, PAPER, type Gfx } from '../core/gfx.ts';
@@ -52,13 +52,14 @@ export class Ball extends Entity<BallProps, { teed: boolean; out: boolean }> {
   private fall = 0;
   private idle = 0;
   private scored = false;
+  private homeDim?: Dim;
   /** Who touched it last. */
   private by: number | null = null;
   private get home() { return this.props.tee !== undefined && this.state.teed ? this.props.tee : this.props.x; }
   /** Lying where it is meant to be sent off from. */
   get resting() { return this.state.out && !this.flying && Math.abs(this.skin.cx - this.home) < 7 && Math.abs(this.skin.vx) < 8 && (this.light || this.state.teed); }
 
-  override init(w: World) { this.skin.active = this.state.out; this.hoops = w.entities.filter((e): e is Hoop => e instanceof Hoop && Math.abs(e.props.x - this.props.x) < 2000); }
+  override init(w: World) { this.homeDim = this.dim; this.skin.active = this.state.out; this.hoops = w.entities.filter((e): e is Hoop => e instanceof Hoop && Math.abs(e.props.x - this.props.x) < 2000); }
   override restored() { this.skin.active = this.state.out; this.skin.x = Math.round(this.home - this.size / 2); }
   boost(vy: number) { this.skin.vy = vy; this.flying = true; this.idle = 0; }
   private send(vx: number, vy: number, p: Player, w: World) {
@@ -135,6 +136,7 @@ export class Ball extends Entity<BallProps, { teed: boolean; out: boolean }> {
   private back(w: World) {
     const b = this.skin;
     w.emit({ type: 'burst', x: b.cx, y: b.cy, color: PAPER, n: 8 });
+    this.dim = b.dim = this.homeDim;
     b.x = Math.round(this.home - this.size / 2); b.y = this.props.y - this.size - 130; b.vx = b.vy = b.rx = b.ry = 0;
     this.flying = this.scored = false; this.idle = 0; this.fall = 0; this.by = null;
     w.emit({ type: 'burst', x: b.cx, y: b.cy, color: PAPER, n: 8 });
@@ -142,6 +144,7 @@ export class Ball extends Entity<BallProps, { teed: boolean; out: boolean }> {
   private thump(w: World) { this.squash = Math.max(this.squash, 0.6); w.emit({ type: 'sound', name: 'pass', x: this.skin.cx, y: this.skin.cy }); }
   /** The ring is two points and a board to bounce off, with a way through in between. */
   private ring(h: Hoop, w: World) {
+    if (apart(this, h)) return;
     const b = this.skin, r = this.size / 2, { y, board = 78 } = h.props, was = b.cy - b.movedY;
     if (was < y && b.cy >= y && b.vy > 0 && b.cx > h.left && b.cx < h.right) { this.scored = true; b.vx *= 0.25; b.vy *= 0.6; h.score(w, this.by); return; }
     const hit = (px: number, py: number) => {

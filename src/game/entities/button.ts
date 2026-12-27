@@ -1,4 +1,4 @@
-import type { Body } from '../core/body.ts';
+import { apart, type Body } from '../core/body.ts';
 import { Entity } from '../core/entity.ts';
 import { TICK } from '../core/constants.ts';
 import { Player } from '../core/player.ts';
@@ -33,6 +33,8 @@ export interface ButtonProps {
   until?: string;
   /** Red, and looks like a bad idea. */
   evil?: boolean;
+  /** Signal sent while too many people/weight are on the pad (and the pad's job isn't done yet). */
+  overload?: string;
 }
 
 export class Button extends Entity<ButtonProps, { down: boolean }> {
@@ -62,8 +64,8 @@ export class Button extends Entity<ButtonProps, { down: boolean }> {
     // Somebody who ate a bun counts as several.
     const heavy = [...people].reduce((n, b) => n + (b.owner instanceof Player ? b.owner.weight : 1), 0);
     // It does not care whose feet they are (and a booped Evil Levi sitting on a pad counts double!).
-    const pests = w.entities.filter((e) => e instanceof Grump && !e.state.gone && e.props.y === y && Math.abs(e.x - x - this.width / 2) < this.width / 2).length
-      + w.entities.filter((e): e is EvilLevi => e instanceof EvilLevi && !e.state.gone && e.props.y === y && Math.abs(e.x - x - this.width / 2) < this.width / 2).reduce((sum, e) => sum + e.weight, 0);
+    const pests = w.entities.filter((e) => e instanceof Grump && !e.state.gone && !apart(e, this) && e.props.y === y && Math.abs(e.x - x - this.width / 2) < this.width / 2).length
+      + w.entities.filter((e): e is EvilLevi => e instanceof EvilLevi && !e.state.gone && !apart(e, this) && e.props.y === y && Math.abs(e.x - x - this.width / 2) < this.width / 2).reduce((sum, e) => sum + e.weight, 0);
     this.have = box ? need : heavy + extra + pests;
     const pressed = exact ? this.have === need : this.have >= need;
     this.left = pressed ? linger : this.left - TICK;
@@ -76,6 +78,7 @@ export class Button extends Entity<ButtonProps, { down: boolean }> {
       if (down && evil) w.emit({ type: 'shake', amount: 5 });
     }
     if (down) w.signals.emit(emits);
+    if (this.props.overload && this.have > need && !this.over(w)) w.signals.emit(this.props.overload);
     const want = down ? 1 : (0.55 * Math.min(this.have, need)) / need;
     this.sink += (want - this.sink) * 0.3;
   }

@@ -136,7 +136,7 @@ export class World {
     let slots = this.players.map((_, i) => i);
     for (const m of this.modifiers) if (m.remap) slots = m.remap(this, slots);
     this.controls = slots;
-    this.players.forEach((p, i) => { p.input = p.present ? inputs[slots[i]] ?? NO_INPUT : NO_INPUT; p.drift = 0; });
+    this.players.forEach((p, i) => { p.input = p.present ? inputs[slots[i]] ?? NO_INPUT : NO_INPUT; p.drift = 0; p.slip = 1; });
     // People inside the exit can hop back out to help, or to cause trouble.
     this.players.forEach((p, i) => { if (p.exited && inputs[slots[i]]?.actionPressed) this.leaveExit(p); });
 

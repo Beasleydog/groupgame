@@ -3,6 +3,7 @@ import { Conveyor } from '../entities/conveyor.ts';
 import { Crumble } from '../entities/crumble.ts';
 import { EvilLevi } from '../entities/evil-levi.ts';
 import { Grump } from '../entities/grump.ts';
+import { Ice } from '../entities/ice.ts';
 import { Laser } from '../entities/laser.ts';
 import { LeviLauncher } from '../entities/levi-launcher.ts';
 import { Popper } from '../entities/popper.ts';
@@ -59,6 +60,8 @@ export const PARTS = {
   launcher: (b) => b.flat(9.5).add(LeviLauncher, { x: b.x, y: b.y, dir: -1, range: 10 * TILE }).flat(lerpN(b.n, 3.5, 5)),
   /** Ground that would rather you went back. */
   belt: (b) => { b.add(Conveyor, { x: b.x, y: b.y, w: 5 * TILE, speed: -95 }).gap(5).flat(2.5); },
+  /** Slippery frozen ground that carries your momentum. */
+  ice: (b) => { b.add(Ice, { x: b.x, y: b.y, w: 6 * TILE }).flat(6).flat(1.5); },
 } satisfies Record<string, (b: LevelBuilder) => unknown>;
 export type Part = keyof typeof PARTS;
 

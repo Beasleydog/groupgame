@@ -21,11 +21,11 @@ export function rune(g: Gfx, i: number, x: number, y: number, r: number, line = 
  * of it, on their own phone, so the only way through is for everyone to talk.
  * xs are the blocks' left edges; y is the bottom of the blocks.
  */
-export class CodeLock extends Entity<{ xs: number[]; y: number; zone: { x: number; w: number }; length: number; emits: string; /** Which dimension each block is in, if they are split up. */ dims?: Dim[] }, { done: boolean }> {
+export class CodeLock extends Entity<{ xs: number[]; y: number; /** Optional per-block bottom Ys (defaults to `y`). */ ys?: number[]; /** Optional status panel Y (defaults to `y - 108`). */ panelY?: number; zone: { x: number; w: number }; length: number; emits: string; /** Which dimension each block is in, if they are split up. */ dims?: Dim[] }, { done: boolean }> {
   override state = { done: false };
   override persistent = true;
   override z = 22;
-  readonly blocks = this.props.xs.map((x) => this.body({ x, y: this.props.y - 44, w: RUNE_W, h: 44 }));
+  readonly blocks = this.props.xs.map((x, i) => this.body({ x, y: (this.props.ys?.[i] ?? this.props.y) - 44, w: RUNE_W, h: 44 }));
   code: number[] = [];
   at = 0;
   armed = false;
@@ -58,7 +58,7 @@ export class CodeLock extends Entity<{ xs: number[]; y: number; zone: { x: numbe
     if (!this.armed) return;
     this.blocks.forEach((b, i) => {
       if (!this.armed) return;
-      const hit = w.players.find((p) => p.present && !apart(p.body, b) && p.body.y === y && p.body.x < b.right && p.body.right > b.x && w.time - p.jumpedAt < 0.4 && !p.grounded
+      const hit = w.players.find((p) => p.present && !apart(p.body, b) && p.body.y === b.bottom && p.body.x < b.right && p.body.right > b.x && w.time - p.jumpedAt < 0.4 && !p.grounded
         && Math.min(p.body.right, b.right) - Math.max(p.body.x, b.x) > PART);
       if (!hit || this.bump[i] > 0.05) return;
       this.bump[i] = 1;
@@ -85,7 +85,7 @@ export class CodeLock extends Entity<{ xs: number[]; y: number; zone: { x: numbe
       g.box(b.x, b.y + up, b.w, b.h, this.state.done ? '#b6f3bf' : PAPER, 9, 3.5);
       rune(g, i, b.cx, b.cy + up, 13);
     });
-    const { zone, y } = this.props, n = this.code.length, cx = zone.x + zone.w / 2, py = y - 108;
+    const { zone, y, panelY } = this.props, n = this.code.length, cx = zone.x + zone.w / 2, py = panelY ?? y - 108;
     g.box(cx - n * 17 - 10, py - 20, n * 34 + 20, 40, bad ? DANGER : INK, 12, 0);
     for (let i = 0; i < n; i++) {
       const x = cx + (i - (n - 1) / 2) * 34;
