@@ -18,6 +18,13 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 17. Big Guy (`big-guy`)
+- **Safari Bus (`safariBus`):** drive `BigGuy` on an elevated track above a spiked pen to herd Evil Levi(s) onto the caged floor switch unlocking the exit gate.
+- **Flip Escalator (`flipEscalator`):** coordinate `BigGuy`'s group-jump with Teal/Pink FlipBlocks so riders toggle steps upward without flipping out the apron beneath him.
+- **Giant Doorstop (`giantDoorstop`):** steer `BigGuy` under a low grate onto a Giant Switch and wedge his body inside a giant orange toothed crusher's jaws so the group can stroll underneath.
+- **Shield Convoy (`shieldConvoy`):** park `BigGuy` in a laser bay to tank twin horizontal lasers while riders use an `Updraft` and `SinkPad`s to unlock the tall exit gate.
+- **Gale Convoy (`galeConvoy` — Finale):** huddle the entire crew aboard `BigGuy` to drive through a storm gale while outrunning a chasing wall, paired with `sleeplevi`, `rclevi`, and `launcher` runs.
+
 ### 16. Blowing Over (`blowing-over`)
 - **Enhanced Storm Gales (`Gale`):** upgraded `src/game/entities/gale.ts` with tailwinds (`dir: 1`), signal-gated gusts (`when`), tinted wind streams (`tint`), horizontal `Ball` curve push (`ballPush`), and solid terrain/crate leeward windbreak shelter.
 - **Windbreak (`windbreak`):** push a Trampoline Crate into a storm headwind to shelter the group and slingshot airborne jumpers backward onto the West Balcony.

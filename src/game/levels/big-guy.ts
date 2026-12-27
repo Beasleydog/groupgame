@@ -1,4 +1,5 @@
-import { bigGuy, breather, chase, checkpoint, defineLevel, exit, flipBridge, hatMail, headwind, highHoop, run, start, swapped, terrain, tied } from '../rooms/index.ts';
+import { bigGuy, breather, chase, checkpoint, defineLevel, exit, run, start, terrain } from '../rooms/index.ts';
+import { flipEscalator, galeConvoy, giantDoorstop, safariBus, shieldConvoy } from '../rooms/big-guy-rooms.ts';
 import { THEMES } from './themes.ts';
 
 /** Seven people driving one animal. Uses the jump from On Three. */
@@ -7,26 +8,22 @@ export const bigGuyLevel = defineLevel({
   theme: THEMES.mint, ability: 'grab',
   rooms: () => [
     start({ room: 4 }),
-    run('grumps popper wide beamgap'),
+    run('sleeplevi popper wide'),
     checkpoint(),
-    bigGuy({ tiles: 16, walls: [10] }),
+    bigGuy({ tiles: 14, walls: [8] }),
+    checkpoint(),
+    safariBus(),
     checkpoint(),
     breather(),
-    run('stomper ledge spitter'),
+    flipEscalator(),
     checkpoint(),
-    highHoop(),
+    run('rclevi gap launcher'),
     checkpoint(),
-    tied([headwind({ tiles: 10 })]),
+    giantDoorstop(),
     checkpoint(),
-    swapped([bigGuy({ tiles: 15, walls: [8] })]),
+    shieldConvoy(),
     checkpoint(),
-    run('poppers'),
-    checkpoint(),
-    flipBridge(),
-    checkpoint(),
-    hatMail(),
-    checkpoint(),
-    chase([terrain((b) => b.flat(4)), bigGuy({ tiles: 21, walls: [4, 17], beams: [10] })], { speed: () => 42 }),
+    chase([terrain((b) => b.flat(4)), galeConvoy()], { speed: () => 38 }),
     checkpoint(),
     exit(),
   ],
