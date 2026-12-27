@@ -18,6 +18,14 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 12. Identity Crisis (`identity-crisis`)
+- **Glass House (`glassHouse`):** use body-swaps to teleport across a sealed partition wall while teammates coordinate triggers on both sides.
+- **Body Shop (`bodyShop`):** combine crate pushing, elevated switches, and mid-room swaps so each body lands where the next step needs them.
+- **Hot Airmail (`hotAirmail`):** pair body-swapping with a live Ember fuse so the bomb-holder swaps out of danger right before detonation.
+- **Ejector Seat (`ejectorSeat`):** ride `SinkPad`s / launch pads through timed body-swaps, scaling roles across 2–7 players.
+- **Panic Buttons (`panicButtons`):** dodge evil red buttons while trading bodies across safe zones under the swap countdown.
+- **Crash the Party (`crashTheParty` — Finale):** swap through Evil Levi patrols and a multi-stage exit lock for the Act 2 finale.
+
 ### 11. Nope (`nope`)
 - **Sink and Spring (`sinkAndSpring`):** ride a `SinkPad` and bounce off a Trampoline Crate ahead of a relentless `Chaser` wall, scaling pad count and timing across 2–7 players.
 - **Ring and Run (`ringAndRun`):** coordinate synchronized `Bells` / loft switches under pursuit without stalling stragglers in the wall's path.

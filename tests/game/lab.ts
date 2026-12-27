@@ -206,6 +206,12 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   quietPush: { room: () => R.quietPush() },
   sitLeviSit: { room: () => R.sitLeviSit() },
   courtClearance: { room: () => R.courtClearance() },
+  glassHouse: { room: () => R.glassHouse() },
+  bodyShop: { room: () => R.bodyShop() },
+  hotAirmail: { room: () => R.hotAirmail() },
+  ejectorSeat: { room: () => R.ejectorSeat() },
+  panicButtons: { room: () => R.panicButtons() },
+  crashTheParty: { room: () => R.crashTheParty() },
   newMail: { room: () => R.hatMail() },
   riftCode: { room: () => R.rift([splitCode()]) },
 };
