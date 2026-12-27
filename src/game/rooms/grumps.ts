@@ -1,4 +1,5 @@
 import { TILE } from '../core/constants.ts';
+import { EvilLevi } from '../entities/evil-levi.ts';
 import { Grump } from '../entities/grump.ts';
 import { Box } from '../entities/box.ts';
 import { Bully } from '../entities/bully.ts';
@@ -132,5 +133,97 @@ export const pinGrump = (o: { tiles?: number } = {}): Room => ({
       if (ready && !it.daze && it.dir > 0 && it.x > at - 30 && it.x < at - 18) yield* bot.hopTo(at + 4);
       yield;
     }
+  },
+});
+
+/**
+ * Good Boy! A button asking for MORE weight than the players on it can supply. Boop Evil Levi right onto the pad so
+ * he sits dizzy with his pink tongue out (counting as weight 2!) while teammates hold the pad beside him to lock the
+ * gate open. At 2-3 players there is one pad and one Evil Levi; at 4-7 players the group splits across TWO pads
+ * simultaneously (one Evil Levi and one RC-Car Evil Levi!).
+ */
+export const goodBoy = (): Room => ({
+  lay(b, r) {
+    b.uses('hold');
+    const twoPads = b.n >= 4;
+    if (!twoPads) {
+      const padW = Math.max(84, (b.n - 1) * 38 + 44), turf = padW + 5 * TILE;
+      b.flatPx(crowd(b.n, 0)).flat(1.5);
+      const x = b.x;
+      b.flat(2.5);
+      button(b, r('p0'), b.n + 1, { w: padW, until: r('open') });
+      b.flat(2.5);
+      b.add(EvilLevi, { x, to: x + turf, y: b.y, lunge: false, speed: 74 }).flat(1.5);
+      gate(b, r('p0'), r('gate'), { stay: true }).flat(2);
+      return;
+    }
+    const leftTeam = Math.ceil(b.n / 2), rightTeam = b.n - leftTeam;
+    const w0 = Math.max(84, (leftTeam - 1) * 38 + 48), w1 = Math.max(84, (rightTeam - 1) * 38 + 48);
+    b.flatPx(crowd(b.n, 0)).flat(1);
+    const x0 = b.x;
+    b.flat(2);
+    button(b, r('p0'), leftTeam + 1, { w: w0, until: r('open') });
+    b.flat(2);
+    b.add(EvilLevi, { x: x0, to: b.x, y: b.y, lunge: false, speed: 74 }).flat(1.5);
+    const x1 = b.x;
+    b.flat(2);
+    button(b, r('p1'), rightTeam + 1, { w: w1, until: r('open') });
+    b.flat(2);
+    b.add(EvilLevi, { x: x1, to: b.x, y: b.y, rc: true, lunge: false, speed: 105 }).flat(1.5);
+    gate(b, `${r('p0')} & ${r('p1')}`, r('gate'), { stay: true }).flat(2);
+  },
+  *solve(bot, r) {
+    const twoPads = bot.n >= 4, gateX = bot.at(r('gate'));
+    const opened = () => {
+      const m = bot.w.entities.find((e): e is Mover => e instanceof Mover && Math.abs(e.props.x + 16 - gateX) < 8);
+      return !!m?.state.gone;
+    };
+    const order = bot.w.players.map((p) => p.slot).reverse(), place = order.indexOf(bot.slot);
+    const rightTeam = twoPads ? Math.floor(bot.n / 2) : 0;
+    // Frontmost rightTeam players take pad 1 (right), rest take pad 0 (left) so nobody crosses.
+    const myPad = twoPads && place < rightTeam ? 1 : 0;
+    const squadSize = twoPads ? (myPad === 1 ? rightTeam : bot.n - rightTeam) : bot.n;
+    const squadIdx = twoPads ? (myPad === 1 ? place : place - rightTeam) : place;
+    const padX = bot.at(r(`p${myPad}`)), dog = bot.w.entities.find((e): e is EvilLevi => e instanceof EvilLevi && Math.abs((e.props.x + e.props.to) / 2 - padX) < 12)!;
+    const isBooper = squadIdx === 0;
+    if (!isBooper) {
+      // Stand on the pad beside Evil Levi (dodging him until booped!).
+      const holdX = padX + ((squadIdx - 1) - (squadSize - 2) / 2) * 32;
+      while (!opened()) {
+        if (dog.daze > 0 && Math.abs(dog.x - padX) >= 36) {
+          const away = dog.x >= padX ? padX - 88 : padX + 88;
+          if (Math.abs(bot.b.cx - away) > 14 && bot.p.grounded) yield* bot.go(away, { tol: 10, max: 1.5 });
+          yield; continue;
+        }
+        if (Math.abs(bot.b.cx - holdX) > 12) yield* bot.go(holdX, { tol: 10, max: 1.5 });
+        // Jump straight up if awake Evil Levi approaches us on the pad.
+        if (dog.awake && Math.abs(dog.x - bot.b.cx) < 42 && bot.p.grounded) { bot.jump = true; yield; continue; }
+        yield;
+      }
+      yield* bot.idle(0.3);
+      return;
+    }
+    // Booper: lure/time a stomp right when Evil Levi passes over the center of the pad!
+    while (!opened()) {
+      if (dog.daze > 0 && Math.abs(dog.x - padX) < 36) {
+        // He's sitting on the pad! Step clear so teammates hold the pad beside him.
+        yield* bot.go(padX - 72, { tol: 12, max: 1 });
+        yield; continue;
+      }
+      if (dog.daze > 0) {
+        // Dazed off the pad: step well away so Evil Levi can wake up and patrol back across it.
+        const away = dog.x >= padX ? padX - 88 : padX + 88;
+        if (Math.abs(bot.b.cx - away) > 14 && bot.p.grounded) yield* bot.go(away, { tol: 10, max: 2 });
+        yield; continue;
+      }
+      const waitX = padX + 60;
+      if (Math.abs(bot.b.cx - waitX) > 14 && bot.p.grounded) yield* bot.go(waitX, { tol: 10, max: 2 });
+      const lead = dog.props.rc ? 36 : 26;
+      if (dog.awake && ((dog.dir > 0 && dog.x > padX - lead - 14 && dog.x < padX - lead + 14) || (dog.dir < 0 && dog.x > padX + lead - 14 && dog.x < padX + lead + 14))) {
+        yield* bot.hopTo(padX);
+      }
+      yield;
+    }
+    yield* bot.idle(0.3);
   },
 });

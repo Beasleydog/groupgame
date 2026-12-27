@@ -1,5 +1,6 @@
 import { Ball } from '../entities/ball.ts';
 import { Balance } from '../entities/balance.ts';
+import { Bells } from '../entities/bells.ts';
 import { BigGuy } from '../entities/big-guy.ts';
 import { Box } from '../entities/box.ts';
 import { Bramble } from '../entities/bramble.ts';
@@ -36,7 +37,7 @@ export type Skill = (typeof SKILLS)[number];
 
 const RULES: Record<string, Skill> = { tether: 'rope', swap: 'swap', dark: 'dark' };
 const SIGNS: [abstract new (...a: any[]) => Entity<any, any>, Skill][] = [
-  [Gong, 'together'], [Drum, 'together'], [Box, 'crate'], [Ball, 'ball'], [Balance, 'ride'], [Catapult, 'ride'], [Spitter, 'cannon'], [DanceFloor, 'dance'], [Ember, 'bomb'], [Chaser, 'chase'],
+  [Gong, 'together'], [Drum, 'together'], [Bells, 'together'], [Box, 'crate'], [Ball, 'ball'], [Balance, 'ride'], [Catapult, 'ride'], [Spitter, 'cannon'], [DanceFloor, 'dance'], [Ember, 'bomb'], [Chaser, 'chase'],
   [Hat, 'hat'], [Bramble, 'hat'], [Plate, 'snack'], [Flipper, 'flip'], [Gale, 'wind'], [BigGuy, 'giant'], [Watcher, 'eye'], [Ration, 'ration'], [TeamBlock, 'teams'], [Escort, 'teams'], [Hoist, 'count'],
   [CodeLock, 'code'], [Rift, 'rift'], [Echo, 'echo'],
 ];

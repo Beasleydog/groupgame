@@ -18,6 +18,13 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 3. On Three (`on-three`)
+- **Air Traffic (`airTraffic`):** throw a friend at a closed shutter across a 5.8-tile pit and jump together while they fly so `Bells` pops the shutter open before they hit it.
+- **Pop the Lid (`popTheLid`):** stand on a friend's head under a closed split ceiling hatch and jump all together (base included!) on three to shoot into the attic.
+- **Good Boy! (`goodBoy`):** a button asking for more weight than the players have — boop Evil Levi onto the pad so he sits dizzy (weight 2) beside teammates! Scales from 1 Evil Levi (2–3p) to simultaneous Evil Levi + RC-Car Evil Levi pads (4–7p).
+- **Levi's Tennis Ball Launcher (`LeviLauncher`):** added Levi's blue-and-yellow tennis ball launcher (`launcher` in `runs.ts`) firing bouncy neon-green tennis balls, with player-count-scaled runs.
+- **Split the Sky (`splitTheSky`):** raised `drumLedge` to 7.5 tiles (blocking stack/partial-bounce cheats) and replaced the off-theme rooms (`humanStairs`, `jellyLedge`, `airlift`, duplicate `drumLedge`) with a finale where everyone lands on the drum together and peels both left and right in mid-air onto two opposite 7.3-tile balconies (1+1 at 2–3p, 2+2 at 4–7p).
+
 ## A new Baby Steps
 
 Nobody gets left behind: a friend is somebody to wait for, then something to throw, then somebody to go back for.

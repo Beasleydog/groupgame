@@ -4,6 +4,7 @@ import { Crumble } from '../entities/crumble.ts';
 import { EvilLevi } from '../entities/evil-levi.ts';
 import { Grump } from '../entities/grump.ts';
 import { Laser } from '../entities/laser.ts';
+import { LeviLauncher } from '../entities/levi-launcher.ts';
 import { Popper } from '../entities/popper.ts';
 import { Spitter } from '../entities/spitter.ts';
 import { Stomper } from '../entities/stomper.ts';
@@ -54,6 +55,8 @@ export const PARTS = {
   spitter: (b) => b.flat(9).add(Spitter, { x: b.x, y: b.y, dir: -1, range: 9.5 * TILE }).flat(lerpN(b.n, 3.5, 5)),
   /** Coming at you while there are holes to think about. */
   spitgap: (b) => b.flat(lerpN(b.n, 3, 4)).gap(2).flat(6).add(Spitter, { x: b.x, y: b.y, dir: -1, range: 5.6 * TILE }).flat(lerpN(b.n, 3.5, 5)),
+  /** Levi's tennis ball launcher firing bouncy neon-green tennis balls along the floor. */
+  launcher: (b) => b.flat(9.5).add(LeviLauncher, { x: b.x, y: b.y, dir: -1, range: 10 * TILE }).flat(lerpN(b.n, 3.5, 5)),
   /** Ground that would rather you went back. */
   belt: (b) => { b.add(Conveyor, { x: b.x, y: b.y, w: 5 * TILE, speed: -95 }).gap(5).flat(2.5); },
 } satisfies Record<string, (b: LevelBuilder) => unknown>;

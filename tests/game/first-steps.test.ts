@@ -175,3 +175,34 @@ describe('stand on me puzzles', () => {
     expect(w.players[0].body.right).toBeLessThanOrEqual(curb + 2);
   });
 });
+
+describe('on three puzzles', () => {
+  const runInputs = (w: World, s: number, of: (i: number, t: number) => Partial<Input>) => {
+    for (let t = 0; t < s * 60; t++) w.step(w.players.map((_, i) => ({ ...NO_INPUT, ...of(i, t) })));
+  };
+  it('airTraffic blocks a throw if the near bank stays grounded', () => {
+    const w = new World(fixture('airTraffic'), 2);
+    const edge = w.level.marks['1/edge'], gate = w.level.marks['1/gate'];
+    w.players[0].body.x = edge - 60; w.players[1].body.x = edge - 32;
+    runInputs(w, 0.2, () => ({}));
+    runInputs(w, 0.1, (i, t) => (i === 0 ? { right: true, action: t === 0, actionPressed: t === 0 } : {}));
+    runInputs(w, 0.1, (i) => (i === 0 ? { right: true } : {}));
+    runInputs(w, 1.2, (i, t) => (i === 0 ? { action: t === 0, actionPressed: t === 0 } : { right: true }));
+    expect(w.players[1].body.right).toBeLessThanOrEqual(gate);
+  });
+  it('popTheLid stays shut if the base stays grounded while the climber jumps', () => {
+    const w = new World(fixture('popTheLid'), 2);
+    const hole = w.level.marks['1/hole'];
+    w.players[0].body.x = hole - 14; w.players[1].body.x = hole - 14; w.players[1].body.y = -72;
+    runInputs(w, 0.2, () => ({}));
+    runInputs(w, 1.2, (i, t) => (i === 1 ? { jump: t < 25, jumpPressed: t === 0, right: t > 8 } : {}));
+    expect(w.players[1].body.bottom).toBeGreaterThan(-120);
+  });
+  it('goodBoy cannot be opened by the players alone without Evil Levi', () => {
+    const w = new World(fixture('goodBoy'), 2);
+    const p0 = w.level.marks['1/p0'];
+    w.players[0].body.x = p0 - 20; w.players[1].body.x = p0 + 10;
+    runInputs(w, 0.4, () => ({}));
+    expect(w.signals.test('1/p0')).toBe(false);
+  });
+});

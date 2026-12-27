@@ -12,6 +12,7 @@ import { Exit } from '../entities/exit.ts';
 import { Grump } from '../entities/grump.ts';
 import { Key } from '../entities/key.ts';
 import { Laser } from '../entities/laser.ts';
+import { LeviLauncher } from '../entities/levi-launcher.ts';
 import { Spikes } from '../entities/spikes.ts';
 import { Popper } from '../entities/popper.ts';
 import { Spitter } from '../entities/spitter.ts';
@@ -122,6 +123,11 @@ export class Bot {
     for (const e of this.near) {
       if (e instanceof Spitter && Math.abs(e.props.y - b.bottom) < 40) for (const s of e.shots) {
         const gap = s.dir > 0 ? b.x - s.x - 13 : s.x - 13 - b.right, rel = e.speed - v * s.dir;
+        if (gap > -10 && rel > 0 && gap < rel * this.notice) { this.dodging = this.jump = true; this.upright = hole(); }
+      }
+      if (e instanceof LeviLauncher && Math.abs(e.props.y - b.bottom) < 40) for (const ball of e.balls) {
+        if (ball.y < b.y - 16) continue;
+        const dir = Math.sign(ball.vx) || 1, gap = dir > 0 ? b.x - ball.x - 11 : ball.x - 11 - b.right, rel = Math.abs(ball.vx) - v * dir;
         if (gap > -10 && rel > 0 && gap < rel * this.notice) { this.dodging = this.jump = true; this.upright = hole(); }
       }
       // Standing in its way. Walking is `look`'s business.
