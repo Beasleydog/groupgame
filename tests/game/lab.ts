@@ -240,6 +240,10 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   sitStay: { room: () => R.sitStay() },
   sinkingFeeling: { room: () => R.sinkingFeeling() },
   skyFreeze: { room: () => R.skyFreeze() },
+  pennyPincher: { room: () => R.pennyPincher() },
+  freeBounce: { room: () => R.freeBounce() },
+  flipTheBill: { room: () => R.flipTheBill() },
+  redLightFan: { room: () => R.redLightFan() },
   newMail: { room: () => R.hatMail() },
   riftCode: { room: () => R.rift([splitCode()]) },
 };

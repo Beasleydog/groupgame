@@ -1,4 +1,5 @@
-import { breather, chase, checkpoint, defineLevel, exit, gong, oneEach, ration, run, shyGhost, start, terrain, tied, watched } from '../rooms/index.ts';
+import { breather, chase, checkpoint, defineLevel, exit, oneEach, run, start, terrain } from '../rooms/index.ts';
+import { flipTheBill, freeBounce, pennyPincher, redLightFan } from '../rooms/ration-rooms.ts';
 import { THEMES } from './themes.ts';
 
 /** First share a shrinking budget, then give everyone their own turn. */
@@ -7,22 +8,20 @@ export const jumpBudget = defineLevel({
   theme: THEMES.bile, ability: 'grab',
   rooms: () => [
     start(),
-    run('belt crumble gap spikes'),
+    run('belt sleeplevi gap spikes'),
     checkpoint(),
-    ration({ hurdles: ['gap', 'wall'] }),
+    pennyPincher(),
     checkpoint(),
     run('stomper popper beam beamgap'),
     checkpoint(),
-    watched([ration({ hurdles: ['wall', 'gap'], spare: 1 })]),
+    freeBounce(),
     checkpoint(),
     breather(),
-    watched([tied([gong()])]),
+    flipTheBill(),
     checkpoint(),
-    shyGhost(),
+    redLightFan(),
     checkpoint(),
-    ration({ hurdles: ['wall', 'gap', 'wall'], spare: 0 }),
-    checkpoint(),
-    run('grumps ledge spitgap poppers'),
+    run('rclevi ledge spitgap poppers', { room: 3 }),
     checkpoint(),
     chase([terrain((b) => b.flat(6)), oneEach()], { speed: () => 50 }),
     checkpoint(),

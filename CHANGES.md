@@ -18,6 +18,13 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 19. Jump Budget (`jump-budget`)
+- **Penny Pincher (`pennyPincher`):** spend a single shared jump across the whole crew to drop bridges and open the gate without wasting the budget.
+- **Free Bounce (`freeBounce`):** exploit a Trampoline Crate under a zero-jump ration so teammates launch onto high ledges without spending a jump.
+- **Flip the Bill (`flipTheBill`):** ration 2 shared jumps across Pink/Teal FlipBlocks so every jump serves double duty as movement and platform toggle.
+- **Red Light Fan (`redLightFan`):** pair a zero-jump ration with an `Updraft`, a Watcher's red-light gaze, and a patrolling Evil Levi on the floor below.
+- Retained the chased `oneEach` finale and added `sleeplevi` / `rclevi` stretches for Act 4's closer.
+
 ### 18. Nobody Move (`nobody-move`)
 - **Tiptoe Freeze (`tiptoeFreeze`):** pair the Watcher's red-light freeze with Sleeping Evil Levi and traps so rushing triggers both the eye and the dog.
 - **Sit! Stay! (`sitStay`):** freeze on cue while booping RC-Car Evil Levi dizzy onto switches under the Watcher's gaze.
