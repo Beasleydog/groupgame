@@ -1,138 +1,127 @@
-# Handoff: physical puzzles, and levels worth playing for them
+# Handoff: make the levels properly hard, for every group size
 
-You were told to "do this file". This is the whole job. Work on the branch `pleaseimprove`, not `main` (`main` is far behind).
+Work on the branch `pleaseimprove`, not `main`. The job before this one, physical puzzles, is done: `docs/handoff-physical-puzzles.md` has it, with the owner's taste, the measured numbers (jump heights, throw distances) and how to build and test rooms. Read "What makes a puzzle good here", "Numbers" and "How to work" there first. They all still hold.
 
-## The job
+## What the owner said
 
-Build the puzzles below, put them in levels, and make those levels really good. In the owner's words:
+> I want these levels to be kinda hard, I want players to die and struggle!
 
-> i like the having to form a stair case, i dont think we force the player to form more efficient stairs tho where its literally like
-> ```
->                     PLAYER
->           PLAYER
-> PLAYER
-> ```
-> with each just hanging off the edge of the other. i like the throwing over the gap but we dont push the player to jump off something and then throw midair. we dont push them to form a chain and jump then throw the top then that person throws etc like a whole tower of throws. [...] i feel like these more physical puzzle solutions are so satisfying. [...] for now try pure physical
+They also like the chaos of the screen edge pushing people about, into pits too. Do not soften it. They asked "did you remove cool levels/features?", so nothing good may quietly drop out of the game: if a room leaves a level, it goes into another one.
 
-> im prolly fine with changing it so we can stack throws [...] idk if we need new balance stuff for the weighting, i just want u to implement those cool ideas and make the levels super good
+## Where things stand
 
-Pure physical means bodies, heads, throws, shoves, ledges and gaps. No codes, hats, dimensions or timers as the main idea of these rooms.
+All pushed, nothing deployed or merged. Details are at the top of `CHANGES.md`.
 
-### The puzzles, in the order to build them
+- New level Lost and Found after Yeet, holding rooms that had been replaced. Doghouse Scales is back in The Climb, Zero-G Pinball in Graduation.
+- Every room no level used was looked at. Headers went into Lost and Found, Two Lanes into Hold The Door, Own Shoulders into Second Take. The rest stay out; the reasons are in `CHANGES.md`.
+- Lost and Found got longer runs. No other level has been made harder on purpose.
+- One phone name can pick any level (`src/host/skip.ts`). The owner asked for that by name.
+- The last full `npm test`: 64 files, 2003 tests, all passing.
 
-The first three teach. The rest combine them. Everything after 4 is an idea, not an order: if one plays badly, change it or leave it out and say so.
+## How hard it is now
 
-1. **Overhang stairs.** A ledge that a straight tower plus a jump cannot reach, but people hanging off each other's edges can. Everybody stands with a sliver of foot on the head below, each further out over the pit. Then somebody runs up and leaps.
-2. **Leap and launch.** A gap too wide for a throw from the ground. Jump off the edge carrying a friend, and throw them at the top of the jump. The thrower needs somewhere harmless to land: a soft pit with a way back, or a low island.
-3. **Rocket stages.** A jumps and throws B, who is carrying C. B throws C at the peak, and so on, up to a ledge nothing else reaches. Needs the rule change below.
-4. **Stairs into a leap.** Run up the human stairs carrying a friend, jump off the top, then throw. This is 1 and 2 together.
-5. **Relay catch.** Throw somebody to a person on a tiny island, who has to throw them on before the next one lands.
-6. **Walking tower.** The whole stack walks under low beams, and the people on top hop over each one.
-7. **Stepping-stone heads.** People stand in a deep trench, the rest cross on their heads, and the last head runs round to the front.
-8. **Shove launch.** The group shoves somebody off a ledge at speed, and they jump at the last moment to clear a gap a run-up cannot.
-9. **Tower topple.** A tower at a cliff edge steps off together, and each person jumps off the one below while falling.
-10. **Throw back down.** The one thrown up drops back onto a thrower's head, so the next one goes higher.
-11. **Edge squeeze.** Use the edge of the screen to push a friend along somewhere they cannot walk themselves. Only if it is clear what is going on.
+Bots that fumble like people, at 2 and 4 players with three seeds each and at 6 with two. Average deaths and time per run. A run fails at 60 deaths or 900 seconds.
 
-A horizontal human bridge held down by weight at the back was also on the list. The owner does not think new balance physics is needed, so do not build any.
+| Players | Middle level: deaths | Middle level: time | Failed runs |
+| --- | --- | --- | --- |
+| 2 | 5 | 127 s | 3 of 126 |
+| 4 | 8 | 189 s | 9 of 126 |
+| 6 | 60 | 318 s | 49 of 84 |
 
-### Where they go
+- **2 to 4 players: too easy, and flat.** Level 2 costs four players about 7 deaths, level 42 about 6.
+- **6 players: a wall, not a challenge.** In 24 of 42 levels no run finished.
+- These bots know every answer, so real people die more and take much longer. Use the numbers to compare levels, not as a forecast.
+- They stop fumbling after a few deaths in one place, so 60 deaths means something keeps killing them however careful they are.
 
-- Teach early, combine later. `stand-on-me` is the natural home for 1 (it has `humanStairs()` and `humanStairs({ toss: true, key: true })` now), `yeet` for 2 and 3. `heave-ho`, `going-up`, `identity-crisis`, `the-climb` and `graduation` are good places to bring them back mixed with what those levels already do.
-- Replace the weakest room in a level rather than making the level longer and longer. Swap out rooms that are only "stand on a pad until it says 5/5".
-- A new level or two is fine if the ideas need room. Early levels must not feel stupid or boring.
-- Do not remove rooms from `src/game/rooms`, only from levels. Their tests stay.
+### What is known about the walls, and what is a guess
 
-### The rule change for 3
+- **Seen:** in Headers, whoever ran on after the goal dragged the kicker into a pit with the screen edge. Fixed with planks that rise once it is won.
+- **Seen:** at 7 players nearly all deaths in Going Up, On Three and Hold The Door are falls in the opening run. In Yeet they are falls after the flag of room 15. In Lost and Found the same kind of falls went away when runs with `crumble`, `perch` and `poppers` were swapped for others.
+- **Guess:** the screen edge drags the last ones into gaps in the others too. Nobody has checked level by level.
+- **Unknown:** Nobody Move fails at every size, 2 included. It may be the bots, who are bad at standing still under the eye, and not the level. Find out before changing it.
+- **Unknown:** Dead Weight at 4 runs out of time more than it kills. Rush Hour at 6 does the same, with 3 deaths.
+- Perfect bots now and then need one "Back to checkpoint" in The Vault (Hold The Door), when they crowd into the sinking pads. Older than this work, and one is allowed.
 
-In `src/game/abilities/grab.ts` and `src/game/core/player.ts`, today:
+## The plan, proposed and not yet confirmed by the owner
 
-- You can only pick up somebody who holds nobody and has nobody on their head (`usable`).
-- Somebody who is held cannot act (`thinkHeld` returns before the action button is looked at).
-- Throwing in the air already works. Picking up only works on the ground.
-- A throw **sets** the speed of whoever flies (440 along, 680 up). It does not add the speed of the thrower.
+1. **Take down the walls for 5 to 7 players.** For each level that fails, find the spot with `tests/game/deaths.ts`, see why, and change the gaps or the run, not the pushing. Room to land and gather on the far side of a gap is the first thing to try. A wall is done when the clumsy bots finish.
+2. **Then make it climb.** Early levels stay friendly but not dull, and from the middle on each act should cost more than the one before. A starting point for four clumsy bots, to be tuned: about 5 deaths in act 1, 10 to 15 in the middle, 20 to 25 at the end, always finished.
+   - Harder means tighter timing, longer runs between flags, hazards that overlap and puzzles that punish a sloppy handover. It does not mean guessing, waiting, or deaths nobody could have seen coming.
+   - Easiest now, at 4: Chain Gang, Tied Up, The Climb, Other Side, Weather Warning, Baby Steps, Graduation. The last one should not be on that list.
+   - A mistake still costs seconds, and nothing may become unwinnable.
+3. Check 2, 4 and 7 after every change. What is hard for 2 can be impossible for 7.
 
-Wanted: you can pick up somebody who is carrying somebody, the whole stack rides along, and whoever is thrown keeps hold of their own passenger and can throw them in the air. Check that there is room above for the whole stack, that wriggling free half way up drops the ones above sensibly, and that death, exit, checkpoint and body swaps let go of everybody. Add engine tests. Look at whether other rooms can now be skipped with a chain of throws: walls that were safe because a throw only goes so high may not be any more.
-
-## What makes a puzzle good here
-
-Read `COMBO_BRIEF.md` (the feeling), `docs/level-design.md` and `docs/building.md` (how levels, rooms and bots are written) before starting. Beyond those, the owner has said:
-
-- Everybody's body is part of the solution, and it is funny when it goes wrong. Nobody coasts.
-- Never count heads for its own sake.
-- Skills are taught, then combined. No level about one gimmick.
-- **No instructions in the background.** No sign may tell people what to do. A joke is fine if it gives nothing away. Teach with the shape of the room: something they can see, cannot reach, and can try again in seconds.
-- A mistake or a troll costs seconds. Checkpoint after each hard part. Nothing may become unwinnable.
-- Breathing room is a short empty strip. No toys to fill space.
-- Everything works for 2 to 7 people and changes with the group. With 2, there is nobody spare.
-- The camera stays at its smallest size, 22 tiles across.
-- Phones have move, jump and one Action. Nothing may need looking at the phone.
-- Build rooms and entities so other levels can use them.
-- The owner's examples show a direction. Take the idea further, do not copy them literally everywhere.
-
-## Numbers
-
-A tile is 40 px. A person is 28 wide and 36 tall. Constants are in `src/game/core/constants.ts`.
-
-| Thing | Measured |
-| --- | --- |
-| Jump | 2.5 tiles up, about 4 across |
-| Jump carrying somebody | 0.7 tiles up |
-| Each head you stand on | 0.9 tiles up |
-| How far somebody can hang over the edge below | up to 27 of their 28 px: a single pixel holds |
-| Thrown from the ground | feet reach 3.2 tiles up. Clears 5.8 tiles from edge to edge of the bodies; `THROW_GAP` is 6.6 because feet may hang over at both ends |
-| Thrown at the top of a jump | feet reach 3.9 tiles up, and clears 7.3 |
-| Thrown as late as possible in that jump | clears about 7.9, but no higher than from the ground |
-
-So a gap for "leap and launch" is somewhere above 6.6 and safely under what a throw in the air reaches. Measure in the engine, do not trust this table to the pixel, and prove the easy way does **not** work: a test should try the ground throw, the straight tower and the plain jump, and fail to get across.
-
-## New since the last time anybody looked
-
-Built and tested, **not on the live site yet**. Details are at the top of `CHANGES.md`.
-
-- **Shoving.** Running into somebody pushes them at 220 px/s, a whole row at once. Leaning back holds against one person, not two.
-- **Screen edges.** Whoever walks on takes the screen along, and the other edge pushes whoever stays behind, into pits too. The owner wants that chaos. Do not soften it.
-- **Polite bots.** `Player.polite` is set on perfect bots: they wait at the edge and only nudge. If a new room needs a real shove (8) or the edge (11), its solver has to be able to switch that off for a moment.
-- **`src/host/wires.ts`** draws a spark from a switch to what it moves, and lamps on doors that want several things. `src/game/entities/jump-strip.ts` is the blue mat for jumping together. Reuse both.
-- Deaths are counted on people's shirts, kept by name on the host's computer.
-
-## How to work
+## Measuring
 
 ```
-npm install
-npx playwright install chromium     # only for pictures
-npx tsx tests/game/lab.ts <room> [n]            # one room alone, with bots. Add yours to ROOMS in that file
-npx tsx tests/game/report.ts <level> [n]        # one level
-npx tsx tests/sheet.ts <outdir> <n> <level...>  # contact sheet of a level: look at every one you change
-npm run typecheck
-npm test                                        # everything, 2 to 8 minutes depending on the computer
+npx tsx tests/game/deaths.ts <level> [n] [seeds]   # where clumsy bots die in one level
+npx tsx tests/game/people.ts <n> <seeds> <level>   # deaths and time for a level
+npx tsx tests/game/report.ts <level>               # perfect bots, 2 to 7: must always finish
+npx tsx tests/sheet.ts <outdir> <n> <level>        # look at it
 ```
 
-- Always test with the perfect bots. They run far faster than real time. Do not watch the game in a browser: use the contact sheets.
-- Every room needs a `solve` that gets 2, 3, 4, 5, 6 and 7 bots through. Start from `humanStairs` in `src/game/rooms/stairs.ts` and `src/game/rooms/yeet-rooms.ts`.
-- While building, run the room and its level only. Run `npm test` before each push. If it runs long, run separate files side by side, and never two full runs at once.
-- `src/game/rooms/skills.ts` says which skills a room uses, and `tests/game/skills.test.ts` checks that every skill comes back often enough and that no level teaches too many at once.
-- `BEATEN` in `tests/game/prove-rooms.ts` lists three rooms bots fail alone. That is known. Do not add to it.
-- Look at each new room at 2, 4 and 7 on a contact sheet. Is it clear where to go and what is out of reach? Is it dull? Fix that before the next one.
+`people.ts` keeps four cores free, so on a small machine it plays one level at a time and all of them take over ten minutes. Start one process per level instead, as many at once as there are cores.
 
 ## Finishing
 
-- Add what changed to the top of `CHANGES.md`, in plain words. Tick off the list below as you go, so another session can carry on.
-- The repo is public: no names, home folders, addresses or keys in it.
-- Commit in sensible steps and push to `pleaseimprove`. Do not merge to `main`.
-- Do not deploy. That needs a key that is not in the repo. Tell the owner it is ready instead.
-- Pictures in the level picker (`src/host/pictures/`) are old for levels that changed. Remake them last with `tests/pictures.ts`; how to run it is at the top of the file.
-- Tell the owner in a few short lines: which puzzles went in and where, what was left out and why, and the test result.
+- Top of `CHANGES.md` in plain words, pictures remade for levels that look different (`tests/pictures.ts`), `npm test`, push to `pleaseimprove`.
+- Do not merge to `main` and do not deploy. Tell the owner it is ready.
+- The repo is public: no surnames, home folders, addresses or keys in it.
 
 ## Progress
 
-- [x] Stacked carrying and throwing
-- [x] 1 Overhang stairs
-- [x] 2 Leap and launch
-- [x] 3 Rocket stages
-- [x] 4 Stairs into a leap
-- [x] 5 to 11: none went in, the reasons are at the top of `CHANGES.md`
-- [x] In levels, easy ways round ruled out by tests
-- [x] Contact sheets looked at for 2, 4 and 7
-- [x] `npm test` passes
-- [x] Level pictures, `CHANGES.md`, pushed
+- [x] Measured every level at 2, 4 and 6
+- [ ] Owner has said yes to the plan
+- [ ] Walls for 5 to 7 players
+- [ ] Nobody Move: the bots or the level?
+- [ ] Difficulty climbs from act to act
+- [ ] Measured again, table below replaced
+
+## Every level
+
+Average deaths and time per run.
+
+| # | Level | 2 players | 4 players | 6 players |
+| --- | --- | --- | --- | --- |
+| 1 | `baby-steps` | 2, 60 s | 5, 120 s | 6, 272 s |
+| 2 | `stand-on-me` | 5, 108 s | 7, 152 s | 10, 244 s |
+| 3 | `on-three` | 5, 85 s | 6, 151 s | 60, 244 s, **2 of 2 failed** |
+| 4 | `heave-ho` | 2, 95 s | 5, 180 s | 4, 260 s |
+| 5 | `hold-the-door` | 8, 158 s | 7, 185 s | 60, 574 s, **2 of 2 failed** |
+| 6 | `going-up` | 6, 154 s | 9, 173 s | 60, 200 s, **2 of 2 failed** |
+| 7 | `trust-issues` | 4, 235 s | 8, 225 s | 37, 393 s |
+| 8 | `yeet` | 9, 126 s | 9, 184 s | 60, 393 s, **2 of 2 failed** |
+| 9 | `lost-and-found` | 7, 117 s | 7, 187 s | 8, 319 s |
+| 10 | `chain-gang` | 0, 57 s | 2, 108 s | 2, 172 s |
+| 11 | `hot-potato` | 5, 96 s | 15, 202 s | 6, 276 s |
+| 12 | `nope` | 9, 119 s | 16, 180 s | 60, 202 s, **2 of 2 failed** |
+| 13 | `identity-crisis` | 5, 124 s | 11, 182 s | 60, 343 s, **2 of 2 failed** |
+| 14 | `hat-shop` | 5, 272 s | 11, 292 s | 11, 306 s |
+| 15 | `snack-time` | 5, 142 s | 5, 178 s | 60, 359 s, **2 of 2 failed** |
+| 16 | `flip-out` | 4, 120 s | 9, 163 s | 10, 262 s |
+| 17 | `blowing-over` | 7, 117 s | 11, 214 s | 60, 485 s, **2 of 2 failed** |
+| 18 | `big-guy` | 3, 108 s | 5, 188 s | 60, 189 s, **2 of 2 failed** |
+| 19 | `nobody-move` | 60, 726 s, **3 of 3 failed** | 60, 781 s, **3 of 3 failed** | 60, 451 s, **2 of 2 failed** |
+| 20 | `jump-budget` | 4, 167 s | 7, 265 s | 60, 690 s, **2 of 2 failed** |
+| 21 | `sun-and-moon` | 3, 102 s | 5, 159 s | 60, 462 s, **2 of 2 failed** |
+| 22 | `dead-weight` | 10, 193 s | 8, 721 s, **2 of 3 failed** | 10, 590 s, **1 of 2 failed** |
+| 23 | `long-way-down` | 8, 137 s | 12, 203 s | 22, 338 s |
+| 24 | `bodyguard` | 7, 148 s | 5, 211 s | 60, 472 s, **2 of 2 failed** |
+| 25 | `the-climb` | 4, 116 s | 4, 176 s | 60, 219 s, **2 of 2 failed** |
+| 26 | `whispers` | 12, 187 s | 13, 226 s | 60, 542 s, **2 of 2 failed** |
+| 27 | `other-side` | 3, 172 s | 4, 208 s | 13, 314 s |
+| 28 | `second-take` | 5, 142 s | 9, 226 s | 30, 348 s |
+| 29 | `together-apart` | 8, 159 s | 14, 271 s | 60, 290 s, **2 of 2 failed** |
+| 30 | `two-places` | 5, 182 s | 11, 212 s | 60, 200 s, **2 of 2 failed** |
+| 31 | `stone-cold` | 6, 122 s | 7, 161 s | 8, 212 s |
+| 32 | `lights-out` | 7, 133 s | 12, 210 s | 60, 444 s, **2 of 2 failed** |
+| 33 | `tied-up` | 0, 75 s | 4, 288 s | 3, 234 s |
+| 34 | `rush-hour` | 5, 129 s | 8, 189 s | 3, 900 s, **2 of 2 failed** |
+| 35 | `air-mail` | 7, 120 s | 9, 201 s | 60, 137 s, **2 of 2 failed** |
+| 36 | `weather-warning` | 3, 87 s | 4, 123 s | 6, 184 s |
+| 37 | `shotgun` | 8, 139 s | 45, 379 s, **2 of 3 failed** | 14, 374 s |
+| 38 | `bomb-squad` | 4, 127 s | 39, 680 s, **2 of 3 failed** | 60, 724 s, **2 of 2 failed** |
+| 39 | `musical-chairs` | 1, 69 s | 7, 125 s | 60, 348 s, **2 of 2 failed** |
+| 40 | `eclipse` | 3, 85 s | 5, 135 s | 60, 442 s, **2 of 2 failed** |
+| 41 | `parallel-lives` | 6, 245 s | 9, 164 s | 60, 258 s, **2 of 2 failed** |
+| 42 | `graduation` | 3, 128 s | 6, 205 s | 6, 317 s |
