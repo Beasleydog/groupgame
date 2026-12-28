@@ -189,15 +189,16 @@ export class Bot {
   /**
    * Stand in a queue whose front is at x, in this order (front first; by default the way we spawned).
    * People arrive in any old order, and walking to your place does not get you past a crowd.
+   * `strict`: nobody may end up on a head either, where the queue would carry them off out of turn.
    */
-  *lineUp(x: number, order = this.mates.map((p) => p.slot).reverse(), gap = PLAYER.w + 5): Script {
+  *lineUp(x: number, order = this.mates.map((p) => p.slot).reverse(), gap = PLAYER.w + 5, strict = false): Script {
     for (let tries = 0; tries < 3; tries++) {
-      yield* this.shuffle(x, order, gap);
+      yield* this.shuffle(x, order, gap, strict);
       const cx = order.map((s) => this.w.players[s].body);
-      if (yield* this.decide(() => cx.every((b, i) => !i || b.cx < cx[i - 1].cx))) return;
+      if (yield* this.decide(() => cx.every((b, i) => !i || (strict ? b.right < cx[i - 1].x + 2 : b.cx < cx[i - 1].cx)))) return;
     }
   }
-  private *shuffle(x: number, order: number[], gap: number): Script {
+  private *shuffle(x: number, order: number[], gap: number, strict: boolean): Script {
     this.perched = false;
     // Long enough for the last in line to get past whatever is on the way.
     const patience = 3 + order.length * 0.7;
@@ -211,6 +212,8 @@ export class Bot {
     yield* this.settle(); yield* this.sync();
     for (let k = 1; k < order.length; k++) {
       if (k === place && order.slice(0, k).some((s) => cx(s) < this.b.cx)) yield* this.go(Math.min(...order.map(cx)) - gap, { tol: 10, max: 3 });
+      // Down off any head before the next one measures from us, or they come down on top of us.
+      for (let t = 0; strict && k === place && t < 1 && this.w.physics.groundUnder(this.b)?.owner instanceof Player; t += TICK) { this.idling(); yield; }
       yield* this.settle(); yield* this.sync();
     }
     yield* this.idle(place * 0.08);

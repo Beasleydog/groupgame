@@ -37,15 +37,16 @@ export function bridge(b: LevelBuilder, tiles: number, when: string, o: Partial<
 
 /**
  * Something too high to get up to, across a pit, with a button on top. Pressing it lets everybody else walk through underneath.
- * Marks 'edge', 'loft' and 'open'.
+ * `need`: how many have to get up there. `pit`: lays what is in the way instead of a hole with a bridge. Marks 'edge', 'loft' and 'open'.
  */
-export function loft(b: LevelBuilder, r: Ref, o: { gap: number; up: number; wide: number }) {
-  const { gap, up, wide } = o, DOOR = 60;
+export function loft(b: LevelBuilder, r: Ref, o: { gap: number; up: number; wide: number; need?: number; pit?: () => unknown }) {
+  const { gap, up, wide, need = 1 } = o, DOOR = 60, w = need > 1 ? need * (PLAYER.w + 8) + 8 : 52;
   b.mark(r('edge'));
-  if (gap) bridge(b, gap, r('open'), { stay: true });
+  if (o.pit) o.pit();
+  else if (gap) bridge(b, gap, r('open'), { stay: true });
   b.block(0, up / TILE, wide, (up - DOOR) / TILE).mark(r('loft'));
   b.add(Mover, { x: b.x, y: b.y - DOOR, w: 24, h: DOOR, dy: -DOOR + 4, when: r('open'), stay: true, look: 'gate', speed: 300 });
-  b.add(Button, { x: b.x + wide * TILE - 60, y: b.y - up, w: 52, emits: r('open'), latch: true }).mark(r('open'), wide * TILE - 34);
+  b.add(Button, { x: b.x + wide * TILE - 8 - w, y: b.y - up, w, need, emits: r('open'), latch: true }).mark(r('open'), wide * TILE - 8 - w / 2);
   return b.flat(wide);
 }
 

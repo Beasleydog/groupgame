@@ -37,22 +37,22 @@ const crewOrder = (bot: Bot) => {
  * too deep for jumping off somebody's head while they jump, which two people do by accident before they ever think of
  * throwing. A bridge would shut people in, so the floor comes up instead, with whoever is standing on it.
  */
-function softPit(b: LevelBuilder, when: string) {
+export function softPit(b: LevelBuilder, when: string, gap = THROW_GAP, sign = '') {
   const wide = 1.2, up = 2, floors = 3;
   for (let i = 1; i <= floors; i++) {
     const x = (i - 1) * wide, dy = -i * up * TILE;
-    b.add(Mover, { x: b.x + x * TILE, y: b.y - dy, w: (i < floors ? wide : THROW_GAP - x) * TILE, h: 1000, dy, when, stay: true, look: 'wall', speed: 130 * i });
+    b.add(Mover, { x: b.x + x * TILE, y: b.y - dy, w: (i < floors ? wide : gap - x) * TILE, h: 1000, dy, when, stay: true, look: 'wall', speed: 130 * i });
   }
-  b.add(Glance, { x: b.x, y: b.y + floors * up * TILE, w: THROW_GAP * TILE, until: when });
-  b.sign('Cozy down here', 1.8, -3.2);
-  return b.gap(THROW_GAP);
+  b.add(Glance, { x: b.x, y: b.y + floors * up * TILE, w: gap * TILE, until: when });
+  if (sign) b.sign(sign, 1.8, -3.2);
+  return b.gap(gap);
 }
 
 /** Room to line up, and a hole too wide to jump. */
 function launch(b: LevelBuilder, r: Ref, far: ThrowProps['far'] = 'switch', soft = false) {
   b.uses('throw');
   b.flatPx(crowd(b.n)).flat(3).mark(r('edge'));
-  if (soft) return softPit(b, r('over'));
+  if (soft) return softPit(b, r('over'), THROW_GAP, 'Cozy down here');
   return bridge(b, THROW_GAP, far === 'gong' ? r('rung') : r('over'), { stay: true });
 }
 

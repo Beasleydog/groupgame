@@ -384,7 +384,7 @@ export const blackIceEye = (): Room => ({
     yield* bot.sync();
     const sunSlots = bot.mates.filter((p) => p.team === 0).map((p) => p.slot).reverse();
     const moonSlots = bot.mates.filter((p) => p.team === 1).map((p) => p.slot).reverse();
-    yield* bot.lineUp(eye.props.x - 20, [...sunSlots, ...moonSlots]);
+    yield* bot.lineUp(eye.props.x - 20, [...sunSlots, ...moonSlots], undefined, true);
 
     // Phase 1: Everyone crosses West Ice onto the Stone Center Island!
     const islSpot = amSun
@@ -1173,8 +1173,14 @@ export const gradFakeout = (): Room => ({
       yield* bot.until(() => fake.state.down && bot.p.grounded && bot.p.stun <= 0);
     } else {
       // Walk forward onto the carpet behind the leader so PACK (795px) never leashes the leader!
-      yield* bot.go(fakeX - 150 - bot.role * 26, { tol: 16, max: 5 });
-      yield* bot.until(() => fake.state.down);
+      // Some of these spots are right under a bumper: up there, steer on past it, or we bounce on top of it for ever.
+      const spot = fakeX - 150 - bot.role * 26, floor = bot.floorAt(r('fake'));
+      while (!fake.state.down) {
+        const d = spot - bot.b.cx;
+        if (bot.b.bottom < floor - 3.5 * TILE) bot.right = true;
+        else if (Math.abs(d) > 16) bot.steer(Math.sign(d));
+        yield;
+      }
     }
     yield* bot.go(endX - bot.role * 18, { through: true });
   },
