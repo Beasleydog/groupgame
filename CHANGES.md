@@ -18,6 +18,13 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 35. Weather Warning (`weather-warning`)
+- **Drop Anchor (`dropAnchor`):** turn to Stone to resist roaring headwinds on `Ice` and shelter teammates stepping onto storm switches.
+- **Wind Vane (`windVane`):** toggle Pink/Teal `FlipBlock` wind reversals while Stone anchors hold position against directional gusts and Evil Levi patrols.
+- **Storm Cellar (`stormCellar`):** sink as Stone down storm `Updraft` wells and `SinkPad` cellars beneath roaring wind funnels to unlock blast doors.
+- **Eye of the Storm (`eyeOfTheStorm`):** freeze under a `Watcher` eye inside gale winds on `Ice` using Stone to kill slide momentum instantly on red light.
+- **Blackout Gale (`blackoutGale` — Finale):** brave a `Dark` storm combining Stone windbreaks, glowing switches, `Updraft` rides, and Evil Levi patrols to reach the exit.
+
 ### 34. Air Mail (`air-mail`)
 - **Ghost Mail (`ghostMail`):** record Sun/Moon Echoes holding opposite team switches so past selves catch live teammates thrown across team-gated gaps.
 - **Air Sort (`airSort`):** combine a Wind Hat with Sun/Moon sorting chutes and elevated switches to sort teammates and projectiles into matching team alcoves.

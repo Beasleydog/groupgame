@@ -1,34 +1,29 @@
-import { PUZZLES, breather, checkpoint, dark, defineLevel, exit, hatsOff, headwind, liveWire, run, start, statues, steppingStones, stormCrate, swapped, tied } from '../rooms/index.ts';
+import { breather, checkpoint, dark, defineLevel, exit, run, start } from '../rooms/index.ts';
+import { blackoutGale, dropAnchor, eyeOfTheStorm, stormCellar, windVane } from '../rooms/weather-warning-rooms.ts';
 import { THEMES } from './themes.ts';
 
 /** Stone against wind. */
 export const weatherWarning = defineLevel({
-  id: 'weather-warning', name: 'Weather Warning', hint: 'It comes in gusts. Statues do not blow away.',
+  id: 'weather-warning', name: 'Weather Warning', hint: 'Hold Action to anchor in the storm.',
   theme: THEMES.storm, ability: 'stone',
   rooms: () => [
     start(),
-    run('spitter grump ledge spitgap'),
+    run('ice levi spikes'),
     checkpoint(),
-    statues({ with: 'wind' }),
+    dropAnchor(),
     checkpoint(),
-    run('beamgap gap grumps'),
-    checkpoint(),
-    steppingStones(),
+    windVane(),
     checkpoint(),
     breather(),
-    stormCrate(),
+    run('stomper launcher ice'),
     checkpoint(),
-    tied([headwind({ tiles: 12, spikes: true })]),
+    stormCellar(),
     checkpoint(),
-    run('stomper belt popper wide'),
+    run('rclevi popper ice'),
     checkpoint(),
-    PUZZLES.storm(),
-    liveWire({ spare: 'water' }),
-    hatsOff(),
+    eyeOfTheStorm(),
     checkpoint(),
-    dark([statues()]),
-    checkpoint(),
-    swapped([steppingStones({ stones: 2 })]),
+    dark([blackoutGale()]),
     checkpoint(),
     exit(),
   ],

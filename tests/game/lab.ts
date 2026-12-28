@@ -320,6 +320,11 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   returnToSender: { room: () => R.returnToSender() },
   safetyNet: { room: () => R.dark([R.safetyNet()]) },
   expressPost: { room: () => R.expressPost() },
+  dropAnchor: { room: () => R.dropAnchor(), ability: 'stone' },
+  windVane: { room: () => R.windVane(), ability: 'stone' },
+  stormCellar: { room: () => R.stormCellar(), ability: 'stone' },
+  eyeOfTheStorm: { room: () => R.eyeOfTheStorm(), ability: 'stone' },
+  blackoutGale: { room: () => R.dark([R.blackoutGale()]), ability: 'stone' },
   newMail: { room: () => R.hatMail() },
   riftCode: { room: () => R.rift([splitCode()]) },
 };
