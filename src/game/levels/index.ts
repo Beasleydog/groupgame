@@ -6,6 +6,7 @@ import { holdTheDoor } from './hold-the-door.ts';
 import { goingUp } from './going-up.ts';
 import { trustIssues } from './trust-issues.ts';
 import { yeet } from './yeet.ts';
+import { lostAndFound } from './lost-and-found.ts';
 import { chainGang } from './chain-gang.ts';
 import { hotPotatoLevel } from './hot-potato.ts';
 import { nope } from './nope.ts';
@@ -44,7 +45,7 @@ import type { RoomLevel } from '../rooms/index.ts';
 /** The campaign. Each act teaches its own tricks, then asks for them on top of everything before. */
 export const ACTS: { name: string; levels: RoomLevel[] }[] = [
   { name: 'First Steps', levels: [babySteps, standOnMe, onThree, heaveHo, holdTheDoor, goingUp] },
-  { name: 'Bad Ideas', levels: [trustIssues, yeet, chainGang, hotPotatoLevel, nope, identityCrisis] },
+  { name: 'Bad Ideas', levels: [trustIssues, yeet, lostAndFound, chainGang, hotPotatoLevel, nope, identityCrisis] },
   { name: 'Dress Up', levels: [hatShop, snackTime] },
   { name: 'As One', levels: [flipOut, blowingOver, bigGuyLevel, nobodyMove, jumpBudget] },
   { name: 'Better Halves', levels: [sunAndMoon, deadWeight, longWayDown, bodyguardLevel, theClimb] },

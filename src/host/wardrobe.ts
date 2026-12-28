@@ -54,6 +54,10 @@ export const PRIZES: Record<string, Garment> = {
     specs(g, '#ffffff66', '#ffffff66', INK); oval(g, 0, 4.4, 3.4, 3.8, '#ffb59a', 1.6); for (const s of [-1, 1]) { blob(g, INK, 0, [0, 7.4], [s * 5, 6], [s * 8, 10.5], [s * 4, 11], [0, 9]); stroke(g, INK, 2.6, [s * 2.5, -7], [s * 9, -6.4]); }
   } },
   yeet: { name: 'Round glasses', place: 'face', draw(g) { g.box(-14, -9.6, 28, 4, '#7a4a35', 1, 1.6); specs(g, '#a8e6ff', '#a8e6ff', '#7a4a35', 5.6, 5.2); for (const s of [-7.4, 3.8]) oval(g, s, -1.6, 1.4, 1, '#ffffff', 0, -0.4); } },
+  'lost-and-found': { name: 'Mittens on a string', place: 'neck', draw(g, t) {
+    stroke(g, '#fff6e5', 1.8, [-11, 6], [-8, -3], [0, 0], [8, -3], [11, 6]);
+    for (const [s, f] of [[-1, '#ff5d6e'], [1, '#5fd08a']] as [number, string][]) { const x = s * 11 + Math.sin(t * 4 + s) * 0.8; oval(g, x - s * 4, 9, 1.8, 2.4, f, 1.5, s * 0.6); oval(g, x, 10, 3.6, 4.4, f, 1.7); g.box(x - 3.4, 4.4, 6.8, 3, '#ffffff', 1, 1.4); }
+  } },
   'chain-gang': { name: 'Gold chain', place: 'neck', draw(g) { for (let i = -4; i <= 4; i++) oval(g, i * 2.7, 3.6 - i * i * 0.4, 1.9, 1.5, GOLD, 1.3, i * 0.3); g.circle(0, 7, 3.6, GOLD, 1.5); g.text('$', 0, 7.5, 6, '#7a4a10'); } },
   'hot-potato': { name: 'Chef hat', place: 'head', draw(g) { for (const [x, y, r] of [[-7, -14, 6], [7, -14, 6], [0, -18, 7.5]]) g.circle(x, y, r, '#ffffff', 1.8); g.box(-9, -12, 18, 13, '#ffffff', 2, 1.8); g.c.fillStyle = '#ffffff'; g.c.fillRect(-7.5, -16, 15, 7); for (const x of [-4, 0, 4]) stroke(g, '#c9c3d8', 1.2, [x, -8], [x, -2]); } },
   nope: { name: 'Sweatband', place: 'head', draw(g) { g.box(-14, -1, 28, 6, '#ff5d6e', 2, 1.8); g.c.fillStyle = '#ffffff'; g.c.fillRect(-12.6, 1, 25, 1.8); oval(g, 13, -7, 1.7, 2.6, '#8fd8ff', 1.2, 0.5); } },

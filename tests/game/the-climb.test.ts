@@ -139,13 +139,14 @@ describe('the-climb anti-cheat invariants', () => {
 });
 
 describe('the-climb skills verification', () => {
-  it('has 5 multi-skill puzzles, matches expected skill sets, and uses zero Act 6-7 skills', () => {
+  it('has at least 3 multi-skill puzzles, matches expected skill sets, and uses zero Act 6-7 skills', () => {
     const puzzles = skillsOf(theClimb).filter((s) => s.size > 0);
     expect(puzzles.filter((p) => p.size > 1).length).toBeGreaterThanOrEqual(3);
     expect(puzzles.map((p) => [...p].sort())).toEqual([
       ['hold', 'ride', 'teams'],
       ['crate', 'hold', 'teams'],
       ['ride', 'stack', 'teams'],
+      ['count', 'teams'],
       ['throw'],
       ['ride', 'teams', 'together'],
     ]);

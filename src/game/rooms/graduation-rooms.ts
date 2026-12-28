@@ -871,7 +871,7 @@ export const leviBoss = (): Room => ({
     const topIdx = bot.role;
     const lowIdx = bot.role - topNeed;
 
-    yield* bot.lineUp(x0 - 20);
+    yield* bot.lineUp(x0 - 20, undefined, undefined, true);
 
     // Phase 1: Quietly tiptoe-push Trampoline Crate past Sleeping Evil Levi (2.4t..4.4t) up to 5.65t (clear of wake zone!),
     // then scout (role 0) hops over the Crate, kicks the Fetch Ball up/right whenever it is in the Crate's way, and boops

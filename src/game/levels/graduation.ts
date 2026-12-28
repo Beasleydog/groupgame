@@ -1,5 +1,5 @@
 import { breather, checkpoint, defineLevel, exit, rocketStages, run, start } from '../rooms/index.ts';
-import { blackIceEye, gradCeremony, gradFakeout, leviBoss, lunarExpress } from '../rooms/graduation-rooms.ts';
+import { blackIceEye, gradCeremony, gradFakeout, leviBoss, lunarExpress, zeroGPinball } from '../rooms/graduation-rooms.ts';
 import { THEMES } from './themes.ts';
 
 /** Grand Finale: everything you learned, Evil Levi's fortress, and the graduation photo. */
@@ -9,6 +9,8 @@ export const graduation = defineLevel({
   rooms: () => [
     start({ room: 2 }),
     run('ice grump beamgap'),
+    checkpoint(),
+    zeroGPinball(),
     checkpoint(),
     rocketStages({ tall: true, pit: true }),
     checkpoint(),
