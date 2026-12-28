@@ -155,6 +155,9 @@ export class Player {
   private thinkHeld(w: World) {
     const h = this.heldBy!;
     this.body.vx = this.body.vy = 0;
+    // Being held does not tie your own hands: turn round, and throw whoever you are holding.
+    this.facing = dirOf(this.input) || this.facing;
+    if (this.holding && this.input.actionPressed && w.caller !== this.slot) abilities[w.def.ability].use?.(this, w);
     if (this.input.jumpPressed) {
       this.escape++;
       w.emit({ type: 'sound', name: 'tick', x: this.body.cx, y: this.body.cy });
@@ -192,6 +195,9 @@ export class Player {
     if (this.grounded && !was && Math.abs(fell) > 200) w.emit({ type: 'land', x: b.cx, y: b.bottom, player: this.slot });
   }
 }
+
+/** Out of the stack altogether: p lets go of who it holds, and whoever holds p lets go too. */
+export function letGo(p: Player) { release(p); if (p.heldBy) release(p.heldBy); }
 
 /** Let go of whatever p is holding. */
 export function release(p: Player) {

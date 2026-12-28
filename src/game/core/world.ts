@@ -4,7 +4,7 @@ import { Entity } from './entity.ts';
 import type { GameEvent } from './events.ts';
 import { dirOf, NO_INPUT, type Input } from './input.ts';
 import { Physics } from './physics.ts';
-import { Player } from './player.ts';
+import { letGo, Player } from './player.ts';
 import type { Power } from './powers.ts';
 import { Rng } from './rng.ts';
 import { Signals } from './signals.ts';
@@ -300,7 +300,7 @@ export class World {
     if (!p.present || this.phase === 'won') return;
     p.dead = true;
     p.body.active = false;
-    if (p.holding) { const h = p.holding.owner; if (h instanceof Player) h.heldBy = null; p.holding = null; }
+    letGo(p);
     const blame = p.blame && this.time - p.blame.at < BLAME_WINDOW ? p.blame.by : null;
     this.emit({ type: 'death', x: p.body.cx, y: p.body.cy, player: p.slot, cause, blame });
     this.emit({ type: 'shake', amount: 10 });
@@ -347,7 +347,7 @@ export class World {
   enterExit(p: Player) {
     if (this.phase !== 'play') return;
     p.exited = true; p.body.active = false;
-    if (p.holding) { const h = p.holding.owner; if (h instanceof Player) h.heldBy = null; p.holding = null; }
+    letGo(p);
     this.emit({ type: 'exit', x: p.body.cx, y: p.body.cy, player: p.slot });
   }
   private leaveExit(p: Player) {

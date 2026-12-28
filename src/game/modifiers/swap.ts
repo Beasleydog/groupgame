@@ -1,4 +1,5 @@
 import { applies } from './area.ts';
+import { release } from '../core/player.ts';
 import type { World } from '../core/world.ts';
 import type { Area, Modifier } from '../level/types.ts';
 
@@ -27,6 +28,8 @@ export class Swap implements Modifier {
         this.left = this.every;
         w.emit({ type: 'sound', name: 'swap', x: 0, y: 0 });
         w.players.forEach((p) => {
+          // New hands start out empty: nobody finds themselves half way through somebody else's throw.
+          release(p);
           w.emit({ type: 'burst', x: p.body.cx, y: p.body.cy, color: '#ffffff', n: 8 });
           w.emit({ type: 'buzz', player: p.slot, ms: 120 });
         });
