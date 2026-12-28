@@ -22,13 +22,17 @@ export const PLAYER = {
   jumpBuffer: 0.13,
   /** Jump speed multiplier when carrying 1, 2, 3+ people on your head. */
   loadedJump: [1, 0.55, 0.42, 0.34],
-  /** How fast you can shove someone who is not resisting. */
+  /** How fast you shove someone you run into, and how fast a bigger crowd moves somebody who leans against it. */
   shoveSpeed: 120,
+  /** How fast once you keep at it for this long, which is hardly any time: running into people should do something. */
+  heaveSpeed: 220,
+  heaveAfter: 0.1,
+  crowdSpeed: 90,
 } as const;
 
 /** How much of a level the screen shows, side to side. It never zooms out for people who wander off. */
 export const SCREEN = 22 * TILE;
-/** So the screen has edges. Whoever walks ahead stops there until the last one catches up; it is a group game. */
+/** So the screen has edges. Whoever walks on takes the screen along, and its other edge pushes whoever stayed behind. */
 export const PACK = SCREEN - 85;
 
 export const BOX_PUSH_SPEED = 110;

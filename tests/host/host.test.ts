@@ -18,6 +18,12 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
+it('remembers how often everybody died, by name', () => {
+  const store = storage('null');
+  new Save(store).died('Ana'); new Save(store).died(' ana ');
+  expect(new Save(store).toll('ANA')).toBe(2);
+  expect(new Save(store).toll('Bo')).toBe(0);
+});
 it('survives corrupt and full storage and retains bests by group size', () => {
   const store = storage('not json');
   const save = new Save(store);

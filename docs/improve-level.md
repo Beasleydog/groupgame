@@ -16,7 +16,7 @@ You are a puzzle designer for a couch co-op platformer. Take **one level** and w
 - A phone can run left and right, jump, and press one **Action** button. Usually Action **picks up a friend**, and Action again **throws them** forward. They can mash jump to wriggle free. Whoever is carried cannot walk.
 - People are solid. You can stand on heads, and block each other. You cannot pick up somebody who is carrying or has somebody on their head, but you can pick up a friend while you stand on a stack.
 - One death sends everybody back to the last checkpoint. A mistake should cost seconds.
-- The camera does not zoom out sideways. The edge of the screen is a leash.
+- The camera does not zoom out sideways. Whoever runs ahead takes the screen along, and its other edge pushes whoever stays behind.
 
 | Thing | Size (1 tile = 40 px; a person is 28 wide and 36 tall) |
 |---|---|

@@ -115,6 +115,8 @@ export class Player {
 
   /** Was at the edge of the screen when its feet were last on the ground. */
   pinned = false;
+  /** Waits at the edge of the screen instead of dragging the others along, and does not shove hard. Bots that show a level can be done do. */
+  polite = false;
 
   jump(w: World, scale = 1) {
     const load = Math.min(3, w.physics.loadOn(this.body).size);
@@ -178,7 +180,9 @@ export class Player {
     const b = this.body;
     if (!okX) {
       this.pushing = this.dir !== 0;
-      b.vx = this.pushing ? Math.sign(b.vx) * Math.min(Math.abs(b.vx), PLAYER.shoveSpeed + 10) : 0;
+      // Somebody who has started to slide goes faster than a crate.
+      const sliding = this.pushing && !this.polite && w.physics.beside(b, this.dir).some((o) => o.owner instanceof Player && o.leaned >= PLAYER.heaveAfter);
+      b.vx = this.pushing ? Math.sign(b.vx) * Math.min(Math.abs(b.vx), (sliding ? PLAYER.heaveSpeed : PLAYER.shoveSpeed) + 10) : 0;
     } else this.pushing = false;
     const fell = b.vy;
     if (!okY) b.vy = 0;

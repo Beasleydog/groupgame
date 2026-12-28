@@ -52,6 +52,7 @@ await Promise.all(Array.from({ length: Math.min(4, queue.length) }, async () => 
         const due = w.time >= at[0];
         if (w.time < from || (!due && !(died && pics.length < 60))) return;
         if (due) at.shift();
+        view.tolls = names.map((_, i) => [0, 7, 23, 104, 3, 61, 12][i]);
         // Twice, so the camera gets where it is going.
         view.draw(w, names, 1, 9); view.draw(w, names, 1, 1 / 60);
         const p = document.createElement('canvas'), c = p.getContext('2d')!; p.width = W; p.height = H;

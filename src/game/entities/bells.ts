@@ -1,12 +1,15 @@
 import { Entity } from '../core/entity.ts';
 import { TICK } from '../core/constants.ts';
-import { GOLD, INK, PAPER, type Gfx } from '../core/gfx.ts';
+import type { Gfx } from '../core/gfx.ts';
 import type { World } from '../core/world.ts';
+import { jumpStrip } from './jump-strip.ts';
 
-/** On for as long as `need` of the people over the dashed line have their feet off the ground, and a moment longer. */
+/** On for as long as `need` of the people over the springy mat have their feet off the ground, and a moment longer. */
 export class Bells extends Entity<{ x: number; y: number; w: number; need: number; emits: string }> {
-  override z = 12;
-  private up = 0;
+  // Over the ground, which it is let into.
+  override z = 23;
+  /** How many are in the air now. What it opens has a lamp for each. */
+  up = 0;
   private left = 0;
   override update(w: World) {
     const { x, y, w: width, need, emits } = this.props, was = this.left > 0;
@@ -16,10 +19,8 @@ export class Bells extends Entity<{ x: number; y: number; w: number; need: numbe
     if (!was) w.emit({ type: 'sound', name: 'press', x: x + width / 2, y });
     w.signals.emit(emits);
   }
-  override draw(g: Gfx) {
-    const { x, y, w, need } = this.props, c = g.c, on = this.left > 0;
-    c.save(); c.setLineDash([4, 10]); c.lineCap = 'round'; c.lineWidth = 6; c.strokeStyle = on ? '#7be08a' : INK; c.beginPath(); c.moveTo(x, y - 4); c.lineTo(x + w, y - 4); c.stroke(); c.restore();
-    // One arrow each, lit while they are up.
-    for (let i = 0; i < need; i++) { const cx = x + w / 2 + (i - (need - 1) / 2) * 22, cy = y + 20; g.poly([[cx - 9, cy + 7], [cx, cy - 8], [cx + 9, cy + 7]], on || i < this.up ? GOLD : PAPER, 2.5); }
+  override draw(g: Gfx, w: World) {
+    const { x, y, w: width } = this.props;
+    jumpStrip(g, x, y, width, this.left > 0, w.players);
   }
 }

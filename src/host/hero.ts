@@ -167,7 +167,7 @@ function bodyPath(c: CanvasRenderingContext2D, l: Look) {
 }
 
 /** One player, feet at the origin. `landed`: when they last hit the ground. */
-export function drawHero(g: Gfx, w: World, p: Player, hue: string, landed: number, rig = new Rig(), outfit: readonly string[] = []) {
+export function drawHero(g: Gfx, w: World, p: Player, hue: string, landed: number, rig = new Rig(), outfit: readonly string[] = [], toll?: number) {
   const c = g.c, t = g.time, b = p.body, look = LOOKS[p.slot % LOOKS.length];
   const act = p.emote && p.emote.until > t ? p.emote : null;
   const kind = act ? REACTIONS[act.id].id : null, at = act ? t - act.from : 0;
@@ -256,6 +256,13 @@ export function drawHero(g: Gfx, w: World, p: Player, hue: string, landed: numbe
   if (p.power) { c.save(); c.translate(0, -34); c.rotate(rig.sway * 0.35); drawHat(g, p.power, t); c.restore(); }
   if (both) arm(far);
   arm(1 - far);
+  // How often they have died, ever: a small number on the shirt.
+  if (toll !== undefined) {
+    c.font = '800 8.5px "M PLUS Rounded 1c", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    const at = w.def.teams ? rig.face * 5 : 0;
+    c.lineWidth = 2.2; c.strokeStyle = edge(fill) + '99'; c.strokeText(String(toll), at, -7.5);
+    c.fillStyle = '#ffffff'; c.fillText(String(toll), at, -7.5);
+  }
   c.restore();
   c.restore();
   c.restore();

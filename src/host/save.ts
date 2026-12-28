@@ -29,6 +29,8 @@ export class Save {
   };
   /** What everybody is wearing, by name: ids from the wardrobe. */
   private outfits = new Map<string, string[]>();
+  /** How often everybody has died, by name. */
+  private tolls = new Map<string, number>();
   constructor(private store?: Storage) {
     try {
       this.store ??= localStorage;
@@ -47,6 +49,7 @@ export class Save {
           const worn = data.outfits[name];
           if (Array.isArray(worn)) this.outfits.set(name, worn.filter((id: unknown) => typeof id === 'string' && Object.hasOwn(PRIZES, id)));
         }
+      if (record(data.tolls)) for (const name of Object.keys(data.tolls)) this.tolls.set(name, count(data.tolls[name]));
       if (record(data.levels))
         for (const id of Object.keys(data.levels)) {
           const r = data.levels[id];
@@ -65,6 +68,13 @@ export class Save {
   }
   outfit(name: string): string[] {
     return this.outfits.get(name.trim().toLowerCase()) ?? [];
+  }
+  toll(name: string): number {
+    return this.tolls.get(name.trim().toLowerCase()) ?? 0;
+  }
+  died(name: string) {
+    this.tolls.set(name.trim().toLowerCase(), this.toll(name) + 1);
+    this.saveSettings();
   }
   /** There is only one of each in the room, so winning it again takes it off whoever had it. */
   award(name: string, id: string, others: readonly string[]) {
@@ -108,6 +118,7 @@ export class Save {
           levels: Object.fromEntries(this.levels),
           totals: this.totals,
           outfits: Object.fromEntries(this.outfits),
+          tolls: Object.fromEntries(this.tolls),
         }),
       );
     } catch {}
@@ -116,6 +127,7 @@ export class Save {
     this.settings = defaults();
     this.levels.clear();
     this.outfits.clear();
+    this.tolls.clear();
     this.totals = { deaths: 0, blamed: Object.create(null) };
     this.saveSettings();
   }

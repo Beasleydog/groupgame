@@ -482,6 +482,8 @@ export class BotCrew {
   private since = 0;
   /** Longer than any one stretch between checkpoints takes. */
   patience = 90;
+  /** They wait at the edge of the screen for whoever is behind. */
+  protected polite = true;
   constructor(readonly w: World, solver: Solver, make = (i: number) => new Bot(w, i, solver)) {
     this.bots = w.players.map((_, i) => make(i));
     for (const b of this.bots) b.peers = this.bots;
@@ -491,7 +493,7 @@ export class BotCrew {
   /** A bot always knows which body it is in, so its input goes to whichever pad drives that body. */
   inputs(): Input[] {
     const out: Input[] = [];
-    this.bots.forEach((b, i) => { out[this.w.controls[i]] = b.tick(); });
+    this.bots.forEach((b, i) => { this.w.players[i].polite = this.polite; out[this.w.controls[i]] = b.tick(); });
     return out;
   }
   /** Tell them everything the world announces. */

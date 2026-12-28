@@ -2,6 +2,15 @@ STATUS: DONE
 
 # Changes
 
+## Shoving, screen edges, and seeing what does what
+- **Shoving:** running into somebody who stands still pushes them at nearly running speed, a whole row at once too. One person leaning back holds; against two they lose.
+- **Screen edges:** nobody leaves the screen. Whoever walks on takes it along, and its other edge pushes whoever stayed behind, into a pit if that is where it goes. Same to the left. Walking the other way holds it.
+- **Perfect bots are polite** (`Player.polite`): they wait at the edge and only nudge, so levels are proven the way they always were. People, and bots that fumble, are not.
+- **Jump together:** the dotted line is a springy blue mat with hopping arrows, wired to the lid it opens, which has a lamp for each person who has to be in the air. The gong has the same mat.
+- **Switches show what they work** (`src/host/wires.ts`): a spark runs from whatever was pressed to every door, lid or bridge it moves, green to open and red to shut. Doors that want several things at once have a lamp for each.
+- **Buttons:** a gold dome is pressed once; a white plate wants somebody to stay. One that runs out has a bar that drains, one that wants a crate shows a crate, and the one that starts the camera has a camera.
+- **Deaths:** everybody has a small white number on their shirt, how often they have died ever, kept by name on the big screen's computer.
+
 ## Old enemies back, fewer dogs, quicker tests
 - **Between puzzles:** Grumps, Spitters, Poppers and Stompers are back in the runs, and Evil Levi is in at most one or two runs a level. New run part `spitgrump`: a Grump stands in the way of a Spitter, whose shots can bowl him over.
 - **Bonk-him-onto-the-button rooms:** twelve of about two dozen are something else now. The Bully is in Bodyguard, Nope and Identity Crisis. The ghost is in Nobody Move, Eclipse, Musical Chairs and Weather Warning. The Magpie is back in Hat Shop. Yeet, Stone Cold, Dead Weight, Tied Up and Two Places have older rooms back, and Party of Nine wants everybody twice over, no dog.

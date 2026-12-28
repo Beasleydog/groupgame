@@ -176,14 +176,17 @@ export class World {
 
   /** Work out what can be pushed this tick, and how far, from who is leaning on what. */
   private budgetPushes() {
+    this.rowdy = this.players.some((p) => p.present && !p.polite);
     for (const b of this.physics.bodies) {
       if (!b.pushable || !b.active) continue;
+      this.leaning.length = 0;
       const fromLeft = this.pushersOn(b, 1), fromRight = this.pushersOn(b, -1);
       const net = fromLeft - fromRight;
       const owner = b.owner;
       let speed = 0;
       if (owner instanceof Player) {
-        // Lean the other way and you cannot be moved. Stand still and you are cargo.
+        if (this.rowdy) { this.shoved(b, owner, net); continue; }
+        // Polite bots only ever nudge somebody who stands still.
         if (owner.dir === 0 && net !== 0 && !owner.stone) speed = PLAYER.shoveSpeed;
       } else if (isHeavy(owner)) {
         owner.pushers = Math.max(fromLeft, fromRight);
@@ -197,14 +200,34 @@ export class World {
     }
   }
 
-  /** How many people are leaning on b in direction s, counting those leaning on each other. */
-  private pushersOn(b: Body, s: number): number {
+  /** Is there anybody who is not a polite bot? */
+  private rowdy = false;
+  /** Who was found pushing by the last few calls of pushersOn. */
+  private leaning: Player[] = [];
+  /** Stand still and you are cargo. Lean against one person and nobody moves; against two, you lose. */
+  private shoved(b: Body, p: Player, net: number) {
+    const row = net || this.pushersOn(b, 1, true) - this.pushersOn(b, -1, true), idle = p.dir === 0;
+    const rude = this.leaning.some((q) => !q.polite), loses = !!row && !p.stone && (idle || (rude && p.dir * row < 0 && Math.abs(row) > p.weight));
+    b.leaned = loses ? b.leaned + TICK : Math.max(0, b.leaned - TICK * 3);
+    if (!loses) return;
+    // Through others, or against somebody who leans back, it has to be kept up before anything gives.
+    const kept = rude && b.leaned >= PLAYER.heaveAfter;
+    const speed = !idle ? (kept ? PLAYER.crowdSpeed : 0) : kept ? PLAYER.heaveSpeed : net ? PLAYER.shoveSpeed : 0;
+    // By the clock, so that people shoved in a row all move in the same tick.
+    const whole = Math.floor(this.ticks * speed * TICK) - Math.floor((this.ticks - 1) * speed * TICK);
+    if (row > 0) b.pushRight = whole; else b.pushLeft = whole;
+  }
+
+  /** How many people are leaning on b in direction s, counting those leaning on each other. `through`: also by way of whoever just stands there. */
+  private pushersOn(b: Body, s: number, through = false): number {
     const seen = new Set<Body>([b]);
     let count = 0;
     const visit = (x: Body) => {
       for (const o of this.physics.beside(x, -s)) {
-        if (seen.has(o) || !(o.owner instanceof Player) || o.owner.dir !== s) continue;
-        seen.add(o); count += o.owner.weight; visit(o);
+        if (seen.has(o) || !(o.owner instanceof Player)) continue;
+        const idle = o.owner.dir === 0 && !o.owner.stone && through;
+        if (o.owner.dir !== s && !idle) continue;
+        seen.add(o); if (!idle) { count += o.owner.weight; this.leaning.push(o.owner); } visit(o);
       }
     };
     visit(b);
@@ -222,8 +245,9 @@ export class World {
       const drift = b.owner instanceof Player ? b.owner.drift : 0;
       if (!b.active) continue;
       const v = b.vx + drift;
-      if (b.owner instanceof Player && this.leaving(b.owner, v)) { b.vx = 0; continue; }
-      okX.set(b, ph.moveX(b, v * TICK));
+      const far = b.owner instanceof Player ? this.reach(b.owner, v * TICK) : v * TICK;
+      if (far === 0 && v) { b.vx = 0; continue; }
+      okX.set(b, ph.moveX(b, far));
     }
     for (const b of [...movers].sort((a, c) => (a.vy < 0 && c.vy < 0 ? a.y - c.y : c.bottom - a.bottom))) {
       if (b.active) okY.set(b, ph.moveY(b, b.vy * TICK));
@@ -242,13 +266,30 @@ export class World {
     }
   }
 
-  /** Would moving this way take p too far from the rest? Then p waits for them. */
-  private leaving(p: Player, v: number): boolean {
-    if (!v || !p.present || p.thrown > 0) return false;
-    const far = this.players.some((o) => o.present && (p.body.x - o.body.x) * Math.sign(v) >= PACK);
-    // Nobody is dropped out of a jump, unless it began at the edge of the screen: that one goes straight up and down.
-    if (p.grounded) p.pinned = far;
-    return far && p.pinned;
+  /**
+   * How much of dx p can go without anybody leaving the screen. The screen goes along with p, and its other edge
+   * pushes whoever is there, into a pit if that is where it goes,
+   * unless they walk the other way or something is in the way: then p stops.
+   */
+  private reach(p: Player, dx: number): number {
+    if (!dx || !p.present || this.def.id === 'lobby') return dx;
+    const s = Math.sign(dx), room = () => Math.min(...this.players.map((o) => (o.present ? PACK - (p.body.x - o.body.x) * s : Infinity)));
+    if (!p.polite && room() < Math.abs(dx)) {
+      const crowd = this.players.filter((o) => o !== p && o.present && !o.stone && o.dir !== -s);
+      for (const o of crowd) {
+        const need = Math.ceil(Math.abs(dx) - (PACK - (p.body.x - o.body.x) * s));
+        if (need <= 0 || o.heldBy) continue;
+        // Whoever stands in front of the edge's victim goes along too.
+        for (const q of crowd) if (s > 0) q.body.pushRight += need; else q.body.pushLeft += need;
+        this.physics.moveX(o.body, s * Math.min(need, 12));
+        this.blame(o, p.slot);
+      }
+    }
+    const left = Math.max(0, room()), stuck = left <= 0;
+    // Nobody is dropped out of a jump or a throw, unless it began at the edge of the screen: that one goes straight up and down.
+    if (p.grounded) p.pinned = stuck;
+    if (p.thrown > 0 || (!p.grounded && !p.pinned)) return dx;
+    return stuck ? 0 : p.polite ? dx : s * Math.min(Math.abs(dx), left);
   }
 
   // --- life and death ---------------------------------------------------------------

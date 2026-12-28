@@ -43,6 +43,8 @@ export class Body {
   /** Whole pixels others may still push this body this tick, per direction. */
   pushLeft = 0; pushRight = 0;
   pushAcc = 0;
+  /** How long somebody has been shoving it. */
+  leaned = 0;
   /** Who pushed it most recently. */
   lastPusher: Body | null = null;
 

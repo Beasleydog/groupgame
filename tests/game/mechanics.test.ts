@@ -133,6 +133,7 @@ describe('mechanics that need everybody', () => {
       const first = bombs[0];
       w.players[n - 1].body.x = first.props.x - 14;
       // The others stay at home: there are other things to die of on the way here.
+      for (const p of w.players) p.polite = true;
       steps(w, 175, ...w.players.map((_, i) => (i === n - 1 ? RIGHT : NO_INPUT)));
       expect(first.state.done).toBe(false);
       expect(w.lastDeath?.cause).toBe('was still holding it');

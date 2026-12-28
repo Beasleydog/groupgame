@@ -14,6 +14,7 @@ import { apart, type Dim } from '../game/core/body';
 import { drawHero, Rig } from './hero';
 import { POWERS } from '../game/core/powers';
 import { backdrop, ground } from './scenery';
+import { Wires } from './wires';
 
 /** One camera. The screen has two while the group is in two dimensions. */
 interface View {
@@ -37,6 +38,8 @@ export const colors = [
   '#fafafa',
 ];
 export const color = (i: number) => colors[i % colors.length];
+/** Closest anybody's middle comes to the side of the screen. */
+const EDGE = 32;
 const clamp = (n: number, a: number, b: number) => Math.max(a, Math.min(b, n));
 type Particle = { x: number; y: number; vx: number; vy: number; life: number; color: string; /** Falls this much each tick. */ g?: number; size?: number };
 export class Renderer {
@@ -56,6 +59,7 @@ export class Renderer {
   private rigs = new Map<number, Rig>();
   private shake = 0;
   private showUntil = 4;
+  private wires = new Wires();
   constructor(private canvas: HTMLCanvasElement) {}
   before(w: World) {
     for (const b of w.physics.bodies) {
@@ -102,6 +106,8 @@ export class Renderer {
   /** `whisper`: what somebody without a private screen should be told, shown over their head. */
   /** What each person has won so far, by slot: ids from the wardrobe. */
   outfits: string[][] = [];
+  /** How often each person has died, ever, in the order of the names. */
+  tolls: number[] = [];
 
   draw(w: World, names: string[], alpha: number, dt: number, whisper: (slot: number) => string | undefined = () => undefined) {
     const canvas = this.canvas,
@@ -122,6 +128,7 @@ export class Renderer {
       this.rigs.clear();
       this.ghosts.clear();
     }
+    this.wires.update(w);
     const alive = w.players.filter((p) => p.present);
     const count = (dim: Dim) => alive.filter((p) => p.body.dim === dim).length;
     // While everybody is dead or home, leave the screen as it was.
@@ -212,6 +219,12 @@ export class Renderer {
       cam.width += (width - cam.width) * k;
       cam.x += (x - cam.x) * k;
       cam.y += (y - cam.y) * k;
+      if (!lobby) {
+        // The screen may be late, but never so late that somebody runs or flies out of it.
+        cam.width = Math.max(cam.width, right - left + EDGE * 2);
+        cam.x = clamp(cam.x, right + EDGE - cam.width / 2, left - EDGE + cam.width / 2);
+        cam.y = Math.min(cam.y, high - 60 + (cam.width * H) / W / 2);
+      }
     }
     if (!cam.width) Object.assign(cam, this.views[1 - cam.dim], { dim: cam.dim });
     const scale = W / cam.width;
@@ -252,6 +265,7 @@ export class Renderer {
           c.restore();
         }
     };
+    this.wires.draw(g, w, cam, minX, maxX);
     layer(-Infinity, 22);
     const solids = w.level.solids.filter((s) => !apart(s, cam) && s.h < 2000 && s.x < maxX && s.x + s.w > minX);
     for (const s of solids) {
@@ -271,6 +285,7 @@ export class Renderer {
         }
       }
     layer(22, 50);
+    this.wires.lamps(g, w, cam, minX, maxX);
     const whispers: { x: number; y: number; text: string }[] = [];
     const labels: { x: number; y: number; text: string; slot: number }[] = [];
     if (names.length)
@@ -325,7 +340,7 @@ export class Renderer {
         c.translate(x, y);
         let rig = this.rigs.get(p.slot);
         if (!rig) this.rigs.set(p.slot, (rig = new Rig()));
-        drawHero(g, w, p, color(p.slot), this.landed.get(p.slot) ?? -1, rig, this.outfits[p.slot]);
+        drawHero(g, w, p, color(p.slot), this.landed.get(p.slot) ?? -1, rig, this.outfits[p.slot], this.tolls[w.controls[p.slot]]);
         c.restore();
         const secret = whisper(p.slot);
         if (secret) whispers.push({ x, y, text: secret });

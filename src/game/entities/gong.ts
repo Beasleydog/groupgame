@@ -1,6 +1,7 @@
 import { Entity } from '../core/entity.ts';
 import { GOLD, INK, PAPER, type Gfx } from '../core/gfx.ts';
 import type { World } from '../core/world.ts';
+import { jumpStrip } from './jump-strip.ts';
 
 /** How far apart the first and last jump may be. Loose enough for a room full of people counting to three. */
 export const TOGETHER = 0.42;
@@ -9,7 +10,7 @@ export const TOGETHER = 0.42;
 export class Gong extends Entity<{ x: number; y: number; w: number; need: number; emits: string; /** Only rings while this is on. */ when?: string }, { rung: boolean }> {
   override state = { rung: false };
   override persistent = true;
-  override z = 8;
+  override z = 23;
   private swing = 0;
   private up: number[] = [];
   private best = 0;
@@ -30,6 +31,7 @@ export class Gong extends Entity<{ x: number; y: number; w: number; need: number
   }
   override draw(g: Gfx, w: World) {
     const { x, y, w: width, need } = this.props, c = g.c, top = y - 262, cy = y - 200;
+    if (!this.state.rung) jumpStrip(g, x - width / 2, y, width, false, w.players);
     c.lineWidth = 4; c.strokeStyle = INK; c.lineCap = 'round';
     c.beginPath(); c.moveTo(x - 58, top); c.lineTo(x + 58, top); c.stroke();
     c.save(); c.translate(x, top); c.rotate(Math.sin(g.time * 22) * this.swing * 0.22); c.translate(-x, -top);
@@ -40,7 +42,5 @@ export class Gong extends Entity<{ x: number; y: number; w: number; need: number
     // One pip each; the best try of the last second stays lit, so people can see who was late.
     const lit = w.time - this.bestAt < 1.2 ? this.best : 0;
     for (let i = 0; i < need; i++) g.circle(x + (i - (need - 1) / 2) * 17, cy + 56, 6, i < lit ? GOLD : PAPER, 2.5);
-    c.save(); c.globalAlpha = 0.35; c.setLineDash([4, 10]); c.lineWidth = 4;
-    c.beginPath(); c.moveTo(x - width / 2, y - 5); c.lineTo(x + width / 2, y - 5); c.stroke(); c.restore();
   }
 }

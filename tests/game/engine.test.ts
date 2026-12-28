@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PLAYER } from '../../src/game/core/constants.ts';
+import { PACK, PLAYER } from '../../src/game/core/constants.ts';
 import { NO_INPUT, type Input } from '../../src/game/core/input.ts';
 import { Signals } from '../../src/game/core/signals.ts';
 import { World, type DeathMode } from '../../src/game/core/world.ts';
@@ -57,6 +57,24 @@ describe('people as physics', () => {
     let top = 0;
     for (let i = 0; i < 30; i++) { w.step([HOLD]); top = Math.max(top, -w.players[0].body.bottom); }
     expect(top).toBeGreaterThan(10); expect(top).toBeLessThan(40);
+  });
+  it('shoves a whole row, and two beat one who leans back', () => {
+    const w = make(3, flat), [a, b, c] = w.players.map((p) => p.body);
+    run(w, 5); a.x = 400; b.x = 428; c.x = 456;
+    run(w, 60, R); expect(c.x).toBeGreaterThan(600);
+    const at = c.x; run(w, 60, R, R, L); expect(c.x).toBeGreaterThan(at + 40);
+  });
+  it('takes the screen along, whose other edge pushes whoever stays behind, over a drop too', () => {
+    const w = make(2, (b) => b.start().flat(9).gap(4).flat(60)), [a, b] = w.players.map((p) => p.body);
+    run(w, 5); a.x = 300; b.x = 300 + PACK - 20;
+    run(w, 30, NO_INPUT, R); expect(b.x - a.x).toBeLessThanOrEqual(PACK + 1); expect(a.x).toBeGreaterThan(350);
+    run(w, 90, NO_INPUT, R); expect(w.lastDeath?.player).toBe(0); expect(w.lastDeath?.blame).toBe(1);
+  });
+  it('works to the left as well, and somebody who walks the other way holds the screen', () => {
+    const w = make(2, (b) => b.start().flat(90)), [a, b] = w.players.map((p) => p.body);
+    run(w, 5); a.x = 1200; b.x = 1200 + PACK - 5;
+    run(w, 60, L); expect(b.x).toBeLessThan(1200 + PACK - 100);
+    const at = b.x; run(w, 60, L, R); expect(Math.abs(b.x - at)).toBeLessThan(30); expect(b.x - a.x).toBeLessThanOrEqual(PACK + 1);
   });
   it('shoves people who stand still, not people who push back', () => {
     const w = make(2, flat), [a, b] = w.players;

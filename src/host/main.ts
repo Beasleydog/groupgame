@@ -110,6 +110,9 @@ function addDummy() {
 const lucky = (level: number, n: number) => (level * 5 + ((level * level) % 3) + 2) % n;
 const outfitOf = (s: PlayerSource) => (dummy(s) ? (costumes.get(s.id) ?? []) : save.outfit(s.label));
 const dressUp = () => (view.outfits = team.map(outfitOf));
+/** Bots start from nothing every time. */
+const botTolls = new Map<string, number>();
+const tally = () => (view.tolls = team.map((s) => (dummy(s) ? (botTolls.get(s.id) ?? 0) : save.toll(s.label))));
 const names = () => team.map((s) => s.label);
 const deaths = () => world.stats.reduce((n, s) => n + s.deaths, 0);
 function tell() {
@@ -741,6 +744,8 @@ function tick() {
   if (!team.length) return;
   // Bots play every seat nobody has taken, so a person can jump in beside them.
   const plan = crew?.inputs();
+  // Bots wait at the edge of the screen for the slow ones. People do as they like.
+  world.players.forEach((p) => { if (!dummy(team[world.controls[p.slot]])) p.polite = false; });
   const inputs = team.map((s, i) => (plan && dummy(s) ? plan[i] : (reads.get(s) ?? NO_INPUT)));
   const first = keyboard.sources[0],
     keys = reads.get(first);
@@ -774,6 +779,10 @@ function tick() {
         const seat = world.controls[e.player],
           culprit = e.blame === null ? null : world.controls[e.blame];
         const blamed = culprit === null ? null : team[culprit].label;
+        if (screen === 'play') {
+          if (dummy(team[seat])) botTolls.set(team[seat].id, (botTolls.get(team[seat].id) ?? 0) + 1);
+          else save.died(team[seat].label);
+        }
         if (!practice() && screen === 'play') save.addDeath(blamed);
         banner =
           chip(team[seat], e.player) +
@@ -814,6 +823,7 @@ function frame(now: number) {
       tick();
       acc--;
     }
+    tally();
     view.draw(world, names(), acc, dt, (slot) =>
       team[world.controls[slot]]?.kind === 'phone' ? undefined : world.secrets.get(slot),
     );

@@ -280,6 +280,7 @@ export class Human extends Bot {
 export class HumanCrew extends BotCrew {
   declare readonly bots: Human[];
   private fails = 0;
+  protected override polite = false;
   constructor(w: World, solver: Solver, seed = 1) { super(w, solver, (i) => new Human(w, i, solver, seed)); }
   get names() { return this.bots.map((b) => b.temper.name); }
   /** They get a while longer than bots before somebody picks "Back to checkpoint". */
