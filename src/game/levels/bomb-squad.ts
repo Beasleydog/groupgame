@@ -1,36 +1,33 @@
-import { Dark } from '../modifiers/dark.ts';
-import { bombMail, breather, checkpoint, codeLock, defineLevel, exit, flipTower, hat, hoop, hotPotato, run, start, terrain, tied, twoLanes, watched } from '../rooms/index.ts';
+import { breather, checkpoint, dark, defineLevel, exit, hat, hatsOff, rift, run, start } from '../rooms/index.ts';
+import { blackIce, blackoutDefusal, lunarRelay, pinballRelay, riftBombVault } from '../rooms/bomb-squad-rooms.ts';
 import { THEMES } from './themes.ts';
 
-/** Freeze, with a lit bomb in your hands. */
+/** Pass the lit bomb through lunar chasms, black ice, neon pinball, rifts, and blackout red light. */
 export const bombSquad = defineLevel({
-  id: 'bomb-squad', name: 'Bomb Squad', hint: 'In the dark. With a bomb. Being watched.',
-  theme: THEMES.night, ability: 'grab', modifiers: () => [new Dark()],
-  rooms: () => [
+  id: 'bomb-squad', name: 'Bomb Squad', hint: 'Keep the fuse moving across gravity, ice, pinball, rifts, and the dark.',
+  theme: THEMES.night, otherSide: THEMES.rift, ability: 'grab',
+  rooms: (n) => [
     start(),
-    run('grumps ledge beam poppers'),
+    run(n >= 4 ? 'ice rclevi beam' : 'ice levi beam'),
     checkpoint(),
-    hotPotato([terrain((b) => b.flat(19).rise(1).flat(15).rise(-1).flat(12).gap(2).flat(14))]),
+    lunarRelay(),
     checkpoint(),
-    run('popper grump stomper spitgap'),
+    run(n >= 4 ? 'launcher sleeplevi ice' : 'launcher sleeplevi', { room: 3 }),
     checkpoint(),
-    flipTower({ floors: 4 }),
-    checkpoint(),
-    hoop({ lid: 'held', sway: true }),
+    blackIce(),
     checkpoint(),
     breather(),
-    twoLanes({ beams: true }),
+    pinballRelay(),
     checkpoint(),
-    watched([codeLock()]),
+    run(n >= 4 ? 'rclevi beamgap poppers' : 'rclevi beamgap popper'),
     checkpoint(),
-    run('spitter crumble poppers grumps'),
+    rift([riftBombVault()]),
     checkpoint(),
-    tied([hotPotato([terrain((b) => b.flat(14).rise(1).flat(8).rise(-1).flat(9))])]),
-    checkpoint(),
-    bombMail(),
+    run('launcher ice stomper', { room: 3 }),
     checkpoint(),
     hat('water', 0),
-    watched([hotPotato([terrain((b) => b.flat(71))], { fuse: 2.6 })]),
+    dark([blackoutDefusal()]),
+    hatsOff(),
     checkpoint(),
     exit(),
   ],

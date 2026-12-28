@@ -330,6 +330,11 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   doubleDecker: { room: () => R.doubleDecker() },
   tollPlaza: { room: () => R.tollPlaza() },
   shotgunFinale: { room: () => R.shotgunFinale() },
+  lunarRelay: { room: () => R.lunarRelay() },
+  blackIce: { room: () => R.blackIce() },
+  pinballRelay: { room: () => R.pinballRelay() },
+  riftBombVault: { room: () => R.rift([R.riftBombVault()]) },
+  blackoutDefusal: { room: () => nest([R.hat('water', 0), R.dark([R.blackoutDefusal()])]) },
   newMail: { room: () => R.hatMail() },
   riftCode: { room: () => R.rift([splitCode()]) },
 };

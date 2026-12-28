@@ -18,6 +18,13 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 37. Bomb Squad (`bomb-squad`)
+- **Lunar Relay (`lunarRelay`):** juggle a live `Ember` fuse across two `SinkPad`-powered `MoonZone` low-gravity chasms rising +5.2 tiles into a Goal Vault.
+- **Black Ice (`blackIce`):** sprint a ticking fuse across slippery `Ice` spikes, dual `SinkPad` toothed blast doors, an RC-Car Evil Levi Ice Rink, and a periodic Laser.
+- **Pinball Relay (`pinballRelay`):** bounce a live fuse off gated neon `Bumper` chains across a 4.8-tile spike pit and 9.2-tile canyon up to a +5.6-tile Goal Vault.
+- **Rift Bomb Vault (`riftBombVault`):** pass a shared `Ember` back and forth through cross-dimension Pass Windows while unlocking opposite gates across the Rift.
+- **Blackout Defusal (`blackoutDefusal` — Finale):** pair a Water Hat (which douses and resets the fuse!) with `Dark` lighting, a red-light `Watcher` eye, `Ice`, `SinkPad`, and Sleeping Evil Levi stealth.
+
 ### 36. Shotgun (`shotgun`)
 - **Shotgun Crossfire (`shotgunCrossfire`):** Suns and Moons trade driver/gunner seats aboard `BigGuy` while shielding each other from team-colored lasers and `LeviLauncher` volleys.
 - **Fire Drill (`fireDrill`):** coordinate `BigGuy` escorting with overhead `Updraft` rides, `SinkPad` gates, and Evil Levi patrols across both teams.
