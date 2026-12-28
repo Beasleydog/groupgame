@@ -1,4 +1,4 @@
-import { bigGuy, breather, checkpoint, defineLevel, exit, express, run, start, terrain, watched } from '../rooms/index.ts';
+import { bigGuy, breather, checkpoint, defineLevel, exit, express, run, shyGhost, start, terrain, watched } from '../rooms/index.ts';
 import { sinkingFeeling, sitStay, skyFreeze, tiptoeFreeze } from '../rooms/watcher-rooms.ts';
 import { THEMES } from './themes.ts';
 
@@ -10,20 +10,22 @@ export const nobodyMove = defineLevel({
     start(),
     tiptoeFreeze(),
     checkpoint(),
-    run(n >= 4 ? 'sleeplevi gap launcher ice' : 'sleeplevi gap launcher'),
+    run(n >= 4 ? 'spitgrump gap beam ice' : 'spitgrump gap beam'),
     checkpoint(),
     terrain((b) => b.flat(0.6)),
     express(),
     checkpoint(),
     breather(),
-    run('rclevi popper stomper'),
+    run('grumps popper stomper'),
     checkpoint(),
     sitStay(),
     checkpoint(),
     sinkingFeeling(),
     checkpoint(),
+    shyGhost(),
+    checkpoint(),
     breather(),
-    run('launcher beamgap perch'),
+    run('spitgap beamgap perch'),
     checkpoint(),
     skyFreeze(),
     checkpoint(),

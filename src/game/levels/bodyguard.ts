@@ -1,5 +1,5 @@
-import { armoredConvoy, changingOfTheGuard, crossfire, rearguardDetail } from '../rooms/bodyguard-rooms.ts';
-import { bodyguard, breather, checkpoint, defineLevel, exit, ration, run, start, umbrella, watched } from '../rooms/index.ts';
+import { changingOfTheGuard, crossfire, rearguardDetail } from '../rooms/bodyguard-rooms.ts';
+import { bodyguard, breather, bully, checkpoint, defineLevel, exit, ration, run, start, umbrella, watched } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
 /** Sun shields moon, moon shields sun, sun carries moon, moon carries sun. */
@@ -8,7 +8,7 @@ export const bodyguardLevel = defineLevel({
   theme: THEMES.noon, ability: 'grab', teams: true,
   rooms: (n) => [
     start(),
-    run(n >= 4 ? 'launcher rclevi stomper' : 'launcher levi stomper'),
+    run(n >= 4 ? 'spitter grump stomper' : 'spitter grump stomper'),
     checkpoint(),
     bodyguard(),
     checkpoint(),
@@ -19,9 +19,9 @@ export const bodyguardLevel = defineLevel({
     watched([ration({ hurdles: ['gap', 'wall'], spare: 1 })]),
     checkpoint(),
     breather(),
-    run(n >= 4 ? 'sleeplevi launcher beamgap' : 'sleeplevi beamgap wide'),
+    run(n >= 4 ? 'spitgrump spitgap beamgap' : 'spitgrump beamgap wide'),
     checkpoint(),
-    armoredConvoy(),
+    bully(),
     checkpoint(),
     rearguardDetail(),
     checkpoint(),

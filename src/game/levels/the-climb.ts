@@ -8,7 +8,7 @@ export const theClimb = defineLevel({
   theme: THEMES.sky, ability: 'grab', teams: true,
   rooms: (n) => [
     start(),
-    run(n >= 4 ? 'up popper levi up beamgap' : 'up popper up beamgap'),
+    run(n >= 4 ? 'up popper grump up beamgap' : 'up popper up beamgap'),
     checkpoint(),
     eclipseChimney(),
     checkpoint(),
@@ -19,7 +19,7 @@ export const theClimb = defineLevel({
     breather(),
     moonbrellaSkywalk(),
     checkpoint(),
-    run(n >= 4 ? 'launcher stomper sleeplevi up' : 'launcher stomper up'),
+    run(n >= 4 ? 'grumps stomper belt up' : 'grumps stomper up'),
     checkpoint(),
     doghouseScales(),
     checkpoint(),

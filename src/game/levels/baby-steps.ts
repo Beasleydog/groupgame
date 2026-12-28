@@ -11,7 +11,7 @@ export const babySteps = defineLevel({
     relay({ latch: true, away: 5 }),
     checkpoint(),
     terrain((b) => b.flat(0.5)),
-    run(n >= 4 ? 'gap levi wide' : 'gap levi'),
+    run(n >= 4 ? 'gap grump wide' : 'gap grump'),
     checkpoint(),
     throwGap({ soft: true }),
     checkpoint(),

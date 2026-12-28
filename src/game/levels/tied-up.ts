@@ -1,8 +1,8 @@
 import { TILE } from '../core/constants.ts';
 import { FakeExit } from '../entities/fake-exit.ts';
 import { Tether } from '../modifiers/tether.ts';
-import { breather, checkpoint, defineLevel, exit, run, start, terrain } from '../rooms/index.ts';
-import { echoJetstream, flipTrapeze, galeDog, ghostWinch, plumbBob, silentFan } from '../rooms/tied-rooms.ts';
+import { breather, checkpoint, defineLevel, exit, run, start, terrain, underFire } from '../rooms/index.ts';
+import { echoJetstream, flipTrapeze, ghostWinch, plumbBob, silentFan } from '../rooms/tied-rooms.ts';
 import { THEMES } from './themes.ts';
 
 /** As One, on a rope. */
@@ -15,14 +15,14 @@ export const tiedUp = defineLevel({
     checkpoint(),
     plumbBob(),
     checkpoint(),
-    run(n >= 4 ? 'launcher down rclevi' : 'launcher down levi'),
+    run(n >= 4 ? 'spitter down grumps' : 'spitter down grump'),
     checkpoint(),
-    galeDog(),
+    underFire(),
     checkpoint(),
     breather(),
     silentFan(),
     checkpoint(),
-    run(n >= 4 ? 'launcher beam rclevi' : 'launcher beam'),
+    run(n >= 4 ? 'spitgap beam spitgrump' : 'spitgap beam'),
     checkpoint(),
     ghostWinch(),
     checkpoint(),

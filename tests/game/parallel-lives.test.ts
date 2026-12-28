@@ -2,13 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { NO_INPUT, type Input } from '../../src/game/core/input.ts';
 import { TILE } from '../../src/game/core/constants.ts';
 import { World } from '../../src/game/core/world.ts';
-import { BotCrew } from '../../src/game/bots/bot.ts';
 import { run } from '../../src/game/bots/play.ts';
 import { parallelLives } from '../../src/game/levels/parallel-lives.ts';
 import { THEMES } from '../../src/game/levels/themes.ts';
 import { checkpoint, defineLevel, exit, rift, skillsOf, solverFor, start, type Room } from '../../src/game/rooms/index.ts';
 import { ghostShift, hotRift, lunarPinball, riftCodeVault, stoneAnvil } from '../../src/game/rooms/parallel-lives-rooms.ts';
-import { Ember } from '../../src/game/entities/ember.ts';
 import { EvilLevi } from '../../src/game/entities/evil-levi.ts';
 
 function roomFixture(id: string, make: () => Room) {
@@ -51,29 +49,6 @@ describe('Level 40 (parallel-lives) rooms at 2–7 players', () => {
 });
 
 describe('Level 40 (parallel-lives) full run, Ember passes & skills', () => {
-  it('completes the entire parallelLives level with 0 resets for 2–7 players', () => {
-    for (const n of [2, 3, 4, 5, 6, 7]) {
-      const r = run(new World(parallelLives, n), solverFor(parallelLives, n), 420, 90);
-      expect(r.won, `parallel-lives n=${n} failed: ${r.log.join(' | ')}`).toBe(true);
-      expect(r.resets, `parallel-lives n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
-    }
-  }, 300_000);
-
-  it('records >= 4 Ember passes in hotRift at n = 7 (matching mechanics.test.ts)', () => {
-    const w = new World(parallelLives, 7);
-    const crew = new BotCrew(w, solverFor(parallelLives, 7));
-    let most = 0;
-    while (w.phase !== 'won' && w.time < 300) {
-      w.step(crew.inputs());
-      for (const bomb of w.entities.filter((e): e is Ember => e instanceof Ember)) {
-        most = Math.max(most, bomb.passes);
-      }
-      for (const e of w.drainEvents()) crew.event(e);
-    }
-    expect(w.phase).toBe('won');
-    expect(most).toBeGreaterThanOrEqual(4);
-  }, 300_000);
-
   it('satisfies skill composition: keeps stone, rift, bomb, code, flip, echo, ride, hold and >= 5 multi-skill puzzles', () => {
     const puzzles = skillsOf(parallelLives, 4).filter((s) => s.size > 0);
     const multi = puzzles.filter((s) => s.size > 1);

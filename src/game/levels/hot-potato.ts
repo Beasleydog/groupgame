@@ -11,7 +11,7 @@ export const hotPotatoLevel = defineLevel({
   theme: THEMES.ember, ability: 'grab',
   rooms: (n) => [
     start(),
-    run(n >= 4 ? 'beam levi popper' : 'beam popper'),
+    run(n >= 4 ? 'beam grump popper' : 'beam popper'),
     checkpoint(),
     hotPotato([terrain((b) => {
       b.flat(6).rise(1.5).flat(5).gap(2);
@@ -24,13 +24,13 @@ export const hotPotatoLevel = defineLevel({
     hotGrate(),
     checkpoint(),
     breather(),
-    run(n >= 4 ? 'sleeplevi launcher popper' : 'sleeplevi launcher'),
+    run(n >= 4 ? 'spitgrump crumble popper' : 'spitgrump crumble'),
     checkpoint(),
     chompPass(),
     checkpoint(),
     hotBounce(),
     checkpoint(),
-    run(n >= 4 ? 'launcher rclevi stompers' : 'launcher rclevi stomper'),
+    run(n >= 4 ? 'spitter grumps stompers' : 'spitter grumps stomper'),
     checkpoint(),
     carryOn(),
     checkpoint(),

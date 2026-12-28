@@ -1,5 +1,6 @@
 import { apart, ghosts, overlaps, type Body, type Rect } from '../core/body.ts';
 import { PACK, PLAYER, TICK } from '../core/constants.ts';
+import type { Entity } from '../core/entity.ts';
 import type { GameEvent } from '../core/events.ts';
 import type { Input } from '../core/input.ts';
 import { Player } from '../core/player.ts';
@@ -28,6 +29,8 @@ export type Stage = (b: Bot, n: number) => Script;
 export type Solver = Stage[];
 
 const REACH = 200;
+/** What bots watch out for, by what they do about it. */
+const COMING = [Spitter, LeviLauncher, Grump, EvilLevi], TIMED = [Stomper, Popper, Crumble], HOPPED = [Button, Spring], PROWLERS = [Grump, EvilLevi];
 
 /**
  * Plays a level through the same inputs a person has. `go` finds its own way over gaps, steps,
@@ -120,7 +123,7 @@ export class Bot {
     this.upright = false;
     const hole = () => { const s = this.right ? 1 : this.left ? -1 : 0; return !!s && !this.cliff(s, 30) && [70, 110, 150, 185].some((k) => this.cliff(s, k)); };
     const v = this.right ? PLAYER.speed : this.left ? -PLAYER.speed : 0;
-    for (const e of this.near) {
+    for (const e of this.near<Spitter | LeviLauncher | Grump | EvilLevi>(COMING)) {
       if (e instanceof Spitter && Math.abs(e.props.y - b.bottom) < 40) for (const s of e.shots) {
         const gap = s.dir > 0 ? b.x - s.x - 13 : s.x - 13 - b.right, rel = e.speed - v * s.dir;
         if (gap > -10 && rel > 0 && gap < rel * this.notice) { this.dodging = this.jump = true; this.upright = hole(); }
@@ -236,7 +239,7 @@ export class Bot {
       grew = false;
       for (const o of row) if (o.x < r + 3 && o.right > l - 3 && (o.x < l || o.right > r)) { l = Math.min(l, o.x); r = Math.max(r, o.right); grew = true; }
     }
-    const open = (x: number) => !this.w.physics.bodies.some((o) => this.hard(o) && !(o.owner instanceof Player) && overlaps({ x, y: b.y, w: b.w, h: b.h + 20 }, o));
+    const open = (x: number) => !this.w.physics.near({ x, y: b.y, w: b.w, h: 1 }).some((o) => this.hard(o) && !(o.owner instanceof Player) && overlaps({ x, y: b.y, w: b.w, h: b.h + 20 }, o));
     const right = open(r + 2), left = open(l - b.w - 2);
     if (right !== left) return right ? 1 : -1;
     return r - b.cx <= b.cx - l ? 1 : -1;
@@ -332,13 +335,13 @@ export class Bot {
 
     this.wary = false;
     const beware = () => { this.wary = true; return 'wait' as const; };
-    for (const e of this.near) {
-      if (!(e instanceof Laser) || (e.props.aim !== 'down' && e.props.aim !== 'up') || e.short(b.y)) continue;
+    for (const e of this.near(Laser)) {
+      if ((e.props.aim !== 'down' && e.props.aim !== 'up') || e.short(b.y)) continue;
       const gap = s > 0 ? e.props.x - 4 - b.right : b.x - e.props.x - 4;
       if (gap < -40 || gap > 46 || gap > dist) continue;
       if (gap > -2 && !this.clear(e, 0.55)) return beware();
     }
-    for (const e of this.near) {
+    for (const e of this.near<Stomper | Popper | Crumble>(TIMED)) {
       if (e instanceof Stomper && Math.abs(e.props.y - feet) < 4) {
         const gap = s > 0 ? e.props.x - b.right : b.x - e.props.x - e.w;
         // Near enough to set it off, not near enough to be under it.
@@ -353,7 +356,7 @@ export class Bot {
         if (gap > -10 && gap < 86 && gap < dist) return beware();
       }
     }
-    for (const e of this.near) {
+    for (const e of this.near<Button | Spring>(HOPPED)) {
       const danger = (e instanceof Button && e.props.evil) || e instanceof Spring;
       if (!danger || e.props.y !== feet) continue;
       // A spring in front of a cliff is there to be used.
@@ -362,15 +365,16 @@ export class Bot {
       if (near > -4 && near < 14 && near < dist) return 'jump';
     }
     // Take off so as to come down behind it.
-    for (const e of this.near) if ((e instanceof Grump || e instanceof EvilLevi) && e.awake && Math.abs(e.props.y - feet) < 4) {
+    for (const e of this.near<Grump | EvilLevi>(PROWLERS)) if (e.awake && Math.abs(e.props.y - feet) < 4) {
       const near = s > 0 ? e.area.x - b.right : b.x - e.area.x - e.area.w, closing = e.dir === -s;
       const reach = e instanceof EvilLevi ? (closing ? 88 : 48) : (closing ? 58 : 34);
       if (near > -20 && near < reach && near < dist) return 'jump';
     }
-    const beam = this.near.some((e) => e instanceof Laser && !e.short(b.y) && (e.props.x - b.cx) * s > 0 && (e.props.x - b.cx) * s < 190 && !this.clear(e, 1));
+    const beam = this.near(Laser).some((e) => !e.short(b.y) && (e.props.x - b.cx) * s > 0 && (e.props.x - b.cx) * s < 190 && !this.clear(e, 1));
     let wall = feet;
-    for (const o of w.physics.bodies) {
-      if (!this.hard(o) || o === b || o.oneWay || !overlaps(ahead(0, 14), o)) continue;
+    const front = ahead(0, 14);
+    for (const o of w.physics.near(front)) {
+      if (!this.hard(o) || o === b || o.oneWay || !overlaps(front, o)) continue;
       const v = o.owner;
       if (v instanceof Player) {
         if (dist > 44 && this.peers[v.slot]?.wary && this.waited < 9) return beware();
@@ -383,7 +387,7 @@ export class Bot {
     }
     if (wall < feet && feet - wall <= 97) {
       // Not into the arms of whatever lives up there.
-      const home = this.near.some((e) => (e instanceof Grump || e instanceof EvilLevi) && e.awake && Math.abs(e.props.y - wall) < 4 && (e.x - b.cx) * s > -20 && (e.x - b.cx) * s < 185);
+      const home = this.near<Grump | EvilLevi>(PROWLERS).some((e) => e.awake && Math.abs(e.props.y - wall) < 4 && (e.x - b.cx) * s > -20 && (e.x - b.cx) * s < 185);
       return home ? beware() : 'jump';
     }
     // Wait until whoever jumped before us has landed, and until nobody is standing on our head.
@@ -396,7 +400,7 @@ export class Bot {
     if (crowded && !(w.physics.groundUnder(b)?.owner instanceof Crumble)) return 'wait';
     for (let d = 32; d < REACH; d += 6) {
       const r = { x: b.x + s * (b.w + d), y: feet - 90, w: 6, h: 230 };
-      if (!w.physics.bodies.some((o) => this.hard(o) && (!(o.owner instanceof Player) || o.owner.stone) && overlaps(r, o) && o.y >= r.y)) continue;
+      if (!w.physics.near(r).some((o) => this.hard(o) && (!(o.owner instanceof Player) || o.owner.stone) && overlaps(r, o) && o.y >= r.y)) continue;
       return under(8) ? 'walk' : 'jump';
     }
     return 'wait';
@@ -405,22 +409,25 @@ export class Bot {
   private jammed(x: number, s: number) { return this.w.players.some((p) => p !== this.p && p.present && !apart(p.body, this.b) && Math.abs(p.body.vx) < 60 && (p.body.cx - x) * s > -60 && (p.body.cx - x) * s < 44); }
   /** Would the edge of the screen stop us before we are past x? */
   private short(x: number) { return x + 50 - this.hindmost.body.cx > PACK; }
-  /** Everything in the dimension we are in. */
-  private get near() { return this.w.entities.filter((e) => !apart(e, this.b)); }
+  /** All of a kind in the dimension we are in. */
+  private near<T extends Entity>(kind: Parameters<typeof this.w.of<T>>[0]) {
+    const all = this.w.of<T>(kind), { b } = this;
+    return b.dim === undefined || !all.some((e) => apart(e, b)) ? all : all.filter((e) => !apart(e, b));
+  }
   /** In the way, for this particular bot. */
   private hard(o: Body) { return o.active && o.solid && !ghosts(o, this.b); }
   /** Is there no ground d px ahead? */
   nearEdge(s: number, d = 46) { return !this.floor({ x: this.b.x + s * d, y: this.b.bottom, w: this.b.w, h: 2 }); }
   /** An edge with nothing safe below it. Stepping off somebody's head is not one. */
   private cliff(s: number, d: number) { return this.nearEdge(s, d) && !this.drop(this.b.x + s * d, this.b.bottom); }
-  private floor(r: Rect) { return this.w.physics.bodies.some((o) => this.hard(o) && o !== this.b && overlaps(r, o) && o.y >= r.y); }
+  private floor(r: Rect) { return this.w.physics.near(r).some((o) => this.hard(o) && o !== this.b && overlaps(r, o) && o.y >= r.y); }
   private drop(x: number, feet: number) {
     const col: Rect = { x, y: feet, w: this.b.w, h: 260 };
-    const tops = this.w.physics.bodies.filter((o) => this.hard(o) && !(o.owner instanceof Player) && overlaps(col, o)).map((o) => o.y);
+    const tops = this.w.physics.near(col).filter((o) => this.hard(o) && !(o.owner instanceof Player) && overlaps(col, o)).map((o) => o.y);
     if (!tops.length) return false;
     const y = Math.min(...tops);
     if (y <= feet) return false; // that is the far side of a gap, not a way down
-    return !this.near.some((e) => e instanceof Spikes && !(e.props.off && this.on(e.props.off)) && overlaps({ x: x - 10, y: feet, w: this.b.w + 20, h: y - feet + 4 }, { x: e.props.x, y: e.props.y, w: e.props.w, h: 20 }));
+    return !this.near(Spikes).some((e) => !(e.props.off && this.on(e.props.off)) && overlaps({ x: x - 10, y: feet, w: this.b.w + 20, h: y - feet + 4 }, { x: e.props.x, y: e.props.y, w: e.props.w, h: 20 }));
   }
   /** Will this beam stay off for another `s` seconds? */
   clear(l: Laser, s: number) {

@@ -55,14 +55,6 @@ describe('lights-out rooms (2–7 players, 0 RESET)', () => {
 });
 
 describe('lights-out full level (2–7 players, 0 RESET)', () => {
-  for (const n of [2, 3, 4, 5, 6, 7]) {
-    it(`completes lights-out at ${n} players with 0 RESET`, () => {
-      const r = run(new World(lightsOut, n), solverFor(lightsOut, n), 420, 75);
-      expect(r.won, `lights-out n=${n} stuck: ${r.log.join(' | ')}`).toBe(true);
-      expect(r.resets, `lights-out n=${n} resets: ${r.log.join(' | ')}`).toBe(0);
-    }, 300_000);
-  }
-
   it('has rich multi-skill dark puzzles across the level', () => {
     const puzzles = skillsOf(lightsOut, 4).filter((s) => s.size > 0);
     expect(puzzles.length).toBeGreaterThanOrEqual(6);

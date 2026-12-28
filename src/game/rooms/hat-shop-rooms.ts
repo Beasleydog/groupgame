@@ -455,6 +455,8 @@ export const dogWash = (): Room => {
         while (!(levi.x >= padX - 20 && levi.daze > 0)) {
           const target = Math.max(yardX - 24, Math.min(blazeX - 58, levi.x - 86));
           if (Math.abs(bot.b.cx - target) > 10) yield* bot.go(target, { tol: 8, max: 1.5 });
+          // Pressed next to the stand, the button puts the hat back instead.
+          if (Math.abs(bot.b.cx - sparkStand) < 40) { yield* bot.hopTo(yardX + 10); continue; }
           yield* use(bot, levi.x + 20);
           yield* bot.idle(0.45);
         }

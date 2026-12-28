@@ -7,7 +7,7 @@ export const onThree = defineLevel({
   theme: THEMES.peach, ability: 'grab',
   rooms: (n) => [
     start(),
-    run(n >= 4 ? 'gap popper levi wide' : 'gap popper wide', { room: 2 }),
+    run(n >= 4 ? 'gap popper grump wide' : 'gap popper wide', { room: 2 }),
     checkpoint(),
     gong(),
     checkpoint(),
@@ -16,7 +16,7 @@ export const onThree = defineLevel({
     airTraffic(),
     checkpoint(),
     terrain((b) => b.flat(1.5)),
-    run(n >= 4 ? 'spikes levi gap poppers' : 'spikes grump gap popper'),
+    run(n >= 4 ? 'spikes grump gap poppers' : 'spikes grump gap popper'),
     checkpoint(),
     popTheLid(),
     checkpoint(),

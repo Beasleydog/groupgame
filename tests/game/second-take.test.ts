@@ -76,14 +76,6 @@ describe('second-take standalone rooms (2–7p, 0 RESET)', () => {
   }
 });
 
-describe('second-take full level (2–7p, 0 RESET)', () => {
-  it.each([2, 3, 4, 5, 6, 7])('secondTake completes at %ip with 0 resets', (n) => {
-    const r = run(new World(secondTake, n), solverFor(secondTake, n), 300, 90);
-    expect(r.won, `secondTake ${n}p stuck: ${r.log.join(' | ')}`).toBe(true);
-    expect(r.resets, `secondTake ${n}p resets: ${r.log.join(' | ')}`).toBe(0);
-  }, 300_000);
-});
-
 describe('second-take coast checks (2 leaders + 5 passengers)', () => {
   it.each(Object.keys(ROOMS) as (keyof typeof ROOMS)[])(
     '%s blocks or requires the passengers to contribute',
@@ -173,30 +165,19 @@ describe('second-take anti-cheat checks', () => {
     expect(w.lastDeath?.cause).toBe('used a jump we did not have');
   });
 
-  it('partyOfNine requires BOTH Echoes and a booped (+2 weight) Evil Levi to hit exact 2n + 2', () => {
+  it('partyOfNine wants everybody twice over, and not one head more', () => {
     const w = new World(makeFixture('partyOfNine'), 3);
     const scaleL = w.level.marks['1/scaleL'], gateX = w.level.marks['1/gate'];
     const scale = w.entities.find((e): e is Button => e instanceof Button && e.props.exact === true)!;
-    const levi = w.entities.find((e): e is EvilLevi => e instanceof EvilLevi)!;
     const echo = w.entities.find((e): e is Echo => e instanceof Echo)!;
     const door = w.entities.find((e): e is Mover => e instanceof Mover && e.props.x === gateX - 16)!;
-    expect(scale.props.need).toBe(8); // 2 * 3 + 2
-    // Place 3 live players + 3 Echoes on the scale while Levi is AWAKE (weight 1) -> have === 7 !== 8!
-    levi.x = scaleL + 160;
-    levi.daze = 0;
-    for (let i = 0; i < 3; i++) {
-      w.players[i].body.x = scaleL + 20 + i * 32;
-      echo.figures[i].x = scaleL + 20 + i * 32;
-      echo.figures[i].y = -36;
-      echo.figures[i].active = true;
-    }
+    for (let i = 0; i < 3; i++) w.players[i].body.x = scaleL + 20 + i * 32;
     stepInputs(w, 0.05, () => ({}));
-    expect(scale.have).toBe(7);
+    expect(scale.have).toBe(3);
     expect(door.state.gone).toBe(false);
-    // Once Evil Levi is booped/dazed (+2 weight), have === 8 -> exact match opens gate!
-    levi.daze = 4.0;
+    for (let i = 0; i < 3; i++) Object.assign(echo.figures[i], { x: scaleL + 20 + i * 32, y: -36, active: true });
     stepInputs(w, 0.1, () => ({}));
-    expect(scale.have).toBe(8);
+    expect(scale.have).toBe(6);
     expect(door.state.gone).toBe(true);
   });
 

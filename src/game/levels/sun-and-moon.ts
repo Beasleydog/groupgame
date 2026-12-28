@@ -17,7 +17,7 @@ export const sunAndMoon = defineLevel({
     breather(),
     solarFlare(),
     checkpoint(),
-    run('sleeplevi beamgap popper rclevi'),
+    run('stomper beamgap popper spitgrump'),
     checkpoint(),
     headSwap(),
     checkpoint(),

@@ -38,7 +38,7 @@ export class Laser extends Entity<LaserProps> {
       ? { x: s > 0 ? x : x - range, y: y - 4, w: range, h: 8 }
       : { x: x - 4, y: s > 0 ? y : y - range, w: 8, h: range };
     let len = range;
-    for (const b of w.physics.bodies) {
+    for (const b of w.physics.near(full)) {
       if (!b.active || !b.solid || !overlaps(full, b) || apart(this, b)) continue;
       if (b.owner instanceof Player && !b.owner.stone && b.owner.team !== this.props.team) continue;
       const d = horizontal ? (s > 0 ? b.x - x : x - b.right) : s > 0 ? b.y - y : y - b.bottom;

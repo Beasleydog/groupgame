@@ -9,6 +9,8 @@ import { Cracked } from './cracked.ts';
 import { EvilLevi } from './evil-levi.ts';
 import { Grump } from './grump.ts';
 
+const TARGETS = [Grump, EvilLevi, Cracked];
+
 const W = 48, H = 44, R = 11, GRAV = 1250, WARN = 0.45;
 export interface TennisBall { x: number; y: number; vx: number; vy: number; life: number }
 
@@ -60,7 +62,7 @@ export class LeviLauncher extends Entity<LeviLauncherProps> {
         w.emit({ type: 'sound', name: 'tick', x: b.x, y });
       }
       const me = this.area(b);
-      for (const e of w.entities) {
+      for (const e of w.of<Grump | EvilLevi | Cracked>(TARGETS)) {
         if (apart(e, this)) continue;
         if ((e instanceof Grump || e instanceof EvilLevi) && !e.state.gone && overlaps(me, e.area)) {
           e.struck('wind', me, { body: { cx: b.x - Math.sign(b.vx) * 20 } } as unknown as Player, w);
@@ -68,7 +70,7 @@ export class LeviLauncher extends Entity<LeviLauncherProps> {
         }
         if (e instanceof Cracked && !e.state.gone && overlaps({ ...me, x: me.x - 6, w: me.w + 12 }, e.wall)) { e.smash(w); return pop(); }
       }
-      if (w.physics.bodies.some((s) => s.active && s.solid && !s.oneWay && !(s.owner instanceof Player) && s !== this.box && !apart(s, this) && overlaps(me, s))) return pop();
+      if (w.physics.near(me).some((s) => s.active && s.solid && !s.oneWay && !(s.owner instanceof Player) && s !== this.box && !apart(s, this) && overlaps(me, s))) return pop();
       for (const p of w.players) {
         if (!p.present || apart(p.body, this) || !overlaps({ x: me.x + 3, y: me.y + 3, w: me.w - 6, h: me.h - 4 }, p.body)) continue;
         if (p.stone || p.snack?.kind === 'bun') return pop();

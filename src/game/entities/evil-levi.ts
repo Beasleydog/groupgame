@@ -103,7 +103,7 @@ export class EvilLevi extends Entity<EvilLeviProps, { gone: boolean }> {
     if (!this.daze) {
       let spd = baseSpeed;
       // Fetch! If a ball is inside his patrol zone, Evil Levi chases the ball and parks eagerly right under it.
-      const ball = w.entities.find((e): e is Ball => e instanceof Ball && e.state.out && !apart(e, this) && e.skin.cx > x + 8 && e.skin.cx < to - 8 && Math.abs(e.skin.bottom - y) < 130);
+      const ball = w.of(Ball).find((e) => e.state.out && !apart(e, this) && e.skin.cx > x + 8 && e.skin.cx < to - 8 && Math.abs(e.skin.bottom - y) < 130);
       if (ball) {
         const d = ball.skin.cx - this.x;
         if (Math.abs(d) > 8) { this.dir = Math.sign(d); spd = baseSpeed * 1.9; this.lunging = true; }
@@ -126,7 +126,7 @@ export class EvilLevi extends Entity<EvilLeviProps, { gone: boolean }> {
       if (this.x > to - this.w / 2) { this.x = to - this.w / 2; this.dir = -1; }
       // Respect closed doors and solid walls (so gates can physically cage Evil Levi!).
       const hit = this.area;
-      for (const s of w.physics.bodies) {
+      for (const s of w.physics.near(hit)) {
         if (!s.active || !s.solid || s.dynamic || s.oneWay || apart(s, this) || !overlaps(hit, s)) continue;
         const leftSide = prevX < s.cx;
         this.x = Math.max(x + this.w / 2, Math.min(to - this.w / 2, leftSide ? s.x - this.w / 2 - 1 : s.right + this.w / 2 + 1));

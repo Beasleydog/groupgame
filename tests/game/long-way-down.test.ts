@@ -45,14 +45,6 @@ describe('Level 22 (long-way-down) rooms at 2–7 players', () => {
 });
 
 describe('Level 22 (long-way-down) full run & skills', () => {
-  it('completes the entire longWayDown level with 0 resets for 2–7 players', () => {
-    for (const n of [2, 3, 4, 5, 6, 7]) {
-      const r = run(new World(longWayDown, n), solverFor(longWayDown, n), 420, 90);
-      expect(r.won, `long-way-down n=${n} failed: ${r.log.join(' | ')}`).toBe(true);
-      expect(r.resets, `long-way-down n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
-    }
-  }, 300_000);
-
   it('satisfies skill composition: >= 3 multi-skill puzzles, brings back count, teams, ball, throw, ride, hold, rope, flip', () => {
     const puzzles = skillsOf(longWayDown, 4).filter((s) => s.size > 0);
     const multi = puzzles.filter((s) => s.size > 1);

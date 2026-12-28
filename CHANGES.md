@@ -2,6 +2,13 @@ STATUS: DONE
 
 # Changes
 
+## Old enemies back, fewer dogs, quicker tests
+- **Between puzzles:** Grumps, Spitters, Poppers and Stompers are back in the runs, and Evil Levi is in at most one or two runs a level. New run part `spitgrump`: a Grump stands in the way of a Spitter, whose shots can bowl him over.
+- **Bonk-him-onto-the-button rooms:** twelve of about two dozen are something else now. The Bully is in Bodyguard, Nope and Identity Crisis. The ghost is in Nobody Move, Eclipse, Musical Chairs and Weather Warning. The Magpie is back in Hat Shop. Yeet, Stone Cold, Dead Weight, Tied Up and Two Places have older rooms back, and Party of Nine wants everybody twice over, no dog.
+- **Phone controls:** easing off, or coming back from a flick, no longer turns you round. Turning takes a clear nudge the other way.
+- **Bots:** the last ones through Chomp Corridor leave room behind them, and whoever wears the water hat in Dog Wash no longer puts it back by mistake.
+- **Tests:** whole levels are played once instead of twice, on a bundle of the game (`tests/bundle.ts`), and entities only look at what is near them. A level may need "Back to checkpoint" at most once. Three rooms still beat the bots on their own and are listed in `tests/game/prove-rooms.ts`.
+
 ## Checking the 41 remade levels
 - Took the instructions off the background again: about 650 signs told people what to do or were just noise. About 100 stay: jokes, scenery and cheers after a puzzle, never a hint. Many signs quoted further down are gone from the game.
 - **The Climb:** the wind that lifts people out of the canyon no longer reaches over its edge, where it could throw a pair into the first laser. `Updraft` has a `lip` for this.

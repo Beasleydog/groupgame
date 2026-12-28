@@ -1,6 +1,6 @@
 import { apart, Body, overlaps, type Rect } from './body.ts';
 import { BLAME_WINDOW, BOX_PUSH_SPEED, DEATH_PAUSE, PACK, PLAYER, TICK } from './constants.ts';
-import type { Entity } from './entity.ts';
+import { Entity } from './entity.ts';
 import type { GameEvent } from './events.ts';
 import { dirOf, NO_INPUT, type Input } from './input.ts';
 import { Physics } from './physics.ts';
@@ -23,6 +23,7 @@ interface Snapshot { center: { x: number; y: number }; states: Map<number, objec
 
 /** Something that needs `need` people behind it before it moves. Implemented by Box. */
 export interface Heavy { heavy: number; pushers: number }
+type Kind<T extends Entity<any, any>> = abstract new (props: any) => T;
 const isHeavy = (o: unknown): o is Heavy => typeof (o as Heavy)?.heavy === 'number';
 
 /**
@@ -39,6 +40,12 @@ export class World {
   private readonly rules: Modifier[];
   readonly stats: PlayerStats[];
   entities: Entity[] = [];
+  /** The ones that do anything before, and after, people move. Much of a level is only there. */
+  private moving: Entity[] = [];
+  private updating: Entity[] = [];
+  /** The ground itself, by which falling out of the world is judged. */
+  private ground: { x: number; y: number; w: number }[] = [];
+  private kinds = new Map<unknown, Entity[]>();
   players: Player[] = [];
   level!: BuiltLevel;
   /** Seconds since the level started, deaths included. */
@@ -66,6 +73,12 @@ export class World {
   }
 
   emit(e: GameEvent) { this.events.push(e); }
+  /** All entities of a class, or of any class in a list. Keep the list in a constant: that is how it is remembered. */
+  of<T extends Entity<any, any>>(kind: Kind<T> | readonly Kind<T>[]): readonly T[] {
+    let all = this.kinds.get(kind);
+    if (!all) { const ks = (Array.isArray(kind) ? kind : [kind]) as Kind<T>[]; this.kinds.set(kind, all = this.entities.filter((e) => ks.some((k) => e instanceof k))); }
+    return all as unknown as T[];
+  }
   drainEvents() { const e = this.events; this.events = []; return e; }
 
   // --- building and resetting -------------------------------------------------
@@ -82,6 +95,10 @@ export class World {
     };
     for (const s of this.level.solids) { const g = this.physics.add(new Body({ ...s, solid: true })); g.dim = s.dim; }
     this.entities = this.level.entities;
+    this.kinds.clear();
+    this.moving = this.entities.filter((e) => e.move !== Entity.prototype.move);
+    this.updating = this.entities.filter((e) => e.update !== Entity.prototype.update);
+    this.ground = this.level.solids.filter((s) => s.h >= 850 && s.h < 1000);
     this.entities.forEach((e, i) => { e.id = i; });
     this.signals.clear();
     this.secrets.clear();
@@ -141,7 +158,7 @@ export class World {
     this.players.forEach((p, i) => { if (p.exited && inputs[slots[i]]?.actionPressed) this.leaveExit(p); });
 
     this.budgetPushes();
-    for (const e of this.entities) { this.physics.view = e; e.move(this); }
+    for (const e of this.moving) { this.physics.view = e; e.move(this); }
     this.physics.view = {};
     for (const m of this.modifiers) m.move?.(this);
     for (const p of this.players) if (p.present) { this.physics.view = p.body; p.think(this); }
@@ -150,7 +167,7 @@ export class World {
     // Only active puzzles publish clues. A distant room must never erase an earlier one.
     this.secrets.clear();
     this.caller = null;
-    for (const e of this.entities) { this.physics.view = e; e.update(this); }
+    for (const e of this.updating) { this.physics.view = e; e.update(this); }
     this.physics.view = {};
     for (const m of this.modifiers) m.update?.(this);
     this.checkFalls();
@@ -263,7 +280,7 @@ export class World {
   /** Falling out of the world is judged from the ground nearby, so a pit at the top of a tall level is still a pit. */
   private killLine(x: number): number {
     let low = -Infinity;
-    for (const s of this.level.solids) if (s.h >= 850 && s.h < 1000 && s.x < x + 700 && s.x + s.w > x - 700) low = Math.max(low, s.y);
+    for (const s of this.ground) if (s.x < x + 700 && s.x + s.w > x - 700) low = Math.max(low, s.y);
     return Math.min(this.level.bounds.killY, low === -Infinity ? Infinity : low + 420);
   }
 

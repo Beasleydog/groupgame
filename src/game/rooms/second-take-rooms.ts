@@ -77,25 +77,6 @@ function* startTape(bot: Bot, r: Ref, t: Echo): Script {
   }
 }
 
-/** Boop an awake Evil Levi on his fluffy head so he sits dizzy (+2 weight) on the scale. */
-function* boopLevi(bot: Bot, levi: EvilLevi, stop: () => boolean): Script {
-  while (!levi.daze && !stop()) {
-    const d = levi.x - bot.b.cx;
-    if (bot.p.grounded) {
-      if (Math.abs(d) > 84) {
-        bot.steer(Math.sign(d));
-      } else {
-        bot.jump = true;
-        if (Math.abs(d) > 6) bot.steer(Math.sign(d));
-      }
-    } else {
-      bot.jump = bot.b.vy < 0 && bot.b.bottom > levi.props.y - 68;
-      if (Math.abs(d) > 4) bot.steer(Math.sign(d));
-    }
-    yield;
-  }
-}
-
 /**
  * 1. Double-Booked (`{ echo, hold }`):
  * Compact 1-person `rec` -> Pad A (`k = share(n, 0.6)`) -> Pad B (`k`) -> permanent Gate (`a & b`).
@@ -468,9 +449,8 @@ export const ghostElevator = (): Room => {
 
 /**
  * 5. Party of Nine (`{ echo, count }`):
- * A compact exact-weight scale (`need: 2 * n + 2, stop: true`) patrolled by Evil Levi.
- * Film everyone standing on the scale floor (`y = y0`) while Levi is dizzy, then stand with your Echoes
- * AND boop Evil Levi (+2 weight when sitting dizzy!) on the scale to open the permanent Gate!
+ * A scale that wants precisely twice as many people as there are, standing still. Film everyone on it, then go and stand
+ * between yourselves. One head too few, or somebody on somebody's shoulders in the film, and it is no good.
  */
 export const partyOfNine = (): Room => ({
   lay(b, r) {
@@ -480,10 +460,9 @@ export const partyOfNine = (): Room => ({
     b.flatPx(crowd(b.n, 1.3));
     button(b, r('rec'), 1, { live: true, w: 48 }).flat(1.5);
     const scaleX = b.x;
-    b.add(Button, { x: scaleX, y: y0, w: scaleW, need: b.n * 2 + 2, exact: true, stop: true, emits: r('full') });
+    b.add(Button, { x: scaleX, y: y0, w: scaleW, need: b.n * 2, exact: true, stop: true, emits: r('full') });
     b.mark(r('scaleL')).mark(r('scale'), scaleW / 2).mark(r('scaleR'), scaleW);
     b.flatPx(scaleW);
-    b.add(EvilLevi, { x: scaleX + 24, to: scaleX + scaleW - 24, y: y0, startX: scaleX + scaleW * 0.62 });
     b.flat(1.2);
     b.add(Echo, { x: echoX, y: y0 - 330, w: b.x - echoX, h: 340, seconds: lerpN(b.n, 6.2, 7.6), rec: r('rec') });
     gate(b, r('full'), r('gate'), { stay: true });
@@ -495,9 +474,6 @@ export const partyOfNine = (): Room => ({
     const scaleL = bot.at(r('scaleL')), scaleR = bot.at(r('scaleR')), gateX = bot.at(r('gate'));
     const y0 = bot.floorAt(r('rec'));
     const door = bot.w.entities.find((e): e is Mover => e instanceof Mover && e.props.x === gateX - 16)!;
-    const levi = bot.w.entities.find(
-      (e): e is EvilLevi => e instanceof EvilLevi && e.props.x >= scaleL && e.props.to <= scaleR,
-    )!;
     const open = () => door.state.gone;
 
     yield* startTape(bot, r, t);
@@ -507,43 +483,14 @@ export const partyOfNine = (): Room => ({
       ? scaleR - 24
       : scaleL + 22 + (bot.n - 1 - bot.role) * 34;
 
-    if (bot.role === 0) {
-      while (!open()) {
-        if (!levi.daze) {
-          yield* boopLevi(bot, levi, open);
-        } else if (bot.p.grounded && bot.b.bottom < y0 - 2) {
-          // Never stay perched on a teammate's head (an Echo filmed at y0 - 36 won't count on the scale!).
-          bot.right = true;
-          yield;
-        } else {
-          // Stand on the ground on our own spot (or near Levi without overlapping teammates) so Levi stays dazed.
-          const targetX = Math.abs(levi.x - mySpot) < 40 ? mySpot : Math.min(scaleR - 22, Math.max(scaleL + 22 + (bot.n - 1) * 34, levi.x));
-          const d = targetX - bot.b.cx;
-          if (Math.abs(d) > 6 && !(Math.abs(d) < 16 && Math.abs(bot.b.vx) > 90 && Math.sign(bot.b.vx) === Math.sign(d))) {
-            bot.steer(Math.sign(d));
-          }
-          yield;
-        }
+    while (!open()) {
+      // Never stay on somebody's head: an Echo filmed up there does not count.
+      if (bot.p.grounded && bot.b.bottom < y0 - 2) bot.steer(bot.role ? -1 : 1);
+      else {
+        const d = mySpot - bot.b.cx;
+        if (Math.abs(d) > 6 && !(Math.abs(d) < 16 && Math.abs(bot.b.vx) > 90 && Math.sign(bot.b.vx) === Math.sign(d))) bot.steer(Math.sign(d));
       }
-    } else {
-      const waitX = scaleL - 26 - (bot.role - 1) * 28;
-      yield* holdFlat(bot, waitX, () => levi.daze > 0 || open());
-      while (!open()) {
-        if (!levi.daze && Math.abs(bot.b.cx - levi.x) < 62 && bot.p.grounded) {
-          bot.jump = true;
-          bot.steer(bot.b.cx < levi.x ? -1 : 1);
-          yield;
-        } else if (bot.p.grounded && bot.b.bottom < y0 - 2) {
-          bot.left = true;
-          yield;
-        } else {
-          const d = mySpot - bot.b.cx;
-          if (Math.abs(d) > 6 && !(Math.abs(d) < 16 && Math.abs(bot.b.vx) > 90 && Math.sign(bot.b.vx) === Math.sign(d))) {
-            bot.steer(Math.sign(d));
-          }
-          yield;
-        }
-      }
+      yield;
     }
     yield* bot.idle(0.2 + bot.role * 0.08);
     yield* bot.go(gateX + 64, { through: true });

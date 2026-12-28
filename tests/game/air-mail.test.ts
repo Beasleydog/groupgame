@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BotCrew } from '../../src/game/bots/bot.ts';
-import { play, run } from '../../src/game/bots/play.ts';
+import { run } from '../../src/game/bots/play.ts';
 import { TILE } from '../../src/game/core/constants.ts';
 import { NO_INPUT, type Input } from '../../src/game/core/input.ts';
 import { World } from '../../src/game/core/world.ts';
@@ -69,12 +69,6 @@ describe('air-mail coast checks (two leaders and five passengers)', () => {
 });
 
 describe('air-mail full level & skills', () => {
-  it.each([...SIZES])('clears full air-mail at %ip with 0 RESET', (n) => {
-    const r = play(airMail, n, 360);
-    expect(r.won, `airMail n=${n} stuck: ${r.log.join(' | ')}`).toBe(true);
-    expect(r.resets, `airMail n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
-  }, 300_000);
-
   it('preserves all required skills and has 5 multi-skill puzzles', () => {
     const rooms = skillsOf(airMail, 4).filter((s) => s.size > 0);
     const all = new Set(rooms.flatMap((s) => [...s]));

@@ -9,7 +9,7 @@ export const goingUp = defineLevel({
   theme: THEMES.sky, ability: 'grab',
   rooms: (n) => [
     start(),
-    run(n >= 4 ? 'up popper levi up perch' : 'up popper up perch'),
+    run(n >= 4 ? 'up popper grump up perch' : 'up popper up perch'),
     checkpoint(),
     stompLaunch(),
     checkpoint(),
@@ -22,13 +22,13 @@ export const goingUp = defineLevel({
       b.block(0.8, 3.8, 3.4, 0.4, true);
       b.sign('Halfway to\nthe clouds!', 0.6, 5.8).flat(4.5);
     }),
-    run(n >= 4 ? 'ledge rclevi crumble stomper' : 'ledge crumble stomper'),
+    run(n >= 4 ? 'ledge perch crumble stomper' : 'ledge crumble stomper'),
     checkpoint(),
     skyAlleyOop(),
     checkpoint(),
     topDog(),
     checkpoint(),
-    run(n >= 4 ? 'launcher sleeplevi poppers up' : 'launcher sleeplevi popper up'),
+    run(n >= 4 ? 'grumps beam poppers up' : 'grumps beam popper up'),
     checkpoint(),
     terrain((b) => b.flat(2)),
     cloudNine(),

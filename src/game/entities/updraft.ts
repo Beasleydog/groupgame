@@ -44,8 +44,8 @@ export class Updraft extends Entity<UpdraftProps> {
         p.body.vy = Math.max(-90, p.body.vy - (PLAYER.gravity + 200) * TICK);
       }
     }
-    for (const e of w.entities) {
-      if (e instanceof Ball && e.state.out && !apart(e, this) && overlaps(e.skin, col)) {
+    for (const e of w.of(Ball)) {
+      if (e.state.out && !apart(e, this) && overlaps(e.skin, col)) {
         e.boost(Math.max(-420, e.skin.vy - (1500 + 2600) * TICK));
       }
     }

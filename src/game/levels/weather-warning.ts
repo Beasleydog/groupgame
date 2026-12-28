@@ -1,5 +1,5 @@
-import { breather, checkpoint, dark, defineLevel, exit, run, start } from '../rooms/index.ts';
-import { blackoutGale, dropAnchor, eyeOfTheStorm, stormCellar, windVane } from '../rooms/weather-warning-rooms.ts';
+import { breather, checkpoint, dark, defineLevel, exit, run, shyGhost, start } from '../rooms/index.ts';
+import { blackoutGale, dropAnchor, stormCellar, windVane } from '../rooms/weather-warning-rooms.ts';
 import { THEMES } from './themes.ts';
 
 /** Stone against wind. */
@@ -8,20 +8,20 @@ export const weatherWarning = defineLevel({
   theme: THEMES.storm, ability: 'stone',
   rooms: (n) => [
     start(),
-    run('ice levi spikes'),
+    run('ice grump spikes'),
     checkpoint(),
     dropAnchor(),
     checkpoint(),
     windVane(),
     checkpoint(),
     breather(),
-    run('stomper launcher ice'),
+    run('stomper spitter ice'),
     checkpoint(),
     stormCellar(),
     checkpoint(),
-    run(n >= 4 ? 'rclevi poppers ice' : 'rclevi popper ice'),
+    run(n >= 4 ? 'stomper poppers ice' : 'stomper popper ice'),
     checkpoint(),
-    eyeOfTheStorm(),
+    dark([shyGhost()]),
     checkpoint(),
     dark([blackoutGale()]),
     checkpoint(),

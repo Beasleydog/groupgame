@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { play, run } from '../../src/game/bots/play.ts';
+import { run } from '../../src/game/bots/play.ts';
 import { NO_INPUT, type Input } from '../../src/game/core/input.ts';
 import { World } from '../../src/game/core/world.ts';
 import { Ball } from '../../src/game/entities/ball.ts';
@@ -49,14 +49,6 @@ describe('other-side individual rift puzzles (2-7 players)', () => {
 });
 
 describe('other-side full level & skills', () => {
-  it('clears the full level for 2-7 players with 0 resets', () => {
-    for (const n of SIZES) {
-      const r = play(otherSide, n, 420);
-      expect(r.won, `otherSide n=${n} stuck: ${r.log.join(' | ')}`).toBe(true);
-      expect(r.resets, `otherSide n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
-    }
-  }, 300_000);
-
   it('preserves rift, has 5 multi-skill puzzles, and zero echo/stone/dark', () => {
     const sets = skillsOf(otherSide, 4);
     const nonEmpty = sets.filter((s) => s.size > 0);

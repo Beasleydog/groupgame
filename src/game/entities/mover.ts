@@ -74,7 +74,7 @@ export class Mover extends Entity<MoverProps, { gone: boolean }> {
     if (ey) {
       const ok = w.physics.moveY(b, ey * k);
       if (!ok && !going && this.crush && ey > 0 && !this.jammed) {
-        const hitBox = w.physics.bodies.some((o) => o !== b && o.active && o.pushable && o.y === b.bottom && o.x < b.right && o.right > b.x);
+        const hitBox = w.physics.near(b).some((o) => o !== b && o.active && o.pushable && o.y === b.bottom && o.x < b.right && o.right > b.x);
         if (hitBox) {
           this.jammed = true;
           w.emit({ type: 'sound', name: 'stomp', x: b.cx, y: b.bottom });

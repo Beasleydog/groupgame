@@ -23,7 +23,7 @@ export class Hoist extends Entity<{ x: number; y: number; w: number; step: numbe
     for (const b of w.physics.query({ x: plateX + 2, y: plateY - 6, w: plateW - 4, h: 6 }, (o) => o.dynamic && o.bottom === plateY))
       for (const o of [b, ...w.physics.loadOn(b)]) if (o.owner instanceof Player) people.add(o.owner);
     const heavy = [...people].reduce((n, p) => n + p.weight, 0);
-    const dogs = w.entities.filter((e): e is EvilLevi => e instanceof EvilLevi && !e.state.gone && e.props.y === plateY && Math.abs(e.x - (plateX + plateW / 2)) < plateW / 2).reduce((sum, e) => sum + e.weight, 0);
+    const dogs = w.of(EvilLevi).filter((e) => !e.state.gone && e.props.y === plateY && Math.abs(e.x - (plateX + plateW / 2)) < plateW / 2).reduce((sum, e) => sum + e.weight, 0);
     const total = heavy + dogs;
     if (total !== this.have) w.emit({ type: 'sound', name: total > this.have ? 'press' : 'release', x: plateX, y });
     this.have = total;

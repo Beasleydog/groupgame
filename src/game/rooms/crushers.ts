@@ -471,7 +471,9 @@ export const chompCorridor = (): Room => {
               yield;
             }
           } else {
-            yield* bot.hold(balcX + 42 + (rIdx - 2) * 16, done);
+            // Well clear of the last crusher, so nobody behind is left standing under it.
+            const ahead = runnerList().filter((p, i) => i > 1 && p.body.cx > bot.b.cx).length;
+            yield* bot.hold(balcX + 80 + (runners - 3 - ahead) * 30, done);
           }
         }
         yield* bot.idle(0.2 + rIdx * 0.1);

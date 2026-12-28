@@ -1,7 +1,7 @@
 import { lerpN } from '../level/scale.ts';
 import { Swap } from '../modifiers/swap.ts';
-import { breather, chase, checkpoint, defineLevel, exit, run, start } from '../rooms/index.ts';
-import { hotSeats, lastCall, lunarLounge, musicalThinIce, seatStealer } from '../rooms/musical-chairs-rooms.ts';
+import { breather, chase, checkpoint, defineLevel, exit, run, shyGhost, start, swapped } from '../rooms/index.ts';
+import { hotSeats, lastCall, lunarLounge, musicalThinIce } from '../rooms/musical-chairs-rooms.ts';
 import { THEMES } from './themes.ts';
 
 /** Swapping bodies means swapping seats — and teams. */
@@ -15,7 +15,7 @@ export const musicalChairs = defineLevel({
   modifiers: (n) => [new Swap(lerpN(n, 11, 13))],
   rooms: (n) => [
     start({ room: 3 }),
-    run(n >= 4 ? 'ice levi popper launcher' : 'ice levi gap stomper'),
+    run(n >= 4 ? 'ice grump popper spitter' : 'ice grump gap stomper'),
     checkpoint(),
     musicalThinIce(),
     checkpoint(),
@@ -24,11 +24,11 @@ export const musicalChairs = defineLevel({
     run(n >= 4 ? 'rclevi beamgap ice popper' : 'rclevi beam ice'),
     checkpoint(),
     breather(),
-    seatStealer(),
+    swapped([shyGhost()]),
     checkpoint(),
     lunarLounge(),
     checkpoint(),
-    run(n >= 4 ? 'ice sleeplevi launcher wide' : 'ice sleeplevi gap'),
+    run(n >= 4 ? 'ice ledge popper wide' : 'ice ledge gap'),
     checkpoint(),
     chase([lastCall()], { speed: (n) => lerpN(n, 44, 34) }),
     checkpoint(),

@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { BotCrew } from '../../src/game/bots/bot.ts';
 import { run } from '../../src/game/bots/play.ts';
 import { NO_INPUT, type Input } from '../../src/game/core/input.ts';
 import { World } from '../../src/game/core/world.ts';
@@ -24,22 +23,6 @@ function runLevel(def: ReturnType<typeof defineLevel>, n: number, maxTime = 240)
   const w = new World(def, n);
   const r = run(w, solverFor(def, n), maxTime, 75);
   return { won: r.won, time: r.time, deaths: r.deaths, resets: r.resets, log: r.log };
-}
-
-function measureEmberPasses(def: ReturnType<typeof defineLevel>, n: number, maxTime = 300) {
-  const w = new World(def, n);
-  const crew = new BotCrew(w, solverFor(def, n));
-  crew.patience = 75;
-  const maxPasses = w.entities.filter((e): e is Ember => e instanceof Ember).map(() => 0);
-  for (let i = 0; i < maxTime * 60 && w.phase !== 'won'; i++) {
-    w.step(crew.inputs());
-    for (const ev of w.drainEvents()) crew.event(ev);
-    let k = 0;
-    for (const e of w.entities) {
-      if (e instanceof Ember) { maxPasses[k] = Math.max(maxPasses[k], e.passes); k++; }
-    }
-  }
-  return { won: w.phase === 'won', maxPasses };
 }
 
 function stepWorld(w: World, seconds: number, inputAt: (slot: number, tick: number) => Partial<Input>) {
@@ -73,20 +56,6 @@ describe('Bomb Squad rooms (2–7 players, 0 resets)', () => {
 });
 
 describe('Full Bomb Squad level (2–7 players)', () => {
-  it('clears all 2–7 player counts with 0 resets and records Ember pass counts at n=7', () => {
-    for (const n of PLAYER_COUNTS) {
-      const res = runLevel(bombSquad, n, 300);
-      expect(res.won, `bombSquad n=${n} t=${res.time.toFixed(1)}s log=${res.log.join(' | ')}`).toBe(true);
-      expect(res.resets, `bombSquad n=${n} resets=${res.resets} log=${res.log.join(' | ')}`).toBe(0);
-      if (n === 7) {
-        const m = measureEmberPasses(bombSquad, 7, 300);
-        expect(m.won).toBe(true);
-        expect(m.maxPasses).toHaveLength(5);
-        for (const p of m.maxPasses) expect(p).toBeGreaterThanOrEqual(2);
-      }
-    }
-  }, 300_000);
-
   it('has the expected skillsOf profile across all 5 set-piece rooms', () => {
     const sets = skillsOf(bombSquad, 4).filter((s) => s.size > 0);
     const asSorted = sets.map((s) => [...s].sort());

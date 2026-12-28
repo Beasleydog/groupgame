@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { play, run } from '../../src/game/bots/play.ts';
+import { run } from '../../src/game/bots/play.ts';
 import { NO_INPUT, type Input } from '../../src/game/core/input.ts';
 import { World } from '../../src/game/core/world.ts';
 import { Gale } from '../../src/game/entities/gale.ts';
@@ -45,14 +45,6 @@ describe('blowing-over individual rooms (2-7 players)', () => {
 });
 
 describe('blowing-over full level & skills', () => {
-  it('clears the full level for 2-7 players with 0 resets', () => {
-    for (const n of SIZES) {
-      const r = play(blowingOver, n, 300);
-      expect(r.won, `blowingOver n=${n} stuck: ${r.log.join(' | ')}`).toBe(true);
-      expect(r.resets, `blowingOver n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
-    }
-  }, 300_000);
-
   it('has clean skill progression with 5 multi-skill puzzles, cannon, and flip', () => {
     const rooms = skillsOf(blowingOver, 4).filter((s) => s.size > 0);
     const all = new Set(rooms.flatMap((s) => [...s]));

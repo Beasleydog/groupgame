@@ -15,7 +15,12 @@ export interface BodyOptions {
 }
 
 export class Body {
-  x: number; y: number; w: number; h: number;
+  y: number; h: number;
+  private left: number; private wide: number;
+  /** Told whenever this moves sideways, so it can be found by where it is. Set by Physics. */
+  index: { moved(b: Body): void } | null = null;
+  /** Owned by Physics: place in its list, and the columns it is filed under. */
+  order = 0; from = 0; to = -1;
   vx = 0; vy = 0;
   rx = 0; ry = 0;
   solid: boolean; oneWay: boolean; pushable: boolean; dynamic: boolean;
@@ -42,16 +47,20 @@ export class Body {
   lastPusher: Body | null = null;
 
   constructor(o: BodyOptions) {
-    this.x = Math.round(o.x); this.y = Math.round(o.y);
-    this.w = Math.round(o.w); this.h = Math.round(o.h);
+    this.left = Math.round(o.x); this.y = Math.round(o.y);
+    this.wide = Math.round(o.w); this.h = Math.round(o.h);
     this.solid = o.solid ?? true;
     this.oneWay = o.oneWay ?? false;
     this.pushable = o.pushable ?? false;
     this.dynamic = o.dynamic ?? false;
   }
-  get right() { return this.x + this.w; }
+  get x() { return this.left; }
+  set x(v: number) { this.left = v; if (this.index) this.index.moved(this); }
+  get w() { return this.wide; }
+  set w(v: number) { this.wide = v; if (this.index) this.index.moved(this); }
+  get right() { return this.left + this.wide; }
   get bottom() { return this.y + this.h; }
-  get cx() { return this.x + this.w / 2; }
+  get cx() { return this.left + this.wide / 2; }
   get cy() { return this.y + this.h / 2; }
 }
 

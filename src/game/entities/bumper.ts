@@ -67,8 +67,8 @@ export class Bumper extends Entity<BumperProps> {
       w.emit({ type: 'buzz', player: p.slot, ms: 45 });
     }
 
-    for (const e of w.entities) {
-      if (!(e instanceof Ball) || !e.state.out || apart(e, this) || this.cool.has(e)) continue;
+    for (const e of w.of(Ball)) {
+      if (!e.state.out || apart(e, this) || this.cool.has(e)) continue;
       const b = e.skin;
       if (Math.hypot(b.cx - x, b.cy - y) >= r + e.size / 2) continue;
       const [nx, ny] = this.bounceDir(b.cx - x, b.cy - y);

@@ -8,7 +8,7 @@ export const secondTake = defineLevel({
   theme: THEMES.coral, ability: 'grab',
   rooms: (n) => [
     start(),
-    run(n >= 4 ? 'gap beam levi popper' : 'gap beam popper'),
+    run(n >= 4 ? 'gap beam grump popper' : 'gap beam popper'),
     checkpoint(),
     doubleBooked(),
     checkpoint(),
@@ -21,7 +21,7 @@ export const secondTake = defineLevel({
     breather(),
     ghostElevator(),
     checkpoint(),
-    run(n >= 4 ? 'rclevi beamgap crumble poppers' : 'rclevi beamgap crumble'),
+    run(n >= 4 ? 'grump beamgap crumble poppers' : 'grump beamgap crumble'),
     checkpoint(),
     partyOfNine(),
     checkpoint(),

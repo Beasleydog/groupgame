@@ -8,7 +8,7 @@ export const otherSide = defineLevel({
   theme: THEMES.dusk, ability: 'grab', otherSide: THEMES.rift,
   rooms: () => [
     start(),
-    run('gap levi popper'),
+    run('gap grump popper'),
     checkpoint(),
     rift([blocked(0, 'gate'), blocked(1, 'gate')]),
     checkpoint(),

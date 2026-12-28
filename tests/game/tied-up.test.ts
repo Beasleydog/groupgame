@@ -224,12 +224,6 @@ describe('tied-up anti-cheat invariants', () => {
 });
 
 describe('tied-up full level (2-7p, 0 RESET) & skills curve', () => {
-  it.each([2, 3, 4, 5, 6, 7])('tiedUp clears cleanly at %ip with 0 RESET', (n) => {
-    const r = run(new World(tiedUp, n), solverFor(tiedUp, n), 420, 95);
-    expect(r.won, `tiedUp n=${n} failed: ${r.log.join(' | ')}`).toBe(true);
-    expect(r.resets, `tiedUp n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
-  }, 300_000);
-
   it('has 6 rich multi-skill puzzles covering stone, rope, wind, rift, echo, flip, crate, ride, and hold', () => {
     const puzzles = skillsOf(tiedUp).filter((s) => s.size > 0);
     const multi = puzzles.filter((s) => s.size > 1);

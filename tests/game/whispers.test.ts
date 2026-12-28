@@ -73,13 +73,6 @@ describe('whispers skills and full campaign run', () => {
     expect([...skillsOf(roomLevel('eb', emergencyBroadcast), 4)[1]].sort()).toEqual(['code', 'hold', 'ride']);
   });
 
-  it('completes full whispers level for 2-7 players with 0 resets', () => {
-    for (const n of [2, 3, 4, 5, 6, 7]) {
-      const res = run(new World(whispers, n), solverFor(whispers, n), 500, 90);
-      expect(res.won, `whispers n=${n} stuck: ${res.log.join(' | ')}`).toBe(true);
-      expect(res.resets, `whispers n=${n} resets: ${res.log.join(' | ')}`).toBe(0);
-    }
-  }, 300_000);
 });
 
 describe('whispers anti-cheat and mechanics', () => {

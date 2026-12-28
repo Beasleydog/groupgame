@@ -3,7 +3,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   appType: 'mpa',
   // Bots play whole rooms in these, and a busy computer is slow.
-  test: { testTimeout: 60_000 },
+  test: { testTimeout: 60_000, globalSetup: 'tests/bundle.ts' },
   build: {
     outDir: 'dist/public',
     emptyOutDir: true,

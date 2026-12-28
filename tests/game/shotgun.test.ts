@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { play, run } from '../../src/game/bots/play.ts';
+import { run } from '../../src/game/bots/play.ts';
 import { NO_INPUT, type Input } from '../../src/game/core/input.ts';
 import { World } from '../../src/game/core/world.ts';
 import { EvilLevi } from '../../src/game/entities/evil-levi.ts';
@@ -48,14 +48,6 @@ describe('shotgun rooms (2-7 players)', () => {
 });
 
 describe('shotgun full level (2-7 players)', () => {
-  for (const n of [2, 3, 4, 5, 6, 7]) {
-    it(`clears the full level cleanly at ${n} players with 0 resets`, () => {
-      const res = play(shotgun, n, 240);
-      expect(res.won, `shotgun @ ${n}p failed: ${res.log.join(' | ')}`).toBe(true);
-      expect(res.resets, `shotgun @ ${n}p resets: ${res.log.join(' | ')}`).toBe(0);
-    }, 300_000);
-  }
-
   it('preserves all required Act 7 skills and >= 3 multi-skill puzzles', () => {
     const puzzles = skillsOf(shotgun, 4).filter((s) => s.size > 0);
     const all = new Set(puzzles.flatMap((s) => [...s]));

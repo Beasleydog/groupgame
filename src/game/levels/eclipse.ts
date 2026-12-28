@@ -1,6 +1,6 @@
 import { Dark } from '../modifiers/dark.ts';
-import { eclipseFinale, eclipsePhalanx, midnightKennels, starlightRicochet, umbraLeap } from '../rooms/eclipse-rooms.ts';
-import { breather, checkpoint, defineLevel, exit, hatsOff, run, start } from '../rooms/index.ts';
+import { eclipseFinale, eclipsePhalanx, starlightRicochet, umbraLeap } from '../rooms/eclipse-rooms.ts';
+import { breather, checkpoint, defineLevel, exit, hatsOff, run, shyGhost, start } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
 /** Better Halves, in the dark. */
@@ -9,7 +9,7 @@ export const eclipse = defineLevel({
   theme: THEMES.night, ability: 'grab', teams: true, modifiers: () => [new Dark()],
   rooms: (n) => [
     start(),
-    run(n >= 4 ? 'ice sleeplevi beamgap' : 'sleeplevi beamgap'),
+    run(n >= 4 ? 'ice grump beamgap' : 'grump beamgap'),
     checkpoint(),
     umbraLeap(),
     checkpoint(),
@@ -17,14 +17,14 @@ export const eclipse = defineLevel({
     hatsOff(),
     checkpoint(),
     breather(),
-    run(n >= 4 ? 'launcher ice crumble' : 'launcher crumble'),
+    run(n >= 4 ? 'grumps ice crumble' : 'grumps crumble'),
     checkpoint(),
     eclipsePhalanx(),
     checkpoint(),
     breather(),
-    midnightKennels(),
+    shyGhost(),
     checkpoint(),
-    run(n >= 4 ? 'rclevi ice beam' : 'beam rclevi'),
+    run(n >= 4 ? 'stomper ice beam' : 'beam stomper'),
     checkpoint(),
     eclipseFinale(),
     checkpoint(),

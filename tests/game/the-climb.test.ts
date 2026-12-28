@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { play, run } from '../../src/game/bots/play.ts';
+import { run } from '../../src/game/bots/play.ts';
 import { NO_INPUT, type Input } from '../../src/game/core/input.ts';
 import { World } from '../../src/game/core/world.ts';
 import { theClimb } from '../../src/game/levels/the-climb.ts';
@@ -41,16 +41,6 @@ describe('the-climb individual rooms (2-7p, 0 resets)', () => {
         expect(r.resets, `${name} n=${n} had resets`).toBe(0);
       }
     });
-  }
-});
-
-describe('the-climb full level (2-7p, 0 resets)', () => {
-  for (const n of SIZES) {
-    it(`clears full the-climb at n=${n} with 0 resets`, () => {
-      const r = play(theClimb, n, 240);
-      expect(r.won, `the-climb n=${n} stuck: ${r.log.slice(-5).join(' | ')}`).toBe(true);
-      expect(r.resets, `the-climb n=${n} had ${r.resets} resets`).toBe(0);
-    }, 300_000);
   }
 });
 

@@ -8,6 +8,8 @@ import type { World } from '../core/world.ts';
 import { Cracked } from './cracked.ts';
 import { Grump } from './grump.ts';
 
+const TARGETS = [Grump, Cracked];
+
 const SIZE = 42, R = 13, WARN = 0.45;
 export interface Shot { x: number; dir: number }
 
@@ -40,12 +42,12 @@ export class Spitter extends Entity<{ x: number; y: number; dir: 1 | -1; range: 
       s.x += s.dir * this.speed * TICK;
       const me = this.area(s), pop = () => { w.emit({ type: 'burst', x: s.x, y: y - 20, color: '#4a4560', n: 9 }); return false; };
       if (Math.abs(s.x - x) > range) return pop();
-      for (const e of w.entities) {
+      for (const e of w.of<Grump | Cracked>(TARGETS)) {
         if (apart(e, this)) continue;
         if (e instanceof Grump && !e.state.gone && overlaps(me, e.area)) { e.struck('wind', me, { body: { cx: s.x - s.dir * 20 } } as unknown as Player, w); return pop(); }
         if (e instanceof Cracked && !e.state.gone && overlaps({ ...me, x: me.x - 6, w: me.w + 12 }, e.wall)) { e.smash(w); return pop(); }
       }
-      if (w.physics.bodies.some((b) => b.active && b.solid && !b.oneWay && !(b.owner instanceof Player) && b !== this.box && !apart(b, this) && overlaps(me, b))) return pop();
+      if (w.physics.near(me).some((b) => b.active && b.solid && !b.oneWay && !(b.owner instanceof Player) && b !== this.box && !apart(b, this) && overlaps(me, b))) return pop();
       for (const p of w.players) {
         if (!p.present || apart(p.body, this) || !overlaps({ x: me.x + 4, y: me.y + 4, w: me.w - 8, h: me.h - 4 }, p.body)) continue;
         if (p.stone || p.snack?.kind === 'bun') return pop();

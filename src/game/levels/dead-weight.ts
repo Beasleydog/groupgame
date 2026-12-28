@@ -1,7 +1,7 @@
 import { TILE } from '../core/constants.ts';
 import { Ice } from '../entities/ice.ts';
-import { breather, checkpoint, defineLevel, exit, heavyLift, hoist, run, scales, start, terrain, watched } from '../rooms/index.ts';
-import { dogHoist, dogScales, exactFare, thinIce } from '../rooms/weight-rooms.ts';
+import { baitDoor, breather, checkpoint, defineLevel, exit, heavyLift, hoist, run, scales, start, terrain, watched } from '../rooms/index.ts';
+import { dogHoist, exactFare, thinIce } from '../rooms/weight-rooms.ts';
 import { THEMES } from './themes.ts';
 
 /** Counting heads. Splitting up is the puzzle. */
@@ -21,13 +21,13 @@ export const deadWeight = defineLevel({
     heavyLift(),
     checkpoint(),
     breather(),
-    run('sleeplevi ice beam perch'),
+    run('ledge ice beam perch'),
     checkpoint(),
     exactFare(),
     checkpoint(),
-    dogScales(),
+    baitDoor(),
     checkpoint(),
-    run('launcher ice rclevi spikes'),
+    run('spitter ice grump spikes'),
     checkpoint(),
     watched([scales()]),
     checkpoint(),

@@ -2,8 +2,8 @@ import { TILE } from '../core/constants.ts';
 import { Bumper } from '../entities/bumper.ts';
 import { MoonZone } from '../entities/moon-zone.ts';
 import { crowd } from '../level/scale.ts';
-import { checkpoint, defineLevel, exit, rift, run, start, terrain } from '../rooms/index.ts';
-import { curtainCall, hotlineCode, kennelShift, paradoxVault, phantomSteps } from '../rooms/two-places-rooms.ts';
+import { checkpoint, defineLevel, exit, rift, run, shared, standIn, start, terrain } from '../rooms/index.ts';
+import { curtainCall, hotlineCode, paradoxVault, phantomSteps } from '../rooms/two-places-rooms.ts';
 import { THEMES } from './themes.ts';
 
 /** Act 6 finale: two places — and two times — at once. */
@@ -25,7 +25,7 @@ export const twoPlaces = defineLevel({
       b.flat(2.5).flatPx(crowd(b.n, 0) / 2);
     }),
     checkpoint(),
-    rift([kennelShift()]),
+    rift([shared(standIn())]),
     checkpoint(),
     run('spitter beam popper perch'),
     checkpoint(),

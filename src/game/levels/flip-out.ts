@@ -9,7 +9,7 @@ export const flipOut = defineLevel({
   theme: THEMES.lagoon, ability: 'grab',
   rooms: (n) => [
     start({ room: 5 }),
-    run('popper levi stomper'),
+    run('popper grump stomper'),
     checkpoint(),
     flipTower({ floors: 3 }),
     checkpoint(),
@@ -22,7 +22,7 @@ export const flipOut = defineLevel({
     breather(),
     flipFlue(),
     checkpoint(),
-    run(n >= 4 ? 'ice spitgap rclevi stomper' : 'ice spitgap stomper'),
+    run(n >= 4 ? 'ice spitgap grumps stomper' : 'ice spitgap stomper'),
     checkpoint(),
     doggyDrop(),
     checkpoint(),

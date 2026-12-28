@@ -8,7 +8,7 @@ export const bigGuyLevel = defineLevel({
   theme: THEMES.mint, ability: 'grab',
   rooms: (n) => [
     start({ room: 4 }),
-    run(n >= 4 ? 'sleeplevi popper wide ice' : 'sleeplevi popper wide'),
+    run(n >= 4 ? 'spitgrump popper wide ice' : 'spitgrump popper wide'),
     checkpoint(),
     bigGuy({ tiles: 14, walls: [8] }),
     checkpoint(),

@@ -3,8 +3,8 @@ import { Bumper } from '../entities/bumper.ts';
 import { MoonZone } from '../entities/moon-zone.ts';
 import { Swap } from '../modifiers/swap.ts';
 import { lerpN } from '../level/scale.ts';
-import { breather, chase, checkpoint, defineLevel, exit, humanStairs, run, start, terrain, tied } from '../rooms/index.ts';
-import { bodyShop, crashTheParty, ejectorSeat, glassHouse, hotAirmail, panicButtons } from '../rooms/swap-rooms.ts';
+import { breather, bully, chase, checkpoint, defineLevel, exit, humanStairs, run, start, swapped, terrain, tied } from '../rooms/index.ts';
+import { bodyShop, ejectorSeat, glassHouse, hotAirmail, panicButtons } from '../rooms/swap-rooms.ts';
 import { THEMES } from './themes.ts';
 
 /** Old tricks, wrong body. */
@@ -19,7 +19,7 @@ export const identityCrisis = defineLevel({
     checkpoint(),
     humanStairs({ toss: true }),
     checkpoint(),
-    run(n >= 4 ? 'levi gap popper launcher' : 'levi gap popper stomper'),
+    run(n >= 4 ? 'grump gap popper spitgap' : 'grump gap popper stomper'),
     checkpoint(),
     bodyShop(),
     checkpoint(),
@@ -32,9 +32,9 @@ export const identityCrisis = defineLevel({
     checkpoint(),
     chase([terrain((b) => b.flat(6)), tied([panicButtons()])], { speed: (k) => lerpN(k, 64, 52) }),
     checkpoint(),
-    run(n >= 4 ? 'launcher stomper rclevi' : 'launcher gap stomper'),
+    run(n >= 4 ? 'grumps stomper popper' : 'grumps gap stomper'),
     checkpoint(),
-    crashTheParty(),
+    swapped([bully()]),
     checkpoint(),
     terrain((b) => {
       b.add(MoonZone, { x: b.x + 0.6 * TILE, y: b.y - 6.4 * TILE, w: 6.4 * TILE, h: 6.4 * TILE, gravity: 0.42 });

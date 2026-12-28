@@ -15,7 +15,7 @@ Host at http://localhost:5180/host. Phones on the same wifi use the address on t
 
 | Command | Does |
 | --- | --- |
-| `npm test` | Unit tests, plus bots finishing every level with 2 to 7 players |
+| `npm test` | Unit tests, plus bots finishing every level with 2 to 7 players. About two minutes |
 | `npm run typecheck` | Types |
 | `npx tsx tests/game/report.ts [level] [players]` | How bots did, level by level |
 | `npx tsx tests/game/people.ts [players] [seeds] [level...]` | How bots that act like people get on |

@@ -14,6 +14,10 @@ export function zone(x: number, y: number, w: number, h: number, strip: number):
 
 /** A flick is this far up, this quickly. Thumbs creep upwards by themselves while they run, but slower. */
 const RISE = 14, WITHIN = 130;
+/** Turning round takes a bigger nudge than setting off, and a thumb that only eases back (px a second) never gets there. */
+const TURN = 18, EASE = 30;
+/** After a flick the thumb comes back to where it was. For this long, that is not turning round. */
+const SETTLE = 320;
 /**
  * Running by nudging and jumping by flicking up. It goes by how the thumb last moved, never by where it is, so there is no
  * middle to find: land anywhere, nudge right to run right, nudge back to turn round, lift to stop.
@@ -25,13 +29,15 @@ export class Flick {
   private recent: { x: number; y: number; t: number }[] = [];
   /** The top of the flick that is still going on, so that one long push is one jump. */
   private top: { y: number; t: number } | null = null;
+  /** Where the last flick set off from, until the thumb has had time to come back there. */
+  private home: { x: number; until: number } | null = null;
   constructor(private nudge = 12) {}
   get bits() {
     return this.dir < 0 ? BTN.LEFT : this.dir > 0 ? BTN.RIGHT : 0;
   }
   start(x: number, y: number, t = 0) {
     this.dir = 0;
-    this.top = null;
+    this.top = this.home = null;
     this.mark = { x, y };
     this.recent = [{ x, y, t }];
   }
@@ -47,6 +53,7 @@ export class Flick {
         // Going on up. Slanting on the way is not turning round.
         this.top = { y, t };
         this.mark = { x, y };
+        if (this.home) this.home.until = t + SETTLE;
         return false;
       }
       // Over once it stops rising or comes back a little, wherever that is.
@@ -55,13 +62,21 @@ export class Flick {
         this.recent = [{ ...last, t: t - 16 }, { x, y, t }];
       }
     }
-    const m = this.mark,
-      dx = x - m.x;
+    const m = this.mark;
+    if (this.home && t > this.home.until) this.home = null;
+    if (this.dir) {
+      // Easing back towards the middle, or coming back from a flick.
+      const back = (last.x - x) * this.dir;
+      if (back > 0) m.x -= this.dir * Math.min((m.x - x) * this.dir, ((t - last.t) / 1000) * EASE);
+      if (this.home && (m.x - this.home.x) * this.dir > 0) m.x = this.home.x;
+    }
+    const dx = x - m.x,
+      enough = this.dir ? TURN : this.nudge;
     // An old height says nothing about which way it is going now.
     m.y = Math.max(y - 30, Math.min(y + 30, m.y));
-    if (this.dir && Math.sign(dx) === this.dir) this.mark = { x, y };
+    if (this.dir && Math.sign(dx) === this.dir) { if (!this.home) this.mark = { x, y }; }
     // Mostly sideways, so that pushing up at a slant does not turn anybody round.
-    else if (Math.abs(dx) > this.nudge && Math.abs(dx) > Math.abs(y - m.y) * 0.7) {
+    else if (Math.abs(dx) > enough && Math.abs(dx) > Math.abs(y - m.y) * 0.7) {
       this.dir = dx < 0 ? -1 : 1;
       this.mark = { x, y };
     }
@@ -75,6 +90,7 @@ export class Flick {
     if (rise < RISE || rise < across * 0.9) return false;
     this.top = { y, t };
     this.mark = { x, y };
+    this.home = { x: r[low].x, until: t + SETTLE };
     return true;
   }
   end() {

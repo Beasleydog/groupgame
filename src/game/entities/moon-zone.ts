@@ -7,6 +7,8 @@ import type { World } from '../core/world.ts';
 import { Ball } from './ball.ts';
 import { Box } from './box.ts';
 
+const LOOSE = [Ball, Box];
+
 export interface MoonZoneProps {
   /** Top-left corner and size of the low-gravity bubble. */
   x: number; y: number; w: number; h: number;
@@ -42,7 +44,7 @@ export class MoonZone extends Entity<MoonZoneProps> {
       p.body.vy -= fall * refund * PLAYER.gravity * TICK;
       if (p.body.vy * fall > 380) p.body.vy = fall * 380;
     }
-    for (const e of w.entities) {
+    for (const e of w.of<Ball | Box>(LOOSE)) {
       if (apart(e, this)) continue;
       if (e instanceof Ball && e.state.out && !w.physics.groundUnder(e.skin) && overlaps(e.skin, area)) {
         e.skin.vy -= refund * 1500 * TICK;

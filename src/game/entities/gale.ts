@@ -49,8 +49,8 @@ export class Gale extends Entity<{
     this.packs.clear();
     if (still) return;
     if (ballPush) {
-      for (const e of w.entities) {
-        if (e instanceof Ball && e.state.out && e.flying && overlaps(this.props, e.skin)) {
+      for (const e of w.of(Ball)) {
+        if (e.state.out && e.flying && overlaps(this.props, e.skin)) {
           e.skin.vx = Math.max(-520, Math.min(520, e.skin.vx + dir * ballPush * TICK));
         }
       }

@@ -2,8 +2,8 @@ import { TILE } from '../core/constants.ts';
 import { Bumper } from '../entities/bumper.ts';
 import { Button } from '../entities/button.ts';
 import { lerpN } from '../level/scale.ts';
-import { breather, chase, checkpoint, defineLevel, exit, fakeExit, run, start, terrain, type Room } from '../rooms/index.ts';
-import { courtClearance, quietPush, ringAndRun, sinkAndSpring, sitLeviSit } from '../rooms/nope-rooms.ts';
+import { breather, bully, chase, checkpoint, defineLevel, exit, fakeExit, run, start, terrain, type Room } from '../rooms/index.ts';
+import { courtClearance, quietPush, ringAndRun, sinkAndSpring } from '../rooms/nope-rooms.ts';
 import { THEMES } from './themes.ts';
 
 /** Final temptation prank right after the FakeExit: pushing the red button spawns celebratory pinball chaos! */
@@ -37,7 +37,7 @@ export const nope = defineLevel({
     checkpoint(),
     chase([terrain((b) => b.flat(4)), sinkAndSpring()], { speed: (k) => lerpN(k, 88, 66) }),
     checkpoint(),
-    run(n >= 4 ? 'sleeplevi popper launcher wide' : 'sleeplevi popper wide'),
+    run(n >= 4 ? 'ledge popper crumble wide' : 'ledge popper wide'),
     checkpoint(),
     chase([terrain((b) => b.flat(4)), ringAndRun()], { speed: (k) => lerpN(k, 92, 66) }),
     checkpoint(),
@@ -46,7 +46,7 @@ export const nope = defineLevel({
     breather(),
     run(n >= 4 ? 'rclevi launcher crumble popper' : 'rclevi crumble wide'),
     checkpoint(),
-    chase([terrain((b) => b.flat(4)), sitLeviSit()], { speed: (k) => lerpN(k, 76, 58) }),
+    chase([terrain((b) => b.flat(4)), bully()], { speed: (k) => lerpN(k, 76, 58) }),
     checkpoint(),
     chase([terrain((b) => b.flat(4)), courtClearance()], { speed: (k) => lerpN(k, 68, 52) }),
     checkpoint(),

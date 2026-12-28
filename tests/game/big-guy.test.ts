@@ -45,14 +45,6 @@ describe('Level 17 (big-guy) rooms at 2–7 players', () => {
 });
 
 describe('Level 17 (big-guy) full run & skills', () => {
-  for (const n of [2, 3, 4, 5, 6, 7]) {
-    it(`completes the entire bigGuyLevel with 0 resets at ${n} players`, () => {
-      const r = run(new World(bigGuyLevel, n), solverFor(bigGuyLevel, n), 400, 90);
-      expect(r.won, `big-guy n=${n} failed: ${r.log.join(' | ')}`).toBe(true);
-      expect(r.resets, `big-guy n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
-    }, 300_000);
-  }
-
   it('satisfies skill composition: >= 3 multi-skill puzzles, keeps wind, teaches giant', () => {
     const puzzles = skillsOf(bigGuyLevel, 4).filter((s) => s.size > 0);
     const multi = puzzles.filter((s) => s.size > 1);

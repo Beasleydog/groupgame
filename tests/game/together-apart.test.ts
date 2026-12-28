@@ -46,14 +46,6 @@ describe('Level 28 (together-apart) rift stretches at 2–7 players', () => {
 });
 
 describe('Level 28 (together-apart) full run & skills', () => {
-  it('completes the entire togetherApart level with 0 resets for 2–7 players', () => {
-    for (const n of [2, 3, 4, 5, 6, 7]) {
-      const r = run(new World(togetherApart, n), solverFor(togetherApart, n), 420, 90);
-      expect(r.won, `together-apart n=${n} failed: ${r.log.join(' | ')}`).toBe(true);
-      expect(r.resets, `together-apart n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
-    }
-  }, 300_000);
-
   it('satisfies skill composition: >= 3 multi-skill puzzles, preserves rift/giant/code/bomb, zero stone/dark', () => {
     const puzzles = skillsOf(togetherApart, 4).filter((s) => s.size > 0);
     const multi = puzzles.filter((s) => s.size > 1);

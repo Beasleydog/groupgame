@@ -6,6 +6,8 @@ import type { World } from '../core/world.ts';
 import { Ball } from './ball.ts';
 import { Box } from './box.ts';
 
+const LOOSE = [Ball, Box];
+
 export interface PortalProps {
   /** Center-bottom of the portal pad/arch. */
   x: number; y: number;
@@ -100,7 +102,7 @@ export class Portal extends Entity<PortalProps> {
     }
 
     if (accepts !== 'player') {
-      for (const e of w.entities) {
+      for (const e of w.of<Ball | Box>(LOOSE)) {
         if (e instanceof Box) {
           const b = e.crate;
           if (apart(b, this) || this.cool.has(b) || !overlaps(b, area)) continue;

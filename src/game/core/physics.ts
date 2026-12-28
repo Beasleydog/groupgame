@@ -5,15 +5,45 @@ import { apart, Body, ghosts, overlaps, type Dim, type Rect } from './body.ts';
  * Slower than a swept solver on paper, but a level has a few dozen bodies, and every step is
  * exact: seven people in a tower on a moving platform behave.
  */
+/** Bodies are filed in columns this wide, and in every column they come within MARGIN of. */
+const COLUMN = 256, MARGIN = 200, NONE: readonly Body[] = [];
+
 export class Physics {
   readonly bodies: Body[] = [];
+  /** Lists are replaced, never changed, so a loop over one is safe while things move. All in the order of `bodies`. */
+  private readonly columns = new Map<number, readonly Body[]>();
+  private added = 0;
   /** While an entity or player acts, queries only see the dimension it is in. */
   view: { dim?: Dim } = {};
   /** Called when something is squashed between a kinematic body and something immovable. */
   onCrush: (victim: Body, by: Body) => void = () => {};
 
-  add(b: Body) { this.bodies.push(b); return b; }
-  remove(b: Body) { const i = this.bodies.indexOf(b); if (i >= 0) this.bodies.splice(i, 1); }
+  add(b: Body) { this.bodies.push(b); b.order = this.added++; b.index = this; this.moved(b); return b; }
+  remove(b: Body) {
+    const i = this.bodies.indexOf(b);
+    if (i < 0) return;
+    this.bodies.splice(i, 1);
+    for (let k = b.from; k <= b.to; k++) this.leave(k, b);
+    b.index = null; b.from = 0; b.to = -1;
+  }
+
+  /** Everything that could touch r, and some that cannot: a level is long, and most of it is far away. */
+  near(r: Rect): readonly Body[] {
+    if (r.w > MARGIN * 2 - 4) return this.bodies;
+    return this.columns.get(Math.floor((r.x + r.w / 2) / COLUMN)) ?? NONE;
+  }
+  moved(b: Body) {
+    const from = Math.floor((b.x - MARGIN) / COLUMN), to = Math.floor((b.x + b.w + MARGIN) / COLUMN);
+    if (from === b.from && to === b.to) return;
+    for (let k = b.from; k <= b.to; k++) if (k < from || k > to) this.leave(k, b);
+    for (let k = from; k <= to; k++) {
+      if (k >= b.from && k <= b.to) continue;
+      const old = this.columns.get(k) ?? NONE, at = old.findIndex((o) => o.order > b.order);
+      this.columns.set(k, at < 0 ? [...old, b] : [...old.slice(0, at), b, ...old.slice(at)]);
+    }
+    b.from = from; b.to = to;
+  }
+  private leave(k: number, b: Body) { this.columns.set(k, this.columns.get(k)!.filter((o) => o !== b)); }
 
   beginTick() {
     for (const b of this.bodies) {
@@ -51,7 +81,7 @@ export class Physics {
     if (depth > 24) return false;
     const next: Rect = { x: b.x + s, y: b.y, w: b.w, h: b.h };
     if (b.solid || b.dynamic) {
-      for (const o of this.bodies) {
+      for (const o of this.near(b)) {
         if (!this.blocks(b, o, next) || (o.oneWay && b.dynamic)) continue;
         if (b.oneWay && !b.dynamic) continue;
         // A lip of a pixel or two, where a bridge meets the ground, is not a wall.
@@ -95,7 +125,7 @@ export class Physics {
     if (depth > 24) return false;
     const next: Rect = { x: b.x, y: b.y + s, w: b.w, h: b.h };
     if (b.solid || b.dynamic) {
-      for (const o of this.bodies) {
+      for (const o of this.near(b)) {
         if (!this.blocks(b, o, next)) continue;
         if (o.oneWay && !(s > 0 && b.bottom <= o.y)) continue;
         if (b.oneWay && !(s < 0 && o.bottom <= b.y)) continue;
@@ -125,7 +155,7 @@ export class Physics {
 
   ridersOf(b: Body): Body[] {
     const out: Body[] = [];
-    for (const o of this.bodies) {
+    for (const o of this.near(b)) {
       if (o !== b && o.active && o.dynamic && o.bottom === b.y && o.x < b.right && o.right > b.x && !ghosts(b, o)) out.push(o);
     }
     return out;
@@ -140,7 +170,7 @@ export class Physics {
   /** What b is standing on, if anything. */
   groundUnder(b: Body): Body | null {
     let best: Body | null = null;
-    for (const o of this.bodies) {
+    for (const o of this.near(b)) {
       if (o === b || !o.active || !o.solid || o.y !== b.bottom || o.x >= b.right || o.right <= b.x || ghosts(b, o)) continue;
       if (!best || Math.min(o.right, b.right) - Math.max(o.x, b.x) > Math.min(best.right, b.right) - Math.max(best.x, b.x)) best = o;
     }
@@ -149,20 +179,20 @@ export class Physics {
 
   /** Is there something above b to stand on, for somebody the wrong way up? */
   ceilingOver(b: Body): boolean {
-    return this.bodies.some((o) => o !== b && o.active && o.solid && !o.oneWay && o.bottom === b.y && o.x < b.right && o.right > b.x && !ghosts(b, o));
+    return this.near(b).some((o) => o !== b && o.active && o.solid && !o.oneWay && o.bottom === b.y && o.x < b.right && o.right > b.x && !ghosts(b, o));
   }
 
   /** Solid bodies touching b's side in direction s. */
   beside(b: Body, s: number): Body[] {
     const probe = { x: s > 0 ? b.right : b.x - 1, y: b.y, w: 1, h: b.h };
-    return this.bodies.filter((o) => o !== b && o.active && o.solid && !o.oneWay && overlaps(probe, o) && !ghosts(b, o));
+    return this.near(probe).filter((o) => o !== b && o.active && o.solid && !o.oneWay && overlaps(probe, o) && !ghosts(b, o));
   }
 
   query(r: Rect, pred: (b: Body) => boolean = () => true): Body[] {
-    return this.bodies.filter((b) => b.active && !apart(b, this.view) && overlaps(r, b) && pred(b));
+    return this.near(r).filter((b) => b.active && !apart(b, this.view) && overlaps(r, b) && pred(b));
   }
 
   isFree(r: Rect, ignore: Body[] = []): boolean {
-    return !this.bodies.some((b) => b.active && b.solid && !b.oneWay && !apart(b, this.view) && !ignore.includes(b) && overlaps(r, b));
+    return !this.near(r).some((b) => b.active && b.solid && !b.oneWay && !apart(b, this.view) && !ignore.includes(b) && overlaps(r, b));
   }
 }

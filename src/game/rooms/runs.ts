@@ -54,6 +54,8 @@ export const PARTS = {
   beamgap: (b) => b.gap(2.4).flat(lerpN(b.n, 2, 4)).add(Laser, { x: b.x + 20, y: b.y - 6 * TILE, aim: 'down', on: 1, pause: lerpN(b.n, 1.8, 2.4), phase: b.x / 700 }).flat(4),
   /** Coming at you along the floor. */
   spitter: (b) => b.flat(9).add(Spitter, { x: b.x, y: b.y, dir: -1, range: 9.5 * TILE }).flat(lerpN(b.n, 3.5, 5)),
+  /** The same, with a Grump on the way. What the cannon spits bowls him over, if you let it get that far. */
+  spitgrump: (b) => b.flat(2).add(Grump, { x: b.x, to: b.x + 4.5 * TILE, y: b.y }).flat(8.5).add(Spitter, { x: b.x, y: b.y, dir: -1, range: 11 * TILE }).flat(lerpN(b.n, 3.5, 5)),
   /** Coming at you while there are holes to think about. */
   spitgap: (b) => b.flat(lerpN(b.n, 3, 4)).gap(2).flat(6).add(Spitter, { x: b.x, y: b.y, dir: -1, range: 5.6 * TILE }).flat(lerpN(b.n, 3.5, 5)),
   /** Levi's tennis ball launcher firing bouncy neon-green tennis balls along the floor. */

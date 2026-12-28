@@ -1,8 +1,8 @@
 import { TILE } from '../core/constants.ts';
 import { MoonZone } from '../entities/moon-zone.ts';
 import { crowd, lerpN } from '../level/scale.ts';
-import { chase, checkpoint, defineLevel, exit, run, start, steppingStones, terrain } from '../rooms/index.ts';
-import { divingBell, goingUnder, lastStand, totemKennel, turretCart } from '../rooms/stone-cold-rooms.ts';
+import { chase, checkpoint, defineLevel, exit, pinGrump, run, start, steppingStones, terrain } from '../rooms/index.ts';
+import { divingBell, goingUnder, lastStand, turretCart } from '../rooms/stone-cold-rooms.ts';
 import { THEMES } from './themes.ts';
 
 /** A new action button: be scenery for your friends. */
@@ -11,13 +11,13 @@ export const stoneCold = defineLevel({
   theme: THEMES.slate, ability: 'stone',
   rooms: (n) => [
     start(),
-    run(n >= 4 ? 'launcher beam levi spikes' : 'beam spitter levi spikes'),
+    run(n >= 4 ? 'spitgap beam grump spikes' : 'beam spitter grump spikes'),
     checkpoint(),
     steppingStones({ stones: 1 }),
     checkpoint(),
     divingBell(),
     checkpoint(),
-    run(n >= 4 ? 'launcher rclevi beamgap popper' : 'levi beamgap popper spitter'),
+    run(n >= 4 ? 'grumps beamgap popper' : 'grump beamgap popper spitter'),
     checkpoint(),
     turretCart(),
     checkpoint(),
@@ -26,7 +26,7 @@ export const stoneCold = defineLevel({
       b.add(MoonZone, { x: b.x + 8, y: b.y - 5.2 * TILE, w: Math.max(120, w - 16), h: 4.8 * TILE, gravity: 0.4 });
       b.flat(2.5).flatPx(crowd(b.n, 0) / 2);
     }),
-    totemKennel(),
+    pinGrump(),
     checkpoint(),
     goingUnder(),
     checkpoint(),

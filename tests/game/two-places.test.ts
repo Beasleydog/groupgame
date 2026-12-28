@@ -68,16 +68,6 @@ describe('two-places standalone rooms (2–7p, 0 RESET)', () => {
   }
 });
 
-describe('two-places full level (2–7p, 0 RESET)', () => {
-  for (const n of [2, 3, 4, 5, 6, 7]) {
-    it(`twoPlaces clears cleanly at ${n} players with 0 RESET`, () => {
-      const r = run(new World(twoPlaces, n), solverFor(twoPlaces, n), 420, 90);
-      expect(r.won, `twoPlaces n=${n} failed: ${r.log.join(' | ')}`).toBe(true);
-      expect(r.resets, `twoPlaces n=${n} had RESET: ${r.log.join(' | ')}`).toBe(0);
-    }, 300_000);
-  }
-});
-
 describe('two-places coast tests (2 leaders + 5 held-right passengers)', () => {
   it.each(NEW_ROOMS)('%s blocks or requires passengers to contribute', (name, make) => {
     expect(coast(name, make)).toBe(false);

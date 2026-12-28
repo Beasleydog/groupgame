@@ -8,7 +8,7 @@ export const airMail = defineLevel({
   theme: THEMES.candy, ability: 'grab', teams: true,
   rooms: (n) => [
     start(),
-    run('popper launcher wide'),
+    run('popper spitter wide'),
     checkpoint(),
     ghostMail(),
     checkpoint(),
@@ -22,7 +22,7 @@ export const airMail = defineLevel({
     checkpoint(),
     dark([safetyNet()]),
     checkpoint(),
-    run(n >= 4 ? 'rclevi spitter poppers' : 'rclevi spitter popper'),
+    run(n >= 4 ? 'spitgrump spitter poppers' : 'spitgrump spitter popper'),
     checkpoint(),
     expressPost(),
     exit(),

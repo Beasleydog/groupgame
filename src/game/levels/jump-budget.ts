@@ -21,7 +21,7 @@ export const jumpBudget = defineLevel({
     checkpoint(),
     redLightFan(),
     checkpoint(),
-    run('rclevi ledge spitgap poppers', { room: 3 }),
+    run('grump spikes spitgap poppers', { room: 3 }),
     checkpoint(),
     chase([terrain((b) => b.flat(6)), oneEach()], { speed: () => 50 }),
     checkpoint(),

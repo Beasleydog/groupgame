@@ -16,7 +16,7 @@ export const rushHour = defineLevel({
     start({ room: 2 }),
     chase([terrain((b) => b.flat(4)), expressLane()], { speed: (m) => lerpN(m, 98, 76) }),
     checkpoint(),
-    run(n >= 4 ? 'belt rclevi launcher wide' : 'belt rclevi wide'),
+    run(n >= 4 ? 'belt spitgrump spitter wide' : 'belt spitgrump wide'),
     checkpoint(),
     carpoolLane(),
     checkpoint(),
