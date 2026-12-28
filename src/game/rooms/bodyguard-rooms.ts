@@ -82,7 +82,6 @@ export const crossfire = (): Room => ({
     const startX = b.x;
 
     // Chamber 1: Staging + SinkPad(s) + Shield Zone + midGate + mid button + Blue Moon Laser pedestal
-    b.add(Sign, { x: startX + 1.4 * TILE, y: b.y - 2.8 * TILE, text: 'CODE BLUE: MOONS FRONT!' });
     b.flat(2).flatPx(crowd(b.n, 1));
     if (!twoPads) {
       placeSinkPad(b, 60, r('p0'), { linger: 0.9, sinkSpeed: 28, perRider: 6, riseSpeed: 195, until: r('mid') });
@@ -106,7 +105,6 @@ export const crossfire = (): Room => ({
     // Chamber 2: 2.2t Safe Perch (solid 18px shelf -> 70px headroom underneath, zero accidental clip-through from below!)
     const c2x = b.x;
     const perchW = b.n >= 6 ? 3.4 : 2.6;
-    b.add(Sign, { x: c2x + 1.4 * TILE, y: b.y - 4.0 * TILE, text: 'VIP PERCH' });
     b.add(Sign, { x: c2x + 4.4 * TILE, y: b.y - 2.8 * TILE, text: 'GET DOWN MR. PRESIDENT!' });
     b.block(1.1, 2.2, perchW, 0.45, false).mark(r('perch'), (1.1 + perchW / 2) * TILE);
     b.mark(r('c2'));
@@ -123,7 +121,6 @@ export const crossfire = (): Room => ({
     b.flat(0.8);
     b.block(0, 1.5, 1, 1.5);
     b.add(Laser, { x: b.x - 4, y: b.y - 20, aim: 'left', team: 0, range: b.x - c2x + 40, off: r('end') });
-    b.add(Sign, { x: b.x + 0.5 * TILE, y: b.y - 2.6 * TILE, text: 'SECTOR CLEAR!' });
     b.flat(2.5);
   },
 
@@ -333,14 +330,12 @@ export const armoredConvoy = (): Room => ({
 
     // Staging + Trampoline Crate + push runway
     b.flat(2).flatPx(crowd(b.n, 1));
-    b.add(Sign, { x: b.x - 0.5 * TILE, y: b.y - 2.8 * TILE, text: 'ARMORED LIMO — PUSH!' });
     b.mark(r('crate')).add(Box, { x: b.x, y: b.y, w: 88, h: 60, need: pushNeed, bouncy: true });
     b.flat(7.2);
 
     // Loft zone above the right end of the lower floor (one-way platform at 5.6t)
     const loftX = b.x;
     b.mark(r('loft'));
-    b.add(Sign, { x: loftX + 1.2 * TILE, y: b.y - (up + 2.5) * TILE, text: 'VILLAIN ON THE ROOF!' });
     b.block(0, up, loftW, 0.45, true);
     const padX = loftX + (loftW * TILE - padW) / 2;
     b.add(Button, { x: padX, y: b.y - up * TILE, w: padW, emits: r('off'), need: suns + 2, latch: true });
@@ -545,8 +540,6 @@ export const rearguardDetail = (): Room => ({
     b.flat(2).flatPx(crowd(b.n, 1));
     const wakeX = b.x - 16;
     b.mark(r('wake'), -16);
-    b.add(Sign, { x: wakeX - 2.6 * TILE, y: b.y - 2.8 * TILE, text: 'EYES IN THE BACK!' });
-    b.add(Sign, { x: b.x + 0.3 * TILE, y: b.y - 2.6 * TILE, text: twoPads ? 'BOTH AGENTS ON PADS!' : 'HOLD THE GATE!' });
 
     // SinkPad(s) well outside Sleeping Levi's wake radius!
     // Narrow 52px pad with gentle 12px/s initial sink lets Carrier+Looker stride straight across (<1.5px dip < 2px lip!)
@@ -567,14 +560,12 @@ export const rearguardDetail = (): Room => ({
     b.flat(1.5);
     const leviX = b.x;
     b.mark(r('levi'));
-    b.add(Sign, { x: leviX + 0.6 * TILE, y: b.y - 2.6 * TILE, text: "SHHH... DON'T WAKE LEVI!" });
     b.add(EvilLevi, { x: leviX, to: leviX + 5 * TILE, y: b.y, sleep: true });
     b.flat(5.0).flat(0.2);
 
     // Latched `done` button + Retractable Laser Wall (sinks flush into floor on `done`!)
     button(b, r('done'), 1, { latch: true, w: 56 });
     b.flat(0.4).mark(r('wall'));
-    b.add(Sign, { x: b.x - 0.5 * TILE, y: b.y - 4.0 * TILE, text: 'HOLD THE LINE!' });
     const wallH = 120;
     b.add(Mover, { x: b.x, y: b.y - wallH, w: 40, h: wallH, dy: wallH, when: r('done'), stay: true, look: 'wall', speed: 210 });
     b.add(Laser, { x: b.x - 4, y: b.y - 20, aim: 'left', team: 0, range: b.x - startX + 80, off: r('done') });
@@ -738,7 +729,6 @@ export const changingOfTheGuard = (): Room => {
         // --- 2–3p Single-Deck VIP Swap ---
         b.flat(2).flatPx(Math.ceil(b.n / 2) * 90 + 60).mark(r('leg1'));
         const leg1X = b.x;
-        b.add(Sign, { x: leg1X + 2.2 * TILE, y: b.y - 3.0 * TILE, text: 'PROTECT THE VIP!' });
         b.add(Escort, { x: leg1X + LEG * TILE / 2, y: b.y, mode: 'ride' });
         b.add(TeamBlock, { x: leg1X, y: b.y, w: LEG * TILE, h: 24, team: 0 });
         addCeilingLasers(b, leg1X, b.y - 5.5 * TILE, 1, r('mid'));
@@ -746,7 +736,6 @@ export const changingOfTheGuard = (): Room => {
 
         // Mid-Island (6.5t wide)
         b.mark(r('midL')).flat(1.0);
-        b.add(Sign, { x: b.x + 0.3 * TILE, y: b.y - 2.8 * TILE, text: 'SWITCH SHIFTS!' });
         button(b, r('mid'), 2, { latch: true, w: 84 });
         b.flat(1.6);
         gate(b, r('mid'), r('midGate'), { stay: true });
@@ -754,7 +743,6 @@ export const changingOfTheGuard = (): Room => {
 
         // Leg 2: 8.5t Moon bridge + 3 Orange Sun Lasers (+ rescue Mover bridge on `fin` for 3p spare Sun)
         const leg2X = b.x;
-        b.add(Sign, { x: leg2X + 1.8 * TILE, y: b.y - 3.0 * TILE, text: 'MY TURN TO SHIELD!' });
         b.add(Escort, { x: leg2X + LEG * TILE / 2, y: b.y, mode: 'cover' });
         b.add(TeamBlock, { x: leg2X, y: b.y, w: LEG * TILE, h: 24, team: 1 });
         addCeilingLasers(b, leg2X, b.y - 5.5 * TILE, 0, r('fin'));
@@ -786,7 +774,6 @@ export const changingOfTheGuard = (): Room => {
 
       // Entrance + always-on Updraft (2.0t wide so Lower Deck strides cleanly underneath while Upper Deck floats up!)
       b.flat(3.5).flatPx(crowd(b.n, 1)).mark(r('up'));
-      b.add(Sign, { x: b.x - 2.6 * TILE, y: y0 - 3.6 * TILE, text: 'SPLIT DETAIL: AIR & GROUND!' });
       b.add(Updraft, { x: b.x, y: y0, w: 2.0 * TILE, h: 8.2 * TILE });
       b.flat(2.0);
 
@@ -817,7 +804,6 @@ export const changingOfTheGuard = (): Room => {
       const midSync = `${r('uMid')} & ${r('lMid')}`;
 
       // Lower Mid-Island
-      b.add(Sign, { x: midX + 0.9 * TILE, y: y0 - 2.6 * TILE, text: 'BRAVO TEAM: SWAP!' });
       b.add(Button, { x: midX + 36, y: y0, w: lMidW, emits: r('lMid'), need: lN, latch: true });
       b.mark(r('lMid'), 36 + lMidW / 2);
       b.block(midGateOffset / TILE, 216 / TILE, 0.8, (216 - 120) / TILE);
@@ -825,7 +811,6 @@ export const changingOfTheGuard = (): Room => {
 
       // Upper Mid-Island
       b.block(0, DECK_H / TILE, midW, 64 / TILE);
-      b.add(Sign, { x: midX + 0.9 * TILE, y: yU - 2.6 * TILE, text: 'ALPHA TEAM: SWAP!' });
       b.add(Button, { x: midX + 36, y: yU, w: uMidW, emits: r('uMid'), need: uN, latch: true });
       b.mark(r('uMid'), 36 + uMidW / 2);
       b.block(midGateOffset / TILE, (DECK_H + 1200) / TILE, 0.8, (1200 - 120) / TILE);

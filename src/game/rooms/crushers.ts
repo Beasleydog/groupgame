@@ -80,7 +80,7 @@ export const doorstop = (): Room => {
       const h = holders(b.n), p = pushers(b.n);
       const runway = Math.max(2.6, p * 0.85 + 1.0);
       const grateLeftTiles = runway + 2.9;
-      b.flatPx(crowd(b.n, 0)).flat(0.6).sign('No button on\nthe far side...', -0.2, 4.2);
+      b.flatPx(crowd(b.n, 0)).flat(0.6);
       button(b, r('hold'), h, { linger: 0, w: Math.max(52, h * 34 + 10) });
       const btnRight = b.x;
       b.flat(grateLeftTiles + 0.8);
@@ -94,10 +94,8 @@ export const doorstop = (): Room => {
       const crateX = grateX + Math.round(runway * TILE);
       b.mark(r('crate'), crateX - gateX);
       b.add(Box, { x: crateX, y: b.y - 3.0 * TILE, w: 68, h: 60, need: p });
-      b.sign('Wedge it!', (crateX - gateX) / TILE - 0.3, 5.6);
       // Giant orange crusher gate + solid upper wall sealing above & behind the jaws
       b.add(Mover, { x: gateX, y: b.y - 204, w: 88, h: 204, dy: -196, when: r('hold'), crush: true, speed: 480, returnSpeed: 900, look: 'gate' });
-      b.sign('CLANK!', 0.2, 6.2);
       b.block(0, 30, 3.0, 30 - 5.1);
       b.block(2.2, 30, 0.8, 30 - 3.0);
       // Make sure button stays clear of grate overhang
@@ -172,7 +170,7 @@ export const hotSeat = (): Room => {
     lay(b, r) {
       const h = holders(b.n), pads = padCount(b.n), pushers = b.n - h;
       const padW = pads === 3 ? 56 : 64;
-      b.flatPx(crowd(b.n, 0)).flat(0.6).sign(pads === 3 ? '3-pad waltz!' : 'Hot feet!', 0.2, 3.8);
+      b.flatPx(crowd(b.n, 0)).flat(0.6);
       for (let i = 0; i < pads; i++) {
         b.mark(r('pad' + i), padW / 2);
         placeSinkPad(b, padW, r('p' + i), { linger: 0.58, sinkSpeed: 34, riseSpeed: 105, until: r('done') });
@@ -182,7 +180,7 @@ export const hotSeat = (): Room => {
       const bank = Math.max(3.6, pushers * 0.75 + 2.2);
       b.flat(bank - 1.4).mark(r('crate')).add(Box, { x: b.x, y: b.y, w: 72, h: 60, need: pushers }).flat(1.4);
       const bridgeW = 6.2;
-      b.mark(r('bridge')).sign("Don't drop us!", 1.2, 4.4);
+      b.mark(r('bridge'));
       // Low ceiling (2.8t = 112px) prevents jump/throw crossing without the bridge
       b.block(-1.2, 26, bridgeW + 2.2, 26 - 2.8);
       const expr = pads === 2
@@ -191,7 +189,7 @@ export const hotSeat = (): Room => {
       // Flush bridge rises straight up from beneath the pit to exact floor height (y = b.y) so the crate glides on
       b.add(Mover, { x: b.x, y: b.y + 140, w: bridgeW * TILE, h: 22, dy: -140, when: expr, speed: 650, returnSpeed: 900, slick: true, look: 'platform' });
       b.gap(bridgeW).flat(1.2);
-      button(b, r('done'), b.n + 1, { boxes: true, latch: true, w: 96 }).sign('Floor is safe!', -0.4, 3.4).flat(2.4);
+      button(b, r('done'), b.n + 1, { boxes: true, latch: true, w: 96 }).flat(2.4);
     },
     *solve(bot, r) {
       const h = holders(bot.n), count = padCount(bot.n), { w } = bot;
@@ -242,7 +240,7 @@ export const badDog = (): Room => {
       b.flatPx(crowd(b.n, 0)).flat(0.8).mark(r('entry'));
       const penLeft = b.x;
       // Opening (1.6t) with 2.0t Bait Perch (16px below entry = 80px above pen floor, inside EvilLevi's 95px lure range!)
-      b.mark(r('perch'), 0.9 * TILE).sign('Bait perch', -0.4, 3.2);
+      b.mark(r('perch'), 0.9 * TILE);
       b.block(0.05, -0.4, 1.65, 0.35, true);
       // Overpass (oneWay at y = topY = 96px above pen floor — outside EvilLevi's 95px lure range!)
       b.block(1.6, 0, overW, 0.35, true);
@@ -253,11 +251,11 @@ export const badDog = (): Room => {
       const boothY = topY - 2.0 * TILE;
       b.block((btnX - 12 - penLeft) / TILE, 2.0, boothW, 0.35, true);
       b.add(Button, { x: btnX, y: boothY, w: btnW, emits: r('pen'), need: h, linger: 0 });
-      b.mark(r('pen'), btnX - penLeft + btnW / 2).sign('SLAM IT!', (btnX - penLeft) / TILE - 0.1, 4.1);
+      b.mark(r('pen'), btnX - penLeft + btnW / 2);
       // Drop into Trap Pen + Vestibule + Crawlspace (2.4t = 96px lower than Overpass)
       b.rise(-2.4);
       const penY = b.y;
-      b.sign(d === 2 ? 'Double kennel!' : 'Good boy!', 1.2, 2.0).flat(penW);
+      b.flat(penW);
       // Floor button covering the Trap Pen counts caged Evil Levi(s)
       b.add(Button, { x: penLeft + 6, y: penY, w: penW * TILE - 12, emits: r('caged'), need: d, linger: 0.15 });
       b.mark(r('gateA'));
@@ -265,7 +263,7 @@ export const badDog = (): Room => {
       b.add(Mover, { x: b.x, y: penY - 96, w: 32, h: 96, dy: 98, when: r('pen'), crush: true, speed: 560, returnSpeed: 1000, look: 'gate' });
       b.flat(0.8);
       // Open-sky Vestibule (2.4t) + low-laser Crawlspace (6.4t)
-      b.flat(2.4).mark(r('crawl')).sign('Heads down!', 1.4, 3.8);
+      b.flat(2.4).mark(r('crawl'));
       const crawlStart = b.x, crawlW = 6.4;
       b.block(0, 26, crawlW + 1.4, 26 - 2.2);
       b.flat(crawlW);
@@ -363,7 +361,7 @@ export const chompCorridor = (): Room => {
       const padW = h === 2 ? 92 : 64;
       const cubbyW = Math.max(2.3, runners * 0.72 + 0.5);
       const crushW = 1.1;
-      b.flatPx(crowd(b.n, 0)).flat(0.6).sign('ON -> OFF -> ON!', -0.3, 3.8);
+      b.flatPx(crowd(b.n, 0)).flat(0.6);
       b.mark(r('pad'), padW / 2);
       placeSinkPad(b, padW, r('hold'), { need: h, linger: 0.12, sinkSpeed: 24, perRider: 0, riseSpeed: 180, until: r('done') });
       b.flat(Math.max(2.6, runners * 0.8 + 0.9));
@@ -376,16 +374,16 @@ export const chompCorridor = (): Room => {
         b.flat(crushW);
       };
       addCrusher('c1', `${r('hold')} | ${r('done')}`);
-      b.mark(r('cub1'), cubbyW * TILE / 2).sign('Safe!', 0.4, 2.4).flat(cubbyW);
+      b.mark(r('cub1'), cubbyW * TILE / 2).flat(cubbyW);
       addCrusher('c2', `!${r('hold')} | ${r('done')}`);
-      b.mark(r('cub2'), cubbyW * TILE / 2).sign('Still safe!', 0.2, 2.4).flat(cubbyW);
+      b.mark(r('cub2'), cubbyW * TILE / 2).flat(cubbyW);
       addCrusher('c3', `${r('hold')} | ${r('done')}`);
       // Far side: floor latch at 2p; 3.0t one-way balcony latch at 3–7p (requires stacking!)
       if (b.n <= 2) {
         b.flat(1.0);
-        button(b, r('done'), 1, { latch: true }).sign('Hit it!', -0.3, 3.2).flat(2.0);
+        button(b, r('done'), 1, { latch: true }).flat(2.0);
       } else {
-        b.flat(0.9).mark(r('balc')).sign('Stack up!', 0.4, 5.2);
+        b.flat(0.9).mark(r('balc'));
         b.block(0.4, 3.0, 2.2, 0.35, true);
         b.add(Button, { x: b.x + 0.9 * TILE, y: b.y - 3.0 * TILE, w: 48, emits: r('done'), need: 1, latch: true });
         b.mark(r('done'), 1.5 * TILE);
@@ -512,7 +510,6 @@ export const theVault = (): Room => {
       const gateH = Math.round(deckUp * TILE) + 84;
       // Giant orange crusher gate + solid left stop-wall above deckUp so the crate wedges dead center in the jaws
       b.add(Mover, { x: gateX, y: b.y - gateH, w: 88, h: gateH, dy: -(gateH - 8), when: expr, crush: true, speed: 500, returnSpeed: 900, look: 'gate' });
-      b.sign('THE VAULT', -0.4, deckUp + 3.4);
       b.block(-0.7, 30, 0.7, 30 - deckUp);
       b.block(-0.7, 30, 2.9, 30 - (deckUp + 2.1));
       b.flat(2.2);
@@ -531,7 +528,6 @@ export const theVault = (): Room => {
       b.mark(r('crate'), crateX - vaultStart);
       b.mark(r('grateEnd'), Math.round((vaultW - 0.8) * TILE));
       b.add(Box, { x: crateX, y: b.y - Math.round(deckUp * TILE), w: 68, h: 60, need });
-      b.sign('Reverse doorstop!', (crateX - vaultStart) / TILE - 0.2, deckUp + 2.5);
       // RC-Car Evil Levi patrols the vault floor, leaving a safe alcove at the right edge for climbing/stacking!
       b.add(EvilLevi, { x: vaultStart + 22, to: vaultStart + (vaultW - 1.6) * TILE, y: b.y, startX: vaultStart + Math.min((vaultW - 1.8) * TILE, 140), speed: 108, rc: true, lunge: false });
       b.flat(vaultW + 1.8).mark(r('out')).sign('HEIST COMPLETE!', -2.4, 3.8);
@@ -574,7 +570,7 @@ export const theVault = (): Room => {
         // Wait before the gate until holders are actively holding the SinkPads and the gate is fully lifted!
         yield* bot.idle(bot.role * 0.14);
         while (bot.b.cx <= pads[count - 1].pad.right + 8) {
-          yield* bot.go(gateX - 18 - bot.role * 26, { max: 3 });
+          yield* bot.go(gateX - 32 - bot.role * 26, { max: 3 });
         }
         yield* bot.until(() => Array.from({ length: runners }, (_, i) => who(bot, i)).every((p) => p.body.cx > pads[count - 1].pad.right) && pads.filter((p) => p.have > 0).length >= h && slab.bottom < floor - 80);
         const safeRight = grateEnd + 18;

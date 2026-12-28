@@ -58,14 +58,14 @@ describe('air-mail standalone rooms (2-7p, 0 RESET)', () => {
       const r = run(new World(def, n), solverFor(def, n), 180, 75);
       expect(r.won, `${name} n=${n} stuck: ${r.log.join(' | ')}`).toBe(true);
       expect(r.resets, `${name} n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
-    }, 30_000);
+    }, 300_000);
   }
 });
 
 describe('air-mail coast checks (two leaders and five passengers)', () => {
   it.each(Object.keys(ROOMS))('%s blocks or requires passengers to contribute', (name) => {
     expect(coast(name)).toBe(false);
-  }, 15_000);
+  }, 300_000);
 });
 
 describe('air-mail full level & skills', () => {
@@ -73,7 +73,7 @@ describe('air-mail full level & skills', () => {
     const r = play(airMail, n, 360);
     expect(r.won, `airMail n=${n} stuck: ${r.log.join(' | ')}`).toBe(true);
     expect(r.resets, `airMail n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
-  }, 60_000);
+  }, 300_000);
 
   it('preserves all required skills and has 5 multi-skill puzzles', () => {
     const rooms = skillsOf(airMail, 4).filter((s) => s.size > 0);

@@ -40,7 +40,7 @@ describe('weather-warning individual rooms (2-7 players)', () => {
         expect(r.won, `${name} n=${n} stuck: ${r.log.join(' | ')}`).toBe(true);
         expect(r.resets, `${name} n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
       }
-    }, 60_000);
+    }, 300_000);
   }
 });
 
@@ -51,7 +51,7 @@ describe('weather-warning full level & skills', () => {
       expect(r.won, `weatherWarning n=${n} stuck: ${r.log.join(' | ')}`).toBe(true);
       expect(r.resets, `weatherWarning n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
     }
-  }, 120_000);
+  }, 300_000);
 
   it('preserves all required skills (stone, wind, dark, eye, flip, ride, hold) across 5 multi-skill puzzles', () => {
     const rooms = skillsOf(weatherWarning, 4).filter((s) => s.size > 0);

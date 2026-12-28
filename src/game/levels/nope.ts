@@ -9,7 +9,7 @@ import { THEMES } from './themes.ts';
 /** Final temptation prank right after the FakeExit: pushing the red button spawns celebratory pinball chaos! */
 const dontPush = (): Room => ({
   lay(b, r) {
-    b.sign("...nope! Don't push.", 0.4, 4.0).flat(2.2);
+    b.flat(2.2);
     b.add(Button, { x: b.x, y: b.y, w: 52, emits: r('troll'), evil: true, linger: 4.5 }).flatPx(52);
     const x0 = b.x;
     b.add(Bumper, { x: x0 + 1.8 * TILE, y: b.y - 1.5 * TILE, r: 22, when: r('troll'), color: '#ff2ec4' });
@@ -31,7 +31,7 @@ export const nope = defineLevel({
     start({ room: 2, sign: 'Nothing to see here.' }),
     chase([terrain((b) =>
       b.sign('NOPE!', 0.4, 3.8).flat(4).gap(2.4)
-        .sign('Keep running!', 1.0, 3.6).flat(5).rise(1).flat(5).gap(2.4)
+        .flat(5).rise(1).flat(5).gap(2.4)
         .sign('Totally safe ->', 1.2, 3.6).flat(5).spikes(2).flat(5),
     )], { speed: (k) => lerpN(k, 168, 138) }),
     checkpoint(),

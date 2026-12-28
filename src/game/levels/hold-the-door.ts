@@ -7,7 +7,7 @@ export const holdTheDoor = defineLevel({
   id: 'hold-the-door', name: 'Hold The Door', hint: 'Your lives are in the hands of whoever is on the button.',
   theme: THEMES.lilac, ability: 'grab',
   rooms: (n) => [
-    start({ room: 1, sign: "Whatever you do,\ndon't let go." }),
+    start({ room: 1 }),
     run(n >= 4 ? 'stomper levi popper spikes' : 'stomper popper spikes'),
     checkpoint(),
     relay({ crush: true }),

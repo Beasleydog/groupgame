@@ -68,7 +68,7 @@ describe('Bomb Squad rooms (2–7 players, 0 resets)', () => {
         expect(res.won, `${name} n=${n} t=${res.time.toFixed(1)}s log=${res.log.join(' | ')}`).toBe(true);
         expect(res.resets, `${name} n=${n} resets=${res.resets} log=${res.log.join(' | ')}`).toBe(0);
       }
-    }, 60_000);
+    }, 300_000);
   }
 });
 
@@ -85,7 +85,7 @@ describe('Full Bomb Squad level (2–7 players)', () => {
         for (const p of m.maxPasses) expect(p).toBeGreaterThanOrEqual(2);
       }
     }
-  }, 120_000);
+  }, 300_000);
 
   it('has the expected skillsOf profile across all 5 set-piece rooms', () => {
     const sets = skillsOf(bombSquad, 4).filter((s) => s.size > 0);

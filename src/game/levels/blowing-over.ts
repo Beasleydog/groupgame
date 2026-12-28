@@ -10,7 +10,7 @@ export const blowingOver = defineLevel({
     start({ sign: 'Forecast: 100% windy' }),
     run(n >= 4 ? 'sleeplevi spikes crumble ice' : 'sleeplevi spikes crumble'),
     checkpoint(),
-    headwind({ tiles: 9, sign: 'Huddle up!' }),
+    headwind({ tiles: 9 }),
     checkpoint(),
     windbreak(),
     checkpoint(),

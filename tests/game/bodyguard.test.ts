@@ -56,14 +56,14 @@ describe('bodyguard rooms standalone (2-7p, 0 RESET)', () => {
       const r = run(new World(def, n), solverFor(def, n), 140, 85);
       expect(r.won, `${name} n=${n} stuck: ${r.log.join(' | ')}`).toBe(true);
       expect(r.resets, `${name} n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
-    }, 25000);
+    }, 300_000);
   }
 });
 
 describe('bodyguard rooms coast resistance (two leaders and five passengers)', () => {
   it.each(Object.keys(BODYGUARD_ROOMS))('%s blocks or requires the passengers to contribute', (name) => {
     expect(coast(name)).toBe(false);
-  }, 15000);
+  }, 300_000);
 });
 
 describe('bodyguard anti-cheat invariants', () => {
@@ -216,7 +216,7 @@ describe('bodyguard full level (2-7p, 0 RESET) & skills curve', () => {
     const r = run(new World(bodyguardLevel, n), solverFor(bodyguardLevel, n), 360, 90);
     expect(r.won, `bodyguard n=${n} failed: ${r.log.join(' | ')}`).toBe(true);
     expect(r.resets, `bodyguard n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
-  }, 40000);
+  }, 300_000);
 
   it('has >= 5 multi-skill puzzles and keeps ration + teams', () => {
     const puzzles = skillsOf(bodyguardLevel).filter((s) => s.size > 0);

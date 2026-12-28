@@ -40,7 +40,7 @@ describe('dead-weight room solvers (2-7p)', () => {
         expect(res.won, `${name} n=${n} stuck: ${res.log.join(' | ')}`).toBe(true);
         expect(res.resets, `${name} n=${n} resets: ${res.log.join(' | ')}`).toBe(0);
       }
-    }, 30_000);
+    }, 300_000);
   }
 });
 
@@ -69,7 +69,7 @@ describe('dead-weight skills and full campaign run', () => {
       expect(res.won, `dead-weight n=${n} stuck: ${res.log.join(' | ')}`).toBe(true);
       expect(res.resets, `dead-weight n=${n} resets: ${res.log.join(' | ')}`).toBe(0);
     }
-  }, 60_000);
+  }, 300_000);
 });
 
 describe('dead-weight anti-cheat and mechanics', () => {

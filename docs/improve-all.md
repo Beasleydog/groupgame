@@ -26,6 +26,7 @@ The order of the levels is `ACTS` in `src/game/levels/index.ts`. Go in that orde
 
 ## Good to know
 
+- **Signs are for jokes.** A sign may be funny, set the scene or cheer afterwards. It may never say what to do, name the trick or label a part. One or two in a room at most. If people need a sign, the room is not clear enough yet.
 - **Level 1 gets remade too**, the same way as the rest. It was redone recently, and that is roughly the bar: see `docs/level-ideas/baby-steps.md` for the design it came from and what was wrong with it.
 - Change each level's own file. Keep its `id`: progress is saved under it.
 - Do not use the same new idea in level after level. Bring it back when it needs a different answer.

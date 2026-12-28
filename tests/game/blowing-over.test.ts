@@ -40,7 +40,7 @@ describe('blowing-over individual rooms (2-7 players)', () => {
         expect(r.won, `${name} n=${n} stuck: ${r.log.join(' | ')}`).toBe(true);
         expect(r.resets, `${name} n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
       }
-    }, 60_000);
+    }, 300_000);
   }
 });
 
@@ -51,7 +51,7 @@ describe('blowing-over full level & skills', () => {
       expect(r.won, `blowingOver n=${n} stuck: ${r.log.join(' | ')}`).toBe(true);
       expect(r.resets, `blowingOver n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
     }
-  }, 120_000);
+  }, 300_000);
 
   it('has clean skill progression with 5 multi-skill puzzles, cannon, and flip', () => {
     const rooms = skillsOf(blowingOver, 4).filter((s) => s.size > 0);

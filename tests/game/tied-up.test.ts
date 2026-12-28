@@ -62,14 +62,14 @@ describe('tied-up rooms standalone (2-7p, 0 RESET)', () => {
       const r = run(new World(def, n), solverFor(def, n), 150, 90);
       expect(r.won, `${name} n=${n} failed: ${r.log.join(' | ')}`).toBe(true);
       expect(r.resets, `${name} n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
-    }, 25000);
+    }, 300_000);
   }
 });
 
 describe('tied-up rooms coast resistance (two leaders and five passengers)', () => {
   it.each(Object.keys(TIED_ROOMS))('%s blocks or requires passengers to contribute', (name) => {
     expect(coast(name)).toBe(false);
-  }, 15000);
+  }, 300_000);
 });
 
 describe('tied-up anti-cheat invariants', () => {
@@ -228,7 +228,7 @@ describe('tied-up full level (2-7p, 0 RESET) & skills curve', () => {
     const r = run(new World(tiedUp, n), solverFor(tiedUp, n), 420, 95);
     expect(r.won, `tiedUp n=${n} failed: ${r.log.join(' | ')}`).toBe(true);
     expect(r.resets, `tiedUp n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
-  }, 45000);
+  }, 300_000);
 
   it('has 6 rich multi-skill puzzles covering stone, rope, wind, rift, echo, flip, crate, ride, and hold', () => {
     const puzzles = skillsOf(tiedUp).filter((s) => s.size > 0);

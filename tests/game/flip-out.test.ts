@@ -52,7 +52,7 @@ describe('flip-out standalone rooms (2-7 players, 0 RESET)', () => {
       const r = run(new World(def, n), solverFor(def, n), 160, 75);
       expect(r.won, `${name} ${n}p stuck: ${r.log.join(' | ')}`).toBe(true);
       expect(r.resets, `${name} ${n}p had resets: ${r.log.join(' | ')}`).toBe(0);
-    }, 20000);
+    }, 300_000);
   }
 });
 

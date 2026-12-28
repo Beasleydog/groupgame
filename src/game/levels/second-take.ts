@@ -7,7 +7,7 @@ export const secondTake = defineLevel({
   id: 'second-take', name: 'Second Take', hint: 'You are going to need more of you.',
   theme: THEMES.coral, ability: 'grab',
   rooms: (n) => [
-    start({ sign: 'LIGHTS! CAMERA!\nACTION!' }),
+    start(),
     run(n >= 4 ? 'gap beam levi popper' : 'gap beam popper'),
     checkpoint(),
     doubleBooked(),

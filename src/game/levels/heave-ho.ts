@@ -22,7 +22,7 @@ export const heaveHo = defineLevel({
       b.flat(1.2);
       b.block(0.4, 4.6, 3.6, 0.4, true);
       b.add(EvilLevi, { x: b.x + 0.8 * TILE, to: b.x + 3.6 * TILE, y: b.y - 4.6 * TILE, sleep: true, speed: 68 });
-      b.sign("Shhh... the boss\nis napping.", 0.3, 3.6).flat(4.5);
+      b.flat(4.5);
     }),
     run(n >= 4 ? 'sleeplevi popper stompers' : 'sleeplevi stomper'),
     checkpoint(),
@@ -32,7 +32,7 @@ export const heaveHo = defineLevel({
     checkpoint(),
     run(n >= 4 ? 'launcher rclevi ice stomper' : 'launcher rclevi ice'),
     checkpoint(),
-    terrain((b) => b.sign('Final delivery!', 0.4, 3.8).flat(2)),
+    terrain((b) => b.flat(2)),
     skyHook(),
     checkpoint(),
     exit(),

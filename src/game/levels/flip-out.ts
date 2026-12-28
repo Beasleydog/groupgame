@@ -8,7 +8,7 @@ export const flipOut = defineLevel({
   id: 'flip-out', name: 'Flip Out', hint: 'Jumps flip pink and teal. Tiptoe, throw, float, and hold the last vote!',
   theme: THEMES.lagoon, ability: 'grab',
   rooms: (n) => [
-    start({ sign: 'Jump = Pink / Teal!', room: 5 }),
+    start({ room: 5 }),
     run('popper levi stomper'),
     checkpoint(),
     flipTower({ floors: 3 }),

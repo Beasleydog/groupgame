@@ -7,10 +7,10 @@ export const bigGuyLevel = defineLevel({
   id: 'big-guy', name: 'Big Guy', hint: 'Lean and he walks. Jump together and he jumps.',
   theme: THEMES.mint, ability: 'grab',
   rooms: (n) => [
-    start({ room: 4, sign: 'All aboard the\nSafari Express!' }),
+    start({ room: 4 }),
     run(n >= 4 ? 'sleeplevi popper wide ice' : 'sleeplevi popper wide'),
     checkpoint(),
-    bigGuy({ tiles: 14, walls: [8], sign: 'Lean to drive!\nJump together to hop!' }),
+    bigGuy({ tiles: 14, walls: [8] }),
     checkpoint(),
     safariBus(),
     checkpoint(),

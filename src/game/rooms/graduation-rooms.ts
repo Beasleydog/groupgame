@@ -83,7 +83,6 @@ export const zeroGPinball = (): Room => ({
     b.mark(r('start'));
 
     // West SinkPad bay under a 4.2t solid ceiling (stops cleanly before the Ice launch cliff).
-    b.sign(four ? 'Power the Moon\n& Bumper!' : 'Power the Moon!', 0.4, 3.6);
     if (!four) {
       b.block(0, 30, 3.6, 30 - 4.2);
       b.flat(1.1);
@@ -103,7 +102,6 @@ export const zeroGPinball = (): Room => ({
 
     // 3.5t Ice launch cliff (open sky overhead for the low-gravity arc!).
     const iceX = b.x;
-    b.sign('Takeoff runway ->', 0.4, 3.4);
     b.add(Ice, { x: iceX, y: floor, w: 3.5 * TILE, slip: 0.11 });
     b.flat(3.5).mark(r('edge'));
     const edge = b.x;
@@ -131,7 +129,6 @@ export const zeroGPinball = (): Room => ({
     // +8.5t one-way Sky Vault with Latch `open` (need 2 at 4-7p, need 1 at 2-3p), strictly left of Gate wall.
     const vaultX = edge + 4.4 * TILE, vaultW = 4.0 * TILE;
     b.block((vaultX - b.x) / TILE, 8.5, vaultW / TILE, 0.45, true);
-    b.sign('Sky Vault!', (vaultX - b.x) / TILE + 0.6, 10.6);
     const padW = four ? 84 : 56;
     const padX = vaultX + Math.round((vaultW - padW) / 2);
     b.add(Button, { x: padX, y: floor - 8.5 * TILE, w: padW, emits: r('open'), need: four ? 2 : 1, latch: true });
@@ -280,13 +277,11 @@ export const blackIceEye = (): Room => ({
     b.mark(r('zone'));
 
     // West Ice (4.2t, slip: 0.11)
-    b.sign('Red light...\non BLACK ICE!', -1.4, 4.0);
     b.add(Ice, { x: b.x, y: floor, w: 4.2 * TILE, slip: 0.11 });
     b.flat(4.2);
 
     // Stone Center Island with `calm` button (need: moons, until: s0)
     const islX = b.x;
-    b.sign('Moons calm the gale!', 0.1, 3.6);
     const calmW = Math.max(56, moons * 34 + 12);
     const calmX = islX + Math.round((islandW * TILE - calmW) / 2);
     b.add(Button, { x: calmX, y: floor, w: calmW, emits: r('calm'), need: moons, linger: 0, until: r('s0') });
@@ -304,7 +299,6 @@ export const blackIceEye = (): Room => ({
 
     // Stone Forecourt (3.4t) with a low 1.1t one-way step so Moons hop effortlessly up to the +2.4t Moon Alcove.
     b.mark(r('fore'));
-    b.sign('Moons upstairs ^\nSuns downstairs v', 0.2, 4.6);
     b.block(foreW - 1.5, 1.15, 1.1, 0.35, true);
     b.flat(foreW);
 
@@ -483,7 +477,6 @@ export const lunarExpress = (): Room => ({
     const n1 = Math.ceil(b.n / 2), n2 = Math.floor(b.n / 2);
 
     b.flat(3.5).flatPx(crowd(b.n) * 0.4).mark(r('board'));
-    b.sign('All aboard the\nLunar Express!', -3.0, 3.8);
     const board = b.x, floor = b.y;
     const canyonY = floor + TILE;
     const backY = canyonY - GUY_TALL; // floor - 44px
@@ -510,7 +503,6 @@ export const lunarExpress = (): Room => ({
     const r1X = Math.min(g1GateX - r1W * TILE - 0.35 * TILE, g1GateX - w / 2 - (r1W * TILE) / 2);
     const r1Y = backY - 5.1 * TILE;
     b.block((r1X - board) / TILE, (floor - r1Y) / TILE, r1W, 0.45, true);
-    b.sign('Station 1: Moon Hop!', (r1X - board) / TILE + 0.2, (floor - r1Y) / TILE + 2.2);
     const g1BtnX = r1X + Math.round((r1W * TILE - r1PadW) / 2);
     b.add(Button, { x: g1BtnX, y: r1Y, w: r1PadW, emits: r('g1'), need: n1, latch: true });
     b.mark(r('g1'), g1BtnX - board + r1PadW / 2);
@@ -524,7 +516,6 @@ export const lunarExpress = (): Room => ({
 
     // --- Mid-canyon: 1.2t Wall + Blinking Overhead Laser ---
     b.block(wallDx, 1.2 - 1, 1, 1.2);
-    b.sign('Jump together!', wallDx - 1.4, 3.8);
     b.mark(r('wall'), wallDx * TILE);
     b.add(Laser, { x: board + laserDx * TILE, y: floor - 8 * TILE, aim: 'down', on: 1.2, pause: (w + 150) / 140 + 3.0, phase: 0.4 });
     b.mark(r('laser'), laserDx * TILE);
@@ -546,7 +537,6 @@ export const lunarExpress = (): Room => ({
     const r2X = Math.min(g2GateX - r2W * TILE - 0.35 * TILE, g2GateX - w / 2 - (r2W * TILE) / 2);
     const r2Y = backY - 7.1 * TILE;
     b.block((r2X - board) / TILE, (floor - r2Y) / TILE, r2W, 0.45, true);
-    b.sign('Station 2: Pinball Stop!', (r2X - board) / TILE + 0.1, (floor - r2Y) / TILE + 2.2);
     const g2BtnX = r2X + Math.round((r2W * TILE - r2PadW) / 2);
     b.add(Button, { x: g2BtnX, y: r2Y, w: r2PadW, emits: r('g2'), need: n2, latch: true });
     b.mark(r('g2'), g2BtnX - board + r2PadW / 2);
@@ -558,7 +548,6 @@ export const lunarExpress = (): Room => ({
 
     // Spiked canyon floor + far shore!
     b.spikes(totalT).mark(r('shore'));
-    b.sign('Next stop:\nKing Evil Levi!', 0.4, 3.8);
     b.flat(4.5).mark(r('end'), -24);
   },
   *solve(bot, r) {
@@ -794,7 +783,6 @@ export const leviBoss = (): Room => ({
     b.flat(1.6).flatPx(crowd(b.n, 0));
     const x0 = b.x, floor = b.y, upperY = floor - 5.5 * TILE;
     b.mark(r('start'));
-    b.sign('FINAL BOSS:\nKING EVIL LEVI!', -1.8, 3.8);
 
     // --- UPPER TIER (upperY = floor - 5.5t) ---
     // Solid Upper Deck from 0..12.6t (thickness 0.6t)
@@ -805,7 +793,6 @@ export const leviBoss = (): Room => ({
     b.block(-0.5, 30, 0.5, 30 - 3.6);
 
     // LeviLauncher on Upper Left firing right (range 9.2t -> pops at x0 + 9.5t, safely before topPad at 9.8t!)
-    b.sign('Royal Tennis\nCannon!', 0.2, 8.6);
     b.add(LeviLauncher, { x: x0 + 0.3 * TILE, y: upperY, dir: 1, range: 9.2 * TILE, speed: 240, lob: 260, every: 1.35, phase: 0.7 });
 
     // Toothed Blast Shield at 2.6t (`dogPad & topPad & !win`), sealed to sky
@@ -818,10 +805,8 @@ export const leviBoss = (): Room => ({
     b.mark(r('shield'), 2.6 * TILE + 16);
 
     // `win` latch (3.6t..4.9t) strictly left of Boss RC-Car Evil Levi's patrol (5.1t..7.6t) so Boss Levi never presses it!
-    b.sign('WIN!', 3.6, 7.6);
     b.add(Button, { x: x0 + 3.6 * TILE, y: upperY, w: 52, emits: r('win'), need: 1, latch: true });
     b.mark(r('win'), 3.6 * TILE + 26);
-    b.sign('BOSS LEVI (RC)!\nOpen the shield!', 4.8, 9.2);
     b.add(EvilLevi, { x: x0 + 5.1 * TILE, to: x0 + 7.6 * TILE, startX: x0 + 6.3 * TILE, y: upperY, rc: true, speed: 120 });
 
     // Cracked Vault Wall at 7.8t..8.8t, sealed to sky above!
@@ -830,7 +815,6 @@ export const leviBoss = (): Room => ({
     b.mark(r('cracked'), 8.3 * TILE);
 
     // Rampart SinkPad (`topPad`, need: topNeed, until: win) mounted at 9.8t..12.6t (safely beyond Launcher's 9.5t pop!)
-    b.sign('HOLD -> FIRE!\nThen step off!', 9.6, 8.8);
     const topPadW = Math.max(64, topNeed * 34 + 12);
     const topPadX = x0 + Math.round(11.2 * TILE - topPadW / 2);
     placeLedgeSinkPad(b, topPadX, upperY, topPadW, r('topPad'), {
@@ -844,7 +828,6 @@ export const leviBoss = (): Room => ({
     b.add(Box, { x: x0 + 0.4 * TILE, y: floor, w: 76, h: 60, need: Math.max(1, topNeed), bouncy: true });
 
     // Sleeping Evil Levi at 1.5t..3.1t (tiptoe past quietly while pushing the crate!)
-    b.sign('Shhh... Royal Nap!', 1.2, 3.2);
     b.add(EvilLevi, { x: x0 + 1.5 * TILE, to: x0 + 3.1 * TILE, startX: x0 + 2.3 * TILE, y: floor, sleep: true, speed: 74 });
 
     // Fetch Ball at 8.0t (outside Guard Levi's patrol; kick onto dogPad to lure Guard Evil Levi!)
@@ -852,7 +835,6 @@ export const leviBoss = (): Room => ({
     b.mark(r('ball'), 8.0 * TILE);
 
     // Guard Evil Levi patrolling 8.6t..11.8t over `dogPad` (need: lowNeed + 2, strictly requires weight-2 boop!)
-    b.sign('Boop the Royal Guard\non the pad!', 7.8, 3.6);
     const dogPadW = Math.max(76, lowNeed * 30 + 24);
     const dogPadX = x0 + Math.round(10.2 * TILE - dogPadW / 2);
     b.add(Button, { x: dogPadX, y: floor, w: dogPadW, emits: r('dogPad'), need: lowNeed + 2, linger: 0.65, boxes: false, until: r('win') });
@@ -860,11 +842,9 @@ export const leviBoss = (): Room => ({
     b.add(EvilLevi, { x: x0 + 8.6 * TILE, to: x0 + 11.8 * TILE, startX: x0 + 10.2 * TILE, y: floor, speed: 64, lunge: true });
 
     // Bounce Zone under One-Way Apron (12.6t..15.2t) + 1.2t drop chute (15.2t..16.4t) to Ground Exit Gate!
-    b.sign('Bounce up ^', 12.7, 3.2);
     b.mark(r('bounce'), 13.5 * TILE);
     b.flat(16.4);
     gate(b, r('win'), r('gate'), { stay: true });
-    b.sign('DEFEATED!\nDiploma ahead ->', 0.3, 3.8);
     b.flat(2.4).mark(r('end'), -24);
   },
   *solve(bot, r) {
@@ -1162,7 +1142,6 @@ export const leviBoss = (): Room => ({
  */
 export const gradFakeout = (): Room => ({
   lay(b, r) {
-    b.sign('CLASS OF 2026!\nStep right through!', 1.0, 4.8);
     const startX = b.x, floor = b.y;
     b.flat(6.2);
     // Slick red-carpet Ice runway right into the painted FakeExit so eager leaders slide straight into the prank!
@@ -1214,16 +1193,13 @@ export const gradCeremony = (): Room => ({
     const floor = b.y;
 
     b.flat(2.0);
-    b.sign('STRIKE A POSE!\nCopy the cam!', -4.8, 3.8);
     b.add(DanceFloor, { x: b.x, y: floor, w: danceW, rounds: 2, emits: r('photo'), secret: true });
     b.mark(r('dance'), danceW / 2).flatPx(danceW).flat(1.0);
     gate(b, r('photo'), r('gate'), { stay: true }).flat(2.2);
 
     // Giant Drum (need: n, lift: 8.5 * TILE) grounded on a solid base
     const drumX = b.x;
-    b.sign('3... 2... 1...\nCAP TOSS TOGETHER!', 0.1, 3.8);
     b.sign('WE MADE IT!!', 0.3, 6.8);
-    b.sign('BEST CREW EVER!', 0.1, 11.0);
     b.add(Drum, { x: drumX, y: floor, w: drumW, need: b.n, lift: 8.5 * TILE });
     b.block(0, -0.75, drumW / TILE, 22);
     b.mark(r('drum'), drumW / 2);

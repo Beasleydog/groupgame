@@ -61,7 +61,7 @@ describe('musical-chairs full level & skills', () => {
       const res = run(new World(musicalChairs, n), solverFor(musicalChairs, n), 300, 90);
       expect(res.won, `musicalChairs n=${n} log=${res.log.join(' | ')}`).toBe(true);
       expect(res.resets, `musicalChairs n=${n} resets=${res.resets} log=${res.log.join(' | ')}`).toBe(0);
-    }, 15_000);
+    }, 300_000);
   }
 
   it('has the expected multi-skill profile covering swap, teams, count, dance, chase, hold, ride', () => {

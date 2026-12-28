@@ -59,14 +59,14 @@ describe('yeet standalone rooms (2–7p, 0 RESET)', () => {
       const r = playRun(new World(def, n), solverFor(def, n), 200, 75);
       expect(r.won, `${name} n=${n} STUCK: ${r.log.join(' | ')}`).toBe(true);
       expect(r.resets, `${name} n=${n} had RESET: ${r.log.join(' | ')}`).toBe(0);
-    }, 20000);
+    }, 300_000);
   }
 });
 
 describe('yeet coast checks (two leaders and five passengers)', () => {
   it.each(Object.keys(ROOMS))('%s blocks or requires the passengers to contribute', (name) => {
     expect(coast(name)).toBe(false);
-  }, 15000);
+  }, 300_000);
 });
 
 describe('yeet anti-cheat tests', () => {

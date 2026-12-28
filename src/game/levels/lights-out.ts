@@ -11,7 +11,7 @@ export const lightsOut = defineLevel({
   theme: THEMES.night, otherSide: THEMES.rift, ability: 'grab', modifiers: () => [new Dark()],
   rooms: (n) => [
     start(),
-    terrain((b) => b.sign('HUDDLE UP!', 0.2, 2.6).gap(2.4).flat(4).sign('WATCH YOUR STEP', -2.6, 2.4).spikes(2).flat(4.5)),
+    terrain((b) => b.gap(2.4).flat(4).spikes(2).flat(4.5)),
     dontWakeTheDog(),
     checkpoint(),
     run(n >= 4 ? 'sleeplevi gap beamgap rclevi' : 'sleeplevi gap beamgap'),

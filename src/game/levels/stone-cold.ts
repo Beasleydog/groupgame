@@ -23,7 +23,6 @@ export const stoneCold = defineLevel({
     checkpoint(),
     terrain((b) => {
       const w = Math.round(2.5 * TILE + crowd(b.n, 0) / 2);
-      b.sign('SCULPTURE GARDEN\nJump + Stone = Anvil!', 0.4, 4.6);
       b.add(MoonZone, { x: b.x + 8, y: b.y - 5.2 * TILE, w: Math.max(120, w - 16), h: 4.8 * TILE, gravity: 0.4 });
       b.flat(2.5).flatPx(crowd(b.n, 0) / 2);
     }),
@@ -33,7 +32,7 @@ export const stoneCold = defineLevel({
     checkpoint(),
     run(n >= 4 ? 'launcher sleeplevi beamgap rclevi' : 'sleeplevi spitter beamgap levi'),
     checkpoint(),
-    chase([terrain((b) => { b.sign('RUN! STATUES FIRST!', 0.6, 3.4); b.flat(6); }), lastStand()], { speed: (n) => lerpN(n, 52, 46) }),
+    chase([terrain((b) => { b.flat(6); }), lastStand()], { speed: (n) => lerpN(n, 52, 46) }),
     checkpoint(),
     exit(),
   ],

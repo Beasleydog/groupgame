@@ -106,13 +106,11 @@ export const flipCode = (): Room => {
 
       b.flat(1.5);
       const updraftX = b.x;
-      b.sign('FLOAT UP!\nCHECK YOUR PHONE', -0.4, 3.6);
       b.add(Updraft, { x: updraftX, y: y0, w: 2.2 * TILE, h: 8.0 * TILE, speed: 320 });
       b.mark(r('updraft'), 1.1 * TILE).flat(2.2);
 
       // West Shelf at cy (2.8t wide, thin solid deck so basement connects openly to Updraft underneath)
       b.block(0, UP, 2.8, 0.5).mark(r('ws'), 1.4 * TILE);
-      b.sign('EVERY JUMP FLIPS!', 0.2, UP + 2.6);
       b.flat(2.8);
       const wsEnd = b.x;
       b.mark(r('wsEnd'));
@@ -357,7 +355,6 @@ export const whisperBridge = (): Room => ({
 
     b.flat(2.0);
     const p0X = b.x;
-    b.sign('LOOKOUT BOOTH\nREAD YOUR PHONE!', -0.4, 3.4);
     placeSinkPad(b, padW, r('p0'), { linger: 0.95, sinkSpeed: 22, riseSpeed: 165, until: done });
     b.mark(r('p0'), -padW / 2);
 
@@ -376,7 +373,6 @@ export const whisperBridge = (): Room => ({
     }
 
     const pitX = b.x;
-    b.sign('TRUST FALL!', -1.2, 3.2);
     b.mark(r('pit'));
 
     // 5.2t solid ceiling over the entire spike pit gauntlet (prevents throwing/towering over!)
@@ -407,7 +403,6 @@ export const whisperBridge = (): Room => ({
     b.flat(0.25);
     const latchW = Math.max(52, latchNeed * 30 + 6);
     button(b, done, latchNeed, { latch: true, w: latchW });
-    b.sign('NICE CALL!', 0.2, 3.2);
     b.add(Ice, { x: b.x + Math.round(0.4 * TILE), y: y0, w: Math.round(1.6 * TILE) }).flat(2.4);
   },
   *solve(bot, r) {
@@ -585,7 +580,6 @@ export const silentDisco = (): Room => {
       const done = r('done');
 
       b.flat(1.8);
-      b.sign('NO JUMPING!\nFLOAT UP', -0.4, 3.4);
       button(b, fan, 1, { linger: 3.0, until: done });
       b.flat(0.6);
 
@@ -597,7 +591,6 @@ export const silentDisco = (): Room => {
       b.rise(UP).mark(r('stage')).flat(0.8);
       const danceX = b.x;
       const danceW = Math.max(crowd(b.n, 2.5), 7.5 * TILE);
-      b.sign("SILENT DISCO!\nSHHH... LEVI'S\nNAPPING", -5.4, 4.2);
       b.add(DanceFloor, { x: danceX, y: stageY, w: danceW, rounds: 2, emits: done, secret: true });
       b.add(MoonZone, { x: danceX, y: stageY - Math.round(4.4 * TILE), w: danceW, h: Math.round(4.4 * TILE), gravity: 0.42, when: done });
       b.mark(r('floor'), danceW / 2);
@@ -688,7 +681,6 @@ export const dontOpenThat = (): Room => {
 
       b.flat(1.5);
       const bayX = b.x;
-      b.sign("DON'T OPEN THAT!", 0.1, 4.4);
       // Solid low-ceiling bay (2.6t..30t sky wall) over the 3.6t Crate Bay: players walk freely underneath, cannot bounce up or climb on top!
       b.block(0, 30, 3.6, 30 - 2.6);
       const crateX = bayX + Math.round(0.8 * TILE);
@@ -703,11 +695,9 @@ export const dontOpenThat = (): Room => {
       const d1X = hallX + Math.round(6.8 * TILE);
       b.mark(r('d0'), d0X + RUNE_W / 2 - hallX);
       b.mark(r('d1'), d1X + RUNE_W / 2 - hallX);
-      b.sign('ONE IS SAFE.\nCOMPARE PHONES!', 3.6, 4.0);
 
       // One-way 5.4t Upper Loft spanning [hallX + 0.6t .. hallX + 9.2t]
       b.block(0.6, LOFT_UP, 8.6, 0.45, true);
-      b.sign('VIP DOORS ONLY', 3.8, LOFT_UP + 3.8);
 
       // Ground Evil Levi patrolling past ▲ and ● (leaving crate drop zone at hallX + 0.7t clear!)
       b.add(EvilLevi, { x: hallX + Math.round(2.4 * TILE), to: hallX + Math.round(9.4 * TILE), y: y0, startX: hallX + Math.round(7.4 * TILE), speed: 70 });
@@ -909,7 +899,6 @@ export const emergencyBroadcast = (): Room => {
 
       b.flat(1.8);
       const p0X = b.x;
-      b.sign(twoPads ? 'POWER & DOOR\nHOLD THE BOOTH!' : 'POWER THE LIFT!', -0.4, 3.5);
       placeSinkPad(b, padW, r('p0'), { linger: 1.0, sinkSpeed: 22, riseSpeed: 165, until: open });
       b.mark(r('p0'), -padW / 2);
 
@@ -922,7 +911,6 @@ export const emergencyBroadcast = (): Room => {
 
       // Central Updraft (`p0 | open`) lifting silently to 5.4t Upper Broadcast Booth
       const updraftX = b.x;
-      b.sign('ON AIR!', 0.1, 3.6);
       b.add(Updraft, { x: updraftX, y: y0, w: 2.4 * TILE, h: 6.6 * TILE, when: `${r('p0')} | ${open}`, speed: 310 });
       b.mark(r('updraft'), 1.2 * TILE).flat(2.4);
 
@@ -934,8 +922,6 @@ export const emergencyBroadcast = (): Room => {
 
       // Solid Upper Broadcast Booth floor at 5.4t (entry from Central Updraft on the left)
       b.block(0, LOFT_UP, studioW, 0.45);
-      b.sign('FLOOR CREW', 3.4, 3.4);
-      b.sign('LIVE BROADCAST!', 3.2, LOFT_UP + 3.6);
 
       // East Drop-Hatch at 5.4t (slides open permanently on `open` so upstairs crew drops straight to Exit Gate!)
       b.add(Mover, {

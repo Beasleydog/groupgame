@@ -12,6 +12,8 @@ export interface UpdraftProps {
   when?: string;
   /** Maximum upward speed for players (px/s). */
   speed?: number;
+  /** A way out of a pit: only lifts whoever is below this height, and leaves people walking past the top alone. */
+  lip?: number;
 }
 
 /**
@@ -24,7 +26,7 @@ export class Updraft extends Entity<UpdraftProps> {
   private spin = 0;
 
   override update(w: World) {
-    const { x, y, w: width, h, when, speed = 320 } = this.props;
+    const { x, y, w: width, h, when, speed = 320, lip } = this.props;
     const on = !when || w.signals.test(when);
     this.power = Math.max(0, Math.min(1, this.power + (on ? 1 : -1) * 10 * TICK));
     this.spin += 14 * this.power * TICK;
@@ -34,7 +36,8 @@ export class Updraft extends Entity<UpdraftProps> {
     const targetY = y - h + 24;
     for (const p of w.players) {
       if (!p.present || p.heldBy || p.stone || apart(p.body, this) || !overlaps(p.body, col)) continue;
-      if (p.body.bottom > targetY) {
+      if (lip !== undefined && p.body.bottom <= lip + 4) continue;
+      if (lip !== undefined || p.body.bottom > targetY) {
         p.grounded = false;
         p.body.vy = Math.max(-speed, p.body.vy - (PLAYER.gravity + 1400) * TICK);
       } else {

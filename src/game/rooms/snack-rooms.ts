@@ -125,7 +125,6 @@ export const heavyBalance = (): Room => {
       const panGap = 20;
       const exitGap = 14;
       b.flatPx(crowd(b.n, 0)).flat(0.8);
-      b.sign('Extra Large Bun!', -0.4, 3.8);
       b.mark(r('bun')).add(Plate, { x: b.x, y: b.y, kind: 'bun', every: 13, seconds: 12 }).flat(2.0);
       const x1 = b.x + 8;
       const x2 = x1 + panW + panGap;
@@ -143,7 +142,6 @@ export const heavyBalance = (): Room => {
       const btnX = b.x + Math.round((balcW * TILE - btnW) / 2);
       b.add(Button, { x: btnX, y: b.y - UP, w: btnW, emits: r('open'), need: riders, latch: true });
       b.mark(r('open'), btnX - b.x + btnW / 2);
-      b.sign('VIP Booth!', 0.4, 8.2 + 3.0);
       b.flat(balcW).mark(r('drop'), 40);
       // Soufflé Drop: once VIP Booth latches, a shimmering low-G bubble floats riders down beside a celebratory Dinner Bell!
       b.add(MoonZone, { x: b.x - 16, y: b.y - UP - 80, w: 3.4 * TILE, h: UP + 80, gravity: 0.42, when: r('open') });
@@ -244,7 +242,6 @@ export const floorCrack = (): Room => {
       const crackW = 25; // 25px: Pea (14px) drops straight in; normal player (28px) can NEVER fall through!
       const ductTiles = wide ? 14.0 : 12.2;
       b.flatPx(crowd(b.n, 0)).flat(0.6);
-      b.sign('Shrink to Fit!', -0.4, 3.8);
       b.mark(r('pea')).add(Plate, { x: b.x, y: b.y, kind: 'pea', every: 2.5, seconds: 12 }).flat(1.3);
 
       const x0 = b.x, floorY = b.y;
@@ -344,7 +341,6 @@ export const floorCrack = (): Room => {
       }
 
       b.x = x0 + Math.round(ductTiles * TILE);
-      b.sign('Pop-Up Toaster!', -1.2, 3.8);
       b.mark(r('out'), 60).flat(3.2);
     },
     *solve(bot, r) {
@@ -435,7 +431,6 @@ export const roofRunners = (): Room => {
       const wide = b.n >= 4;
       b.flatPx(crowd(b.n, 0)).flat(0.6);
       const x0 = b.x, floorY = b.y;
-      b.sign('Upside-Down Cake!', -2.2, 3.8);
       // Left facade wall + Entry Lobby 2.4t roof (solid up to sky on left edge so nobody towers onto the roof!)
       const lobbyW = 2.2;
       b.block(0, 26, 0.7, 26 - ROOF_UP);
@@ -495,7 +490,6 @@ export const roofRunners = (): Room => {
         const sleepStart = b.x + 10;
         b.flat(2.4);
         const sleepEnd = b.x - 10;
-        b.sign('Shhh...', -2.0, 2.2);
         b.add(EvilLevi, { x: sleepStart, to: sleepEnd, y: floorY, startX: (sleepStart + sleepEnd) / 2, sleep: true, speed: 70 });
         b.mark(r('pad1'), 30);
         placeSinkPad(b, 60, r('p1'), { depth: 76, linger: 0.68, sinkSpeed: 28, perRider: 4, riseSpeed: 135, until: r('done') });
@@ -639,9 +633,7 @@ export const chiliCannon = (): Room => {
         placeSinkPad(b, padW, r('pad'), { need: padNeed, depth: 76, linger: 0.9, sinkSpeed: 24, perRider: 4, riseSpeed: 165, until: r('hi') });
         b.flat(1.1);
       }
-      b.sign('Spicy Express!', -0.4, 3.8);
       b.mark(r('chili')).add(Plate, { x: b.x, y: b.y, kind: 'chili', every: 3.5, seconds: 7 }).flat(2.1);
-      b.sign('Throw Friend!', -1.2, 2.6);
       b.mark(r('edge'));
 
       // 3.7t pit with bridge (`open` at 2-3p; `pad | lo` at 4-7p)
@@ -858,7 +850,6 @@ export const grandBuffet = (): Room => {
 
       b.flat(0.8);
       const x0 = b.x, floorY = b.y;
-      b.sign('All-You-Can-Eat!', -2.2, 3.8);
       const upperSolid = (startPx: number, endPx: number) => {
         if (endPx > startPx) b.block(startPx / TILE, 0, (endPx - startPx) / TILE, DUCT_CEIL / TILE);
       };
@@ -879,7 +870,6 @@ export const grandBuffet = (): Room => {
       const peaX = x0 + Math.round(0.65 * TILE);
       const crackX = Math.round(1.15 * TILE);
       b.add(Plate, { x: peaX, y: floorY, kind: 'pea', every: 2.5, seconds: 12 });
-      b.sign('1. Pea', 0.25, 1.9);
       b.mark(r('pea'), peaX - x0).mark(r('crack'), crackX + CRACK_W / 2);
       upperSolid(0, crackX);
 
@@ -888,7 +878,6 @@ export const grandBuffet = (): Room => {
       const padX = Math.round(3.4 * TILE);
       const padW = 104; // 2.6t -> ends at 6.0t (comfortably fits Bun 56px + helper 28px!)
       b.add(Plate, { x: bunX, y: floorY, kind: 'bun', every: 4, seconds: 12 });
-      b.sign('2. Bun', 2.2, 1.9);
       b.mark(r('bun'), bunX - x0);
       upperSolid(crackX + CRACK_W, padX);
 
@@ -904,8 +893,6 @@ export const grandBuffet = (): Room => {
       const chiliX = x0 + Math.round(9.0 * TILE);
       b.add(Plate, { x: cakeX, y: floorY, kind: 'cake', every: 2.5, seconds: 11 });
       b.add(Plate, { x: chiliX, y: floorY, kind: 'chili', every: 3.0, seconds: 10 });
-      b.sign('3. Cake', 6.1, 1.9);
-      b.sign('4. Chili', 8.5, 1.9);
       b.mark(r('cake'), cakeX - x0).mark(r('chim'), chimX - x0 + 20).mark(r('chili'), chiliX - x0);
 
       // Chimney right cheek (from 4.9t down to 2.4t, 0.5t wide) + Middle Alley ceiling (4.9t/4.6t down to 3.2t)

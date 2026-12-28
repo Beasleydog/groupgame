@@ -35,7 +35,7 @@ export const sinkAndSpring = (): Room => {
       b.x += padW;
       // Staging bank + Trampoline Crate
       const bank = Math.max(3.2, pushers * 0.8 + 1.4);
-      b.flat(bank).sign('Bounce house!', -0.4, 3.8).mark(r('crate')).add(Box, { x: b.x, y: b.y, w: 76, h: 60, need: pushers, bouncy: true }).flat(2.1);
+      b.flat(bank).mark(r('crate')).add(Box, { x: b.x, y: b.y, w: 76, h: 60, need: pushers, bouncy: true }).flat(2.1);
       // 4.6t pit under a 2.6t solid ceiling with flush rising bridge
       const pitW = 4.6;
       b.mark(r('bridge'));
@@ -44,7 +44,7 @@ export const sinkAndSpring = (): Room => {
       b.gap(pitW).flat(0.7);
       // Far BoxLatch flush against a 5.5t (220px) sheer Escape Cliff
       button(b, r('done'), b.n + 1, { w: 90, boxes: true, latch: true });
-      b.mark(r('cliff')).sign('Up you go!', -0.6, 7.2).rise(5.5).flat(3.2).mark(r('out'), -24);
+      b.mark(r('cliff')).rise(5.5).flat(3.2).mark(r('out'), -24);
     },
     *solve(bot, r) {
       const h = holders(bot.n), pushers = bot.n - h, { w } = bot;
@@ -136,10 +136,9 @@ export const ringAndRun = (): Room => {
       const flyers = flyersOf(b.n), holders = holdersOf(b.n);
       b.flat(1.5);
       if (holders > 0) {
-        b.sign('Trust fall!', -0.4, 3.6);
         button(b, r('safe'), holders, { linger: 0.7, until: r('bridge'), w: Math.max(52, holders * 36 + 12) });
       }
-      b.flat(3.2).sign('Ring the bell!', -1.8, 4.6).mark(r('edge'));
+      b.flat(3.2).mark(r('edge'));
       const edgeX = b.x, floorY = b.y, pitW = 5.6;
       // 5.6t spike pit with sliding bridge + mid-air Cord bell
       b.add(Spikes, { x: edgeX + 4, y: floorY + 34, w: pitW * TILE - 8, off: r('bridge') });
@@ -153,7 +152,7 @@ export const ringAndRun = (): Room => {
       b.mark(r('gate'), 16).flat(0.8);
       // Far landing (2.8t): at 4-7p covered by retractable spikes until SafePad or bridge latch!
       const farX = b.x;
-      b.mark(r('far')).sign('Nailed it!', 0.6, 3.8);
+      b.mark(r('far'));
       const btnW = flyers === 2 ? 84 : 56;
       const landW = 3.0;
       if (holders > 0) {
@@ -239,7 +238,7 @@ export const quietPush = (): Room => {
   return {
     lay(b, r) {
       const h = holdersOf(b.n), pushers = b.n - h;
-      b.flat(1.5).sign("Shhh! Don't jump!", -0.2, 3.6).mark(r('entry'));
+      b.flat(1.5).mark(r('entry'));
       const btnW = Math.max(54, h * 34 + 10);
       button(b, r('hold'), h, { linger: 0.45, until: r('done'), w: btnW });
       const btnRight = b.x;
@@ -255,7 +254,7 @@ export const quietPush = (): Room => {
       gate(b, `${r('hold')} | ${r('done')}`, r('gate'), { crush: true, speed: 520, returnSpeed: 820 });
       const gateRight = b.x;
       // Kennel 2 + Sleeping Evil Levi #2
-      b.sign('Still asleep...', 1.0, 3.4).flat(3.6);
+      b.flat(3.6);
       const latchX = b.x;
       // BoxLatch flush against ExitGate
       button(b, r('done'), b.n + 1, { boxes: true, latch: true, w: 90 });
@@ -319,7 +318,7 @@ export const sitLeviSit = (): Room => ({
     const twoDogs = b.n >= 5;
     const need = twoDogs ? b.n + 4 : b.n + 2;
     const padW = Math.max(128, b.n * 34 + (twoDogs ? 76 : 56));
-    b.flat(2.4).sign(twoDogs ? 'Double boop!' : 'Good boy! Sit!', -1.8, 3.8).mark(r('entry'));
+    b.flat(2.4).mark(r('entry'));
     const padX = b.x, padRight = padX + padW;
     b.sign('Group photo!', 0.6, 4.6);
     button(b, r('sat'), need, { w: padW, latch: true });
@@ -486,14 +485,13 @@ export const courtClearance = (): Room => ({
     b.flat(runway).mark(r('crate')).add(Box, { x: b.x, y: b.y, w: 84, h: 96, need: pushNeed, bouncy: true }).flat(2.4);
     // 56px-deep (1.4t), 104px-wide (2.6t) sunken pocket
     const pocketX = b.x, pocketW = 2.6, pocketDeep = 1.4;
-    b.mark(r('pocket')).sign('Pocket the crate!', -0.4, 3.2);
+    b.mark(r('pocket'));
     b.block(0, -pocketDeep, pocketW, 22);
     // One-way 5.0t (200px) Overhead Loft centered over the sunken pocket
     const loftBtnW = Math.max(52, loftNeed * 34 + 10);
     const loftW = Math.max(3.4, (loftBtnW + 32) / TILE);
     const loftLeftDx = Math.min(-0.4, (pocketW - loftW) / 2);
     b.block(loftLeftDx, 5.0, loftW, 0.4, true);
-    b.sign('VIP Seating', 0.4, 7.6);
     const loftBtnX = pocketX + loftLeftDx * TILE + Math.round((loftW * TILE - loftBtnW) / 2);
     b.add(Button, { x: loftBtnX, y: floorY - 5.0 * TILE, w: loftBtnW, need: loftNeed, latch: true, emits: r('loft') });
     b.mark(r('loft'), loftBtnX - pocketX + loftBtnW / 2);
@@ -509,7 +507,7 @@ export const courtClearance = (): Room => ({
     b.flat(penW);
     // Cracked Exit Wall (48x120) with solid upper wall above 120px — shattered by the tennis balls!
     const crackedX = b.x;
-    b.mark(r('cracked')).sign('Serve it!', -1.2, 4.2);
+    b.mark(r('cracked'));
     b.block(0, 30, 1.2, 30 - 3.0);
     b.add(Cracked, { x: crackedX, y: b.y, w: 48, h: 120 });
     b.flat(3.2).mark(r('out'), -16);

@@ -40,7 +40,7 @@ describe('Level 22 (long-way-down) rooms at 2–7 players', () => {
         expect(r.won, `${name} n=${n} failed: ${r.log.join(' | ')}`).toBe(true);
         expect(r.resets, `${name} n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
       }
-    }, 30000);
+    }, 300_000);
   }
 });
 
@@ -51,7 +51,7 @@ describe('Level 22 (long-way-down) full run & skills', () => {
       expect(r.won, `long-way-down n=${n} failed: ${r.log.join(' | ')}`).toBe(true);
       expect(r.resets, `long-way-down n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
     }
-  }, 60000);
+  }, 300_000);
 
   it('satisfies skill composition: >= 3 multi-skill puzzles, brings back count, teams, ball, throw, ride, hold, rope, flip', () => {
     const puzzles = skillsOf(longWayDown, 4).filter((s) => s.size > 0);

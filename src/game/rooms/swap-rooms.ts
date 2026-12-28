@@ -85,7 +85,7 @@ export const glassHouse = (): Room => {
 
       b.flatPx(crowd(b.n, 0)).flat(0.6);
       const trapX = b.x;
-      b.mark(r('trap')).sign('Trapdoor duty!', 0.0, 3.6);
+      b.mark(r('trap'));
       // Holder Trapdoor over spikes: snaps open whenever `oops & !far`
       b.add(Mover, { x: trapX, y: b.y, w: trapW * TILE, h: 26, dx: -trapW * TILE, when: `${r('oops')} & !${r('far')}`, speed: 1400, returnSpeed: 300, slick: true, look: 'floor' });
       b.add(Spikes, { x: trapX + 2, y: b.y + 64, w: trapW * TILE - 4, off: r('far') });
@@ -98,12 +98,12 @@ export const glassHouse = (): Room => {
       // Two 48px red buttons separated by a 2.7t safe island
       b.flat(2.2);
       b.add(Button, { x: b.x, y: b.y, w: 48, emits: r('oops'), evil: true, linger: 0.4 }).mark(r('red1'), 24).flatPx(48);
-      b.sign('DO NOT STEP', 0.4, 3.2).flat(2.7);
+      b.flat(2.7);
       b.add(Button, { x: b.x, y: b.y, w: 48, emits: r('oops'), evil: true, linger: 0.4 }).mark(r('red2'), 24).flatPx(48);
       b.flat(1.4);
 
       // Toothed crusher gate + solid wall above
-      b.mark(r('gate')).sign('Watch your head!', -0.4, 4.4);
+      b.mark(r('gate'));
       b.block(0, 30, 1.6, 30 - 3.0);
       b.add(Mover, { x: b.x, y: b.y - 120, w: 64, h: 120, dy: -114, when: `${r('hold')} | ${r('far')}`, crush: true, speed: 460, returnSpeed: 900, look: 'gate' });
       b.flat(1.6).flat(0.8);
@@ -172,7 +172,7 @@ export const bodyShop = (): Room => {
       const h = holders(b.n), pads = padCount(b.n), need = pushNeed(b.n), lNeed = loftNeed(b.n);
       const runners = b.n - h;
       const padW = pads === 3 ? 56 : 64;
-      b.flatPx(crowd(b.n, 0)).flat(0.6).sign('Keep hopping!', 0.2, 3.8);
+      b.flatPx(crowd(b.n, 0)).flat(0.6);
 
       for (let i = 0; i < pads; i++) {
         b.mark(r('pad' + i), padW / 2);
@@ -182,7 +182,7 @@ export const bodyShop = (): Room => {
 
       // Staging bank sized for all runners behind the 96px Trampoline Crate (capped to stay inside PACK at 7p)
       const backRunway = Math.min(4.0, Math.max(2.6, runners * 0.78 + 0.5));
-      b.flat(backRunway).sign('Push squad!', -0.4, 3.6).mark(r('crate'));
+      b.flat(backRunway).mark(r('crate'));
       b.add(Box, { x: b.x, y: b.y, w: 96, h: 60, need, bouncy: true });
       b.flat(2.55);
 
@@ -199,7 +199,7 @@ export const bodyShop = (): Room => {
 
       // 6.0t vault: left 2.2t safe for pushers, right 3.7t patrolled by RC-Car Evil Levi, 5.5t one-way Sky Loft above
       const vaultStart = b.x, vaultW = 6.0;
-      b.mark(r('vault')).sign('Penthouse!', 1.4, 7.8).sign('Beep beep!', 3.6, 3.4);
+      b.mark(r('vault'));
       // One-way 5.5t Sky Loft butts against the roof wall at 0.6t and leaves a 1.2t drop chute at the right end
       b.block(0.6, 5.5, 4.2, 0.45, true);
       const loftBtnW = lNeed === 2 ? 92 : 54;
@@ -332,11 +332,10 @@ export const hotAirmail = (): Room => ({
     const startX = b.x;
     b.flatPx(crowd(b.n)).flat(3.6);
     const edge = b.x, bombX = edge - 2.0 * TILE;
-    b.mark(r('edge')).mark(r('bomb'), -2.0 * TILE).sign('Catch + Toss!', -2.6, 4.0);
+    b.mark(r('edge')).mark(r('bomb'), -2.0 * TILE);
 
     // Chasm bridge ONLY extends on `boom`!
     bridge(b, pit, r('boom'), { stay: true });
-    b.sign('EVERYBODY JUMP!', -4.2, 5.2);
     // Bells covers the near bank + chasm so the airborne flyer counts toward `need: n`!
     b.add(Bells, { x: startX, y: b.y, w: b.x - startX, need: b.n, emits: r('air') });
 
@@ -346,7 +345,7 @@ export const hotAirmail = (): Room => ({
     b.mark(r('shutter'), 16).flat(0.8);
 
     // 4.5t runway -> Ember goal -> exit gate
-    b.flat(4.5).mark(r('goal')).sign('Hot delivery!', -1.6, 3.8);
+    b.flat(4.5).mark(r('goal'));
     b.add(Ember, { x: bombX, y: b.y - 26, fuse: 3.8, goalX: b.x, goalY: b.y, emits: r('boom') });
     b.flat(1.2);
     gate(b, r('boom'), r('gate'), { stay: true, speed: 900 }).flat(2.0);
@@ -419,7 +418,6 @@ export const ejectorSeat = (): Room => {
 
       if (sh > 0) {
         const shW = Math.max(52, sh * 34 + 12);
-        b.sign('Hold the roof!', -0.2, 3.6);
         button(b, r('shutter'), sh, { linger: 0.35, until: r('open'), w: shW });
         b.flat(2.2);
       } else {
@@ -428,9 +426,8 @@ export const ejectorSeat = (): Room => {
 
       const pad = rd * 32 + 12;
       const catW = 4.0 * TILE + pad;
-      b.mark(r('trap')).sign('Bait here!', -1.2, 4.2).add(Stomper, { x: b.x, y: b.y, emits: r('hit'), rest: 0.8 });
+      b.mark(r('trap')).add(Stomper, { x: b.x, y: b.y, emits: r('hit'), rest: 0.8 });
       b.add(Catapult, { x: b.x, y: b.y, w: catW, pad, lift: LIFT, when: r('hit') }).mark(r('pad'), catW - pad / 2).flatPx(catW);
-      b.sign('Ejector seat!', -1.6, 3.8);
 
       // 7.4t Loft (5.4t wide) above a 60px ground pass-through gate
       const loftX = b.x, floor = b.y, loftY = floor - upPx;
@@ -446,7 +443,6 @@ export const ejectorSeat = (): Room => {
       }
 
       // Sleeping Evil Levi on the Loft: Catapult launches don't wake him; riders walk gently past!
-      b.sign('Shhh... tiptoe!', 1.2, UP + 3.2);
       b.add(EvilLevi, { x: loftX + 0.9 * TILE, to: loftX + 2.6 * TILE, y: loftY, startX: loftX + 1.55 * TILE, sleep: true, lunge: false, speed: 74 });
 
       const openW = Math.max(52, need * 34 + 10);
@@ -534,10 +530,10 @@ export const panicButtons = (): Room => ({
   lay(b, r) {
     b.uses('careful');
     const bays = b.n >= 4 ? 4 : 3;
-    b.sign('Tied + Swapped?!', 0.0, 3.8).flat(1.8);
+    b.flat(1.8);
     for (let i = 0; i < bays; i++) {
-      if (i === 1) b.flat(0.6).rise(1).sign('Hop the red!', 0.0, 3.4).flat(1.0);
-      if (i === 2) b.flat(0.6).rise(-1).sign("Don't blink!", 0.0, 3.4).flat(1.0);
+      if (i === 1) b.flat(0.6).rise(1).flat(1.0);
+      if (i === 2) b.flat(0.6).rise(-1).flat(1.0);
       trapdoor(b, 2.7, r('oops'));
       b.add(Button, { x: b.x + 9, y: b.y, w: 48, emits: r('oops'), evil: true, linger: 0.35 }).flat(1.65);
     }
@@ -561,7 +557,6 @@ export const crashTheParty = (): Room => ({
     const w = (two ? 12.0 : 7.5) * TILE;
     b.flatPx(crowd(b.n, 0)).flat(0.8);
     const x0 = b.x, y = b.y;
-    b.sign('Boop + Jam!', -2.4, 3.8);
     b.add(DanceFloor, { x: x0, y, w, rounds: 2, emits: r('done') }).mark(r('floor'), w / 2);
     if (!two) {
       b.add(EvilLevi, { x: x0 + 12, to: x0 + w - 12, y, startX: x0 + w * 0.6, speed: 68, lunge: true });

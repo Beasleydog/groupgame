@@ -113,9 +113,6 @@ export const phantomSteps = (): Room => {
 
       // Dimension 0: Rec, 1.6t perch with Rift({ to: 1 }), safe pillars over harmless 1.2t troughs, dead-end wall
       b.inDim(0, () => {
-        b.sign('ACT I: Film your bridges!', (recX - startX) / TILE - 0.4, 3.6);
-        b.sign('Warp ->', (perchX - startX) / TILE - 0.8, 3.7);
-        b.sign('Dead end! Use Mirror!', (wallX - startX) / TILE - 3.6, 3.2);
         b.flatPx(chasmX - startX);
         b.add(Button, { x: recX, y: y0, w: recW, emits: r('rec'), need: n, live: true, stop: true });
         // 1.6t one-way perch with Rift({ to: 1 }) safely above walking players' heads
@@ -135,8 +132,6 @@ export const phantomSteps = (): Room => {
 
       // Dimension 1: Return Rift at start, spike pit under 4.6t ceiling + rescue bridge, Blast Gate BEFORE OpenBtn, Latch done
       b.inDim(1, () => {
-        b.sign('Walk on your ghosts!', (chasmX - startX) / TILE - 1.8, 3.4);
-        b.sign('Rescue bridge ->', (doneX - startX) / TILE - 1.4, 3.2);
         b.add(MoonZone, { x: chasmX, y: y0 - 4.4 * TILE, w: exitRiftX - chasmX, h: 4.4 * TILE, gravity: 0.45, when: r('done') });
         b.flatPx(chasmX - startX);
         b.add(Rift, { x: startX + 0.5 * TILE, y: y0, to: 0, h: 84 });
@@ -345,7 +340,6 @@ export const hotlineCode = (): Stretch => {
       const codeSig = r('code');
 
       // Entry deck
-      b.sign(d === 0 ? "Hop! Don't sink!" : 'Keep partner afloat!', 1.2, 3.2);
       b.flatPx(ENTRY);
       // SinkPad over spike pit
       const padX = b.x;
@@ -405,7 +399,6 @@ export const hotlineCode = (): Stretch => {
       const startX = b.x;
       const pitX = startX + ENTRY + pw + LIP;
       const xs = runeOffsets.map((dx) => pitX + dx);
-      b.sign('ACT II: HOTLINE CODE', (pitX - startX) / TILE + 0.6, 5.4);
       b.mark(r('pad'), ENTRY + pw / 2);
       b.mark(r('lip'), ENTRY + pw + LIP * 0.55);
       b.mark(r('pit'), ENTRY + pw + LIP);
@@ -532,8 +525,6 @@ export const kennelShift = (): Stretch => {
       if (d === 0) {
         const sitX = startX + LEAD;
         const exitGateX = sitX + sw + GATE + Math.round(2.8 * TILE);
-        b.sign('ACT III: Boop RC Levi onto pad!', LEAD / TILE - 0.6, 3.4);
-        b.sign('Good boy!', (exitGateX - startX) / TILE + 1.0, 3.2);
         b.flatPx(totalW);
         // SitPad: needs all Dim 0 players PLUS dazed RC-Car EvilLevi (weight 2)!
         b.add(Button, {
@@ -576,8 +567,6 @@ export const kennelShift = (): Stretch => {
         const latchW = Math.max(56, side(n, 1) * 34 + 14);
         const latchX = wallX + Math.round((OVER - latchW) / 2);
 
-        b.sign('SHHH! Zero jumps!', (hallX - startX) / TILE - 0.2, 3.1);
-        b.sign('Free Dim 0!', (wallX - startX) / TILE + 0.4, 5.8);
         b.flatPx(totalW);
         // Dim 1 Toothed Crusher Gate (`d0sat | d1latch`)
         b.block((gateX - (startX + totalW)) / TILE, 30, GATE / TILE, 30 - 3.0);
@@ -819,8 +808,6 @@ export const paradoxVault = (): Stretch => {
       const pitX = holdX + pw + LIP;
       const xs = runeOffsets.map((dx) => pitX + dx);
 
-      b.sign('ACT IV: Film on Hold!', (recX - startX) / TILE - 0.4, 3.4);
-      b.sign('PARADOX VAULT', (pitX - startX) / TILE + 1.0, 5.4);
       b.mark(r('rec'), recX + pw / 2 - startX);
       b.mark(r('hold'), holdX + pw / 2 - startX);
       b.mark(r('lip'), holdX + pw + LIP * 0.55 - startX);
@@ -977,7 +964,6 @@ export const curtainCall = (): Room => {
 
       // Trampoline Crate
       const crateX = b.x;
-      b.sign('Duck balls! Shove ->', -0.2, 3.3);
       b.mark(r('crate'));
       b.add(Box, { x: crateX, y: y0, w: CRATE_W, h: CRATE_H, need: pushNeed, bouncy: true });
       b.flat(5.6);

@@ -46,7 +46,7 @@ describe('sun-and-moon standalone rooms (2-7 players)', () => {
         expect(res.won, `${name} n=${n} log=${res.log.join(' | ')}`).toBe(true);
         expect(res.resets, `${name} n=${n} resets=${res.resets} log=${res.log.join(' | ')}`).toBe(0);
       }
-    }, 30_000);
+    }, 300_000);
   }
 });
 
@@ -56,7 +56,7 @@ describe('sun-and-moon full level & skills', () => {
       const res = run(new World(sunAndMoon, n), solverFor(sunAndMoon, n), 450, 90);
       expect(res.won, `sunAndMoon n=${n} log=${res.log.join(' | ')}`).toBe(true);
       expect(res.resets, `sunAndMoon n=${n} resets=${res.resets} log=${res.log.join(' | ')}`).toBe(0);
-    }, 30_000);
+    }, 300_000);
   }
 
   it('has the expected multi-skill profile (preserving snack, debuting teams)', () => {

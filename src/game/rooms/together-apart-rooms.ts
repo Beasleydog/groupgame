@@ -118,8 +118,6 @@ export const silentDraft = (): Stretch => {
       const x0 = b.x, floor = b.y;
       if (d === 1) {
         const until = `${r('wind')} | ${r('done')}`;
-        b.sign('HEIST 1: Sink to lift!', 1.0, 3.3);
-        b.sign('Glide the draft ->', 5.2, 3.1);
         b.flat(2.0);
         b.mark(r('pad1'), 40);
         placeSinkPad(b, 80, r('lift'), { need: 1, sinkSpeed: 34, perRider: 12, riseSpeed: 120, linger: 0.75, until });
@@ -133,8 +131,6 @@ export const silentDraft = (): Stretch => {
         b.add(Button, { x: x0 + 18.1 * TILE, y: floor, w: 48, emits: r('done'), latch: true });
         b.mark(r('done'), (18.1 * TILE + 24) - (b.x - x0));
       } else {
-        b.sign('Shhh... Guard napping', 2.2, 3.1);
-        b.sign('Hold for tailwind!', 8.0, 7.6);
         b.flat(14.5);
         b.add(EvilLevi, { x: x0 + 2.4 * TILE, to: x0 + 9.2 * TILE, y: floor, startX: x0 + 5.8 * TILE, sleep: true });
         b.add(Updraft, { x: x0 + 4.8 * TILE, y: floor, w: 2.6 * TILE, h: 7.2 * TILE, when: `${r('lift')} | ${r('wind')} | ${r('done')}` });
@@ -226,9 +222,6 @@ export const ghostBounce = (): Stretch => {
     lay(b, d, r) {
       const x0 = b.x, floor = b.y;
       if (d === 0) {
-        b.sign('HEIST 2: Floor is spikes!', 0.3, 3.1);
-        b.sign('VIP Balcony', 1.3, 7.8);
-        b.sign('Spikes off! Float out!', 10.0, 4.4);
         b.flat(21.2);
         // Dim 0 floor spikes from 2.2t to 21.2t (`off: done`); once retracted, Zero-G celebration zone lights up!
         b.add(Spikes, { x: x0 + 2.2 * TILE, y: floor - 22, w: 19.0 * TILE, off: r('done') });
@@ -239,9 +232,6 @@ export const ghostBounce = (): Stretch => {
         b.mark(r('openA'), 2.8 * TILE - 21.2 * TILE);
         gate(b, r('done'), r('gate0'), { stay: true }).flat(3.0);
       } else {
-        b.sign('Slide spring LEFT!', 6.0, 3.4);
-        b.sign('Shhh... tiptoe past!', 12.0, 3.1);
-        b.sign('Bounce to roof ->', 15.2, 7.6);
         b.flat(11.8);
         gate(b, `${r('openA')} | ${r('done')}`, r('gateA'), { stay: true });
         b.flat(8.6);
@@ -450,7 +440,6 @@ export const vaultCode = (): Stretch => {
     both(b, r) {
       const x0 = b.x, floor = b.y;
       b.mark(r('start'));
-      b.sign('HEIST 3: VAULT CODE', 7.8, 6.4);
       b.add(CodeLock, {
         xs: RUNE_XS.map((t) => x0 + t * TILE),
         y: floor - 86,
@@ -466,7 +455,6 @@ export const vaultCode = (): Stretch => {
       const x0 = b.x, floor = b.y;
       const code = r('code');
       if (d === 0) {
-        b.sign('Lift partner gate!', 1.0, 3.2);
         b.flat(2.0);
         b.mark(r('pad0'), 40);
         placeSinkPad(b, 80, r('open1'), { need: 1, sinkSpeed: 30, perRider: 12, riseSpeed: 120, linger: 0.9, until: code });
@@ -475,8 +463,6 @@ export const vaultCode = (): Stretch => {
         b.add(MoonZone, { x: x0 + 6.8 * TILE, y: floor - 5.2 * TILE, w: 10.0 * TILE, h: 5.0 * TILE, gravity: 0.45, when: code });
         gate(b, code, r('gate0'), { stay: true }).flat(3.6);
       } else {
-        b.sign('Calm partner gale!', 1.0, 3.2);
-        b.sign('Guard on patrol!', 10.2, 3.6);
         b.flat(2.0);
         b.mark(r('pad1'), 40);
         placeSinkPad(b, 80, r('calm'), { need: 1, sinkSpeed: 30, perRider: 12, riseSpeed: 120, linger: 0.9, until: code });
@@ -671,8 +657,6 @@ export const ghostRelay = (): Stretch => {
       const boom = r('boom');
       const open0 = `${r('open0')} | ${boom}`;
       if (d === 0) {
-        b.sign('HEIST 4: Pass thru wall!', 0.4, 3.2);
-        b.sign('DUNK IT!', 14.8, 7.6);
         // `go1` sits directly under Ember spawn (`2.0t`) so stepping on `go1` ALWAYS lights Ember (zero wall sheltering Tailwind!)
         b.flat(3.6);
         b.add(Button, { x: x0 + 2.0 * TILE - 16, y: floor, w: 32, emits: r('go1'), latch: true });
@@ -694,8 +678,6 @@ export const ghostRelay = (): Stretch => {
         b.mark(r('goal'), 16.0 * TILE - (b.x - x0));
         gate(b, boom, r('exit0'), { stay: true }).flat(3.5);
       } else {
-        b.sign('Catch thru wall!', 3.0, 3.4);
-        b.sign('Hold lift for dunk!', 9.8, 3.2);
         // 1.8t solid stone block encapsulating Ember spawn (1.2t .. 2.8t)
         b.block(1.2, 1.8, 1.6, 1.8, false);
         b.flat(4.2);
@@ -891,9 +873,6 @@ export const heistConvoy = (): Stretch => {
       const there = r('there');
 
       if (d === 0) {
-        b.sign('GETAWAY RIG: All aboard!', 0.4, 4.4);
-        b.sign('Park on Plate 1!', L.p1T - 0.6, 4.6);
-        b.sign('Park on Plate 2!', L.p2T - 0.6, 4.6);
         b.sign('HOME FREE!', L.shoreT + 0.6, 3.6);
         b.mark(r('board'), 2.2 * TILE);
         b.flat(2.2);
@@ -946,9 +925,6 @@ export const heistConvoy = (): Stretch => {
         b.mark(r('shore'));
         b.flatPx(Math.round((L.widthT - L.shoreT) * TILE));
       } else {
-        b.sign('Shhh... float past!', 2.2, 3.1);
-        b.sign('Catch the getaway gust!', L.pitT - 1.2, 3.1);
-        b.sign('Lift the crusher!', L.pad2T - 1.0, 3.2);
         b.flat(11.0);
         // Sleeping Evil Levi + Silent Updraft onto 5.5t Deck Latch `g1`
         b.add(EvilLevi, { x: x0 + 2.0 * TILE, to: x0 + 7.6 * TILE, y: shoreY, startX: x0 + 4.8 * TILE, sleep: true });

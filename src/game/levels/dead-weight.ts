@@ -9,7 +9,7 @@ export const deadWeight = defineLevel({
   id: 'dead-weight', name: 'Dead Weight', hint: 'Not enough is wrong. Too many is also wrong.',
   theme: THEMES.moss, ability: 'grab',
   rooms: () => [
-    start({ sign: 'STRICT WEIGHT LIMITS\nExact counts only!' }),
+    start(),
     run('stomper ice perch wide'),
     checkpoint(),
     scales(),
@@ -21,7 +21,6 @@ export const deadWeight = defineLevel({
     heavyLift(),
     checkpoint(),
     breather(),
-    terrain((b) => b.sign('PRO TIP:\nBooped Levi = Weight 2!', -1.5, 3.8)),
     run('sleeplevi ice beam perch'),
     checkpoint(),
     exactFare(),
@@ -34,7 +33,7 @@ export const deadWeight = defineLevel({
     checkpoint(),
     dogHoist(),
     checkpoint(),
-    terrain((b) => b.sign('WEIGHT CHECK PASSED!\nSlide to the exit!', 0.4, 3.8).add(Ice, { x: b.x, y: b.y, w: 6 * TILE, slip: 0.12 }).flat(6)),
+    terrain((b) => b.add(Ice, { x: b.x, y: b.y, w: 6 * TILE, slip: 0.12 }).flat(6)),
     exit(),
   ],
 });

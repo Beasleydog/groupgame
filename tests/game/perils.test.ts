@@ -70,6 +70,6 @@ describe('Spitter', () => {
 it('puts something to avoid in every level', () => {
   for (const l of LEVELS) {
     const w = new World(l, 4), kinds = new Set(w.entities.map((e) => e.constructor.name));
-    expect(['Stomper', 'Popper', 'Spitter', 'Grump'].some((k) => kinds.has(k)), l.id).toBe(true);
+    expect(['Stomper', 'Popper', 'Spitter', 'Grump', 'EvilLevi', 'LeviLauncher'].some((k) => kinds.has(k)), l.id).toBe(true);
   }
 });

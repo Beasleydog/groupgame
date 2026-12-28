@@ -8,7 +8,7 @@ export const whispers = defineLevel({
   id: 'whispers', name: 'Whispers', hint: 'Everybody knows one thing. Nobody knows everything.',
   theme: THEMES.lilac, ability: 'grab',
   rooms: (n) => [
-    start({ sign: 'TOP SECRET:\nCHECK YOUR PHONE' }),
+    start(),
     run('levi launcher spikes popper'),
     checkpoint(),
     codeLock(),

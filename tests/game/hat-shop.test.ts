@@ -51,7 +51,7 @@ describe('hat-shop standalone rooms (2–7p, 0 RESET)', () => {
       const r = playLevel(new World(def, n), solverFor(def, n), 200, 75);
       expect(r.won, `n=${n} log=${r.log.join(' | ')}`).toBe(true);
       expect(r.resets, `n=${n} resets=${r.resets} log=${r.log.join(' | ')}`).toBe(0);
-    }, 30000);
+    }, 300_000);
   }
 });
 

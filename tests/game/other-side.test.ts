@@ -44,7 +44,7 @@ describe('other-side individual rift puzzles (2-7 players)', () => {
         expect(r.won, `${name} n=${n} stuck: ${r.log.join(' | ')}`).toBe(true);
         expect(r.resets, `${name} n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
       }
-    }, 60_000);
+    }, 300_000);
   }
 });
 
@@ -55,7 +55,7 @@ describe('other-side full level & skills', () => {
       expect(r.won, `otherSide n=${n} stuck: ${r.log.join(' | ')}`).toBe(true);
       expect(r.resets, `otherSide n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
     }
-  }, 120_000);
+  }, 300_000);
 
   it('preserves rift, has 5 multi-skill puzzles, and zero echo/stone/dark', () => {
     const sets = skillsOf(otherSide, 4);

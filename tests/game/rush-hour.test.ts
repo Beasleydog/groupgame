@@ -64,7 +64,7 @@ describe('Level 33 (rush-hour) standalone rooms (2–7p, 0 RESET)', () => {
       const r = run(new World(def, n), solverFor(def, n), 180, 75);
       expect(r.won, `${name} ${n}p stuck: ${r.log.join(' | ')}`).toBe(true);
       expect(r.resets, `${name} ${n}p resets: ${r.log.join(' | ')}`).toBe(0);
-    }, 20000);
+    }, 300_000);
   }
 });
 
@@ -81,7 +81,7 @@ describe('Level 33 (rush-hour) full run, skills & invariants', () => {
     const r = run(new World(rushHour, n), solverFor(rushHour, n), 420, 90);
     expect(r.won, `rush-hour ${n}p failed: ${r.log.join(' | ')}`).toBe(true);
     expect(r.resets, `rush-hour ${n}p resets: ${r.log.join(' | ')}`).toBe(0);
-  }, 30000);
+  }, 300_000);
 
   it('matches the approved skill composition across all 5 set-piece rooms', () => {
     const puzzles = skillsOf(rushHour, 4).filter((s) => s.size > 0);

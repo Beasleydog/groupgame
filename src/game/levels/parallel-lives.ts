@@ -11,7 +11,7 @@ export const parallelLives = defineLevel({
   ability: 'stone',
   otherSide: THEMES.rift,
   rooms: () => [
-    start({ room: 1, sign: 'Two worlds.\nOne rock-solid crew.' }),
+    start({ room: 1 }),
     run('ice launcher wide'),
     checkpoint(),
     stoneAnvil(),

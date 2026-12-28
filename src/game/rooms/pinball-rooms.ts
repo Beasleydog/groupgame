@@ -76,7 +76,6 @@ export const pinballDrop = (): Room => ({
 
     // Surprise Arrival + full-width floor trapdoor (triggers once everyone is over the Plinko bumpers!)
     b.add(Sign, { x: x0 + 3.0 * TILE, y: y0 - 2.6 * TILE, text: 'INSERT COIN!' });
-    b.add(Sign, { x: x0 + 4.9 * TILE, y: yBot - 6.3 * TILE, text: four ? 'MULTIBALL!' : 'PINBALL DROP!' });
     b.add(Arrival, { x: x0 + Math.round(3.6 * TILE), emits: r('drop') });
     b.add(Mover, { x: x0, y: y0, w: W * TILE, h: 26, dx: -W * TILE, when: r('drop'), stay: true, speed: 1400, slick: true, look: 'floor' });
 
@@ -253,9 +252,6 @@ export const bankShot = (): Room => ({
 
     // Glance down into the 7t exit shaft
     b.add(Glance, { x: xDrop, y: yBot, w: (DECK + PIT) * TILE });
-    b.add(Sign, { x: xDrop + 1.3 * TILE, y: y0 - 2.3 * TILE, text: 'BANK SHOT!' });
-    b.add(Sign, { x: xLip + 3.2 * TILE, y: y0 - 4.4 * TILE, text: 'TILT!' });
-    b.add(Sign, { x: xDrop + 5.6 * TILE, y: yBot - 2.6 * TILE, text: 'JACKPOT!' });
     // Slow-motion victory float down the 7t shaft once the bank shot latches `open`!
     b.add(MoonZone, { x: xDrop, y: y0 - 4.5 * TILE, w: DECK * TILE, h: (DEPTH + 4.5) * TILE, gravity: 0.48, when: r('open') });
 
@@ -419,10 +415,6 @@ export const twinChutes = (): Room => ({
     b.add(Glance, { x: x0, y: y1, w: W * TILE });
     b.add(Glance, { x: x0, y: y2, w: W * TILE });
     b.add(Glance, { x: x0, y: y3, w: W * TILE });
-    b.add(Sign, { x: x0 + 1.2 * TILE, y: y0 - 2.6 * TILE, text: 'SPLIT BALL!' });
-    b.add(Sign, { x: x0 + 2.8 * TILE, y: y2 - 3.6 * TILE, text: 'BOUNCE!' });
-    b.add(Sign, { x: xR + 0.6 * TILE, y: y2 - 2.3 * TILE, text: "SHHH... LEVI'S NAPPING" });
-    b.add(Sign, { x: x0 + (L_W - 1.2) * TILE, y: y3 - 2.3 * TILE, text: 'REUNITED!' });
     // Slow-motion reunion float down Sun's final chute once Moon latches `free`!
     b.add(MoonZone, { x: x0, y: y2, w: 3.6 * TILE, h: 4.8 * TILE, gravity: 0.5, when: r('free') });
 
@@ -731,9 +723,6 @@ export const pinballAlley = (): Room => ({
 
     // Glance down to Lower Deck
     b.add(Glance, { x: x0, y: yBot, w: W * TILE });
-    b.add(Sign, { x: ballX + 0.4 * TILE, y: y0 - 2.6 * TILE, text: 'TRICK SHOT!' });
-    b.add(Sign, { x: ballX + 2.1 * TILE, y: y0 - 6.8 * TILE, text: '3X COMBO!' });
-    b.add(Sign, { x: x0 + 4.0 * TILE, y: yBot - 2.4 * TILE, text: four ? 'WATCH THE RC!' : 'PIT CREW' });
     // Victory float off the dissolved Upper Deck once the 3-bank shot swishes!
     b.add(MoonZone, { x: x0, y: y0 - 1.5 * TILE, w: W * TILE, h: (DEPTH - 2.8) * TILE, gravity: 0.5, when: r('scored') });
 
@@ -955,9 +944,6 @@ export const terminalVelocity = (): Room => ({
     // Glances showing Gantry, Pit, Updraft, and 3.8t Balcony
     b.add(Glance, { x: x0, y: yGan, w: (FAN_X + FAN_W) * TILE });
     b.add(Glance, { x: x0, y: yBot, w: (FAN_X + FAN_W + CHASM + BAL_W) * TILE });
-    b.add(Sign, { x: x0 + 0.6 * TILE, y: y0 - 2.5 * TILE, text: 'TERMINAL VELOCITY!' });
-    b.add(Sign, { x: x0 + 1.4 * TILE, y: yGan - 2.2 * TILE, text: 'FORE! HEADS UP!' });
-    b.add(Sign, { x: x0 + (FAN_X - 3.6) * TILE, y: yBot - 2.7 * TILE, text: four ? 'EXACTLY ONE -> LAUNCH!' : 'RIDE THE BLAST!' });
 
     // Surprise split trapdoor across [0..DROP_W]
     b.add(Arrival, { x: x0 + Math.round(0.35 * TILE), emits: r('split') });

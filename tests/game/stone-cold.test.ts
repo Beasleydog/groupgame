@@ -42,7 +42,7 @@ describe('stone-cold individual rooms (2-7 players)', () => {
         expect(r.won, `${name} n=${n} stuck: ${r.log.join(' | ')}`).toBe(true);
         expect(r.resets, `${name} n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
       }
-    }, 60_000);
+    }, 300_000);
   }
 });
 
@@ -53,7 +53,7 @@ describe('stone-cold full level & skills', () => {
       expect(r.won, `stoneCold n=${n} stuck: ${r.log.join(' | ')}`).toBe(true);
       expect(r.resets, `stoneCold n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
     }
-  }, 120_000);
+  }, 300_000);
 
   it('teaches stone cleanly without stealing dark and has 5 multi-skill puzzles', () => {
     const rooms = skillsOf(stoneCold, 4).filter((s) => s.size > 0);

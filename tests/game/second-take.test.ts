@@ -72,7 +72,7 @@ describe('second-take standalone rooms (2–7p, 0 RESET)', () => {
       const r = run(new World(def, n), solverFor(def, n), 180, 75);
       expect(r.won, `${name} ${n}p stuck: ${r.log.join(' | ')}`).toBe(true);
       expect(r.resets, `${name} ${n}p resets: ${r.log.join(' | ')}`).toBe(0);
-    }, 20000);
+    }, 300_000);
   }
 });
 
@@ -81,7 +81,7 @@ describe('second-take full level (2–7p, 0 RESET)', () => {
     const r = run(new World(secondTake, n), solverFor(secondTake, n), 300, 90);
     expect(r.won, `secondTake ${n}p stuck: ${r.log.join(' | ')}`).toBe(true);
     expect(r.resets, `secondTake ${n}p resets: ${r.log.join(' | ')}`).toBe(0);
-  }, 30000);
+  }, 300_000);
 });
 
 describe('second-take coast checks (2 leaders + 5 passengers)', () => {

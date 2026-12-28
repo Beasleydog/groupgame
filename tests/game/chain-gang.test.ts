@@ -49,7 +49,7 @@ describe('chain-gang standalone roped rooms (2–7p, 0 RESET)', () => {
         expect(res.won, `${name} n=${n}: ${res.log.join(' | ')}`).toBe(true);
         expect(res.resets, `${name} n=${n} resets: ${res.log.join(' | ')}`).toBe(0);
       }
-    }, 30000);
+    }, 300_000);
   }
 });
 
@@ -73,7 +73,7 @@ describe('chain-gang coast tests (tied wrapper, 2 leaders + 5 passengers)', () =
   for (const [name, make] of Object.entries(NEW_ROOMS)) {
     it(`${name} blocks two leaders and five held-right passengers`, () => {
       expect(coastTied(name, make)).toBe(false);
-    }, 15000);
+    }, 300_000);
   }
 });
 

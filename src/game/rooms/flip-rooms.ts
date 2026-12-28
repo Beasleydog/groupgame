@@ -34,8 +34,6 @@ export const tiptoeToggle = (): Room => ({
     const startX = b.x;
     const floor = b.y;
     // Open-sky Start Bank (3.0t)
-    b.sign('Jump Here!', 0.2, 3.8);
-    b.sign('Shhh... Tiptoe!', 0.2, 2.9);
     b.flat(3.0).mark(r('startEnd'));
     const startEnd = b.x;
 
@@ -60,7 +58,6 @@ export const tiptoeToggle = (): Room => ({
 
     b.mark(r('farStart'));
     // Open-sky Far Bank (3.5t)
-    b.sign('Nice Tiptoe!', 0.4, 3.6);
     b.flat(3.5);
 
     // Single Flipper covering Start Bank (extended left so rear teammates are included) through Far Bank
@@ -174,7 +171,6 @@ export const trampolineFlip = (): Room => ({
     const appW = Math.max(4.5 * TILE, crowd(b.n) + 2.2 * TILE);
     b.flatPx(appW).mark(r('edge'));
     const edge = b.x;
-    b.sign('Throw! No Jump!', -2.8, 2.8);
 
     // 3.5t solid ceiling over start of launch floor, opening to 4.4t on final 2.0t + 1.6t moat for throw clearance
     b.block(-appW / TILE, 30, appW / TILE - 2.0, 30 - 3.5);
@@ -197,7 +193,6 @@ export const trampolineFlip = (): Room => ({
     // 5.0t Right Loft at -4.4t (under-loft mass down to -1.6t leaves 64px ground tunnel and acts as throw backboard!)
     b.block(0, 4.4, 5.0, 4.4 - 1.6);
     b.mark(r('loft'), 0);
-    b.sign('NOW Jump!', 0.2, 4.4 + 3.2);
 
     // Vertical Pink FlipBlock wall blocking Loft button + solid wall above it to sky
     b.add(FlipBlock, { x: bayEnd + 2.1 * TILE, y: floor - 8.4 * TILE, w: 24, h: 4.0 * TILE, when: `!${on}`, tone: 0 });
@@ -365,7 +360,6 @@ export const flipFlue = (): Room => ({
     // Ground approach & safety-hop staging area left of SinkPad
     b.flatPx(Math.max(2.6 * TILE, crowd(padNeed, 1.0)));
     const padX = b.x;
-    b.sign('Bounce the Beat!', -0.4, 3.8);
     b.add(SinkPad, { x: padX, y: floor, w: padW, emits: pad, need: padNeed, depth: SINK_DEPTH, linger: 0.9, sinkSpeed: 24, perRider: 5, riseSpeed: 155, until: top });
     b.add(Spikes, { x: padX + 2, y: floor + SINK_DEPTH, w: padW - 4, off: top });
     b.block(0, -(SINK_DEPTH + 22) / TILE, padW / TILE, 22);
@@ -550,9 +544,6 @@ export const doggyDrop = (): Room => ({
     b.mark(r('shaft'), w / 2);
     b.mark(r('penWall'), Math.round(penW * TILE));
     b.mark(r('safe'), Math.round((penW + wallW + rightW / 2) * TILE));
-    b.sign('Everyone Vote!', 0.4, 3.4);
-    b.sign('Wait for Levi!', 0.4, -1.7);
-    b.sign('Time Out, Levi!', 0.4, -5.8);
 
     // Flipper covers Tier 0 and Tier 1 (stops above Tier 2 so the cage stays locked once you drop!)
     b.add(Flipper, { x: shaftX, y: floor - 180, w, h: 180 + 7.5 * TILE, need: b.n, emits: on });
@@ -584,7 +575,6 @@ export const doggyDrop = (): Room => ({
     }
 
     b.rise(-9.0).flatPx(w);
-    b.sign('Caged!!', 0.4, 3.4);
     b.add(Ice, { x: b.x + 8, y: b.y, w: 2.5 * TILE });
     b.flat(3.5).mark(r('out'));
   },
@@ -677,13 +667,11 @@ export const flipGauntlet = (): Room => ({
     b.mark(r('s1'));
 
     // Stage 1: Pink Bridge (4.6t) over spikes
-    b.sign('No Jumping!', 0.4, 3.4);
     b.add(FlipBlock, { x: b.x, y: floor, w: Math.round(bridgeW * TILE), h: 22, when: `!${on}`, tone: 0 });
     b.spikes(bridgeW);
 
     // Island 1 + Pink Sky-Gate (h = 3.0t, solid wall above to sky)
     b.mark(r('isl1'), isl1W / 2);
-    b.sign('One Hop!', 0.2, 3.4);
     b.flatPx(isl1W);
     b.add(FlipBlock, { x: b.x, y: floor - 3.0 * TILE, w: 28, h: 3.0 * TILE, when: `!${on}`, tone: 0 });
     b.block(0, 30, 0.7, 30 - 3.0).flat(0.7);
@@ -699,13 +687,11 @@ export const flipGauntlet = (): Room => ({
     b.add(FlipBlock, { x: climbX, y: floor - 5.4 * TILE, w: climbW, h: 18, when: `!${on}`, tone: 0, oneWay: true });
     b.block(0, 7.2, climbW / TILE, 0.45, true);
     b.mark(r('climb'), climbW / 2);
-    b.sign('Sync Climb!!', 0.4, 8.4);
     b.flatPx(climbW);
     const climbEnd = b.x;
 
     b.rise(7.2).mark(r('exitDeck'));
     // Encore Stage: low-G celebration deck with Pink & Teal neon rhythm bumpers overhead!
-    b.sign('ENCORE!!', 0.4, 4.0);
     b.add(MoonZone, { x: b.x, y: b.y - Math.round(3.8 * TILE), w: Math.round(2.5 * TILE), h: Math.round(3.8 * TILE), gravity: 0.44 });
     b.add(Bumper, { x: b.x + Math.round(0.9 * TILE), y: b.y - Math.round(2.8 * TILE), r: 18, power: 620, color: '#ff5fa2' });
     b.add(Bumper, { x: b.x + Math.round(1.9 * TILE), y: b.y - Math.round(2.8 * TILE), r: 18, power: 620, color: '#2ce6d6' });

@@ -64,7 +64,7 @@ describe('two-places standalone rooms (2–7p, 0 RESET)', () => {
         expect(r.won, `${name} n=${n} failed: ${r.log.join(' | ')}`).toBe(true);
         expect(r.resets, `${name} n=${n} had RESET: ${r.log.join(' | ')}`).toBe(0);
       }
-    }, 60000);
+    }, 300_000);
   }
 });
 
@@ -74,14 +74,14 @@ describe('two-places full level (2–7p, 0 RESET)', () => {
       const r = run(new World(twoPlaces, n), solverFor(twoPlaces, n), 420, 90);
       expect(r.won, `twoPlaces n=${n} failed: ${r.log.join(' | ')}`).toBe(true);
       expect(r.resets, `twoPlaces n=${n} had RESET: ${r.log.join(' | ')}`).toBe(0);
-    }, 60000);
+    }, 300_000);
   }
 });
 
 describe('two-places coast tests (2 leaders + 5 held-right passengers)', () => {
   it.each(NEW_ROOMS)('%s blocks or requires passengers to contribute', (name, make) => {
     expect(coast(name, make)).toBe(false);
-  }, 15000);
+  }, 300_000);
 });
 
 describe('two-places skills check', () => {

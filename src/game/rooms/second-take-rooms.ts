@@ -107,15 +107,12 @@ export const doubleBooked = (): Room => ({
     const k = share(b.n, 0.6);
     const echoX = b.x, y0 = b.y;
     b.flatPx(crowd(b.n, 1.4));
-    b.sign('TAKE 1: ACTION!', -0.4, 3.6);
     button(b, r('rec'), 1, { live: true, w: 48 }).flat(1.4);
-    b.sign('HOLD MARK A!', -0.2, 3.6);
     button(b, r('a'), k, { stop: true }).flat(2.4);
-    b.sign('TAKE 2: MARK B!', -0.3, 3.6);
     button(b, r('b'), k, { stop: true }).flat(1.4);
     b.add(Echo, { x: echoX, y: y0 - 330, w: b.x - echoX, h: 340, seconds: lerpN(b.n, 5.8, 6.8), rec: r('rec') });
     gate(b, `${r('a')} & ${r('b')}`, r('gate'), { stay: true });
-    b.sign('PRINT IT!', 0.2, 3.2).flat(2.4);
+    b.flat(2.4);
   },
   *solve(bot, r) {
     const k = share(bot.n, 0.6);
@@ -161,9 +158,7 @@ export const ghostUmbrella = (): Room => {
       const echoX = b.x, yTop = b.y;
 
       b.flatPx(crowd(b.n, 1.3));
-      b.sign('STUNT DOUBLE\nREHEARSAL!', -0.5, 3.6);
       button(b, r('rec'), 1, { live: true, w: 48 }).flat(1.2);
-      b.sign('KILL LASERS!', -0.2, 3.4);
       b.mark(r('sink'), sinkW / 2);
       placeSinkPad(b, sinkW, r('safe'), {
         need: sinkNeed, depth: 96, sinkSpeed: 12, perRider: 2, riseSpeed: 120, linger: 0.15, until: r('done'),
@@ -176,7 +171,6 @@ export const ghostUmbrella = (): Room => {
       // 3.3t solid ceiling with downward laser curtain
       const curtainX = b.x;
       b.block(0, 30, curtainW / TILE, 30 - 3.3);
-      b.sign('POSE UNDER\nTHE BEAMS!', -0.3, 5.2);
       for (let i = 0; i < beams; i++) {
         const lx = curtainX + 24 + i * PITCH;
         b.add(Laser, { x: lx, y: y0 - 3.3 * TILE + 10, aim: 'down', range: 200, off: `${r('safe')} | ${r('done')}` });
@@ -256,13 +250,10 @@ export const againstTheTape = (): Room => ({
     const gapToBridge = Math.max(2.6, b.n * 0.65);
     const echoX = b.x, y0 = b.y;
     b.flatPx(crowd(b.n, 1.3));
-    b.sign('FILM THE\nBRIDGE CREW!', -0.5, 3.6);
     button(b, r('rec'), 1, { live: true, w: 48 }).flat(1.2);
-    b.sign('HOLD FOR CAMERA!', -0.3, 3.6);
     button(b, r('br'), h, { stop: true }).flat(gapToBridge);
     const bridgeX = b.x;
     b.mark(r('bridge'));
-    b.sign('WIND MACHINE!\nHUDDLE UP!', 0.8, 4.4);
     bridge(b, 4.8, `${r('br')} | ${r('done')}`);
     b.flat(1.5);
     b.sign('CUT!!', 0.0, 3.2);
@@ -336,7 +327,6 @@ export const ghostElevator = (): Room => {
       b.flatPx(crowd(b.n, 1.3));
       const lineX = b.mark(r('line')).x;
       b.flat(0.6);
-      b.sign('QUIET ON SET!\nSAVE YOUR JUMPS!', -0.6, 3.8);
       button(b, r('rec'), 1, { live: true, w: 48 }).flat(1.0);
       b.mark(r('sink'), sinkW / 2);
       placeSinkPad(b, sinkW, r('fan'), {
@@ -345,7 +335,6 @@ export const ghostElevator = (): Room => {
 
       // Step down 36px to the shaft staging floor y1 so SinkPad exit needs 0 jumps!
       b.risePx(-STEP_DOWN);
-      b.sign('WAIT IN SHAFT\nFOR YOUR GHOST!', 0.4, 3.8);
       b.flat(1.8).mark(r('shaft'));
 
       // 36px-deep recessed Updraft shaft (yPit = y1 + 36 -> flyer heads flush with y1!)
@@ -359,7 +348,6 @@ export const ghostElevator = (): Room => {
       b.risePx(UP + RECESS).mark(r('deck'));
       const deckX = b.x;
       const yDeck = b.y;
-      b.sign('VIP CRANE SHOT!', 0.2, 3.6);
       b.flat(1.4);
       arrival(b, r('allUp')).flat(1.5);
       b.add(MoonZone, {
@@ -490,10 +478,8 @@ export const partyOfNine = (): Room => ({
     const echoX = b.x, y0 = b.y;
 
     b.flatPx(crowd(b.n, 1.3));
-    b.sign('CASTING CALL!\nEVERYBODY IN!', -0.5, 3.6);
     button(b, r('rec'), 1, { live: true, w: 48 }).flat(1.5);
     const scaleX = b.x;
-    b.sign(`PARTY OF ${b.n * 2 + 2}!\nBOOP LEVI = +2!`, Math.max(0.2, scaleW / (2 * TILE) - 1.9), 4.4);
     b.add(Button, { x: scaleX, y: y0, w: scaleW, need: b.n * 2 + 2, exact: true, stop: true, emits: r('full') });
     b.mark(r('scaleL')).mark(r('scale'), scaleW / 2).mark(r('scaleR'), scaleW);
     b.flatPx(scaleW);
@@ -584,13 +570,11 @@ export const phantomBounce = (): Room => {
       const echoX = b.x, y0 = b.y;
 
       b.flatPx(crowd(b.n, 1.3));
-      b.sign('FINAL TAKE!\nBOUNCE LEFT FIRST!', -0.6, 3.8);
       button(b, r('rec'), 1, { live: true, w: 48 }).flatPx(recGap);
 
       // Left Balcony (5.4t, one-way) + Pad A + Trampoline Crate
       const balcAX = b.x;
       b.block(0, UP, balcW / TILE, 0.45, true);
-      b.sign('TAKE 1: GHOST CREW', 0.1, UP + 3.0);
       const padAX = balcAX + Math.round((balcW - padW) / 2);
       b.add(Button, { x: padAX, y: y0 - UP * TILE, w: padW, emits: r('a'), need: k });
       b.mark(r('a'), padAX - balcAX + padW / 2).mark(r('balcA'));
@@ -602,7 +586,6 @@ export const phantomBounce = (): Room => {
       // Quiet middle corridor patrolled by Sleeping Evil Levi (with safe jump buffers on both ends)
       b.flat(1.5);
       const leviX = b.x, leviSpan = 3.6 * TILE;
-      b.sign("SHHH! STAR'S\nNAPPING! PUSH!", 0.1, 3.4);
       b.add(EvilLevi, { x: leviX, to: leviX + leviSpan, y: y0, startX: leviX + leviSpan / 2, sleep: true });
       b.mark(r('levi'), leviSpan / 2).mark(r('leviTo'), leviSpan);
       b.flatPx(leviSpan).flat(2.2);
@@ -610,7 +593,6 @@ export const phantomBounce = (): Room => {
       // Right Balcony (5.4t, one-way) + Pad B
       const balcBX = b.x;
       b.block(0, UP, balcW / TILE, 0.45, true);
-      b.sign('TAKE 2: LIVE CREW', 0.1, UP + 3.0);
       const padBX = balcBX + Math.round((balcW - padW) / 2);
       b.add(Button, { x: padBX, y: y0 - UP * TILE, w: padW, emits: r('b'), need: k });
       b.mark(r('b'), padBX - balcBX + padW / 2).mark(r('balcB'));

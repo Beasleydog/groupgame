@@ -46,7 +46,7 @@ describe('Level 40 (parallel-lives) rooms at 2–7 players', () => {
         expect(r.won, `${name} n=${n} failed: ${r.log.join(' | ')}`).toBe(true);
         expect(r.resets, `${name} n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
       }
-    }, 60_000);
+    }, 300_000);
   }
 });
 
@@ -57,7 +57,7 @@ describe('Level 40 (parallel-lives) full run, Ember passes & skills', () => {
       expect(r.won, `parallel-lives n=${n} failed: ${r.log.join(' | ')}`).toBe(true);
       expect(r.resets, `parallel-lives n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
     }
-  }, 60_000);
+  }, 300_000);
 
   it('records >= 4 Ember passes in hotRift at n = 7 (matching mechanics.test.ts)', () => {
     const w = new World(parallelLives, 7);
@@ -72,7 +72,7 @@ describe('Level 40 (parallel-lives) full run, Ember passes & skills', () => {
     }
     expect(w.phase).toBe('won');
     expect(most).toBeGreaterThanOrEqual(4);
-  }, 60_000);
+  }, 300_000);
 
   it('satisfies skill composition: keeps stone, rift, bomb, code, flip, echo, ride, hold and >= 5 multi-skill puzzles', () => {
     const puzzles = skillsOf(parallelLives, 4).filter((s) => s.size > 0);

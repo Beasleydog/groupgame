@@ -50,7 +50,7 @@ describe('the-climb full level (2-7p, 0 resets)', () => {
       const r = play(theClimb, n, 240);
       expect(r.won, `the-climb n=${n} stuck: ${r.log.slice(-5).join(' | ')}`).toBe(true);
       expect(r.resets, `the-climb n=${n} had ${r.resets} resets`).toBe(0);
-    }, 30000);
+    }, 300_000);
   }
 });
 

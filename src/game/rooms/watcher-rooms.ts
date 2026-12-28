@@ -172,11 +172,9 @@ function* jugglePads(
 export const tiptoeFreeze = (): Room => ({
   lay(b, r) {
     const two = b.n >= 4;
-    b.sign("Shhh... Don't Move!", 0, 5.2);
     b.flat(2.2).flatPx(crowd(b.n, 0));
     const x0 = b.x, floor = b.y;
     b.mark(r('start'));
-    b.sign(two ? "Shhh... BOTH Levis are napping!\n(No jumping!)" : "Shhh... Levi's napping!\n(No jumping!)", 4.6, 4.4);
     b.flat(14.5);
     if (!two) {
       b.add(EvilLevi, {
@@ -259,7 +257,6 @@ export const sitStay = (): Room => {
     lay(b, r) {
       b.uses('hold');
       const { two, L, R } = split(b.n);
-      b.sign(two ? 'Sit! Stay!\nDouble Obedience Trial!' : 'Sit! Stay!\nBoop Levi onto the pad!', 0, 5.2);
       b.flat(2.2).flatPx(crowd(b.n, 0));
       const zoneX = b.x, floor = b.y;
       b.mark(r('zone'));
@@ -268,7 +265,6 @@ export const sitStay = (): Room => {
       b.flat(two ? 2.4 : 2.4);
       const pad0W = two ? Math.max(108, L * 32 + 24) : Math.max(116, b.n * 34 + 36);
       const pad0X = b.x, pad0Right = pad0X + pad0W;
-      b.sign('Boop here!', (pad0W / 2) / TILE - 1.1, 4.2);
       button(b, r('p0'), L + 2, { w: pad0W, linger: 0.45, until: r('open') });
       b.add(EvilLevi, {
         x: pad0X - (two ? 24 : 28),
@@ -285,7 +281,6 @@ export const sitStay = (): Room => {
         b.flat(4.6);
         const pad1W = Math.max(108, R * 32 + 24);
         const pad1X = b.x, pad1Right = pad1X + pad1W;
-        b.sign('Boop RC Levi!', (pad1W / 2) / TILE - 1.4, 4.2);
         button(b, r('p1'), R + 2, { w: pad1W, linger: 0.45, until: r('open') });
         b.add(EvilLevi, {
           x: pad1X - 24,
@@ -303,7 +298,6 @@ export const sitStay = (): Room => {
       const expr = two ? `${r('p0')} & ${r('p1')} | ${r('open')}` : `${r('p0')} | ${r('open')}`;
       gate(b, expr, r('gate'), { speed: 55, returnSpeed: 22 });
       b.flat(1.0);
-      b.sign('Good dog!', -0.4, 4.2);
       button(b, r('open'), 1, { latch: true, w: 56 });
       b.flat(0.8);
       arrival(b, r('safe'));
@@ -588,7 +582,6 @@ export const sinkingFeeling = (): Room => {
   const padCount = (n: number) => (n >= 4 ? 3 : 2);
   return {
     lay(b, r) {
-      b.sign('Sinking Feeling\n(Sinking != moving!)', 0, 5.2);
       const h = holdersOf(b.n), pads = padCount(b.n), pushers = b.n - h;
       const padW = pads === 3 ? 56 : 64;
 
@@ -616,7 +609,6 @@ export const sinkingFeeling = (): Room => {
       // 6.2t flush rising bridge under 2.8t solid ceiling
       const bridgeW = 6.2;
       b.mark(r('bridge'));
-      b.sign('Shove on green!\nFreeze on red!', 1.2, 5.2);
       b.block(-1.0, 26, bridgeW + 1.8, 26 - 2.8);
       const expr = pads === 2
         ? `${r('p0')} | ${r('p1')} | ${r('done')}`
@@ -636,7 +628,6 @@ export const sinkingFeeling = (): Room => {
       b.gap(bridgeW).flat(0.6);
 
       // Crate Latch (`boxes: true, need: n + 1, latch: true`)
-      b.sign('Park crate here!', -0.2, 4.2);
       button(b, r('done'), b.n + 1, { boxes: true, latch: true, w: 96 });
       b.flat(0.8);
       arrival(b, r('safe'));
@@ -755,7 +746,6 @@ export const skyFreeze = (): Room => {
   const flyersOf = (n: number) => n - holdersOf(n);
   return {
     lay(b, r) {
-      b.sign('Air Traffic Freeze!\nPush crate, bounce up!', 0, 5.2);
       b.uses('stack');
       const h = holdersOf(b.n), crateNeed = share(b.n, 0.5), high = b.n >= 4;
       const fanBtnW = Math.max(56, h * 34 + 10);
@@ -786,7 +776,6 @@ export const skyFreeze = (): Room => {
       // 5.5t one-way Freeze Island 1 under 7.8t solid ceiling girder
       b.block(islandLeftDx, 5.5, islandW, 0.45, true);
       b.block(islandLeftDx - 0.1, 8.8, islandW + 0.1, 1.0);
-      b.sign('HOLD POSITION!', islandLeftDx + 0.3, 7.2);
       b.mark(r('island'), Math.round((islandLeftDx + islandW / 2) * TILE));
       b.mark(r('islandL'), Math.round(islandLeftDx * TILE));
       b.mark(r('islandR'), Math.round((islandLeftDx + islandW) * TILE));
@@ -810,7 +799,6 @@ export const skyFreeze = (): Room => {
         b.block(0, 30, 0.5, 30 - 2.4);
         // 10.2t one-way Crown Shelf (+3.0t above Far Cliff) with `done` latch on top
         b.block(2.0, 3.0, 2.6, 0.45, true);
-        b.sign('Stack on green!', 0.6, 4.6);
         const doneX = b.x + Math.round(3.3 * TILE) - 28;
         b.add(Button, { x: doneX, y: b.y - 3.0 * TILE, w: 56, need: 1, latch: true, emits: r('done') });
         b.mark(r('stack'), Math.round(1.45 * TILE));

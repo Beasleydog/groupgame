@@ -7,7 +7,7 @@ export const yeet = defineLevel({
   id: 'yeet', name: 'Yeet', hint: 'Everybody flies today.',
   theme: THEMES.candy, ability: 'grab',
   rooms: (n) => [
-    start({ sign: 'Grab a friend.\nAim for the sky!' }),
+    start(),
     run(n >= 4 ? 'crumble sleeplevi stomper' : 'crumble wide stomper'),
     checkpoint(),
     skipThePond(),

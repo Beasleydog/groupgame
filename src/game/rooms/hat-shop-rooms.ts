@@ -63,9 +63,7 @@ export const fireBrigade = (): Room => ({
     const b1W = 4.6, islandW = 1.4, b2W = 4.6, btnW = 2.4;
     const need = b.n <= 3 ? 1 : b.n - 2;
     b.flatPx(crowd(b.n, 0.5)).flat(1.0);
-    b.sign('Water on Tap!', -0.4, 3.8);
     b.mark(r('stand')).add(Hat, { x: b.x, y: b.y, kind: 'water' }).flat(1.5);
-    b.sign('Douse & Push!', 0.4, 3.8);
     b.mark(r('crate')).add(Box, { x: b.x, y: b.y, w: 60, h: 60, need }).flat(3.8);
 
     // 2.7t low solid ceiling spanning Blaze 1 -> Stone Island -> Blaze 2 -> Button, flush with exit gate.
@@ -208,14 +206,12 @@ export const skyServe = (): Room => {
       const ballX = b.x, floor = b.y;
       b.flat(3.6).mark(r('tee'));
       const teeX = b.x;
-      b.sign('Fore!!', -0.4, 3.6);
 
       b.add(Ball, { x: ballX + SIZE / 2, y: floor, size: SIZE, need: share(b.n, 0.5), tee: teeX });
 
       if (hasLid) {
         // Placed 3.4t right of tee so Wind's 190px gust from tee-74 (+116px) never hits the SinkPad operator!
         b.flat(3.4);
-        b.sign('Hold Lid!', -0.3, 3.6);
         b.mark(r('sink'), 32);
         placeSinkPad(b, 64, r('lid'), 84, { need: 1, sinkSpeed: 30, perRider: 12, riseSpeed: 140, linger: 0.75, until: r('in') });
       }
@@ -238,7 +234,7 @@ export const skyServe = (): Room => {
         b.add(Mover, { x: hoopX - 6, y: hoopY - 22, w: RING + 12, h: 18, dy: -140, when: `${r('lid')} | ${r('in')}`, speed: 650, returnSpeed: 500, look: 'gate' });
       }
 
-      b.sign('Swish!', 0.2, 3.6).flat(1.2);
+      b.flat(1.2);
       gate(b, r('in'), r('gate'), { stay: true }).flat(2.5);
     },
     *solve(bot, r) {
@@ -376,7 +372,6 @@ export const dogWash = (): Room => {
       const balcW = 3.6, balcBtnW = balcNeed >= 2 ? 84 : 52;
 
       b.flatPx(crowd(b.n, 0.5)).flat(0.8);
-      b.sign('Dog Wash!', -0.2, 3.8);
       b.mark(r('waterStand')).add(Hat, { x: b.x, y: b.y, kind: 'water' }).flat(1.6);
       b.mark(r('sparkStand')).add(Hat, { x: b.x, y: b.y, kind: 'spark' }).flat(1.6);
 
@@ -384,7 +379,6 @@ export const dogWash = (): Room => {
       const yardX = b.x, yardW = YARD * TILE, floor = b.y;
       const padW = 68, padX = yardX + yardW - padW;
       b.mark(r('yard'));
-      b.sign('Sit, Levi!', 1.2, 3.8);
       b.add(EvilLevi, { x: yardX, to: yardX + yardW, y: floor, startX: yardX + 2.2 * TILE, lunge: false, speed: 64 });
       b.add(Button, { x: padX, y: floor, w: padW, need: 2, emits: r('pad'), until: r('on') });
       b.mark(r('pad'), yardW - padW / 2);
@@ -404,7 +398,6 @@ export const dogWash = (): Room => {
 
       // Far side: Trough(w: 220, emits: on) + optional 3.0t one-way balcony (right of Trough inlet!) at 4–7p + exit gate.
       b.flat(1.0);
-      b.sign(hasBalc ? 'VIP Dog Wash!' : 'Shockingly Clean!', 0.4, hasBalc ? 5.2 : 3.6);
       b.mark(r('gutter')).add(Trough, { x: b.x, y: floor, w: 220, emits: r('on') });
       if (hasBalc) {
         b.uses('stack');
@@ -587,11 +580,9 @@ export const fullWardrobe = (): Room => {
     lay(b, r) {
       const ballNeed = b.n <= 3 ? 1 : Math.max(1, b.n - 3);
       b.flatPx(crowd(b.n, 0.5)).flat(1.0);
-      b.sign('Full Wardrobe!', -0.4, 3.8);
       b.mark(r('fireStand')).add(Hat, { x: b.x, y: b.y, kind: 'fire' }).flat(1.5);
 
       // 8.2t Cauldron (328px, 7p tower-proof!) + 1.6t safe buffer before Blaze so Water stands outside steam!
-      b.sign('Steam Lift!', 0.6, 3.6);
       b.mark(r('pot'), (CAULD_W * TILE) / 2);
       b.add(Cauldron, { x: b.x, y: b.y, w: CAULD_W * TILE, up: UP * TILE }).flat(CAULD_W).flat(1.6);
 
@@ -614,8 +605,6 @@ export const fullWardrobe = (): Room => {
         x: gauntX + 14.8 * TILE, y: balcY - 88, w: 2.4 * TILE, h: UP * TILE + 88,
         gravity: 0.45, when: r('wire'),
       });
-      b.sign('VIP Loft!', 1.2, UP + 3.6);
-      b.sign('Drop In!', 15.2, UP + 3.4);
 
       // Upper Balcony contents: Wind stand + Ball(need) + Hoop(emits: hoop)
       const windX = gauntX + 0.8 * TILE;
@@ -639,7 +628,7 @@ export const fullWardrobe = (): Room => {
 
       // Exit Gate: requires BOTH Upper Hoop AND Lower Live Wire!
       gate(b, `${r('hoop')} & ${r('wire')}`, r('gate'), { stay: true });
-      b.sign('Strike a Pose!', 0.3, 3.4).flat(2.5);
+      b.flat(2.5);
     },
     *solve(bot, r) {
       const fireStand = bot.at(r('fireStand')), potX = bot.at(r('pot')), gauntX = bot.at(r('gaunt'));

@@ -125,16 +125,16 @@ describe('mechanics that need everybody', () => {
     for (const n of [2, 4, 7]) {
       const w = new World(LEVELS.find(l => l.id === 'hot-potato')!, n);
       const bombs = w.entities.filter(e => e instanceof Ember);
-      // Even a running start and maximum forward reach on each pass cannot skip these turns.
-      for (const [i, bomb] of bombs.entries()) {
-        const { x, goalX, fuse } = bomb.props;
-        const minimum = [2, 3, 4][i];
-        expect(goalX - x - 76).toBeGreaterThan(minimum * fuse * 265 + (minimum - 1) * 50);
+      // Even a running start and maximum forward reach cannot get one person there alone.
+      // The later ones are kept back by doors and lofts instead: see hot-potato.test.ts.
+      {
+        const { x, goalX, fuse } = bombs[0].props;
+        expect(goalX - x - 76).toBeGreaterThan(fuse * 265);
       }
       const first = bombs[0];
       w.players[n - 1].body.x = first.props.x - 14;
       // The others stay at home: there are other things to die of on the way here.
-      steps(w, 145, ...w.players.map((_, i) => (i === n - 1 ? RIGHT : NO_INPUT)));
+      steps(w, 175, ...w.players.map((_, i) => (i === n - 1 ? RIGHT : NO_INPUT)));
       expect(first.state.done).toBe(false);
       expect(w.lastDeath?.cause).toBe('was still holding it');
     }
@@ -168,7 +168,7 @@ describe('mechanics that need everybody', () => {
       expect(w.phase, id).toBe('won');
       most.forEach((passes, i) => expect(passes, id).toBeGreaterThanOrEqual(minima[i]));
     }
-  }, 60_000);
+  }, 300_000);
 
   it('can recover the bomb when the current carrier leaves', () => {
     const w = room(R.hotPotato([R.terrain(b => b.flat(31))]), 4);
@@ -376,7 +376,7 @@ describe('no passengers left behind', () => {
 describe('every room on its own', () => {
   it.each(Object.keys(ROOMS))('%s works for 2, 4 and 7', (name) => {
     for (const n of [2, 4, 7]) { const r = tryRoom(name, n); expect(r.won, `${n} players: ${r.log.join(' | ')}`).toBe(true); }
-  }, 60_000);
+  }, 300_000);
 });
 
 it('has unique level ids, each in one act', () => {

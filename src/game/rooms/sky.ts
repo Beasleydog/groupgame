@@ -66,7 +66,7 @@ export const skyLeapfrog = (): Room => {
       // Ground Pad A (0.2t .. 3.4t)
       const padAX = x0 + Math.round(1.8 * TILE - padAW / 2);
       b.add(Button, { x: padAX, y: floor, w: padAW, emits: r('a'), need: aNeed, linger: 0.45, until: r('open') });
-      b.mark(r('a'), padAX - x0 + padAW / 2).sign('Up you go!', 0.4, 3.4);
+      b.mark(r('a'), padAX - x0 + padAW / 2);
 
       // Left shaft wall above ground headroom (2.4t .. 30t) so nobody can stack onto Mid Deck from outside
       b.block(3.4, 30, 0.5, 30 - 2.4);
@@ -78,7 +78,7 @@ export const skyLeapfrog = (): Room => {
       b.mark(r('s1'), Math.round(4.9 * TILE));
 
       // 5.5t Solid Mid Deck (5.9t .. 9.9t) + Pad B
-      b.block(5.9, 5.5, 4.0, 0.45).sign('Mid Deck', 6.4, 7.6);
+      b.block(5.9, 5.5, 4.0, 0.45);
       const padBX = x0 + Math.round(7.9 * TILE - padBW / 2);
       b.add(Button, { x: padBX, y: floor - 5.5 * TILE, w: padBW, emits: r('b'), need: bNeed, linger: 0.45, until: r('open') });
       b.mark(r('b'), padBX - x0 + padBW / 2);
@@ -93,7 +93,7 @@ export const skyLeapfrog = (): Room => {
       b.mark(r('s2'), Math.round(11.4 * TILE));
 
       // 8.4t Penthouse (12.4t .. 14.4t) + Master Latch
-      b.block(12.4, 8.4, 2.0, 0.45).sign('Penthouse!', 12.1, 10.6);
+      b.block(12.4, 8.4, 2.0, 0.45);
       const openX = x0 + Math.round(13.4 * TILE) - 26;
       b.add(Button, { x: openX, y: floor - 8.4 * TILE, w: 52, emits: r('open'), need: 1, latch: true });
       b.mark(r('open'), openX - x0 + 26);
@@ -179,7 +179,7 @@ export const skyAlleyOop = (): Room => ({
     const pad0W = Math.max(56, n0 * 32 + 12);
     const pad1W = Math.max(56, n1 * 32 + 12);
 
-    b.flatPx(Math.max(48, crowd(n0, 0.4))).sign(two ? 'Double wind!' : 'Curve it!', 0.2, 3.8);
+    b.flatPx(Math.max(48, crowd(n0, 0.4)));
     b.mark(r('s0'), pad0W / 2);
     placeSinkPad(b, pad0W, r('s0'), { need: n0, linger: 0.75, sinkSpeed: 28, perRider: 7, riseSpeed: 140, until: won });
     if (two) {
@@ -198,14 +198,13 @@ export const skyAlleyOop = (): Room => ({
     b.add(Updraft, { x: ballX + 2.6 * TILE, y: floor, w: 2.2 * TILE, h: 7.5 * TILE, when: r('s0') });
 
     // 5.0t Barrier Wall: bottom 3.0t is a stay:true pass-through gate, top 2.0t is solid wall
-    b.block(5.4, 5.0, 0.8, 2.0).sign('ALLEY-OOP!', 4.2, 6.8);
+    b.block(5.4, 5.0, 0.8, 2.0);
     b.add(Mover, { x: ballX + 5.4 * TILE, y: floor - 120, w: 32, h: 120, dy: -114, when: won, stay: true, look: 'gate', speed: 380 });
     b.mark(r('barrier'), 5.8 * TILE);
 
     // Hoop 1 (scored with Fan 1 ONLY!)
     const h1Cx = ballX + 10.2 * TILE;
     b.add(Hoop, { x: h1Cx - RING / 2, y: floor - 5.95 * TILE, w: RING, board: 32, emits: r('in1'), floor });
-    b.sign('SWISH!', two ? 11.2 : 9.4, 8.2);
 
     if (two) {
       // Fan 2 double-boosts the ball clean over Hoop 1 into Hoop 2!
@@ -316,7 +315,7 @@ export const topDog = (): Room => {
     lay(b, r) {
       const two = b.n >= 4, up = 5.5;
       if (!two) {
-        b.flatPx(crowd(b.n, 0.6)).flat(0.6).sign('Tiptoe push!', 0.2, 3.6);
+        b.flatPx(crowd(b.n, 0.6)).flat(0.6);
         b.mark(r('crate')).add(Box, { x: b.x, y: b.y, w: 92, h: 60, need: b.n, bouncy: true }).flat(2.4);
         // Sleeping Evil Levi (5.0t zone): pushing silently is safe; jumping nearby wakes him!
         const sleepX = b.x;
@@ -325,7 +324,7 @@ export const topDog = (): Room => {
         // >= 56px buffer (1.6t = 64px) right of Sleeping Levi's `to` before Sky Penthouse bounce zone!
         b.flat(1.6);
         const pentX = b.x, pentW = 5.6, padW = 4.2 * TILE;
-        b.block(0, up, pentW, 0.45, true).sign('Boop the boss!', 1.2, up + 2.5);
+        b.block(0, up, pentW, 0.45, true);
         const padX = pentX + Math.round((pentW * TILE - padW) / 2);
         b.add(Button, { x: padX, y: b.y - up * TILE, w: padW, emits: r('p0'), need: b.n + 1, linger: 0.45 });
         b.mark(r('p0'), padX - pentX + padW / 2);
@@ -339,7 +338,7 @@ export const topDog = (): Room => {
       b.flat(2.2);
       // Left Penthouse (w = 5.2t) with Normal Evil Levi + Pad L (need: L + 1)
       const leftX = b.x, leftW = 5.2, padLW = 4.0 * TILE;
-      b.block(0, up, leftW, 0.45, true).sign('Left penthouse!', 0.8, up + 2.5);
+      b.block(0, up, leftW, 0.45, true);
       const padLX = leftX + Math.round((leftW * TILE - padLW) / 2);
       b.add(Button, { x: padLX, y: b.y - up * TILE, w: padLW, emits: r('p0'), need: L + 1, linger: 0.5 });
       b.mark(r('p0'), padLX - leftX + padLW / 2);
@@ -352,7 +351,7 @@ export const topDog = (): Room => {
 
       // Right Penthouse (w = 5.6t) with RC-Car Evil Levi + Pad R (need: R + 1)
       const rightX = b.x, rightW = 5.6, padRW = 4.4 * TILE;
-      b.block(0, up, rightW, 0.45, true).sign('VIP RC Dog!', 1.2, up + 2.5);
+      b.block(0, up, rightW, 0.45, true);
       const padRX = rightX + Math.round((rightW * TILE - padRW) / 2);
       b.add(Button, { x: padRX, y: b.y - up * TILE, w: padRW, emits: r('p1'), need: R + 1, linger: 0.5 });
       b.mark(r('p1'), padRX - rightX + padRW / 2);
@@ -529,7 +528,6 @@ export const cloudNine = (): Room => ({
     const edge = deckStart + deckW;
 
     // Ground Drum (need: n, lift: 244) + Ground Rescue Updraft right beside it (when: open)
-    b.sign('Jump together!', 0.2, 3.0);
     b.add(Drum, { x: deckStart, y: floor, w: drumW, need: b.n, lift: 244 }).mark(r('drum'), drumW / 2);
     const rescueX = deckStart + drumW + 8;
     b.add(Updraft, { x: rescueX, y: floor, w: 2.0 * TILE, h: 5.2 * TILE, when: r('open') });
@@ -545,7 +543,7 @@ export const cloudNine = (): Room => ({
     b.mark(r('pad'), padX - deckStart + padW / 2);
 
     b.x += Math.round(drumW);
-    b.flatPx(deckW - Math.round(drumW)).mark(r('edge')).sign('Trust fall\nupwards!', -2.2, 6.7);
+    b.flatPx(deckW - Math.round(drumW)).mark(r('edge'));
 
     // 7.2t safe open-bottom chasm (floor continues below so falling drops safely back to Drum/Rescue!)
     // Retracted Sky Bridge tucks inside the East Penthouse cliff wall so it never obstructs Drum bounces!

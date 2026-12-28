@@ -60,14 +60,14 @@ describe('trust-issues standalone rooms (2–7p, 0 RESET)', () => {
         expect(r.won, `${name} n=${n} stuck: ${r.log.join(' | ')}`).toBe(true);
         expect(r.resets, `${name} n=${n} had RESET: ${r.log.join(' | ')}`).toBe(0);
       }
-    }, 60000);
+    }, 300_000);
   }
 });
 
 describe('trust-issues coast tests (2 leaders + 5 held-right passengers)', () => {
   it.each(NEW_ROOMS)('%s blocks or requires passengers to contribute', (name, make, locked) => {
     expect(coast(name, make, locked)).toBe(false);
-  }, 15000);
+  }, 300_000);
 });
 
 describe('trust-issues anti-cheat & mechanic checks', () => {

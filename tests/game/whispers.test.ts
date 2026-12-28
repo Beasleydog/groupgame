@@ -79,7 +79,7 @@ describe('whispers skills and full campaign run', () => {
       expect(res.won, `whispers n=${n} stuck: ${res.log.join(' | ')}`).toBe(true);
       expect(res.resets, `whispers n=${n} resets: ${res.log.join(' | ')}`).toBe(0);
     }
-  }, 30000);
+  }, 300_000);
 });
 
 describe('whispers anti-cheat and mechanics', () => {

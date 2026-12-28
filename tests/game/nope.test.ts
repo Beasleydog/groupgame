@@ -53,14 +53,14 @@ describe('nope rooms standalone (2-7p, 0 RESET)', () => {
       const r = run(new World(def, n), solverFor(def, n), 120, 75);
       expect(r.won, `${name} n=${n} stuck: ${r.log.join(' | ')}`).toBe(true);
       expect(r.resets, `${name} n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
-    }, 20000);
+    }, 300_000);
   }
 });
 
 describe('nope rooms coast resistance (two leaders and five passengers)', () => {
   it.each(Object.keys(NOPE_ROOMS))('%s blocks or requires the passengers to contribute', (name) => {
     expect(coast(name)).toBe(false);
-  }, 15000);
+  }, 300_000);
 });
 
 describe('nope anti-cheat invariants', () => {

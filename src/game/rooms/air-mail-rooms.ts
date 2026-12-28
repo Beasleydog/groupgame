@@ -52,7 +52,6 @@ export const ghostMail = (): Room => ({
     b.uses('throw');
     b.flatPx(Math.max(48, crowd(b.n, 0.35)));
     const floor = b.y;
-    b.sign('AIR MAIL', -0.4, 3.6);
 
     // 2p linger button or 3-7p hydraulic SinkPad powering the Tailwind Jetstream
     if (two) {
@@ -69,7 +68,6 @@ export const ghostMail = (): Room => ({
 
     const edge = b.x;
     b.mark(r('edge'));
-    b.sign('FRAGILE!\nTHROW MOON', -2.7, 4.3);
 
     // Sun-Only Ceiling overhang (-1.95t..-2.15t, ghost to Moon) + Sun-Only Wall (0..-2.15t) + Solid Wall (4.4t..30t):
     // Suns are sealed below -1.95t and behind the Sun Wall; Moons pass cleanly through into the unsheltered Tailwind slot!
@@ -92,7 +90,6 @@ export const ghostMail = (): Room => ({
     });
 
     b.gap(9.2).mark(r('far')).flat(0.4);
-    b.sign('DELIVERED!', -0.1, 3.3);
     button(b, r('open'), 1, { latch: true, w: 64 }).flat(2.6).mark(r('out'));
   },
   *solve(bot, r) {
@@ -200,7 +197,6 @@ export const airSort = (): Room => {
       b.add(Updraft, { x: x0 + 0.4 * TILE, y: floor, w: 1.8 * TILE, h: 7.4 * TILE, when: `!${r('in')}` });
       b.add(TeamBlock, { x: x0 + 0.2 * TILE, y: floor - 2.6 * TILE, w: 2.2 * TILE, h: 0.45 * TILE, team: 0 });
       b.mark(r('westShaft'), 1.3 * TILE);
-      b.sign('MOON MAIL', 0.1, 4.3);
 
       // West Moon Deck (TeamBlock(1), 2.0t..7.8t at -5.6t): Wind Hat + Heavy Ball rolling to 6.8t tee
       b.add(TeamBlock, { x: x0 + 2.0 * TILE, y: deckY, w: 5.8 * TILE, h: 0.55 * TILE, team: 1 });
@@ -215,11 +211,9 @@ export const airSort = (): Room => {
       b.add(Updraft, { x: x0 + 8.6 * TILE, y: floor, w: 1.8 * TILE, h: 7.4 * TILE, when: `!${r('in')}` });
       b.add(TeamBlock, { x: x0 + 8.4 * TILE, y: floor - 2.6 * TILE, w: 2.2 * TILE, h: 0.45 * TILE, team: 1 });
       b.mark(r('eastShaft'), 9.5 * TILE);
-      b.sign('SUN MAIL', 8.5, 4.3);
 
       // East Sun Deck (TeamBlock(0), 10.4t..15.6t at -5.6t): Evil Levi patrolling entirely inside Lid Button (need: suns + 2, linger: 0.65)
       b.add(TeamBlock, { x: x0 + 10.4 * TILE, y: deckY, w: 5.2 * TILE, h: 0.55 * TILE, team: 0 });
-      b.sign('NO DOGS\nON SCALE!', 11.4, 7.6);
       const lidW = Math.round(4.8 * TILE);
       const lidX = x0 + Math.round(10.6 * TILE);
       b.add(Button, { x: lidX, y: deckY, w: lidW, emits: r('lid'), need: suns + 2, linger: 0.65, until: r('in') });
@@ -228,7 +222,6 @@ export const airSort = (): Room => {
 
       // Hoop at 6.8t + FAR (~17.47t) with Toothed Crusher Lid!
       const hoopCx = teeX + FAR;
-      b.sign('EXPRESS\nCHUTE!', 16.0, 9.5);
       b.add(Hoop, { x: hoopCx - HOOP_W / 2, y: deckY - HIGH, w: HOOP_W, emits: r('in'), board: 0 });
       b.add(Mover, {
         x: hoopCx - HOOP_W / 2 - 8, y: deckY - HIGH - 26, w: HOOP_W + 10, h: 14,
@@ -409,7 +402,6 @@ export const returnToSender = (): Room => ({
 
     b.flatPx(Math.max(88, crowd(b.n, 0.55)));
     const floor = b.y;
-    b.sign('RETURN TO\nSENDER', -0.4, 3.6);
 
     // Control console: (at 3-7p) Updraft `SinkPad` (`fan`) FIRST, then Cyan Headwind (`head`), Gold Tailwind (`tail`), then `ball`!
     if (!two) {
@@ -448,7 +440,6 @@ export const returnToSender = (): Room => ({
 
     // West Boomerang Hoop (-2.5t, board: 0) with Lid (`fetch | inWest`) + bank-shot neon bumper
     const westCx = ballX - 2.5 * TILE, westY = floor - 6.3 * TILE;
-    b.sign('RETURN!', -3.5, 8.1);
     b.add(Hoop, { x: westCx - RING / 2, y: westY, w: RING, board: 0, emits: r('inWest'), floor });
     b.add(Mover, {
       x: westCx - RING / 2 - 8, y: westY - 26, w: RING + 10, h: 14,
@@ -462,7 +453,6 @@ export const returnToSender = (): Room => ({
     b.mark(r('barrier'), 6.8 * TILE);
 
     // Elevated (-2.6t) RC-Car Evil Levi Doghouse (6.4t..12.0t) with left lip + right backstop + `fetch` latch!
-    b.sign('GOOD BOY\nMAILROOM', 7.2, 5.2);
     b.block(6.4, 2.6, 5.6, 0.45);
     b.block(6.4, 4.2, 0.4, 1.6);
     b.block(11.6, 4.2, 0.4, 1.6);
@@ -475,7 +465,6 @@ export const returnToSender = (): Room => ({
 
     // East Hoop (+13.7t) with Lid (`fetch | inEast`) + bank-shot neon bumper
     const eastCx = ballX + 13.7 * TILE, eastY = floor - 4.5 * TILE;
-    b.sign('OVERNIGHT!', 12.2, 6.8);
     b.add(Hoop, { x: eastCx - RING / 2, y: eastY, w: RING, board: 42, emits: r('inEast'), floor });
     b.add(Mover, {
       x: eastCx - RING / 2 - 8, y: eastY - 26, w: RING + 10, h: 14,
@@ -604,7 +593,6 @@ export const safetyNet = (): Room => ({
 
     b.flatPx(Math.max(72, crowd(b.n, 0.5)));
     const floor = b.y;
-    b.sign('FRAGILE!\nBOUNCE OVER', -0.2, 3.6);
     b.mark(r('crate')).add(Box, { x: b.x, y: floor, w: crateW, h: crateH, need: suns, bouncy: true });
     b.flat(3.2).mark(r('edge'));
     const edge = b.x;
@@ -612,7 +600,6 @@ export const safetyNet = (): Room => ({
     // 12.4t Sun-Only Bridge (flush at y = floor for Box!) + Sun-Only Low Ceiling (-2.35t bottom, ghost to Moon!)
     b.add(TeamBlock, { x: edge, y: floor, w: 12.4 * TILE, h: 28, team: 0 });
     b.add(TeamBlock, { x: edge - 0.6 * TILE, y: floor - 2.85 * TILE, w: 13.6 * TILE, h: 0.5 * TILE, team: 0 });
-    b.sign('HOLD THE NET!', 5.0, 5.2);
 
     // 2 Spiked Moon Hurdles (TeamBlock(1) at bottom -1.65t .. top -4.2t, topped with Spikes!)
     for (const [i, off] of [3.8, 8.0].entries()) {
@@ -627,7 +614,6 @@ export const safetyNet = (): Room => ({
     b.add(Bumper, { x: edge + 9.4 * TILE, y: floor - 3.6 * TILE, r: 19, power: 640, color: '#38c6c0', when: r('open') });
 
     b.gap(12.4).mark(r('far')).flat(0.9);
-    b.sign('SAFE LANDING!', -0.4, 3.4);
     button(b, r('open'), b.n + 1, { boxes: true, latch: true, w: 96 }).flat(0.8);
     gate(b, r('open'), r('gate'), { stay: true }).flat(2.4).mark(r('out'));
   },
@@ -802,7 +788,6 @@ export const expressPost = (): Room => ({
     // Right edge of shelf ends at edge1 - 1.8t (-72px) so dropping right lands cleanly on the floor at edge1 - 54!
     const shelfW = 2.4;
     const shelfDx = -4.2;
-    b.sign('OVERNIGHT!\n3s FUSE', shelfDx, 4.1);
     b.block(shelfDx, 2.2, shelfW, 0.4, true);
     const bombX = edge1 + (shelfDx + 0.55) * TILE;
     const bombY = floor - 2.2 * TILE - 22;
@@ -838,7 +823,6 @@ export const expressPost = (): Room => ({
     b.add(Mover, { x: edge1 + 5.0 * TILE, y: floor, w: 5.0 * TILE, h: 22, dx: -5.0 * TILE, when: r('boom'), stay: true, look: 'platform', speed: 620 });
     b.gap(5.0).mark(r('island'));
     // 2.0t Relay Island with 3.6t anti-stack roof
-    b.sign('RELAY HUB', -0.2, 5.4);
     b.block(0, 4.4, 2.0, 0.8);
     b.flat(2.0).mark(r('edge2'));
     const edge2 = b.x;

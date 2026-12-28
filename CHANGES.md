@@ -2,6 +2,13 @@ STATUS: DONE
 
 # Changes
 
+## Checking the 41 remade levels
+- Took the instructions off the background again: about 650 signs told people what to do or were just noise. About 100 stay: jokes, scenery and cheers after a puzzle, never a hint. Many signs quoted further down are gone from the game.
+- **The Climb:** the wind that lifts people out of the canyon no longer reaches over its edge, where it could throw a pair into the first laser. `Updraft` has a `lip` for this.
+- **The Vault:** the first bot waited with its toes under the crusher. The room now works on its own at every size.
+- Long tests have room to finish on a busy computer.
+- New pictures for "Pick a level".
+
 ## Pass 2 — Mario Bros. Wonder Elevation Across All 41 Levels
 Elevated all 41 campaign levels across Acts 1–6 in a second parallel design pass focused on **delight, playable surprises, physical comedy, architectural landmarks, and 2p + 4–7p pacing** (0 TypeScript errors, 4/4 `skills.test.ts`, 100% `coast.test.ts`, 100% `mechanics.test.ts` Ember route checks, and 2–7p verified):
 - **Act 1 (`baby-steps` → `going-up`):** Added secret pit-wall `Glance` comedy (`"Cozy down here"`), Sleeping/RC Evil Levi cameos, opening Mint Springboard Arch, Moving Co. Break Room attic snooze vignette, cardboard `FakeExit` pranks before the finale/Vault, 3-tier Peach Victory Podium (`"10 / 10!"`), and a Cloud Nine low-G stardust summit with Neon Sky Firework Bumpers.

@@ -47,14 +47,12 @@ export const windbreak = (): Room => {
       const westW = Math.max(56, westNeed * 34 + 12);
 
       b.flatPx(crowd(b.n, 0.4));
-      b.sign('Gale warning:\nbring a crate!', -1.2, 5.2);
       const x0 = b.x, topY = b.y;
 
       // Solid left curtain wall at x = 0 (-5.4t..-30t relative to lower floor = -4.6t..-30t relative to topY)
       b.block(0, 30, 0.5, 30 - 4.6);
       // Solid West Balcony (oneWay: false) at x = 0..4.2t, top at floor - 5.4t (topY - 4.6t)
       b.block(0, 4.6, 4.2, 0.5, false);
-      b.sign('VIP seating!', 0.9, 7.6);
       const westBtnX = x0 + Math.round(2.35 * TILE - westW / 2);
       b.add(Button, { x: westBtnX, y: topY - 4.6 * TILE, w: westW, emits: r('west'), need: westNeed, linger: 0.45, until: r('open') });
       b.mark(r('west'), westBtnX - x0 + westW / 2);
@@ -162,7 +160,6 @@ export const boomerang = (): Room => ({
     const pad1W = Math.max(56, n1 * 32 + 12);
 
     b.flatPx(Math.max(48, crowd(n0, 0.4)));
-    b.sign(two ? '2 hoops, 1 breeze!' : 'Curve it back!', -0.4, 5.2);
     b.mark(r('s0'), pad0W / 2);
     placeSinkPad(b, pad0W, r('s0'), { need: n0, depth: 80, linger: 0.75, sinkSpeed: 28, perRider: 7, riseSpeed: 140, until: won });
     if (two) {
@@ -180,7 +177,6 @@ export const boomerang = (): Room => ({
     // West Hoop (scored via boomerang wind curve!)
     const westHoopCx = ballX - 3.0 * TILE;
     b.add(Hoop, { x: westHoopCx - RING / 2, y: floor - 5.8 * TILE, w: RING, board: 0, emits: two ? r('in2') : r('won'), floor });
-    b.sign('Boomerang!', -4.2, 8.2);
 
     // Updraft bends kicked ball up into the High-Altitude Headwind (or over Barrier Wall into East Hoop!)
     b.add(Updraft, { x: ballX + 2.6 * TILE, y: floor, w: 2.4 * TILE, h: 8.4 * TILE, when: r('s0') });
@@ -206,7 +202,6 @@ export const boomerang = (): Room => ({
       // East Hoop (4–7p Shot 1: Updraft ON, High Headwind OFF!)
       const eastHoopCx = ballX + 10.6 * TILE;
       b.add(Hoop, { x: eastHoopCx - RING / 2, y: floor - 5.8 * TILE, w: RING, board: 36, emits: r('in1'), floor });
-      b.sign('Wind OFF first!', 8.6, 8.2);
       b.flat(13.2);
     } else {
       b.flat(8.2);
@@ -311,7 +306,6 @@ export const foxhole = (): Room => {
       const wB = Math.max(64, needB * 34 + 14);
 
       b.flatPx(crowd(b.n, 0.5)).mark(r('start'));
-      b.sign('Gusts incoming!\nDuck in the trenches!', -1.4, 5.2);
       const galeStart = b.x;
       b.flat(1.0).mark(r('f0'), wA / 2);
       placeSinkPad(b, wA, r('f0'), { need: needA, depth: DEPTH, sinkSpeed: 24, perRider: 3.5, riseSpeed: 170, linger: 0.24, until: r('open') });
@@ -323,7 +317,6 @@ export const foxhole = (): Room => {
       b.flat(2.6);
       gate(b, `${r('f1')} | ${r('open')}`, r('g2'), { returnSpeed: 800 });
       b.flat(1.6);
-      b.sign('Off switch!', -0.4, 4.2);
       button(b, r('open'), 1, { latch: true });
       const galeEnd = b.x + 1.2 * TILE;
       b.add(Gale, { x: galeStart, y: b.y - 260, w: galeEnd - galeStart, h: 270, need: Infinity, dir: -1, on: ON, pause: PAUSE, tint: '#7fd8ff', off: r('open') });
@@ -446,7 +439,6 @@ export const windShift = (): Room => {
       const westW = Math.max(56, westNeed * 34 + 12);
 
       b.flatPx(Math.max(48, crowd(b.n, 0.2)));
-      b.sign('Jump together\nto flip the sky!', -0.4, 5.0);
       const x0 = b.x, floor = b.y;
 
       // Solid left parapet wall sheltering West Loft (-6.2t..-10.0t)
@@ -454,8 +446,6 @@ export const windShift = (): Room => {
       // Solid West Loft chunk (-6.2t..-2.6t) + low entry ceiling lip to 4.6t (-3.1t..-2.6t)
       b.block(0, 6.2, 4.2, 3.6, false);
       b.block(4.2, 3.1, 0.4, 0.5, false);
-      b.sign('Safe up here!', 0.8, 8.6);
-      b.sign('Teal = tailwind!', 8.5, 5.4);
       const westBtnX = x0 + Math.round(2.35 * TILE - westW / 2);
       b.add(Button, { x: westBtnX, y: floor - 6.2 * TILE, w: westW, emits: r('west'), need: westNeed, linger: 0.5, until: r('open') });
       b.mark(r('west'), westBtnX - x0 + westW / 2);
@@ -612,7 +602,6 @@ export const jetstream = (): Room => {
 
       b.uses('throw');
       b.flatPx(Math.max(56, crowd(b.n, 0.3)));
-      b.sign('All aboard the\nJetstream Express!', -1.2, 5.4);
       const padStart = b.x, floor = b.y;
       const edgeOffset = padW + Math.round(1.8 * TILE);
 
@@ -626,7 +615,6 @@ export const jetstream = (): Room => {
       const edge = b.x;
 
       // High-Altitude Tailwind Jetstream (starts right at the cliff edge so carrying a teammate to the edge stays calm!)
-      b.sign('THROW INTO\nTHE JETSTREAM!', 2.2, 7.2);
       b.add(Gale, {
         x: edge + 0.1 * TILE, y: floor - 6.5 * TILE, w: 9.2 * TILE, h: 5.1 * TILE,
         dir: 1, need: Infinity, push: 320, tint: '#7fd8ff', when: `${r('s0')} & !${r('open')}`,
@@ -643,7 +631,6 @@ export const jetstream = (): Room => {
 
       // East Storm Cliff: safe 1.2t landing lip, then Evil Levi (RC-Car at 4–7p) over Storm-Breaker Latch (need: 3 at 2–3p, need: 4 at 4–7p)
       const cliffX = b.x;
-      b.sign(two ? 'Boop RC Levi\nonto the latch!' : 'Boop Levi\nonto the latch!', 1.2, 4.8);
       const patrolStart = 1.2 * TILE, patrolW = 4.4, latchW = 3.4 * TILE;
       const latchX = cliffX + Math.round(patrolStart + (patrolW * TILE - latchW) / 2);
       b.add(Button, { x: latchX, y: floor, w: latchW, emits: r('open'), need: two ? 4 : 3, latch: true, linger: 0.45 });

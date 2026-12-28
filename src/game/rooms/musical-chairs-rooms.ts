@@ -61,7 +61,6 @@ export const musicalThinIce = (): Room => ({
     const gateWhen = names.join(' & ');
 
     b.flat(1.6).flatPx(crowd(b.n, 0)).mark(r('entry'));
-    b.sign('MUSIC STOPS!', -0.4, 4.0);
     const entryFloor = b.y;
 
     // Lead-in ice strip before scale 0
@@ -73,7 +72,6 @@ export const musicalThinIce = (): Room => ({
       const padMargin = raised ? 12 : 0;
 
       if (raised) b.rise(1.6);
-      if (raised && i === 1) b.sign('NO CROWDING!', 0.1, 4.9);
       const segStart = b.x;
       const btnX = segStart + padMargin;
       const segW = wPx + padMargin * 2;
@@ -187,7 +185,6 @@ export const hotSeats = (): Room => ({
       : `${r('u0')} | ${r('u1')} | ${r('done')}`;
 
     b.flat(1.2).flatPx(crowd(b.n, 0)).mark(r('entry'));
-    b.sign('HOT SEATS!', -0.2, 4.0);
     const floor = b.y;
 
     // --- BAY 1: SinkPad(s) + Updraft 0 ---
@@ -212,7 +209,6 @@ export const hotSeats = (): Room => ({
 
     // --- WALL 1: 5.2t solid wall + 3.0t Sun-blocking TeamBlock(0) + solid ceiling above ---
     b.mark(r('wall1'));
-    b.sign('WRONG SEAT!', -1.1, 6.2);
     b.block(0, 5.2, 0.9, 5.2);
     b.add(TeamBlock, { x: b.x, y: floor - 8.2 * TILE, w: 0.9 * TILE, h: 3.0 * TILE, team: 0, off: bay2Pow });
     b.block(0, 30, 0.9, 30 - 8.2);
@@ -220,7 +216,6 @@ export const hotSeats = (): Room => ({
 
     // --- BAY 2: Moon SinkPad(s) ---
     b.mark(r('bay2'));
-    b.sign('VIP BOOTH', 0.4, 4.0);
     b.flat(1.3);
     if (!two) {
       b.mark(r('u1'), 30);
@@ -416,7 +411,6 @@ export const seatStealer = (): Room => {
       const plateY = floor - 2 * TILE;
 
       // +2t-high Ice Counterweight Balcony (solid 24px slab leaves 56px walkable clearance underneath!)
-      b.sign('BOOP THE HOST!', 0.4, 5.2);
       b.add(Ice, { x: plateX, y: plateY, w: plateW, slip: 0.10 });
       b.add(EvilLevi, {
         x: plateX + 10, to: plateX + plateW - 10, y: plateY,
@@ -439,7 +433,6 @@ export const seatStealer = (): Room => {
       b.block(0, 31.4, 1.0, 30);
       b.add(Laser, { x: b.x - 8, y: b.y - 56, aim: 'left', range: deckW });
       b.mark(r('ledge'));
-      b.sign('DUCK THE LASER!', 0.4, 3.6);
       b.flat(2.4);
       button(b, r('up'), h, { latch: true, w: h === 2 ? 92 : 52 }).flat(2.2).mark(r('end'), -20);
     },
@@ -676,7 +669,6 @@ export const lunarLounge = (): Room => ({
     const gateWhen = twoP ? `${r('c0')} & ${r('c1')}` : `${r('c0')} & ${r('c1')} & ${r('c2')}`;
 
     b.flat(1.4).flatPx(crowd(b.n, 0)).mark(r('entry'));
-    b.sign('LUNAR LOUNGE', -0.4, 4.2);
     const x0 = b.x, floor = b.y;
 
     // MoonZone spans the entire lounge floor up to +9.0t overhead, powered by exact Ground Chair 0!
@@ -698,14 +690,12 @@ export const lunarLounge = (): Room => ({
       b.add(Button, { x: p1X + 14, y: c1Y, w: w1, emits: r('c1'), need: 1, exact: true, overload: r('ov1') });
       b.add(Bumper, { x: p1X + p1W / 2, y: c1Y - 24, r: 22, power: 720, when: r('ov1'), color: '#ff2ec4' });
       b.mark(r('c1'), p1X - x0 + p1W / 2);
-      b.sign('TOP SEAT!', (p1X - x0) / TILE, 7.4);
     } else {
       // Ground Chair 0 centered at x0 + 7.4t
       const w0 = btnW(g0), c0X = x0 + Math.round(7.4 * TILE - w0 / 2);
       b.add(Button, { x: c0X, y: floor, w: w0, emits: r('c0'), need: g0, exact: true, overload: r('ov0') });
       b.add(Bumper, { x: c0X + w0 / 2, y: floor - 24, r: 22, power: 720, when: r('ov0'), color: '#ffd43b' });
       b.mark(r('c0'), c0X - x0 + w0 / 2);
-      b.sign('VIP SEATING', (c0X - x0) / TILE - 0.3, 3.1);
 
       // Sun Floating Chair 1 (TeamBlock(0), +4.8t) on the left side
       const w1 = btnW(s), p1W = w1 + 24, p1X = x0 + Math.round(0.7 * TILE), c1Y = floor - 4.8 * TILE;
@@ -713,7 +703,6 @@ export const lunarLounge = (): Room => ({
       b.add(Button, { x: p1X + 12, y: c1Y, w: w1, emits: r('c1'), need: s, exact: true, overload: r('ov1') });
       b.add(Bumper, { x: p1X + p1W / 2, y: c1Y - 24, r: 22, power: 720, when: r('ov1'), color: '#ff8a00' });
       b.mark(r('c1'), p1X - x0 + p1W / 2);
-      b.sign('SUN DECK', (p1X - x0) / TILE, 7.2);
 
       // Moon Floating Chair 2 (TeamBlock(1), +5.4t) on the right side
       const w2 = btnW(m), p2W = w2 + 24, p2X = x0 + Math.round(14.1 * TILE - p2W), c2Y = floor - 5.4 * TILE;
@@ -721,7 +710,6 @@ export const lunarLounge = (): Room => ({
       b.add(Button, { x: p2X + 12, y: c2Y, w: w2, emits: r('c2'), need: m, exact: true, overload: r('ov2') });
       b.add(Bumper, { x: p2X + p2W / 2, y: c2Y - 24, r: 22, power: 720, when: r('ov2'), color: '#00e5ff' });
       b.mark(r('c2'), p2X - x0 + p2W / 2);
-      b.sign('MOON DECK', (p2X - x0) / TILE, 7.8);
     }
 
     b.flat(W);
@@ -854,8 +842,6 @@ export const lastCall = (): Room => ({
     const danceW = (two ? 10.0 : 7.0) * TILE;
 
     b.flat(6.0).mark(r('alley'));
-    b.sign('LAST CALL!', -2.2, 3.8);
-    b.sign('HOP! THEN DUCK!', 0.6, 4.4);
     const alleyX = b.x, floor = b.y;
 
     // 6.5t Ice Bouncer Alley: Low Bumper 1 (y - 20) to hop over, High Bumper 2 (y - 90) to glide under!
@@ -896,7 +882,6 @@ export const lastCall = (): Room => ({
     b.flat(0.9);
     b.add(Bumper, { x: b.x - 12, y: floor - 24, r: 18, power: 680, when: `!${r('done')}`, color: '#ffd43b' });
     gate(b, r('done'), r('gate'), { stay: true });
-    b.sign('ENCORE!', 0.4, 3.4);
     b.flat(2.2);
   },
   *solve(bot, r) {

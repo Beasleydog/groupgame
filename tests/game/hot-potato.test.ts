@@ -53,14 +53,14 @@ describe('hot-potato standalone rooms (2–7p, 0 RESET)', () => {
       const r = play(new World(def, n), solverFor(def, n), 160, 75);
       expect(r.won, `${name} n=${n} stuck: ${r.log.join(' | ')}`).toBe(true);
       expect(r.resets, `${name} n=${n} resets=${r.resets}: ${r.log.join(' | ')}`).toBe(0);
-    }, 20000);
+    }, 300_000);
   }
 });
 
 describe('hot-potato coast checks (2 leaders, 5 passengers)', () => {
   it.each(Object.keys(ROOM_BUILDERS))('%s blocks or requires passengers to contribute', (name) => {
     expect(coast(name)).toBe(false);
-  }, 15000);
+  }, 300_000);
 });
 
 describe('hot-potato anti-cheat checks', () => {

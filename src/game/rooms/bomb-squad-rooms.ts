@@ -349,7 +349,6 @@ export const lunarRelay = (): Room => {
       b.flatPx(crowd(b.n, 0.5)).flat(0.6).mark(r('entry'));
 
       // 1.6t ceiling tunnel housing the Ember (prevents throwing/stacking on entry).
-      b.sign('HOT POTATO!', -0.1, 3.5);
       b.block(0, 30, 2.2, 30 - 1.6);
       const emberX = b.x + 1.1 * TILE, emberY = b.y - 26;
       b.mark(r('bomb'), 1.1 * TILE).flat(2.2);
@@ -362,7 +361,6 @@ export const lunarRelay = (): Room => {
       });
       b.mark(r('pad1'), -padW / 2);
       b.flat(1.8).mark(r('take1'));
-      b.sign('ONE SMALL LEAP', -0.6, 3.4);
 
       // MoonZone 1 over 5.8t chasm rising +2.8t. Starts 0.8t before take1 so hopping over SinkPad 1 stays on Earth gravity!
       const take1X = b.x, baseY = b.y;
@@ -383,7 +381,6 @@ export const lunarRelay = (): Room => {
       });
       b.mark(r('pad2'), -padW / 2);
       b.flat(1.8).mark(r('take2'));
-      b.sign("DON'T DROP IT!", -0.6, 3.4);
 
       // MoonZone 2 over 5.6t chasm rising +2.4t (+5.2t total — impossible without MoonZone, forgiving landing margin!).
       const take2X = b.x, midY = b.y;
@@ -395,7 +392,6 @@ export const lunarRelay = (): Room => {
       b.gap(5.6).rise(2.4).mark(r('vault'));
 
       // Goal Vault + Ember + ExitGate.
-      b.sign('BOOM!', 0.4, 3.1);
       b.flat(1.8).mark(r('goal'));
       b.add(Ember, { x: emberX, y: emberY, fuse: fuseFor(b.n), goalX: b.x, goalY: b.y, emits: r('boom') });
       b.flat(1.2);
@@ -646,7 +642,6 @@ export const blackIce = (): Room => {
       // 7.8t Ice Rink under 3.6t ceiling with RC-Car EvilLevi (smooth crisp patrol on slippery Ice!).
       const rinkX = b.x, floor = b.y;
       b.mark(r('rink'));
-      b.sign('MIND THE RC DOG', 1.4, 4.5);
       b.block(0, 30, 7.8, 30 - 3.6);
       b.add(Ice, { x: rinkX, y: floor, w: 7.8 * TILE });
       b.add(EvilLevi, { x: rinkX + 0.6 * TILE, to: rinkX + 7.2 * TILE, y: floor, startX: rinkX + 6.6 * TILE, rc: true, speed: 68, lunge: false });
@@ -666,7 +661,6 @@ export const blackIce = (): Room => {
 
       // 5.0t Ice strip with periodic Laser + Goal + ExitGate.
       const ice2X = b.x;
-      b.sign('CUT THE BLUE WIRE', 0.2, 3.5);
       b.add(Ice, { x: ice2X, y: b.y, w: 5.0 * TILE });
       b.add(Laser, { x: ice2X + 2.5 * TILE, y: b.y - 6 * TILE, aim: 'down', on: 0.9, pause: lerpN(b.n, 1.8, 2.3), phase: 0.4, off: r('boom') });
       b.flat(5.0).mark(r('goal'), 28);
@@ -819,7 +813,6 @@ export const pinballRelay = (): Room => {
       const padW = need === 2 ? 84 : 60;
 
       b.flatPx(crowd(b.n, 0.5)).flat(0.6).mark(r('entry'));
-      b.sign('PINBALL DEFUSAL', -0.2, 3.8);
       const emberX = b.x + 28, emberY = b.y - 26;
       b.mark(r('bomb'), 28).flat(1.4);
 
@@ -862,7 +855,6 @@ export const pinballRelay = (): Room => {
       b.rise(-1.4).spikes(9.2).rise(1.8).mark(r('vault'));
 
       // +5.6t Goal Vault + Ember + ExitGate.
-      b.sign('JACKPOT!', 0.2, 3.2);
       b.flat(1.8).mark(r('goal'));
       b.add(Ember, { x: emberX, y: emberY, fuse: fuseFor(b.n), goalX: b.x, goalY: b.y, emits: r('boom') });
       b.flat(1.2);
@@ -1092,13 +1084,9 @@ export const riftBombVault = (): Stretch => {
     both(b, r) {
       const x0 = b.x, y0 = b.y;
       b.mark(r('start'));
-      b.sign('TWO WORLDS, ONE FUSE', 0.4, 3.8);
       b.mark(r('pass1'), 7.6 * TILE);
       b.mark(r('pass2'), 15.2 * TILE);
       b.mark(r('goal'), 21.8 * TILE);
-      b.sign('PASS ACROSS!', 6.6, 4.2);
-      b.sign('CATCH IT!', 14.4, 4.2);
-      b.sign('SPECIAL DELIVERY', 20.2, 3.6);
       b.add(Ember, {
         x: x0 + 2.8 * TILE, y: y0 - 26,
         fuse: fuseFor(b.n, 3.5, 3.8),
@@ -1272,7 +1260,6 @@ export const blackoutDefusal = (): Room => {
       b.flatPx(crowd(b.n, 0.5)).flat(0.8);
       const watchX = b.x;
       b.mark(r('start'));
-      b.sign('SPLASH IT!', -0.3, 3.1);
       const emberX = b.x + 28, emberY = b.y - 26;
       b.mark(r('bomb'), 28).flat(1.5);
 
@@ -1293,7 +1280,6 @@ export const blackoutDefusal = (): Room => {
       // Sleeping EvilLevi stealth lane + farBtn latch (sized so pad -> Goal = 14.4t = 576px -> 2.15s sprint!).
       const stealthX = b.x;
       b.mark(r('stealth'));
-      b.sign("SHHH... LEVI'S NAPPING", 0.5, 3.3);
       b.add(EvilLevi, { x: stealthX + 0.5 * TILE, to: stealthX + 4.1 * TILE, y: b.y, startX: stealthX + 2.3 * TILE, sleep: true, speed: 78 });
       b.flat(4.6).mark(r('stealthEnd'));
       button(b, r('farBtn'), 1, { latch: true, w: 56 });

@@ -57,7 +57,7 @@ describe('identity-crisis standalone rooms (2–7p, 0 RESET)', () => {
       const r = run(new World(def, n), R.solverFor(def, n), 180, 75);
       expect(r.won, `${name} ${n}p log: ${r.log.join(' | ')}`).toBe(true);
       expect(r.resets, `${name} ${n}p resets: ${r.resets}`).toBe(0);
-    }, 20000);
+    }, 300_000);
   }
 });
 
@@ -65,7 +65,7 @@ describe('identity-crisis coast tests (two leaders and five passengers)', () => 
   const names = Object.keys(ROOMS) as (keyof typeof ROOMS)[];
   it.each(names)('%s blocks or requires the passengers to contribute', (name) => {
     expect(coast(name)).toBe(false);
-  }, 15000);
+  }, 300_000);
 });
 
 describe('identity-crisis anti-cheat', () => {

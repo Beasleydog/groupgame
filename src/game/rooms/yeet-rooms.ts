@@ -121,8 +121,6 @@ export const skipThePond = (): Room => ({
     const crateStart = edge - Math.round(6.6 * TILE);
     b.add(Box, { x: crateStart, y: floor, w: 108, h: 60, need: crateNeed, bouncy: true });
     b.mark(r('crate'), crateStart - edge);
-    b.sign('Push to the edge!', -5.5, 2.8);
-    b.sign('Skip your friend!', -1.4, 3.0);
 
     // 4.5t Pit with permanent bridge on `over`
     bridge(b, 4.5, r('over'), { stay: true });
@@ -254,7 +252,6 @@ export const doggyBounce = (): Room => ({
 
     const floor = b.y;
     b.mark(r('edge'));
-    b.sign('Boop the snoot!', -0.6, 3.0);
 
     // Pit 1 (4.8t, permanent bridge on `over`)
     const pit1Start = b.x;
@@ -280,7 +277,7 @@ export const doggyBounce = (): Room => ({
     const gateWhen = b.n <= 2 ? `${r('dog')} | ${r('over')}` : `${r('dog')} & ${r('near')} | ${r('over')}`;
     b.add(Mover, { x: gateX, y: floor - 120, w: 32, h: 120, dy: -114, when: gateWhen, crush: true, look: 'gate', speed: 540, returnSpeed: 760 });
     b.flat(1.4);
-    button(b, r('over'), 1, { latch: true }).sign('Good boy!', 0.4, 2.8);
+    button(b, r('over'), 1, { latch: true });
     // Victory Low-G Hop: once `over` latches, the whole dog-island crossing becomes floaty so everybody bounds right over Levi!
     b.add(MoonZone, { x: pit1Start, y: floor - Math.round(3.6 * TILE), w: Math.round((4.8 + islandW + 2.6) * TILE), h: Math.round(3.6 * TILE), gravity: 0.48, when: r('over') });
     b.flat(2.4);
@@ -383,7 +380,6 @@ export const alleyOop = (): Room => ({
     b.flatPx(leftW);
     const ballX = b.x;
     b.mark(r('ball')).add(Ball, { x: ballX, y: floor });
-    b.sign('Alley-oop!', -1.8, 3.2);
     // Bells line covers the full near bank up to behind the ball so all n - 1 near-bank players jump together!
     b.add(Bells, { x: bankStart, y: floor, w: Math.max(140, ballX - BALL_R - 18 - bankStart), need: bellsNeed, emits: r('air') });
 
@@ -397,7 +393,6 @@ export const alleyOop = (): Room => ({
     const islandW = 1.5;
     const islandStart = b.x;
     b.rise(-1.0);
-    b.sign('Use your head!', 0.75, 4.0);
     b.mark(r('island'), Math.round((islandW * TILE) / 2)).flat(islandW);
     b.rise(1.0);
 
@@ -408,7 +403,6 @@ export const alleyOop = (): Room => ({
     const islandCenter = ballX + 6.55 * TILE;
     const hoopCx = islandCenter + 3.55 * TILE;
     b.add(Hoop, { x: hoopCx - RING / 2, y: floor - 96, w: RING, emits: r('in'), floor });
-    b.sign('SWISH!', (hoopCx - b.x) / TILE, 4.6);
     b.add(Mover, { x: hoopCx - RING / 2 - 8, y: floor - 96 - 26, w: RING + 10, h: 14, dy: -150, when: `${r('air')} | ${r('in')}`, look: 'gate', speed: 560, returnSpeed: 420 });
     // Swish Celebration! Once the ball scores, low-G stardust lifts the Header effortlessly out of the sunken island!
     b.add(MoonZone, { x: islandStart - Math.round(0.4 * TILE), y: floor - Math.round(3.0 * TILE), w: Math.round((islandW + 3.6) * TILE), h: Math.round(4.0 * TILE), gravity: 0.46, when: r('in') });
@@ -530,13 +524,11 @@ export const vipBooth = (): Room => ({
     const djCx = danceX + danceW - Math.round(boothW / 2) - 20;
     b.add(DanceFloor, { x: danceX, y: floor, w: danceW, rounds: 2, emits: r('done') });
     b.mark(r('floor'), Math.round(danceW / 2));
-    b.sign('Throw DJs up!', -4.8, 3.0);
 
     const boothX = djCx - Math.round(boothW / 2);
     b.block((boothX - danceX) / TILE, 3.0, boothW / TILE, 0.35, true);
     const btnX = djCx - Math.round(btnW / 2);
     b.add(Button, { x: btnX, y: floor - Math.round(3.0 * TILE), w: btnW, emits: r('dj'), need: djNeed, linger: 0.4, until: r('done') });
-    b.sign('VIP Seating', danceW / TILE + 0.4, 3.8);
     // VIP Rave! The instant the dance finishes (`done`), the whole VIP club erupts into a low-G stardust rave with neon ceiling disco bumpers!
     b.add(MoonZone, { x: danceX, y: floor - Math.round(6.2 * TILE), w: danceW, h: Math.round(6.2 * TILE), gravity: 0.5, when: r('done') });
     b.add(Bumper, { x: danceX + Math.round(danceW * 0.28), y: floor - Math.round(5.4 * TILE), r: 20, power: 680, color: '#ff2ec4', when: r('done') });
@@ -685,7 +677,6 @@ export const slingshotSquad = (): Room => ({
     b.flatPx(crowd(b.n, 0.5)).flat(1.5);
     const sX = b.x, floor = b.y;
     b.mark(r('trap'));
-    b.sign('Wait for it...', -0.8, 3.0);
     b.add(Stomper, { x: sX, y: floor, emits: r('hit'), rest: 0.8 });
     b.add(Catapult, { x: sX, y: floor, w: catW, pad, lift: up * TILE + 60, when: r('hit') });
     b.mark(r('pad'), catW - pad / 2).flatPx(catW);
@@ -699,7 +690,6 @@ export const slingshotSquad = (): Room => ({
     const ledgeAW = 3.6;
     b.mark(r('ledgeA'));
     b.block(0, up, ledgeAW, 0.4, true);
-    b.sign('Sky Yeet!', 1.8, up + 2.2);
     // Solid wall (3.0t .. 8.2t) + bottom 3.0t gate at the right edge of Sky Ledge A
     const wallX = ledgeAX + Math.round((ledgeAW - 0.8) * TILE);
     b.block(ledgeAW - 0.8, up, 0.8, up - 3.0);
@@ -731,7 +721,6 @@ export const slingshotSquad = (): Room => ({
     const overX = ledgeBX + Math.round(ledgeBW * TILE) - 56;
     b.add(Button, { x: overX, y: floor - Math.round(up * TILE), w: 50, emits: r('over'), need: 1, latch: true });
     b.mark(r('over'), overX - ledgeBX + 25);
-    b.sign('Cloud 9!', 1.5, up + 2.4);
     // Cloud-9 Parachute! Once `over` latches, low-G stardust covers the 8.2t sky descent so both flyers glide down like parachuters!
     b.add(MoonZone, { x: ledgeAX + Math.round(ledgeAW * TILE), y: floor - Math.round((up + 2.6) * TILE), w: Math.round((5.6 + ledgeBW + 2.4) * TILE), h: Math.round((up + 2.6) * TILE), gravity: 0.38, when: r('over') });
 
@@ -932,7 +921,6 @@ export const bucketBrigade = (): Room => ({
     }
 
     b.mark(r('edge1'));
-    b.sign('Relay launch!', -0.8, 3.0);
     const pit1X = b.x;
     // Pit 1 (4.8t): at 2p bridged on `b1 | over`, at 3–7p bridged on `over`
     bridge(b, 4.8, two ? `${r('b1')} | ${r('over')}` : r('over'), { stay: true });
@@ -940,7 +928,6 @@ export const bucketBrigade = (): Room => ({
     // 2.0t Middle Island (`b1` latch at 2p; bare catcher island at 3–7p)
     const midLeft = b.x;
     b.mark(r('mid'), TILE);
-    b.sign('Catch & toss!', 1.0, 3.0);
     if (two) {
       b.add(Button, { x: midLeft + 16, y: floor, w: 48, emits: r('b1'), need: 1, latch: true });
       b.mark(r('b1'), 40);
@@ -963,7 +950,6 @@ export const bucketBrigade = (): Room => ({
 
     const overW = overNeed === 2 ? 64 : 52;
     b.add(Key, { x: b.x + Math.round(overW / 2), y: floor - 36 });
-    b.sign('VIP Delivery!', 0.6, 3.2);
     button(b, r('over'), overNeed, { latch: true, w: overW });
     // Victory Relay Bubble: once the Key & `over` latch fire, float across both 4.8t bridges to the locked Exit!
     b.add(MoonZone, { x: pit1X, y: floor - Math.round(3.6 * TILE), w: Math.round(11.6 * TILE), h: Math.round(3.6 * TILE), gravity: 0.45, when: r('over') });

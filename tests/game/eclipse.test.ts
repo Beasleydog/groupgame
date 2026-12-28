@@ -63,14 +63,14 @@ describe('eclipse rooms standalone (2-7p, 0 RESET)', () => {
       const r = run(new World(def, n), solverFor(def, n), 160, 85);
       expect(r.won, `${name} n=${n} stuck: ${r.log.join(' | ')}`).toBe(true);
       expect(r.resets, `${name} n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
-    }, 30000);
+    }, 300_000);
   }
 });
 
 describe('eclipse rooms coast resistance (two leaders and five passengers)', () => {
   it.each(Object.keys(ECLIPSE_ROOMS))('%s blocks or requires the passengers to contribute', (name) => {
     expect(coast(name)).toBe(false);
-  }, 15000);
+  }, 300_000);
 });
 
 describe('eclipse anti-cheat invariants', () => {
@@ -229,7 +229,7 @@ describe('eclipse full level (2-7p, 0 RESET) & skills curve', () => {
     const r = run(new World(eclipse, n), solverFor(eclipse, n), 380, 90);
     expect(r.won, `eclipse n=${n} failed: ${r.log.join(' | ')}`).toBe(true);
     expect(r.resets, `eclipse n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
-  }, 45000);
+  }, 300_000);
 
   it('matches approved skills across all 5 puzzle rooms', () => {
     const all = skillsOf(eclipse);

@@ -62,7 +62,6 @@ export const divingBell = (): Room => ({
     const gateH = 112;
 
     b.flatPx(crowd(b.n, 0.5)).mark(r('stage'));
-    b.sign('Turn STONE to sink!', -0.4, 3.3);
     const well1X = b.x;
 
     // Always-on Updraft Well 1 (2.5t = 100px deep, bottom button d1)
@@ -72,7 +71,6 @@ export const divingBell = (): Room => ({
     b.mark(r('d1'), 40).flat(2.0).rise(2.5);
 
     if (two) {
-      b.sign('Both bells!', 0.0, 3.3);
       b.mark(r('island'), 0.9 * TILE).flat(1.8);
       // Always-on Updraft Well 2 (2.5t = 100px deep, bottom button d2)
       b.rise(-2.5);
@@ -86,8 +84,6 @@ export const divingBell = (): Room => ({
 
     b.flat(0.4);
     const loftX = b.x;
-    b.sign('Release = CORK LAUNCH!', -2.4, 6.4);
-    b.sign('Sky Loft ->', 3.2, 6.4);
     b.mark(r('loft'));
 
     // Permanent Lower Exit Gate sealing the underside of the Sky Loft until `done` latches (sinks into floor!)
@@ -222,8 +218,6 @@ export const turretCart = (): Room => ({
 
     b.flatPx(crowd(b.n, 0.5)).mark(r('crate'));
     const crateX = b.x;
-    b.sign('Sit STONE on cart!', -0.6, 2.7);
-    b.sign('Heave into chimney ->', 2.4, 2.4);
     b.add(Box, { x: crateX, y: floor, w: 92, h: 24, bouncy: true, need: pushNeed });
 
     // 8.0t corridor to Sky Loft wall: 3.2t ceiling leaves a 2.9t Launch Chimney [5.1t..8.0t]
@@ -233,8 +227,6 @@ export const turretCart = (): Room => ({
     b.flat(corridorT);
 
     const loftX = b.x;
-    b.sign('Release = BLAST OFF!', -2.8, 5.4);
-    b.sign('VIP Tank Roof', 2.4, 6.8);
     b.mark(r('wall'));
 
     // Permanent Lower Exit Gate sealing the underside of the Sky Loft until `done` latches (sinks into floor!)
@@ -384,12 +376,10 @@ export const totemKennel = (): Room => ({
 
     b.flatPx(crowd(b.n, 0.5)).mark(r('cliff'));
     const cliffX = b.x;
-    b.sign(two ? 'Stack 2 STATUES!' : 'Drop STONE to plug!', -1.6, 3.2);
 
     // 2.3t (92px) drop into the kennel
     b.rise(-2.3);
     const kennelY = b.y;
-    b.sign('Boop RC Levi dizzy!', 2.2, 3.4);
     const btnW = Math.max(200, (b.n + 2) * 34);
     const extraW = 3.2 * TILE;
     const kennelW = btnW + extraW;
@@ -411,7 +401,6 @@ export const totemKennel = (): Room => ({
 
     b.flatPx(kennelW);
     gate(b, r('done'), r('exit'), { stay: true });
-    b.sign('Good boy, Levi!', 0.2, 3.0);
     b.flat(2.4).mark(r('end'), -32);
   },
   *solve(bot, r) {
@@ -568,7 +557,6 @@ export const goingUnder = (): Room => ({
     const calm = two ? `${r('s1')} & ${r('s2')}` : r('s1');
 
     b.flatPx(crowd(b.n, 0.35)).mark(r('stage'));
-    b.sign('Sink as STONE!', -0.2, 3.2);
 
     // SinkPad 1 (and SinkPad 2 at 4-7p): fast sinkSpeed=64 & tiny linger=0.08 require Stone diving into Spikes!
     b.mark(r('s1'), 32);
@@ -589,7 +577,6 @@ export const goingUnder = (): Room => ({
 
     // Mouth safe zone: Stone statue at `galeEnd + 46` (`shield.x = galeEnd + 32`) shelters entire 240px Gale
     // (240 + 32 = 272px <= LEE 280px!) AND lets Divers clear `galeEnd` completely before hopping over the statue!
-    b.sign('Hold STONE here ->', 0.2, 3.2);
     b.mark(r('mouth'), 46).flat(2.4);
 
     // Evil Levi arena guarding `hoist` latch (`lunge: false` keeps RC-Car crisp and fair in the tight corridor)
@@ -597,7 +584,6 @@ export const goingUnder = (): Room => ({
     b.add(EvilLevi, { x: leviX, to: leviX + 4.4 * TILE, y: floor, rc: two, speed: two ? 108 : 66, lunge: false });
     b.flat(4.4);
 
-    b.sign('Hoist divers!', -0.8, 3.2);
     button(b, r('hoist'), 1, { latch: true }).flat(1.0);
     arrival(b, r('arr')).flat(0.6);
     gate(b, r('arr'), r('exit'), { stay: true });
@@ -735,13 +721,11 @@ export const lastStand = (): Room => ({
 
     // Stage 1: 6.4t spikes with Stone stepping-stone midpoint
     b.flat(2.0).mark(r('s1Edge'));
-    b.sign('1. Be the bridge!', -0.6, 3.2);
     b.spikes(6.4, r('s1')).mark(r('s1Far')).flat(1.0);
     button(b, r('s1'), two ? 2 : 1, { latch: true }).flat(1.4);
 
     // Stage 2: -1.5t drop + cliff-face horizontal Laser + s2 latch
     b.mark(r('s2Lip'));
-    b.sign('2. Plug the beam!', -0.6, 3.2);
     b.rise(-1.5);
     const s2Cliff = b.x;
     const s2Y = b.y;
@@ -751,7 +735,6 @@ export const lastStand = (): Room => ({
 
     // Stage 3: always-on Updraft Well (2.2t deep, s3 latch) -> +4.0t Sky Exit Deck + permanent gate
     b.mark(r('s3Lip'));
-    b.sign('3. Sink & SOAR!', -0.6, 3.4);
     const s3StartX = b.x;
     b.rise(-2.2);
     b.add(Updraft, { x: b.x, y: b.y, w: 2.0 * TILE, h: 7.6 * TILE, speed: 360 });

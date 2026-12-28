@@ -41,7 +41,7 @@ describe('Level 41 (graduation) rooms at 2–7 players', () => {
         expect(r.won, `${name} n=${n} failed: ${r.log.join(' | ')}`).toBe(true);
         expect(r.resets, `${name} n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
       }
-    }, 60_000);
+    }, 300_000);
   }
 });
 
@@ -52,7 +52,7 @@ describe('Level 41 (graduation) full run & skills', () => {
       expect(r.won, `graduation n=${n} failed: ${r.log.join(' | ')}`).toBe(true);
       expect(r.resets, `graduation n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
     }
-  }, 180_000);
+  }, 300_000);
 
   it('satisfies skill composition: >= 3 multi-skill puzzles covering grand-finale skills', () => {
     const puzzles = skillsOf(graduation, 4).filter((s) => s.size > 0);

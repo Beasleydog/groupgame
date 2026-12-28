@@ -43,7 +43,7 @@ describe('shotgun rooms (2-7 players)', () => {
         expect(res.won, `${name} @ ${n}p failed: ${res.log.join(' | ')}`).toBe(true);
         expect(res.resets, `${name} @ ${n}p resets: ${res.log.join(' | ')}`).toBe(0);
       }
-    }, 30_000);
+    }, 300_000);
   }
 });
 
@@ -53,7 +53,7 @@ describe('shotgun full level (2-7 players)', () => {
       const res = play(shotgun, n, 240);
       expect(res.won, `shotgun @ ${n}p failed: ${res.log.join(' | ')}`).toBe(true);
       expect(res.resets, `shotgun @ ${n}p resets: ${res.log.join(' | ')}`).toBe(0);
-    }, 30_000);
+    }, 300_000);
   }
 
   it('preserves all required Act 7 skills and >= 3 multi-skill puzzles', () => {

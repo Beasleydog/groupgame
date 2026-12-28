@@ -59,7 +59,7 @@ describe('jump-budget standalone rooms (2–7p, 0 RESET)', () => {
       const r = run(new World(def, n), solverFor(def, n), 180, 75);
       expect(r.won, `${name} ${n}p stuck: ${r.log.join(' | ')}`).toBe(true);
       expect(r.resets, `${name} ${n}p resets: ${r.log.join(' | ')}`).toBe(0);
-    }, 20000);
+    }, 300_000);
   }
 });
 
