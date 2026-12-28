@@ -1,4 +1,5 @@
-import { airlift, ballShot, bellWell, bombMail, breather, cannon, checkpoint, dark, defineLevel, exit, guardedKey, hat, hatsOff, hoop, magpie, piggyback, run, start, teamWalls, watched } from '../rooms/index.ts';
+import { airSort, expressPost, ghostMail, returnToSender, safetyNet } from '../rooms/air-mail-rooms.ts';
+import { breather, checkpoint, dark, defineLevel, exit, hatsOff, run, start } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
 /** Yeet, for people who have met Sun and Moon. */
@@ -7,36 +8,23 @@ export const airMail = defineLevel({
   theme: THEMES.candy, ability: 'grab', teams: true,
   rooms: () => [
     start(),
-    run('popper spitter wide spikes'),
+    run('popper launcher wide'),
     checkpoint(),
-    hat('fire', 0),
-    hat('wind', 1),
-    cannon(),
+    ghostMail(),
+    checkpoint(),
+    airSort(),
     hatsOff(),
-    checkpoint(),
-    watched([airlift()]),
-    checkpoint(),
-    run('spitter popper crumble beamgap'),
-    checkpoint(),
-    teamWalls(),
     checkpoint(),
     breather(),
-    hoop({ lid: 'held', sway: true }),
+    run('sleeplevi crumble beamgap'),
     checkpoint(),
-    hat('wind', 0),
-    magpie(),
-    ballShot(),
-    hatsOff(),
+    returnToSender(),
     checkpoint(),
-    run('stompers ledge poppers'),
+    dark([safetyNet()]),
     checkpoint(),
-    bombMail(),
+    run('rclevi spitter poppers'),
     checkpoint(),
-    piggyback({ tiles: 9 }),
-    checkpoint(),
-    dark([bellWell()]),
-    checkpoint(),
-    guardedKey(),
-    exit({ locked: true }),
+    expressPost(),
+    exit(),
   ],
 });

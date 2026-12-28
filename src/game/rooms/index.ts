@@ -65,3 +65,4 @@ export * from './stone-cold-rooms.ts';
 export * from './lights-out-rooms.ts';
 export * from './tied-rooms.ts';
 export * from './rush-hour-rooms.ts';
+export * from './air-mail-rooms.ts';

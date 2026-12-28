@@ -315,6 +315,11 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   crossingGuard: { room: () => R.crossingGuard() },
   mergeAhead: { room: () => R.mergeAhead() },
   gridlockEscape: { room: () => R.gridlockEscape() },
+  ghostMail: { room: () => R.ghostMail() },
+  airSort: { room: () => R.airSort() },
+  returnToSender: { room: () => R.returnToSender() },
+  safetyNet: { room: () => R.dark([R.safetyNet()]) },
+  expressPost: { room: () => R.expressPost() },
   newMail: { room: () => R.hatMail() },
   riftCode: { room: () => R.rift([splitCode()]) },
 };

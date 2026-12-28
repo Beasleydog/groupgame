@@ -18,6 +18,13 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 34. Air Mail (`air-mail`)
+- **Ghost Mail (`ghostMail`):** record Sun/Moon Echoes holding opposite team switches so past selves catch live teammates thrown across team-gated gaps.
+- **Air Sort (`airSort`):** combine a Wind Hat with Sun/Moon sorting chutes and elevated switches to sort teammates and projectiles into matching team alcoves.
+- **Return to Sender (`returnToSender`):** ricochet teammates and balls off neon `Bumper`s across opposing Sun/Moon shafts guarded by Evil Levi.
+- **Safety Net (`safetyNet`):** wrapped in `Dark` (keeping the campaign `dark` return cadence alive!) — coordinate glowing team throws and `MoonZone` catches in the blackout.
+- **Express Post (`expressPost` — Finale):** multi-stage Sun/Moon air-mail relay chaining throws, `MoonZone` arcs, `Bumper` banks, and team gates to the exit.
+
 ### 33. Rush Hour (`rush-hour`)
 - **Express Lane (`expressLane`):** chased opener combining a `SinkPad`, conveyor belt, toothed crusher, and tailwind `Gale` leap across a 7.0-tile spike chasm.
 - **Carpool Lane (`carpoolLane`):** spend a single shared `Ration` jump with an `Updraft` launch and RC-Car Evil Levi toll lane (`need: 2` vents at 4–7p).
