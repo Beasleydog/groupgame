@@ -186,3 +186,38 @@ describe('physical rooms', () => {
   });
 });
 
+
+/** Older rooms that came back into levels: nobody gets to skip the part that makes them good. */
+describe('rooms brought back', () => {
+  const at = (w: World, k: string) => w.level.marks['1/' + k];
+  const place = (w: World, x: number, y = 0) => w.players.forEach((p, i) => { p.body.x = x - i * 30; p.body.y = y - H; });
+
+  it.each(SIZES)('headers: one kick, with any run-up or jump, does not score with nobody on the stones (%i)', (n) => {
+    for (let run = 0; run <= 90; run += 15) for (const air of [0, 2, 5, 9]) {
+      const w = new World(fixture('headers'), n), x = at(w, 'ball');
+      place(w, x - 50 - run); steps(w, 2);
+      for (let t = 0; t < 90 && w.players[0].body.right < x - 26; t++) step(w, { 0: RIGHT });
+      if (air) { step(w, { 0: { ...RIGHT, ...JUMP } }); steps(w, air - 1, { 0: { ...RIGHT, ...HOLD } }); }
+      step(w, { 0: { ...RIGHT, ...ACT } });
+      for (let t = 0; t < 240; t++) { step(w); expect(w.signals.test('1/in'), `run ${run} air ${air}`).toBe(false); }
+    }
+  });
+  it.each(SIZES)('own shoulders: the wall is too high for a jump, so the last one up needs the film (%i)', (n) => {
+    for (const run of [30, 60, 100, 140]) {
+      const w = new World(fixture('shoulders'), n), wall = at(w, 'wall');
+      w.players.forEach((p, i) => { p.body.x = i ? wall + 20 + i * 30 : wall - run; p.body.y = (i ? -3.2 * 40 : 0) - H; }); steps(w, 2);
+      for (let t = 0; t < 200; t++) { step(w, { 0: { ...RIGHT, jump: true, jumpPressed: t % 40 === 0 } }); expect(w.players[0].body.bottom).toBeGreaterThan(-3.2 * 40); }
+    }
+  });
+  it.each(SIZES)('two lanes: all on one floor gets nobody anywhere (%i)', (n) => {
+    // Below: the door is shut, and only somebody above can open it.
+    const below = new World(fixture('twoLanesBeams'), n), door = at(below, 'door0');
+    place(below, at(below, 'safe0') + 40, 4.2 * 40); steps(below, 200, Object.fromEntries(below.players.map((_, i) => [i, RIGHT])));
+    expect(below.players.every((p) => p.body.cx < door)).toBe(true); expect(below.lastDeath).toBeFalsy();
+    // Above: the beam never goes out by itself.
+    const above = new World(fixture('twoLanesBeams'), n);
+    place(above, at(above, 'spikes0') - 60); let died = false;
+    for (let t = 0; t < 400 && !died; t++) { step(above, t > 200 ? { 0: { ...RIGHT, jump: true, jumpPressed: t % 40 === 0 } } : {}); died = above.drainEvents().some((e) => e.type === 'death'); expect(above.signals.test('1/open0')).toBe(false); }
+    expect(died).toBe(true);
+  });
+});

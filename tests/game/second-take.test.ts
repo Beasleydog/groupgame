@@ -96,7 +96,7 @@ describe('second-take skillsOf coverage', () => {
     expect(all.has('count')).toBe(true);
     expect(all.has('crate')).toBe(true);
     // Every single puzzle room combines echo with at least one other skill
-    expect(puzzles.length).toBe(6);
+    expect(puzzles.length).toBe(7);
     expect(puzzles.every((s) => s.has('echo') && s.size >= 2)).toBe(true);
   });
 });

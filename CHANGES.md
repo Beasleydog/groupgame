@@ -2,6 +2,15 @@ STATUS: DONE
 
 # Changes
 
+## Old rooms worth having back, and skipping ahead
+- **Went through every room no level used.** Three were too good to leave out:
+  - *Headers* in Lost and Found: somebody on every stone, and the ball goes from head to head into the basket, twice. Planks rise out of the pits after that, because the edge of the screen used to drag the kicker in when somebody ran on.
+  - *Two Lanes* in Hold The Door: half above, half below, and each half keeps the other alive.
+  - *Own Shoulders* opens Second Take: film yourselves at the foot of a wall, then climb on yourselves.
+- **Left out:** High Hoop (Sky Hook is the better one), Overbooked (Party of Nine is), the bonk-the-dog rooms that were cut on purpose, and plain ones such as crate steps, team ladders and walls, where nobody needs anybody.
+- **Lost and Found is harder:** longer runs between the puzzles.
+- **Skipping ahead** (`src/host/skip.ts`): the phone with the right name can pick any level. Everybody else still only sees what the group has got to, and cannot start one further on.
+
 ## Puzzles made of nothing but bodies
 - **Carrying towers:** you can pick up somebody who is holding somebody, and the whole stack comes along if there is room above for all of it. Whoever is held can turn round and throw their own passenger, in the air too. Whoever wriggles free half way up keeps theirs. People only standing on your friend still stop you.
 - **New rooms** (`src/game/rooms/physical-rooms.ts`):

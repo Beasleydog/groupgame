@@ -26,7 +26,7 @@ const AT: Record<string, number> = {
   'yeet': 14,
   'the-climb': 96.4,
   'graduation': 26.4,
-  'lost-and-found': 66,
+  'lost-and-found': 77,
 };
 const [base, ...ids] = process.argv.slice(2), out = process.env.OUT ?? 'src/host/pictures', at = Number(process.env.AT);
 mkdirSync(out, { recursive: true });

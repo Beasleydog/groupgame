@@ -119,14 +119,17 @@ export const highHoop = (o: { goals?: number } = {}): Room => ({
   },
 });
 
-/** Over a pit too wide for one kick. Somebody on every stone, and the ball goes from head to head. */
+/**
+ * Over a pit too wide for one kick. Somebody on every stone, and the ball goes from head to head. A basket
+ * brings planks up out of the pits, or whoever runs on first would drag the kicker into them with the edge of the screen.
+ */
 export const headers = (o: { goals?: number } = {}): Room => {
   const heads = (n: number) => Math.min(n - 1, 3), STONE = 74;
   return {
     lay(b, r) {
       const k = heads(b.n), goals = o.goals ?? 1;
       b.flat(1.5).flatPx(crowd(b.n, 0.5)).flat(1).mark(r('ball')).add(Ball, { x: b.x, y: b.y });
-      const x = b.x, stone = (i: number) => x + FIRST.dx + i * NEXT.dx, to = (at: number) => { b.gap((at - b.x) / 40); };
+      const x = b.x, stone = (i: number) => x + FIRST.dx + i * NEXT.dx, to = (at: number) => { const w = at - b.x; b.add(Mover, { x: b.x, y: b.y + 480, w, h: 22, dy: -479, when: r('in'), stay: true, look: 'platform', slick: true, speed: 900 }).gap(w / TILE); };
       b.flat(2.8);
       for (let i = 0; i < k; i++) { to(stone(i) - STONE / 2); b.mark(r('stone' + i), STONE / 2).flatPx(STONE); }
       const basket = stone(k - 1) + LAST.dx;
@@ -148,7 +151,9 @@ export const headers = (o: { goals?: number } = {}): Room => {
           if (!i) yield* bot.go(x + 62, { tol: 8 });
           yield* bot.go(spot(i), { tol: 4 });
         }
-        yield* bot.hold(spot(k - 1 - role), won);
+        // A bad landing is put right: a header wants the middle of the stone.
+        const mine = spot(k - 1 - role);
+        while (!won()) { yield* bot.go(mine, { tol: 4, max: 2 }); yield* bot.until(() => won() || Math.abs(bot.b.cx - mine) > 6); }
       }
       else if (role === k) while (!won()) yield* kick(bot, x, ready, won);
       else yield* bot.hold(x - 84 - (role - k) * 34, won);

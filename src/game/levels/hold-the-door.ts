@@ -1,5 +1,5 @@
 import { crowd } from '../level/scale.ts';
-import { badDog, checkpoint, chompCorridor, defineLevel, doorstop, exit, fakeExit, hotSeat, relay, run, start, terrain, theVault } from '../rooms/index.ts';
+import { badDog, checkpoint, chompCorridor, defineLevel, doorstop, exit, fakeExit, hotSeat, relay, run, start, terrain, theVault, twoLanes } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
 /** Buttons again, except now letting go hurts — and standing still hurts too. */
@@ -22,6 +22,8 @@ export const holdTheDoor = defineLevel({
     badDog(),
     checkpoint(),
     chompCorridor(),
+    checkpoint(),
+    twoLanes({ beams: true }),
     checkpoint(),
     run(n >= 4 ? 'stomper poppers spitgrump' : 'stomper poppers wide'),
     checkpoint(),

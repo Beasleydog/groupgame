@@ -61,6 +61,7 @@ export const ownShoulders = (o: { sign?: string } = {}): Room => {
   const UP = 3.2;
   return {
     lay(b, r) {
+      b.uses('stack');
       if (o.sign) b.sign(o.sign, 0, 7);
       b.flat(3).flatPx(crowd(b.n));
       const x = b.x - 40, y = b.y;

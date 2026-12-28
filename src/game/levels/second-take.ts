@@ -1,4 +1,4 @@
-import { breather, checkpoint, defineLevel, exit, fakeExit, run, start } from '../rooms/index.ts';
+import { breather, checkpoint, defineLevel, exit, fakeExit, ownShoulders, run, start } from '../rooms/index.ts';
 import { againstTheTape, doubleBooked, ghostElevator, ghostUmbrella, partyOfNine, phantomBounce } from '../rooms/second-take-rooms.ts';
 import { THEMES } from './themes.ts';
 
@@ -9,6 +9,8 @@ export const secondTake = defineLevel({
   rooms: (n) => [
     start(),
     run(n >= 4 ? 'gap beam grump popper' : 'gap beam popper'),
+    checkpoint(),
+    ownShoulders(),
     checkpoint(),
     doubleBooked(),
     checkpoint(),
