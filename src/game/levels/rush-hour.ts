@@ -1,48 +1,31 @@
-import { breather, chase, checkpoint, crateWall, danceFloor, dark, defineLevel, drumLedge, exit, flipBridge, gong, hat, hoop, run, scales, start, swapped, terrain, thicket, throwGap } from '../rooms/index.ts';
+import { lerpN } from '../level/scale.ts';
+import { breather, chase, checkpoint, defineLevel, exit, run, start, terrain } from '../rooms/index.ts';
+import { carpoolLane, crossingGuard, expressLane, gridlockEscape, mergeAhead } from '../rooms/rush-hour-rooms.ts';
 import { THEMES } from './themes.ts';
 
-/** Rooms that need calm, without the calm. */
+/** Green light means go. Red light means crunch. */
 export const rushHour = defineLevel({
-  id: 'rush-hour', name: 'Rush Hour', hint: 'It is right behind you. Do it together anyway.',
-  theme: THEMES.blood, ability: 'grab',
-  rooms: () => [
-    start({ room: 3 }),
-    chase([
-      terrain((b) => b.flat(6).gap(2).flat(4).spikes(2).flat(3)),
-      gong(),
-      terrain((b) => b.flat(2).gap(2.6).flat(4)),
-    ], { speed: () => 115 }),
+  id: 'rush-hour',
+  name: 'Rush Hour',
+  hint: 'Green light means go. Red light means crunch.',
+  theme: THEMES.blood,
+  ability: 'grab',
+  rooms: (n) => [
+    start({ room: 2 }),
+    chase([terrain((b) => b.flat(4)), expressLane()], { speed: (m) => lerpN(m, 98, 76) }),
     checkpoint(),
-    run('stomper belt popper wide'),
+    run(n >= 4 ? 'belt rclevi launcher wide' : 'belt rclevi wide'),
     checkpoint(),
-    swapped([chase([terrain((b) => b.flat(6)), crateWall(), throwGap()], { speed: () => 50 })]),
-    checkpoint(),
-    breather(),
-    hat('fire', 0),
-    chase([
-      thicket(),
-      drumLedge({ up: 6 }),
-      terrain((b) => b.flat(3).gap(2.5).flat(3)),
-      terrain((b) => b.flat(3)),
-    ], { speed: () => 110 }),
-    checkpoint(),
-    run('spitgap beam grumps perch'),
-    checkpoint(),
-    chase([terrain((b) => b.flat(6)), hoop({ lid: 'echo' })], { speed: () => 48 }),
+    carpoolLane(),
     checkpoint(),
     breather(),
-    dark([chase([
-      terrain((b) => b.flat(6)),
-      danceFloor({ rounds: 2 }),
-      terrain((b) => b.flat(3).gap(2.4).flat(3)),
-    ], { speed: () => 80 })]),
+    crossingGuard(),
     checkpoint(),
-    chase([
-      terrain((b) => b.flat(5)),
-      flipBridge(),
-      terrain((b) => b.flat(3)),
-      scales(),
-    ], { speed: () => 78 }),
+    run(n >= 4 ? 'stompers belt rclevi poppers' : 'stomper belt rclevi popper'),
+    checkpoint(),
+    mergeAhead(),
+    checkpoint(),
+    chase([terrain((b) => b.flat(4)), gridlockEscape()], { speed: (m) => lerpN(m, 90, 70) }),
     checkpoint(),
     exit(),
   ],

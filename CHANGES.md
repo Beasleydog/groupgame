@@ -18,6 +18,13 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 33. Rush Hour (`rush-hour`)
+- **Express Lane (`expressLane`):** chased opener combining a `SinkPad`, conveyor belt, toothed crusher, and tailwind `Gale` leap across a 7.0-tile spike chasm.
+- **Carpool Lane (`carpoolLane`):** spend a single shared `Ration` jump with an `Updraft` launch and RC-Car Evil Levi toll lane (`need: 2` vents at 4–7p).
+- **Crossing Guard (`crossingGuard`):** two-story Highway Overpass where upper guards pump twin `SinkPad`s on a Control Balcony while lower crews shield past Laser lanes with a Trampoline Crate and dodge RC-Car Evil Levi.
+- **Merge Ahead (`mergeAhead`):** split upper and lower traffic lanes with Pink/Teal `FlipBlock`s (`need: 2` at 4–7p), dual red-light toothed crushers, and simultaneous `MergeU` + `MergeL` gates.
+- **Gridlock Escape (`gridlockEscape` — Finale):** chased `Ember` hot-potato sprint across a conveyor, RC-Car Evil Levi median plaza, `SinkPad`, and tailwind `Gale` leap over an RC-Car Levi trench to the exit (0 deaths at 2p, 3p, 4p, and 7p!).
+
 ### 32. Tied Up (`tied-up`)
 - **Plumb-Bob (`plumbBob`):** combine the `Tether` rope with Stone statues so heavy anchors counter-weight floating Flyers over a spiked `Updraft` pit to winch the team up to a 2.8-tile Sky-Deck.
 - **Gale Dog (`galeDog`):** plant a Stone windbreak inside a roaring `Gale` while tethered teammates dodge and boop RC-Car Evil Levi dizzy onto the opener switch far ahead of the crusher gate.

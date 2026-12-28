@@ -310,6 +310,11 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   ghostWinch: { room: () => R.tied([R.ghostWinch()]), ability: 'stone' },
   echoJetstream: { room: () => R.tied([R.echoJetstream()]), ability: 'stone' },
   flipTrapeze: { room: () => R.tied([R.flipTrapeze()]), ability: 'stone' },
+  expressLane: { room: () => R.expressLane() },
+  carpoolLane: { room: () => R.carpoolLane() },
+  crossingGuard: { room: () => R.crossingGuard() },
+  mergeAhead: { room: () => R.mergeAhead() },
+  gridlockEscape: { room: () => R.gridlockEscape() },
   newMail: { room: () => R.hatMail() },
   riftCode: { room: () => R.rift([splitCode()]) },
 };
