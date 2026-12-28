@@ -126,13 +126,13 @@ npm test                                        # everything, 2 to 8 minutes dep
 
 ## Progress
 
-- [ ] Stacked carrying and throwing
-- [ ] 1 Overhang stairs
-- [ ] 2 Leap and launch
-- [ ] 3 Rocket stages
-- [ ] 4 Stairs into a leap
-- [ ] 5 to 11, the ones that turn out fun
-- [ ] In levels, easy ways round ruled out by tests
-- [ ] Contact sheets looked at for 2, 4 and 7
-- [ ] `npm test` passes
-- [ ] Level pictures, `CHANGES.md`, pushed
+- [x] Stacked carrying and throwing
+- [x] 1 Overhang stairs
+- [x] 2 Leap and launch
+- [x] 3 Rocket stages
+- [x] 4 Stairs into a leap
+- [x] 5 to 11: none went in, the reasons are at the top of `CHANGES.md`
+- [x] In levels, easy ways round ruled out by tests
+- [x] Contact sheets looked at for 2, 4 and 7
+- [x] `npm test` passes
+- [x] Level pictures, `CHANGES.md`, pushed

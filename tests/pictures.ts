@@ -8,21 +8,24 @@ import { LEVELS } from '../src/game/levels/index.ts';
 
 const AT: Record<string, number> = {
   'baby-steps': 34.5,
-  'stand-on-me': 47,
+  'stand-on-me': 68.2,
   'heave-ho': 66,
-  'going-up': 44.2,
+  'going-up': 89.8,
   'hat-shop': 75.6,
   'snack-time': 110.2,
   'dead-weight': 24.3,
   'hot-potato': 64,
   'nobody-move': 47.6,
   'chain-gang': 32,
-  'identity-crisis': 32,
+  'identity-crisis': 28.1,
   'long-way-down': 32,
   'stone-cold': 32,
   'lights-out': 32,
   'air-mail': 32,
   'second-take': 32,
+  'yeet': 14,
+  'the-climb': 82.4,
+  'graduation': 14.5,
 };
 const [base, ...ids] = process.argv.slice(2), out = process.env.OUT ?? 'src/host/pictures', at = Number(process.env.AT);
 mkdirSync(out, { recursive: true });

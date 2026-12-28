@@ -2,6 +2,20 @@ STATUS: DONE
 
 # Changes
 
+## Puzzles made of nothing but bodies
+- **Carrying towers:** you can pick up somebody who is holding somebody, and the whole stack comes along if there is room above for all of it. Whoever is held can turn round and throw their own passenger, in the air too. Whoever wriggles free half way up keeps theirs. People only standing on your friend still stop you.
+- **New rooms** (`src/game/rooms/physical-rooms.ts`):
+  - *Overhang stairs:* a ledge no tower reaches. Everybody hangs off the edge of the head below, out over the pit, and somebody runs up and leaps. In Stand on Me, and with a throw off the top in Going Up.
+  - *Leap and launch:* a gap too wide for a throw from the ground. Jump off carrying a friend and throw in the air; the thrower lands in a soft pit. In Yeet, and uphill in The Climb.
+  - *Rocket stages:* A throws B, who throws C, who throws D. In Yeet, and taller and over a pit in Graduation.
+  - *Stairs into a leap:* up the heads carrying a friend, off the top, then throw. In Identity Crisis.
+- **Taken out of those levels** (the rooms still exist): Standing Room, Top Dog, Skip the Pond, Rear View, the throwing stairs of Identity Crisis, Doghouse Scales and Zero-G Pinball.
+- **Human stairs:** something hangs behind them now, so a stack of people being thrown cannot skip them.
+- **Tests** (`tests/game/physical.test.ts`) try the easy ways round, such as a plain jump, a straight tower and a throw from the ground, and want them to fail.
+- **Not built:** a relay over islands (Yeet's Bucket Brigade is that already), the walking tower and stepping-stone heads (nothing forces either without extra rules), the shove launch (a shove is slower than a run), tower topple and throwing back down (a throw sets the speed, so neither gains anything), and the edge squeeze (nobody would see what is going on).
+- **Known:** throwing in a chain also gets a group past a few older throwing rooms, and three or more can rocket past Stairs into a leap. It is harder than the intended way and nothing gets stuck.
+- **Bots:** they no longer get stuck near the end of Graduation with six or seven.
+
 ## Shoving, screen edges, and seeing what does what
 - **Shoving:** running into somebody who stands still pushes them at nearly running speed, a whole row at once too. One person leaning back holds; against two they lose.
 - **Screen edges:** nobody leaves the screen. Whoever walks on takes it along, and its other edge pushes whoever stayed behind, into a pit if that is where it goes. Same to the left. Walking the other way holds it.
