@@ -337,71 +337,63 @@ header > #menu {
   position: relative;
   padding-bottom: var(--bottom);
 }
-.buttons::before {
-  /* A thumb can land anywhere on this side. */
-  content: '';
+#walk {
+  /* Left and right each count all the way to the edges of their side, wherever the finger lands. */
   position: absolute;
   inset: 14px 51% calc(14px + var(--bottom)) max(14px, var(--l));
-  border: 3px dashed #1d1a2b30;
-  border-radius: 34px;
-}
-#stick {
-  /* Moved with `translate` from the top left of the pad while a thumb is on it. */
-  --size: min(210px, 56vmin);
-  position: fixed;
-  left: 0;
-  top: 0;
-  width: var(--size);
-  height: var(--size);
-  margin: calc(var(--size) / -2);
-  translate: calc(25vmax + var(--l) / 2) 59vmin;
   display: grid;
-  place-items: center;
+  grid-template-columns: 1fr 44px 1fr;
+  overflow: hidden;
+  border-radius: 48px;
   pointer-events: none;
 }
-#stick::before,
-#stick::after,
-#stick u {
-  content: '';
-  position: absolute;
-  width: 24px;
-  height: 32px;
-  left: 10px;
-  background: var(--ink);
+#walk u {
+  width: 7vmax;
+  height: 9vmax;
+  background: currentColor;
   clip-path: polygon(0 50%, 100% 0, 100% 100%);
-  opacity: 0.35;
 }
-#stick::after {
-  left: auto;
-  right: 10px;
+#walk .right u {
   transform: rotate(180deg);
 }
-#stick u {
-  left: auto;
-  top: 6px;
+#gap {
+  display: grid;
+  place-items: center;
+}
+#gap u {
+  width: 20px;
+  height: 26px;
   transform: rotate(90deg);
+  opacity: 0.35;
 }
-#stick[data-go~='left']::before,
-#stick[data-go~='right']::after,
-#stick[data-go~='up'] u {
-  opacity: 1;
-}
-#knob {
-  width: 46%;
-  height: 46%;
-  border: 6px solid var(--ink);
-  border-radius: 50%;
-  background: var(--player);
-  z-index: 1;
-  transition: translate 0.18s ease-out;
-}
-.held #knob {
+#walk[data-go~='left'] .left,
+#walk[data-go~='right'] .right {
+  transform: scale(0.95);
   background: var(--ink);
+  color: white;
 }
-#stick[data-go~='up'] #knob {
-  /* Hops along with you. */
-  translate: 0 -34%;
-  transition-duration: 0.05s;
+#hop {
+  /* Its bottom edge is moved with `translate` to where sliding up becomes a jump. */
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -84px;
+  height: 84px;
+  display: grid;
+  place-items: center;
+  padding-bottom: 1vmax;
+  border: 5px solid var(--ink);
+  border-radius: 32px;
+  background: white;
+  font: 5vmax/1 var(--face);
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+#walk[data-go~='up'] #hop {
+  opacity: 1 !important;
+  background: var(--gold);
+  transition: none;
 }
 #action {
   /* The whole half counts, wherever the finger lands. */

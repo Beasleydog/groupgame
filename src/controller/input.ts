@@ -12,90 +12,77 @@ export function zone(x: number, y: number, w: number, h: number, strip: number):
   return p.u / p.w < 0.5 ? 'stick' : 'action';
 }
 
-/** A flick is this far up, this quickly. Thumbs creep upwards by themselves while they run, but slower. */
-const RISE = 14, WITHIN = 130;
-/** Turning round takes a bigger nudge than setting off, and a thumb that only eases back (px a second) never gets there. */
-const TURN = 18, EASE = 30;
-/** After a flick the thumb comes back to where it was. For this long, that is not turning round. */
-const SETTLE = 320;
-/**
- * Running by nudging and jumping by flicking up. It goes by how the thumb last moved, never by where it is, so there is no
- * middle to find: land anywhere, nudge right to run right, nudge back to turn round, lift to stop.
- */
-export class Flick {
+/** Sliding up this far is a jump, from however low the thumb last was. */
+export const RISE = 24;
+/** Coming back down this far lets go of it, ready for the next one. */
+const BACK = 8;
+/** Thumbs creep upwards by themselves while they run. This much a second is forgiven, but not for a rest half way up. */
+const CREEP = 30;
+/** Half of the gap between left and right, where you stand still, and how far past an edge it takes to leave a side. */
+export const GAP = 22;
+const EDGE = 6;
+/** Two buttons, left and right, and sliding up from either of them (or from the gap between) to jump. */
+export class Walk {
   dir: -1 | 0 | 1 = 0;
-  /** The furthest the thumb got this way. Coming back from here by a nudge is turning round. */
-  private mark = { x: 0, y: 0 };
-  private recent: { x: number; y: number; t: number }[] = [];
-  /** The top of the flick that is still going on, so that one long push is one jump. */
-  private top: { y: number; t: number } | null = null;
-  /** Where the last flick set off from, until the thumb has had time to come back there. */
-  private home: { x: number; until: number } | null = null;
-  constructor(private nudge = 12) {}
+  /** The thumb is up, and jump is held for as long as it stays there. */
+  up = false;
+  /** Where the thumb would be if it had not slid up at all. */
+  private base = 0;
+  /** The highest it got since it went up. */
+  private top = 0;
+  private last = { x: 0, y: 0, t: 0 };
+  /** `middle` is where left meets right. */
+  constructor(private middle = 0) {}
   get bits() {
     return this.dir < 0 ? BTN.LEFT : this.dir > 0 ? BTN.RIGHT : 0;
   }
-  start(x: number, y: number, t = 0) {
-    this.dir = 0;
-    this.top = this.home = null;
-    this.mark = { x, y };
-    this.recent = [{ x, y, t }];
+  /** How far along the way to a jump, from 0 to 1. */
+  get rise() {
+    return this.up ? 1 : Math.max(0, Math.min(1, (this.base - this.last.y) / RISE));
   }
-  /** True when this is what makes it a flick. */
+  /** How high the thumb has to get to jump. */
+  get line() {
+    return this.base - RISE;
+  }
+  start(x: number, y: number, t = 0, middle = this.middle) {
+    this.middle = middle;
+    this.up = false;
+    this.base = y;
+    this.last = { x, y, t };
+    const from = x - middle;
+    this.dir = Math.abs(from) < GAP ? 0 : from < 0 ? -1 : 1;
+  }
+  /** True when this is what makes it a jump. */
   move(x: number, y: number, t = 0) {
-    const last = this.recent.at(-1)!;
-    this.recent = this.recent.filter((p) => t - p.t < WITHIN);
-    // A thumb that keeps still says nothing, so the last place it was counts as just now.
-    if (!this.recent.length) this.recent = [{ ...last, t: t - 16 }];
-    this.recent.push({ x, y, t });
-    if (this.top) {
-      if (y < this.top.y && t - this.top.t < 70) {
-        // Going on up. Slanting on the way is not turning round.
-        this.top = { y, t };
-        this.mark = { x, y };
-        if (this.home) this.home.until = t + SETTLE;
-        return false;
+    const { last } = this,
+      dx = x - last.x,
+      dy = y - last.y;
+    this.last = { x, y, t };
+    let jumped = false;
+    if (this.up) {
+      this.top = Math.min(this.top, y);
+      if (y > this.top + BACK) {
+        this.up = false;
+        this.base = y;
       }
-      // Over once it stops rising or comes back a little, wherever that is.
-      if (y - this.top.y > 4 || t - this.top.t >= 70) {
-        this.top = null;
-        this.recent = [{ ...last, t: t - 16 }, { x, y, t }];
+    } else {
+      // Thumbs swing in an arc, so a slide across is not a slide up, however high it ends.
+      if (Math.abs(dx) > Math.abs(dy)) this.base += dy;
+      this.base = Math.max(y, this.base - (Math.max(0, Math.min(50, t - last.t)) / 1000) * CREEP);
+      if (this.base - y >= RISE) {
+        this.up = jumped = true;
+        this.top = y;
       }
     }
-    const m = this.mark;
-    if (this.home && t > this.home.until) this.home = null;
-    if (this.dir) {
-      // Easing back towards the middle, or coming back from a flick.
-      const back = (last.x - x) * this.dir;
-      if (back > 0) m.x -= this.dir * Math.min((m.x - x) * this.dir, ((t - last.t) / 1000) * EASE);
-      if (this.home && (m.x - this.home.x) * this.dir > 0) m.x = this.home.x;
-    }
-    const dx = x - m.x,
-      enough = this.dir ? TURN : this.nudge;
-    // An old height says nothing about which way it is going now.
-    m.y = Math.max(y - 30, Math.min(y + 30, m.y));
-    if (this.dir && Math.sign(dx) === this.dir) { if (!this.home) this.mark = { x, y }; }
-    // Mostly sideways, so that pushing up at a slant does not turn anybody round.
-    else if (Math.abs(dx) > enough && Math.abs(dx) > Math.abs(y - m.y) * 0.7) {
-      this.dir = dx < 0 ? -1 : 1;
-      this.mark = { x, y };
-    }
-    if (this.top) return false;
-    const r = this.recent,
-      low = r.reduce((a, p, i) => (p.y > r[a].y ? i : a), 0),
-      rise = r[low].y - y;
-    // All of the way sideways, there and back: turning round in an arc ends higher up in the same place.
-    let across = 0;
-    for (let i = low + 1; i < r.length; i++) across += Math.abs(r[i].x - r[i - 1].x);
-    if (rise < RISE || rise < across * 0.9) return false;
-    this.top = { y, t };
-    this.mark = { x, y };
-    this.home = { x: r[low].x, until: t + SETTLE };
-    return true;
+    const from = x - this.middle;
+    if (Math.abs(from) > GAP + EDGE) this.dir = from < 0 ? -1 : 1;
+    // Slanting into the gap on the way up does not stop anybody.
+    else if (this.rise < 0.3 && from * this.dir < GAP - EDGE) this.dir = 0;
+    return jumped;
   }
   end() {
     this.dir = 0;
-    this.top = null;
+    this.up = false;
   }
 }
 
@@ -112,15 +99,15 @@ export class Input {
   }
 }
 
-/** Where the thumb is, in the pad's own (turned) pixels. */
-export type Thumb = { x: number; y: number } | null;
+/** How close the thumb is to a jump, and how high it has to get for one, in the pad's own (turned) pixels. */
+export type Thumb = { rise: number; line: number } | null;
 
 /**
- * How long a flick holds jump. Letting go early makes a smaller hop, and a flick is over long before the top of a jump, so
- * every flick is a whole one.
+ * How long a jump is held at least. Letting go early makes a smaller hop, and a quick slide is over long before the top of
+ * a jump, so every one is a whole one.
  */
 const JUMP_MS = 300;
-/** Lifting this soon after a flick is part of the flick, and does not stop anybody running in mid air. */
+/** Lifting this soon after a jump is part of the slide, and does not stop anybody running in mid air. */
 const FLUNG = 160;
 
 export interface Hooks {
@@ -128,11 +115,11 @@ export interface Hooks {
   live(): boolean;
   change(bits: number): void;
   show(s: Thumb): void;
-  /** A flick was caught. */
-  flicked(): void;
+  /** The thumb slid onto the other side, or up far enough to jump. */
+  felt(): void;
 }
 
-export function bind(pad: HTMLElement, strip: HTMLElement, on: Hooks) {
+export function bind(pad: HTMLElement, strip: HTMLElement, gap: HTMLElement, on: Hooks) {
   const keys: Record<string, number> = {
     ArrowLeft: 1,
     KeyA: 1,
@@ -146,17 +133,17 @@ export function bind(pad: HTMLElement, strip: HTMLElement, on: Hooks) {
     ShiftRight: 8,
   };
   const down = new Set<string>();
-  const flick = new Flick();
+  const walk = new Walk();
   /** The finger that walks keeps doing so wherever it wanders, and Action stays down until its own finger lifts. */
   let thumb: number | null = null;
   const fingers = new Set<number>();
-  /** The jump from the last flick, and which way to keep going until it ends if the thumb flew off. */
+  /** The jump from the last slide up, and which way to keep going until it ends if the thumb flew off. */
   let jumping = 0,
     jumpedAt = 0,
     carry = 0;
   const update = () => {
-    let b = flick.bits || carry;
-    if (jumping) b |= BTN.JUMP;
+    let b = walk.bits || carry;
+    if (jumping || walk.up) b |= BTN.JUMP;
     if (fingers.size) b |= BTN.ACTION;
     for (const k of down) b |= keys[k];
     on.change(b);
@@ -168,17 +155,18 @@ export function bind(pad: HTMLElement, strip: HTMLElement, on: Hooks) {
   const jump = (time: number) => {
     // Let go first if the last one is still held, so that it counts as another press.
     landed();
+    walk.up = false;
     update();
+    walk.up = true;
     jumpedAt = time;
     jumping = window.setTimeout(() => {
       landed();
       update();
     }, JUMP_MS);
-    on.flicked();
   };
   const letGo = () => {
     thumb = null;
-    flick.end();
+    walk.end();
     on.show(null);
   };
   const clear = () => {
@@ -195,18 +183,21 @@ export function bind(pad: HTMLElement, strip: HTMLElement, on: Hooks) {
       if (z === 'action') fingers.add(id);
       else if (z === 'stick' && thumb === null) {
         thumb = id;
-        flick.start(t.u, t.v, time);
+        walk.start(t.u, t.v, time, gap.offsetLeft + gap.offsetWidth / 2);
       }
     }
     if (id !== thumb) return;
-    if (flick.move(t.u, t.v, time)) jump(time);
-    if (flick.dir) carry = 0;
-    on.show({ x: t.u, y: t.v });
+    const was = walk.dir,
+      jumped = walk.move(t.u, t.v, time);
+    if (jumped) jump(time);
+    if (jumped || (walk.dir && walk.dir !== was)) on.felt();
+    if (walk.dir) carry = 0;
+    on.show({ rise: walk.rise, line: walk.line });
   }
   function lift(id: number, time: number) {
     fingers.delete(id);
     if (id !== thumb) return;
-    if (jumping && time - jumpedAt < FLUNG) carry = flick.bits;
+    if (jumping && time - jumpedAt < FLUNG) carry = walk.bits;
     letGo();
   }
   pad.addEventListener('touchstart', (e) => { for (const p of e.changedTouches) at(p.identifier, p, true, e.timeStamp); update(); }, { passive: true });

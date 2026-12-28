@@ -2,6 +2,11 @@ STATUS: DONE
 
 # Changes
 
+## Phone controls: left, right, and slide up
+- **Two big buttons on the left side**, left and right. Landing on one runs at once; slide across to turn round, lift to stop. No more nudging.
+- **Slide up from either to jump.** A Jump sign fades in above your thumb as it rises and turns solid gold when it counts. Jump is held while the thumb stays up; bring it down a little and slide up again for the next.
+- **The small gap in the middle** is for standing still, and for jumping on the spot.
+
 ## Old rooms worth having back, and skipping ahead
 - **Went through every room no level used.** Three were too good to leave out:
   - *Headers* in Lost and Found: somebody on every stone, and the ball goes from head to head into the basket, twice. Planks rise out of the pits after that, because the edge of the screen used to drag the kicker in when somebody ran on.
