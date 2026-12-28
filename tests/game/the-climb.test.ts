@@ -146,7 +146,7 @@ describe('the-climb skills verification', () => {
       ['hold', 'ride', 'teams'],
       ['crate', 'hold', 'teams'],
       ['ride', 'stack', 'teams'],
-      ['count', 'teams'],
+      ['throw'],
       ['ride', 'teams', 'together'],
     ]);
     const forbidden = new Set(['code', 'rift', 'echo', 'stone', 'dark']);

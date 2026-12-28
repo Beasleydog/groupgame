@@ -1,6 +1,6 @@
 import { TILE } from '../core/constants.ts';
 import { MoonZone } from '../entities/moon-zone.ts';
-import { checkpoint, cloudNine, defineLevel, exit, run, seesaw, skyAlleyOop, skyLeapfrog, start, stompLaunch, terrain, topDog } from '../rooms/index.ts';
+import { checkpoint, cloudNine, defineLevel, exit, overhangStairs, run, seesaw, skyAlleyOop, skyLeapfrog, start, stompLaunch, terrain } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
 /** Every way up there is, all of them needing everybody. */
@@ -26,7 +26,7 @@ export const goingUp = defineLevel({
     checkpoint(),
     skyAlleyOop(),
     checkpoint(),
-    topDog(),
+    overhangStairs({ toss: true }),
     checkpoint(),
     run(n >= 4 ? 'grumps beam poppers up' : 'grumps beam popper up'),
     checkpoint(),

@@ -1,5 +1,5 @@
-import { breather, checkpoint, defineLevel, exit, run, start } from '../rooms/index.ts';
-import { bounceAndSink, doghouseScales, eclipseChimney, falseSummit, moonbrellaSkywalk } from '../rooms/climb-rooms.ts';
+import { breather, checkpoint, defineLevel, exit, leapLaunch, run, start } from '../rooms/index.ts';
+import { bounceAndSink, eclipseChimney, falseSummit, moonbrellaSkywalk } from '../rooms/climb-rooms.ts';
 import { THEMES } from './themes.ts';
 
 /** Act 5 Grand Finale: Better Halves — Sun and Moon climb all the way to the false (and true) summit together. */
@@ -21,7 +21,7 @@ export const theClimb = defineLevel({
     checkpoint(),
     run(n >= 4 ? 'grumps stomper belt up' : 'grumps stomper up'),
     checkpoint(),
-    doghouseScales(),
+    leapLaunch({ up: 2 }),
     checkpoint(),
     falseSummit(),
     exit(),

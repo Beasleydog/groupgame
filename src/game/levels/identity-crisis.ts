@@ -3,7 +3,7 @@ import { Bumper } from '../entities/bumper.ts';
 import { MoonZone } from '../entities/moon-zone.ts';
 import { Swap } from '../modifiers/swap.ts';
 import { lerpN } from '../level/scale.ts';
-import { breather, bully, chase, checkpoint, defineLevel, exit, humanStairs, run, start, swapped, terrain, tied } from '../rooms/index.ts';
+import { breather, bully, chase, checkpoint, defineLevel, exit, run, stairLeap, start, swapped, terrain, tied } from '../rooms/index.ts';
 import { bodyShop, ejectorSeat, glassHouse, hotAirmail, panicButtons } from '../rooms/swap-rooms.ts';
 import { THEMES } from './themes.ts';
 
@@ -17,7 +17,7 @@ export const identityCrisis = defineLevel({
     checkpoint(),
     glassHouse(),
     checkpoint(),
-    humanStairs({ toss: true }),
+    stairLeap(),
     checkpoint(),
     run(n >= 4 ? 'grump gap popper spitgap' : 'grump gap popper stomper'),
     checkpoint(),
