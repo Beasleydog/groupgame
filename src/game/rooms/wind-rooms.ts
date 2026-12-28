@@ -47,12 +47,14 @@ export const windbreak = (): Room => {
       const westW = Math.max(56, westNeed * 34 + 12);
 
       b.flatPx(crowd(b.n, 0.4));
+      b.sign('Gale warning:\nbring a crate!', -1.2, 5.2);
       const x0 = b.x, topY = b.y;
 
       // Solid left curtain wall at x = 0 (-5.4t..-30t relative to lower floor = -4.6t..-30t relative to topY)
       b.block(0, 30, 0.5, 30 - 4.6);
       // Solid West Balcony (oneWay: false) at x = 0..4.2t, top at floor - 5.4t (topY - 4.6t)
       b.block(0, 4.6, 4.2, 0.5, false);
+      b.sign('VIP seating!', 0.9, 7.6);
       const westBtnX = x0 + Math.round(2.35 * TILE - westW / 2);
       b.add(Button, { x: westBtnX, y: topY - 4.6 * TILE, w: westW, emits: r('west'), need: westNeed, linger: 0.45, until: r('open') });
       b.mark(r('west'), westBtnX - x0 + westW / 2);
@@ -71,8 +73,10 @@ export const windbreak = (): Room => {
       // Two-zone Storm Gale: full-height wall of wind from crate center onward + high-altitude backdraft back to lipX
       // so players can cleanly hop onto the left lip of the Trampoline Crate, then get slingshotted back onto West Balcony!
       const wallStart = crateStart + 1.0 * TILE;
-      b.add(Gale, { x: wallStart, y: floor - 9.5 * TILE, w: 15.0 * TILE, h: 9.7 * TILE, need: Infinity, dir: -1, push: 330, off: r('open') });
-      b.add(Gale, { x: stormX, y: floor - 9.5 * TILE, w: wallStart - stormX, h: 5.5 * TILE, need: Infinity, dir: -1, push: 330, off: r('open') });
+      b.add(Gale, { x: wallStart, y: floor - 9.5 * TILE, w: 15.0 * TILE, h: 9.7 * TILE, need: Infinity, dir: -1, push: 330, tint: '#7fd8ff', off: r('open') });
+      b.add(Gale, { x: stormX, y: floor - 9.5 * TILE, w: wallStart - stormX, h: 5.5 * TILE, need: Infinity, dir: -1, push: 330, tint: '#7fd8ff', off: r('open') });
+      // Wonder payoff: slamming the Storm-Off Latch flips the storm into a joyful mint victory tailwind!
+      b.add(Gale, { x: x0 + 0.6 * TILE, y: floor - 9.5 * TILE, w: 18.0 * TILE, h: 9.7 * TILE, need: Infinity, dir: 1, push: 185, tint: '#7be08a', when: r('open') });
 
       // Mid-Storm Gate at x = 15.6t (11.4t right of stormX so the backdraft sky past crate left lip is unsheltered even at 7p!)
       const toMid = 11.4 - behind;
@@ -158,6 +162,7 @@ export const boomerang = (): Room => ({
     const pad1W = Math.max(56, n1 * 32 + 12);
 
     b.flatPx(Math.max(48, crowd(n0, 0.4)));
+    b.sign(two ? '2 hoops, 1 breeze!' : 'Curve it back!', -0.4, 5.2);
     b.mark(r('s0'), pad0W / 2);
     placeSinkPad(b, pad0W, r('s0'), { need: n0, depth: 80, linger: 0.75, sinkSpeed: 28, perRider: 7, riseSpeed: 140, until: won });
     if (two) {
@@ -175,6 +180,7 @@ export const boomerang = (): Room => ({
     // West Hoop (scored via boomerang wind curve!)
     const westHoopCx = ballX - 3.0 * TILE;
     b.add(Hoop, { x: westHoopCx - RING / 2, y: floor - 5.8 * TILE, w: RING, board: 0, emits: two ? r('in2') : r('won'), floor });
+    b.sign('Boomerang!', -4.2, 8.2);
 
     // Updraft bends kicked ball up into the High-Altitude Headwind (or over Barrier Wall into East Hoop!)
     b.add(Updraft, { x: ballX + 2.6 * TILE, y: floor, w: 2.4 * TILE, h: 8.4 * TILE, when: r('s0') });
@@ -184,6 +190,11 @@ export const boomerang = (): Room => ({
       x: ballX - 5.5 * TILE, y: floor - 9.5 * TILE, w: 18.0 * TILE, h: 5.5 * TILE,
       dir: -1, need: Infinity, ballPush: 760, tint: '#7fd8ff',
       when: two ? r('s1') : undefined, off: won,
+    });
+    // Celebratory golden tailwind sweeps the team through the opened barrier once the shot(s) sink!
+    b.add(Gale, {
+      x: ballX - 1.5 * TILE, y: floor - 3.8 * TILE, w: (two ? 14.5 : 9.5) * TILE, h: 4.0 * TILE,
+      dir: 1, need: Infinity, push: 180, tint: '#ffd43b', when: won,
     });
 
     // 5.2t Barrier Wall: bottom 3.0t is a stay:true pass-through gate, top 2.2t is solid wall
@@ -195,6 +206,7 @@ export const boomerang = (): Room => ({
       // East Hoop (4–7p Shot 1: Updraft ON, High Headwind OFF!)
       const eastHoopCx = ballX + 10.6 * TILE;
       b.add(Hoop, { x: eastHoopCx - RING / 2, y: floor - 5.8 * TILE, w: RING, board: 36, emits: r('in1'), floor });
+      b.sign('Wind OFF first!', 8.6, 8.2);
       b.flat(13.2);
     } else {
       b.flat(8.2);
@@ -299,19 +311,25 @@ export const foxhole = (): Room => {
       const wB = Math.max(64, needB * 34 + 14);
 
       b.flatPx(crowd(b.n, 0.5)).mark(r('start'));
+      b.sign('Gusts incoming!\nDuck in the trenches!', -1.4, 5.2);
       const galeStart = b.x;
       b.flat(1.0).mark(r('f0'), wA / 2);
       placeSinkPad(b, wA, r('f0'), { need: needA, depth: DEPTH, sinkSpeed: 24, perRider: 3.5, riseSpeed: 170, linger: 0.24, until: r('open') });
       b.flat(2.4);
       gate(b, `${r('f0')} | ${r('f1')} | ${r('open')}`, r('g1'), { returnSpeed: 800 });
+      b.sign('Hold onto your hats!', 0.4, 4.6);
       b.flat(2.2).mark(r('f1'), wB / 2);
       placeSinkPad(b, wB, r('f1'), { need: needB, depth: DEPTH, sinkSpeed: 24, perRider: 3.5, riseSpeed: 170, linger: 0.24, until: r('open') });
       b.flat(2.6);
       gate(b, `${r('f1')} | ${r('open')}`, r('g2'), { returnSpeed: 800 });
       b.flat(1.6);
+      b.sign('Off switch!', -0.4, 4.2);
       button(b, r('open'), 1, { latch: true });
       const galeEnd = b.x + 1.2 * TILE;
-      b.add(Gale, { x: galeStart, y: b.y - 260, w: galeEnd - galeStart, h: 270, need: Infinity, dir: -1, on: ON, pause: PAUSE, off: r('open') });
+      b.add(Gale, { x: galeStart, y: b.y - 260, w: galeEnd - galeStart, h: 270, need: Infinity, dir: -1, on: ON, pause: PAUSE, tint: '#7fd8ff', off: r('open') });
+      // High-altitude squall layer yeets careless mid-gust jumpers backward, then flips to a celebratory mint breeze when latched!
+      b.add(Gale, { x: galeStart, y: b.y - 380, w: galeEnd - galeStart, h: 120, need: Infinity, dir: -1, push: 360, on: ON, pause: PAUSE, tint: '#c8f4ff', off: r('open') });
+      b.add(Gale, { x: galeStart, y: b.y - 240, w: galeEnd - galeStart, h: 250, need: Infinity, dir: 1, push: 175, tint: '#7be08a', when: r('open') });
       b.flat(2.6);
     },
     *solve(bot, r) {
@@ -428,6 +446,7 @@ export const windShift = (): Room => {
       const westW = Math.max(56, westNeed * 34 + 12);
 
       b.flatPx(Math.max(48, crowd(b.n, 0.2)));
+      b.sign('Jump together\nto flip the sky!', -0.4, 5.0);
       const x0 = b.x, floor = b.y;
 
       // Solid left parapet wall sheltering West Loft (-6.2t..-10.0t)
@@ -435,6 +454,8 @@ export const windShift = (): Room => {
       // Solid West Loft chunk (-6.2t..-2.6t) + low entry ceiling lip to 4.6t (-3.1t..-2.6t)
       b.block(0, 6.2, 4.2, 3.6, false);
       b.block(4.2, 3.1, 0.4, 0.5, false);
+      b.sign('Safe up here!', 0.8, 8.6);
+      b.sign('Teal = tailwind!', 8.5, 5.4);
       const westBtnX = x0 + Math.round(2.35 * TILE - westW / 2);
       b.add(Button, { x: westBtnX, y: floor - 6.2 * TILE, w: westW, emits: r('west'), need: westNeed, linger: 0.5, until: r('open') });
       b.mark(r('west'), westBtnX - x0 + westW / 2);
@@ -465,6 +486,11 @@ export const windShift = (): Room => {
       b.add(Gale, {
         x: x0 + 7.4 * TILE, y: floor - 7.2 * TILE, w: 9.6 * TILE, h: 7.4 * TILE,
         dir: 1, need: Infinity, push: 270, tint: '#38c6c0', when: `${r('flip')} & !${r('open')}`,
+      });
+      // Wonder payoff: once the Master Latch closes the chasm, a golden high-sky tailwind express-launches West Loft straight to East Cliff!
+      b.add(Gale, {
+        x: x0 + 0.6 * TILE, y: floor - 10.0 * TILE, w: 14.5 * TILE, h: 4.5 * TILE,
+        dir: 1, need: Infinity, push: 240, tint: '#ffd43b', when: r('open'),
       });
 
       // Ground to cliff parapet, then 5.2t Chasm (7.9t..13.1t) with permanent Bridge when open
@@ -586,6 +612,7 @@ export const jetstream = (): Room => {
 
       b.uses('throw');
       b.flatPx(Math.max(56, crowd(b.n, 0.3)));
+      b.sign('All aboard the\nJetstream Express!', -1.2, 5.4);
       const padStart = b.x, floor = b.y;
       const edgeOffset = padW + Math.round(1.8 * TILE);
 
@@ -599,9 +626,15 @@ export const jetstream = (): Room => {
       const edge = b.x;
 
       // High-Altitude Tailwind Jetstream (starts right at the cliff edge so carrying a teammate to the edge stays calm!)
+      b.sign('THROW INTO\nTHE JETSTREAM!', 2.2, 7.2);
       b.add(Gale, {
         x: edge + 0.1 * TILE, y: floor - 6.5 * TILE, w: 9.2 * TILE, h: 5.1 * TILE,
         dir: 1, need: Infinity, push: 320, tint: '#7fd8ff', when: `${r('s0')} & !${r('open')}`,
+      });
+      // Golden Victory Bridge Tailwind blasts the Near Bank crew heroically across the extended Storm Bridge!
+      b.add(Gale, {
+        x: edge, y: floor - 3.6 * TILE, w: 8.4 * TILE, h: 3.8 * TILE,
+        dir: 1, need: Infinity, push: 210, tint: '#ffd43b', when: r('open'),
       });
 
       // 8.6t Chasm with Storm Bridge tucked inside East Storm Cliff (extends permanently when open!)
@@ -610,6 +643,7 @@ export const jetstream = (): Room => {
 
       // East Storm Cliff: safe 1.2t landing lip, then Evil Levi (RC-Car at 4–7p) over Storm-Breaker Latch (need: 3 at 2–3p, need: 4 at 4–7p)
       const cliffX = b.x;
+      b.sign(two ? 'Boop RC Levi\nonto the latch!' : 'Boop Levi\nonto the latch!', 1.2, 4.8);
       const patrolStart = 1.2 * TILE, patrolW = 4.4, latchW = 3.4 * TILE;
       const latchX = cliffX + Math.round(patrolStart + (patrolW * TILE - latchW) / 2);
       b.add(Button, { x: latchX, y: floor, w: latchW, emits: r('open'), need: two ? 4 : 3, latch: true, linger: 0.45 });

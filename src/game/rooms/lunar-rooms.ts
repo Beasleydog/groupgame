@@ -2,6 +2,7 @@ import { TILE } from '../core/constants.ts';
 import type { Bot, Script } from '../bots/bot.ts';
 import type { Team } from '../core/player.ts';
 import { Arrival } from '../entities/arrival.ts';
+import { Bumper } from '../entities/bumper.ts';
 import { Button } from '../entities/button.ts';
 import { Cracked } from '../entities/cracked.ts';
 import { EvilLevi } from '../entities/evil-levi.ts';
@@ -162,7 +163,10 @@ export const splitDecision = (): Room => ({
   lay(b, r) {
     b.flat(1.2);
     const x0 = b.x, floor = b.y, lowY = floor + 3.5 * TILE;
-    b.mark(r('start'));
+    b.mark(r('start')).sign('Moons: Watch your step!', -0.4, 3.8);
+    b.sign('Basement Guard Dog', 3.4, -1.2);
+    b.sign('Hold for Moons!', 7.4, 3.4);
+    b.sign('Reunion!', 13.0, 3.4);
 
     // Low 1.6t (64px) ceiling covering -0.5t..3.5t so nobody can piggyback, carry, throw, or jump over the drop-in.
     b.block(-0.5, 30, 4.0, 30 - 1.6);
@@ -286,7 +290,9 @@ export const lunarLaunch = (): Room => ({
 
     b.flat(1.2);
     const x0 = b.x, floor = b.y;
-    b.mark(r('start'));
+    b.mark(r('start')).sign('LUNAR LAUNCH\nMoons power the sky!', -0.4, 4.8);
+    b.sign('Moon Booth', 1.8, 4.8);
+    b.sign('LOW GRAVITY!', 9.8, 6.4);
 
     // 3.4t solid ceiling over 0..6.5t (stops cleanly before the 6.5t..8.1t open-sky launch ledge).
     b.block(0, 30, 6.5, 30 - 3.4);
@@ -312,6 +318,11 @@ export const lunarLaunch = (): Room => ({
     // Rise 4.6t onto the far cliff (14.8t..20.4t).
     b.rise(4.6).mark(r('far'));
     const farX = b.x, cliffY = b.y;
+    // Orbiting Cosmic Star Bumpers high in the MoonZone + a forgiving lunar catch bumper below the far cliff lip!
+    b.add(Bumper, { x: x0 + 10.2 * TILE, y: floor - 7.8 * TILE, r: 20, power: 700, when: moonWhen, color: '#ffd43b' });
+    b.add(Bumper, { x: x0 + 13.0 * TILE, y: floor - 8.4 * TILE, r: 20, power: 700, when: moonWhen, color: '#4dabf7' });
+    b.add(Bumper, { x: farX - 0.65 * TILE, y: cliffY + 1.6 * TILE, r: 18, power: 680, when: moonWhen, color: '#4dabf7' });
+    b.sign('Sun Relay!', 1.2, 3.8);
 
     // TeamBlock(0) shelf at -6.1t (1.5t above cliff) holding non-latched powB.
     b.add(TeamBlock, { x: farX + 1.2 * TILE, y: cliffY - 1.5 * TILE, w: 2.6 * TILE, h: 20, team: 0 });
@@ -465,7 +476,8 @@ export const solarFlare = (): Room => ({
 
     b.flat(1.2);
     const x0 = b.x, floor = b.y;
-    b.mark(r('start'));
+    b.mark(r('start')).sign('SOLAR FLARE\nSun powers • Moon shields', -0.4, 4.8);
+    b.sign('HOT! Smash wall ->', 1.6, 2.6);
 
     // 1.4t TeamBlock(0) Sun shelf holding non-latched `pow` (until: open).
     b.add(TeamBlock, { x: x0 + 0.2 * TILE, y: floor - 1.4 * TILE, w: 2.0 * TILE, h: 20, team: 0 });
@@ -494,6 +506,8 @@ export const solarFlare = (): Room => ({
       when: r('open'), stay: true, look: 'platform', speed: 620,
     });
     b.add(EvilLevi, { x: pitX + 0.6 * TILE, to: pitX + 4.0 * TILE, y: floor, speed: 64 });
+    b.sign('Block the beams!', -pitW + 3.2, 6.2);
+    b.add(Bumper, { x: pitX + 2.0 * TILE, y: floor - 7.2 * TILE, r: 18, power: 680, when: `${r('pow')} | ${r('open')}`, color: '#ff922b' });
 
     // 4.2t TeamBlock(1) Moon Catwalk with 1 (2-3p) or 2 (4-7p) 14px slits under Blue Moon Laser(s)!
     const catY = floor - 4.2 * TILE;
@@ -664,6 +678,7 @@ export const headSwap = (): Room => ({
     const pairs = teamSize(b.n, 1);
     b.flat(2.0).flatPx(pairs * 58 + 56).mark(r('edge'));
     const edge = b.x, floor = b.y;
+    b.sign('HEAD SWAP!\nSun carries Moon ->', -3.0, 3.0);
 
     // Continuous 3.8t (152px) solid ceiling across the crossing & staging banks!
     b.block(-2.2, 30, 23.4, 30 - 3.8);
@@ -676,19 +691,23 @@ export const headSwap = (): Room => ({
 
     // Gap 1 (1.9t) -> 3.8t Sun Island -> Gap 2 (1.9t)
     b.gap(1.9);
+    b.sign('Suns Only!', 0.6, 2.8);
     b.add(TeamBlock, { x: b.x, y: floor, w: 3.8 * TILE, h: 26, team: 0 }).mark(r('sunIsl')).gap(3.8);
     b.gap(1.9);
 
     // 3.8t Solid Swap Rock
-    b.mark(r('rock')).flat(3.8);
+    b.mark(r('rock')).sign('SWITCH HATS!\nMoon carries Sun ->', 0.1, 2.8).flat(3.8);
 
     // Gap 3 (1.9t) -> 3.8t Moon Island -> Gap 4 (1.9t)
     b.gap(1.9);
+    b.sign('Moons Only!', 0.6, 2.8);
     b.add(TeamBlock, { x: b.x, y: floor, w: 3.8 * TILE, h: 26, team: 1 }).mark(r('moonIsl')).gap(3.8);
     b.gap(1.9);
 
-    // Far bank
-    b.mark(r('far')).flat(3.6).flatPx(b.n * 38).mark(r('end'), -32);
+    // Far bank + celebratory high cosmic star bumper
+    b.mark(r('far')).sign('Best piggyback ever!', 0.8, 2.8);
+    b.add(Bumper, { x: b.x + 3.2 * TILE, y: floor - 3.6 * TILE, r: 18, power: 660, color: '#ffd43b' });
+    b.flat(3.6).flatPx(b.n * 38).mark(r('end'), -32);
   },
   *solve(bot, r) {
     const edge = bot.at(r('edge')), sunIsl = bot.at(r('sunIsl')), rock = bot.at(r('rock'));
@@ -864,7 +883,7 @@ export const totalEclipse = (): Room => ({
 
     b.flat(1.2);
     const x0 = b.x, floor = b.y;
-    b.mark(r('start'));
+    b.mark(r('start')).sign('TOTAL ECLIPSE\nAll together now!', -0.4, 4.8);
 
     // --- Phase 1: Moon Booth + 6.6t Spike Chasm -> 4.4t High Vault ---
     b.block(0, 30, 6.0, 30 - 3.4);
@@ -886,6 +905,11 @@ export const totalEclipse = (): Room => ({
     // Rise 4.4t onto the High Vault!
     b.rise(4.4).mark(r('vault'));
     const vaultX = b.x, vaultY = b.y;
+    // Orbiting Sun & Moon star bumpers high over the eclipse chasm + a lunar catch bumper below the High Vault lip!
+    b.add(Bumper, { x: x0 + 9.4 * TILE, y: floor - 7.8 * TILE, r: 20, power: 700, when: moonWhen, color: '#ffd43b' });
+    b.add(Bumper, { x: x0 + 12.2 * TILE, y: floor - 8.4 * TILE, r: 20, power: 700, when: moonWhen, color: '#4dabf7' });
+    b.add(Bumper, { x: vaultX - 0.65 * TILE, y: vaultY + 1.6 * TILE, r: 18, power: 680, when: moonWhen, color: '#4dabf7' });
+    b.sign('Watch the RC Dog!', 2.4, 3.8);
 
     // Safe 2.0t landing apron, then RC-Car Evil Levi patrolling [2.0t..6.0t] + TeamBlock(0) powB shelf at -6.6t (+2.2t).
     b.add(EvilLevi, { x: vaultX + 2.0 * TILE, to: vaultX + 6.0 * TILE, y: vaultY, rc: true, speed: 116 });
@@ -898,6 +922,9 @@ export const totalEclipse = (): Room => ({
 
     // --- Phase 2: Earth-gravity Eclipse Gauntlet under continuous -10.0t ceiling (+5.6t above vaultY) ---
     b.block(-0.4, 30, 12.4, 30 - 5.6);
+    b.sign('1. Moon blocks Blue', 0.3, 4.4);
+    b.sign('2. Sun blocks Gold', 4.5, 4.4);
+    b.sign('ECLIPSE COMPLETE!', 8.0, 3.6);
 
     // Awning 1: 2.0t TeamBlock(1) Moon Awning with 14px slit under Blue Moon Laser(team: 1, off: done)
     const lx1 = p2X + 2.2 * TILE;
@@ -920,7 +947,9 @@ export const totalEclipse = (): Room => ({
     b.flat(9.5);
     button(b, r('done'), 1, { latch: true, w: 56 });
     b.flat(1.0);
-    gate(b, r('done'), r('gate'), { stay: true }).flat(2.4).mark(r('end'), -32);
+    gate(b, r('done'), r('gate'), { stay: true });
+    b.add(Bumper, { x: b.x + 1.2 * TILE, y: vaultY - 3.2 * TILE, r: 18, power: 660, color: '#ffd43b' });
+    b.flat(2.4).mark(r('end'), -32);
   },
   *solve(bot, r) {
     const two = bot.n >= 4;

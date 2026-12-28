@@ -2,12 +2,14 @@ import type { Bot, Script } from '../bots/bot.ts';
 import { TICK, TILE } from '../core/constants.ts';
 import { BigGuy } from '../entities/big-guy.ts';
 import { Box } from '../entities/box.ts';
+import { Bumper } from '../entities/bumper.ts';
 import { Button } from '../entities/button.ts';
 import { CodeLock, RUNE_W } from '../entities/code-lock.ts';
 import { Ember } from '../entities/ember.ts';
 import { EvilLevi } from '../entities/evil-levi.ts';
 import { Gale } from '../entities/gale.ts';
 import { Laser } from '../entities/laser.ts';
+import { MoonZone } from '../entities/moon-zone.ts';
 import { Mover } from '../entities/mover.ts';
 import { SinkPad } from '../entities/sink-pad.ts';
 import { Spikes } from '../entities/spikes.ts';
@@ -116,18 +118,23 @@ export const silentDraft = (): Stretch => {
       const x0 = b.x, floor = b.y;
       if (d === 1) {
         const until = `${r('wind')} | ${r('done')}`;
+        b.sign('HEIST 1: Sink to lift!', 1.0, 3.3);
+        b.sign('Glide the draft ->', 5.2, 3.1);
         b.flat(2.0);
         b.mark(r('pad1'), 40);
         placeSinkPad(b, 80, r('lift'), { need: 1, sinkSpeed: 34, perRider: 12, riseSpeed: 120, linger: 0.75, until });
         b.flat(1.5).mark(r('edge'));
-        // 7.2t pit under 3.8t ceiling with Tailwind Gale powered by Dim 0's `wind`
+        // 7.2t pit under 3.8t ceiling with Tailwind Gale + starry MoonZone powered by Dim 0's `wind`
         b.block(-0.7, 6.8, 8.2, 3.0);
         b.add(Gale, { x: x0 + 4.5 * TILE, y: floor - 3.8 * TILE, w: 8.7 * TILE, h: 3.8 * TILE + 8, need: 1, dir: 1, push: 260, when: until });
+        b.add(MoonZone, { x: x0 + 5.2 * TILE, y: floor - 3.6 * TILE, w: 7.8 * TILE, h: 3.6 * TILE, gravity: 0.72, when: r('done') });
         b.gap(7.2).mark(r('far')).flat(7.3);
         b.add(EvilLevi, { x: x0 + 13.8 * TILE, to: x0 + 17.5 * TILE, y: floor, startX: x0 + 16.0 * TILE, rc: b.n >= 4, speed: b.n >= 4 ? 110 : 66 });
         b.add(Button, { x: x0 + 18.1 * TILE, y: floor, w: 48, emits: r('done'), latch: true });
         b.mark(r('done'), (18.1 * TILE + 24) - (b.x - x0));
       } else {
+        b.sign('Shhh... Guard napping', 2.2, 3.1);
+        b.sign('Hold for tailwind!', 8.0, 7.6);
         b.flat(14.5);
         b.add(EvilLevi, { x: x0 + 2.4 * TILE, to: x0 + 9.2 * TILE, y: floor, startX: x0 + 5.8 * TILE, sleep: true });
         b.add(Updraft, { x: x0 + 4.8 * TILE, y: floor, w: 2.6 * TILE, h: 7.2 * TILE, when: `${r('lift')} | ${r('wind')} | ${r('done')}` });
@@ -219,15 +226,22 @@ export const ghostBounce = (): Stretch => {
     lay(b, d, r) {
       const x0 = b.x, floor = b.y;
       if (d === 0) {
+        b.sign('HEIST 2: Floor is spikes!', 0.3, 3.1);
+        b.sign('VIP Balcony', 1.3, 7.8);
+        b.sign('Spikes off! Float out!', 10.0, 4.4);
         b.flat(21.2);
-        // Dim 0 floor spikes from 2.2t to 21.2t (`off: done`)
+        // Dim 0 floor spikes from 2.2t to 21.2t (`off: done`); once retracted, Zero-G celebration zone lights up!
         b.add(Spikes, { x: x0 + 2.2 * TILE, y: floor - 22, w: 19.0 * TILE, off: r('done') });
+        b.add(MoonZone, { x: x0 + 2.4 * TILE, y: floor - 5.2 * TILE, w: 18.2 * TILE, h: 5.0 * TILE, gravity: 0.44, when: r('done') });
         // Solid 5.5t Balcony A (1.4t .. 4.2t) with `openA` latch
         b.block(1.4 - 21.2, 5.5, 2.8, 0.55, false);
         b.add(Button, { x: x0 + 2.2 * TILE, y: floor - 5.5 * TILE, w: 48, emits: r('openA'), latch: true });
         b.mark(r('openA'), 2.8 * TILE - 21.2 * TILE);
         gate(b, r('done'), r('gate0'), { stay: true }).flat(3.0);
       } else {
+        b.sign('Slide spring LEFT!', 6.0, 3.4);
+        b.sign('Shhh... tiptoe past!', 12.0, 3.1);
+        b.sign('Bounce to roof ->', 15.2, 7.6);
         b.flat(11.8);
         gate(b, `${r('openA')} | ${r('done')}`, r('gateA'), { stay: true });
         b.flat(8.6);
@@ -436,6 +450,7 @@ export const vaultCode = (): Stretch => {
     both(b, r) {
       const x0 = b.x, floor = b.y;
       b.mark(r('start'));
+      b.sign('HEIST 3: VAULT CODE', 7.8, 6.4);
       b.add(CodeLock, {
         xs: RUNE_XS.map((t) => x0 + t * TILE),
         y: floor - 86,
@@ -451,13 +466,17 @@ export const vaultCode = (): Stretch => {
       const x0 = b.x, floor = b.y;
       const code = r('code');
       if (d === 0) {
+        b.sign('Lift partner gate!', 1.0, 3.2);
         b.flat(2.0);
         b.mark(r('pad0'), 40);
         placeSinkPad(b, 80, r('open1'), { need: 1, sinkSpeed: 30, perRider: 12, riseSpeed: 120, linger: 0.9, until: code });
         b.flat(12.8);
         b.add(Gale, { x: x0 + 5.4 * TILE, y: floor - 6.0 * TILE, w: 11.4 * TILE, h: 6.2 * TILE, need: Infinity, dir: -1, push: 240, off: `${r('calm')} | ${code}` });
+        b.add(MoonZone, { x: x0 + 6.8 * TILE, y: floor - 5.2 * TILE, w: 10.0 * TILE, h: 5.0 * TILE, gravity: 0.45, when: code });
         gate(b, code, r('gate0'), { stay: true }).flat(3.6);
       } else {
+        b.sign('Calm partner gale!', 1.0, 3.2);
+        b.sign('Guard on patrol!', 10.2, 3.6);
         b.flat(2.0);
         b.mark(r('pad1'), 40);
         placeSinkPad(b, 80, r('calm'), { need: 1, sinkSpeed: 30, perRider: 12, riseSpeed: 120, linger: 0.9, until: code });
@@ -468,6 +487,7 @@ export const vaultCode = (): Stretch => {
         b.mark(r('crusher'), 20);
         b.flat(11.6);
         b.add(EvilLevi, { x: x0 + 7.5 * TILE, to: x0 + 15.8 * TILE, y: floor, startX: x0 + 13.5 * TILE, rc: b.n >= 4, speed: b.n >= 4 ? 105 : 64 });
+        b.add(MoonZone, { x: x0 + 6.8 * TILE, y: floor - 5.2 * TILE, w: 10.0 * TILE, h: 5.0 * TILE, gravity: 0.45, when: code });
         gate(b, code, r('gate1'), { stay: true }).flat(3.6);
       }
     },
@@ -651,6 +671,8 @@ export const ghostRelay = (): Stretch => {
       const boom = r('boom');
       const open0 = `${r('open0')} | ${boom}`;
       if (d === 0) {
+        b.sign('HEIST 4: Pass thru wall!', 0.4, 3.2);
+        b.sign('DUNK IT!', 14.8, 7.6);
         // `go1` sits directly under Ember spawn (`2.0t`) so stepping on `go1` ALWAYS lights Ember (zero wall sheltering Tailwind!)
         b.flat(3.6);
         b.add(Button, { x: x0 + 2.0 * TILE - 16, y: floor, w: 32, emits: r('go1'), latch: true });
@@ -664,13 +686,16 @@ export const ghostRelay = (): Stretch => {
         b.block(-0.5, 6.8, 6.4, 3.0);
         b.add(Gale, { x: x0 + 4.4 * TILE, y: floor - 3.8 * TILE, w: 7.2 * TILE, h: 3.8 * TILE + 8, need: 1, dir: 1, push: 260, when: open0 });
         b.gap(5.4).mark(r('far')).flat(7.0);
-        // Updraft (`lift & !boom`) shuts off after BOOM so teammates walk cleanly underneath the Goal Shelf!
+        // Updraft (`lift & !boom`) + slow-mo MoonZone dunk halo shut off after BOOM so teammates walk cleanly underneath!
         b.add(Updraft, { x: x0 + 13.4 * TILE, y: floor, w: 2.0 * TILE, h: 7.2 * TILE, when: `${r('lift')} & !${boom}` });
+        b.add(MoonZone, { x: x0 + 13.0 * TILE, y: floor - 7.4 * TILE, w: 4.0 * TILE, h: 3.4 * TILE, gravity: 0.65, when: `${r('lift')} & !${boom}` });
         b.mark(r('shaft'), 14.4 * TILE - (b.x - x0));
         b.block(15.3 - (b.x - x0) / TILE, 5.5, 1.5, 0.55, false);
         b.mark(r('goal'), 16.0 * TILE - (b.x - x0));
         gate(b, boom, r('exit0'), { stay: true }).flat(3.5);
       } else {
+        b.sign('Catch thru wall!', 3.0, 3.4);
+        b.sign('Hold lift for dunk!', 9.8, 3.2);
         // 1.8t solid stone block encapsulating Ember spawn (1.2t .. 2.8t)
         b.block(1.2, 1.8, 1.6, 1.8, false);
         b.flat(4.2);
@@ -866,6 +891,10 @@ export const heistConvoy = (): Stretch => {
       const there = r('there');
 
       if (d === 0) {
+        b.sign('GETAWAY RIG: All aboard!', 0.4, 4.4);
+        b.sign('Park on Plate 1!', L.p1T - 0.6, 4.6);
+        b.sign('Park on Plate 2!', L.p2T - 0.6, 4.6);
+        b.sign('HOME FREE!', L.shoreT + 0.6, 3.6);
         b.mark(r('board'), 2.2 * TILE);
         b.flat(2.2);
         // Spiked trench from 2.2t to shoreT
@@ -910,11 +939,16 @@ export const heistConvoy = (): Stretch => {
         b.add(Mover, { x: x0 + L.gate2T * TILE, y: trenchY - 172, w: 40, h: 172, dy: -164, when: `${r('hold2')} | ${there}`, crush: true, look: 'gate', speed: 420, returnSpeed: 220 });
         b.mark(r('gate2'), (L.gate2T - 2.2) * TILE);
 
-        // Exit shore rising back to `shoreY`
+        // Exit shore rising back to `shoreY` + Zero-G Getaway Arch!
         b.x = x0 + Math.round(L.shoreT * TILE);
+        b.add(MoonZone, { x: b.x + 8, y: shoreY - 5.0 * TILE, w: 3.6 * TILE, h: 4.8 * TILE, gravity: 0.44, when: there });
+        b.add(Bumper, { x: b.x + 2.0 * TILE, y: shoreY - 3.8 * TILE, r: 22, power: 680, when: there, color: '#00f5d4' });
         b.mark(r('shore'));
         b.flatPx(Math.round((L.widthT - L.shoreT) * TILE));
       } else {
+        b.sign('Shhh... float past!', 2.2, 3.1);
+        b.sign('Catch the getaway gust!', L.pitT - 1.2, 3.1);
+        b.sign('Lift the crusher!', L.pad2T - 1.0, 3.2);
         b.flat(11.0);
         // Sleeping Evil Levi + Silent Updraft onto 5.5t Deck Latch `g1`
         b.add(EvilLevi, { x: x0 + 2.0 * TILE, to: x0 + 7.6 * TILE, y: shoreY, startX: x0 + 4.8 * TILE, sleep: true });
@@ -928,11 +962,12 @@ export const heistConvoy = (): Stretch => {
         b.add(Mover, { x: b.x, y: shoreY - 160, w: 32, h: 160, dy: -152, when: `${r('g1')} | ${there}`, stay: true, look: 'gate', speed: 460 });
         b.mark(r('dim1Gate1'), 16).flat(0.8);
 
-        // Takeoff apron to 7.2t chasm under 3.8t ceiling with Tailwind Gale (`wind2 | there`)
+        // Takeoff apron to 7.2t chasm under 3.8t ceiling with Tailwind Gale + Getaway MoonZone (`wind2 | there`)
         const apronPx = Math.round(L.pitT * TILE) - (b.x - x0);
         b.flatPx(apronPx).mark(r('pitEdge'));
         b.block(-0.5, 6.8, 8.2, 3.0);
         b.add(Gale, { x: b.x - 1.0 * TILE, y: shoreY - 3.8 * TILE, w: 8.8 * TILE, h: 3.8 * TILE + 8, need: 1, dir: 1, push: 260, when: `${r('wind2')} | ${there}` });
+        b.add(MoonZone, { x: b.x - 0.4 * TILE, y: shoreY - 3.6 * TILE, w: 7.8 * TILE, h: 3.6 * TILE, gravity: 0.72, when: there });
         b.gap(7.2).mark(r('pitFar'));
 
         // Far side with Evil Levi (`rc: n >= 4`) + SinkPad (`hold2`, `until: there`) + Exit Gate (`there`)

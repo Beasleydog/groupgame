@@ -126,10 +126,11 @@ export function* gather(bot: Bot, x: number): Script { yield* bot.go(x); yield* 
  * Air Traffic: throw a friend across a pit at a closed shutter, and everybody on the near bank jumps together while
  * they are in mid-air so Bells pops the shutter open before they splat.
  */
-export const airTraffic = (): Room => ({
+export const airTraffic = (o: { sign?: string } = {}): Room => ({
   lay(b, r) {
     const pit = 5.8, h = 140;
     b.uses('throw');
+    if (o.sign) b.sign(o.sign, 0.5, 4.2);
     const startX = b.x;
     b.flatPx(crowd(b.n)).flat(2.5).mark(r('edge'));
     bridge(b, pit, r('over'), { stay: true });
@@ -172,11 +173,12 @@ export const airTraffic = (): Room => ({
  * Pop the Lid: stand on a friend's head under a closed split ceiling hatch, and EVERYBODY — including the base — jumps
  * on three so Bells pops the lid open right as the climber shoots into the attic.
  */
-export const popTheLid = (): Room => ({
+export const popTheLid = (o: { sign?: string } = {}): Room => ({
   lay(b, r) {
     b.uses('stack');
     const leftW = Math.max(2.6, (crowd(b.n, 0) + 52) / TILE), hole = 1.6, rightW = 3.8, total = leftW + hole + rightW;
     const floorUp = 126 / TILE, slabH = 16 / TILE;
+    if (o.sign) b.sign(o.sign, 0.5, 4.8);
     b.flat(1.2);
     const startX = b.x, holeX = startX + leftW * TILE, holeW = hole * TILE, half = holeW / 2;
     b.block(0, 30, 0.8, 30 - floorUp);
@@ -248,7 +250,7 @@ export const popTheLid = (): Room => ({
  * Land on the Drum together and peel BOTH left and right in mid-air so both balconies are pressed on the same bounce!
  * Scales from 1+1 wing riders (2-3p) to 2+2 wing riders (4-7p).
  */
-export const splitTheSky = (): Room => ({
+export const splitTheSky = (o: { sign?: string } = {}): Room => ({
   lay(b, r) {
     const wingNeed = b.n >= 4 ? 2 : 1, balW = wingNeed >= 2 ? 3.2 : 2.6, gap = 2.4, up = 7.3, lift = 362;
     const drumW = crowd(b.n, 1.5), padW = wingNeed >= 2 ? 84 : 52;
@@ -261,6 +263,7 @@ export const splitTheSky = (): Room => ({
     b.mark(r('left'), leftBtnX - b.x + padW / 2);
     b.flat(balW + gap);
     // Center Drum
+    if (o.sign) b.sign(o.sign, 0.2, 5.2);
     b.add(Drum, { x: b.x, y: b.y, w: drumW, need: b.n, lift }).mark(r('drum'), drumW / 2).flatPx(drumW).flat(gap);
     // Right balcony + button
     b.block(0, up, balW, 0.45);

@@ -40,7 +40,7 @@ describe('Level 17 (big-guy) rooms at 2–7 players', () => {
         expect(r.won, `${name} n=${n} failed: ${r.log.join(' | ')}`).toBe(true);
         expect(r.resets, `${name} n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
       }
-    });
+    }, 60_000);
   }
 });
 
@@ -50,7 +50,7 @@ describe('Level 17 (big-guy) full run & skills', () => {
       const r = run(new World(bigGuyLevel, n), solverFor(bigGuyLevel, n), 400, 90);
       expect(r.won, `big-guy n=${n} failed: ${r.log.join(' | ')}`).toBe(true);
       expect(r.resets, `big-guy n=${n} had resets: ${r.log.join(' | ')}`).toBe(0);
-    }, 20_000);
+    }, 60_000);
   }
 
   it('satisfies skill composition: >= 3 multi-skill puzzles, keeps wind, teaches giant', () => {

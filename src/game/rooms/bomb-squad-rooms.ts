@@ -349,6 +349,7 @@ export const lunarRelay = (): Room => {
       b.flatPx(crowd(b.n, 0.5)).flat(0.6).mark(r('entry'));
 
       // 1.6t ceiling tunnel housing the Ember (prevents throwing/stacking on entry).
+      b.sign('HOT POTATO!', -0.1, 3.5);
       b.block(0, 30, 2.2, 30 - 1.6);
       const emberX = b.x + 1.1 * TILE, emberY = b.y - 26;
       b.mark(r('bomb'), 1.1 * TILE).flat(2.2);
@@ -361,6 +362,7 @@ export const lunarRelay = (): Room => {
       });
       b.mark(r('pad1'), -padW / 2);
       b.flat(1.8).mark(r('take1'));
+      b.sign('ONE SMALL LEAP', -0.6, 3.4);
 
       // MoonZone 1 over 5.8t chasm rising +2.8t. Starts 0.8t before take1 so hopping over SinkPad 1 stays on Earth gravity!
       const take1X = b.x, baseY = b.y;
@@ -381,6 +383,7 @@ export const lunarRelay = (): Room => {
       });
       b.mark(r('pad2'), -padW / 2);
       b.flat(1.8).mark(r('take2'));
+      b.sign("DON'T DROP IT!", -0.6, 3.4);
 
       // MoonZone 2 over 5.6t chasm rising +2.4t (+5.2t total — impossible without MoonZone, forgiving landing margin!).
       const take2X = b.x, midY = b.y;
@@ -392,6 +395,7 @@ export const lunarRelay = (): Room => {
       b.gap(5.6).rise(2.4).mark(r('vault'));
 
       // Goal Vault + Ember + ExitGate.
+      b.sign('BOOM!', 0.4, 3.1);
       b.flat(1.8).mark(r('goal'));
       b.add(Ember, { x: emberX, y: emberY, fuse: fuseFor(b.n), goalX: b.x, goalY: b.y, emits: r('boom') });
       b.flat(1.2);
@@ -625,6 +629,7 @@ export const blackIce = (): Room => {
       b.mark(r('bomb'), 24).flat(1.2);
 
       // Ice + 2.0t spikes + Ice.
+      b.sign('NO RUNNING!', 0.2, 3.3);
       b.add(Ice, { x: b.x, y: b.y, w: 3.0 * TILE }).flat(3.0).mark(r('spike1'));
       b.spikes(2.0);
       b.add(Ice, { x: b.x, y: b.y, w: 3.0 * TILE }).flat(3.0);
@@ -641,6 +646,7 @@ export const blackIce = (): Room => {
       // 7.8t Ice Rink under 3.6t ceiling with RC-Car EvilLevi (smooth crisp patrol on slippery Ice!).
       const rinkX = b.x, floor = b.y;
       b.mark(r('rink'));
+      b.sign('MIND THE RC DOG', 1.4, 4.5);
       b.block(0, 30, 7.8, 30 - 3.6);
       b.add(Ice, { x: rinkX, y: floor, w: 7.8 * TILE });
       b.add(EvilLevi, { x: rinkX + 0.6 * TILE, to: rinkX + 7.2 * TILE, y: floor, startX: rinkX + 6.6 * TILE, rc: true, speed: 68, lunge: false });
@@ -660,6 +666,7 @@ export const blackIce = (): Room => {
 
       // 5.0t Ice strip with periodic Laser + Goal + ExitGate.
       const ice2X = b.x;
+      b.sign('CUT THE BLUE WIRE', 0.2, 3.5);
       b.add(Ice, { x: ice2X, y: b.y, w: 5.0 * TILE });
       b.add(Laser, { x: ice2X + 2.5 * TILE, y: b.y - 6 * TILE, aim: 'down', on: 0.9, pause: lerpN(b.n, 1.8, 2.3), phase: 0.4, off: r('boom') });
       b.flat(5.0).mark(r('goal'), 28);
@@ -730,8 +737,8 @@ export const blackIce = (): Room => {
           if (!bot.on(r('p1')) || !iceHoldersOn(pad1)) return false;
           if (bot.role === 0 && bomb.by === bot.slot && bomb.left > 2.2 && (bot.n === 2 || bomb.passes >= 2)) return true;
           const lead = bot.peers.find((p) => p.role === 0)!;
-          return bot.role > 0 && lead.b.cx > r1X + 26;
-        }, pad1.pad.right - 4, door1X - 24);
+          return bot.role > 0 && lead.b.cx > door1X + 16;
+        }, pad1.pad.right - 16, door1X - 24);
         const midWait = Math.max(rinkX + 80, pad2.pad.x - 18 - bot.role * 28);
         yield* bot.go(bot.role === 0 ? midX : midWait, { tol: 16, max: 5 });
 
@@ -812,6 +819,7 @@ export const pinballRelay = (): Room => {
       const padW = need === 2 ? 84 : 60;
 
       b.flatPx(crowd(b.n, 0.5)).flat(0.6).mark(r('entry'));
+      b.sign('PINBALL DEFUSAL', -0.2, 3.8);
       const emberX = b.x + 28, emberY = b.y - 26;
       b.mark(r('bomb'), 28).flat(1.4);
 
@@ -843,6 +851,7 @@ export const pinballRelay = (): Room => {
       });
       b.mark(r('pad2'), -padW / 2);
       b.flat(1.9).mark(r('take2'));
+      b.sign('TILT!', -0.4, 3.6);
 
       // 9.2t spike canyon (trough 1.4t below Upper Gallery) with always-on Bumper C + gated D & E.
       const edge2 = b.x, galY = b.y;
@@ -853,6 +862,7 @@ export const pinballRelay = (): Room => {
       b.rise(-1.4).spikes(9.2).rise(1.8).mark(r('vault'));
 
       // +5.6t Goal Vault + Ember + ExitGate.
+      b.sign('JACKPOT!', 0.2, 3.2);
       b.flat(1.8).mark(r('goal'));
       b.add(Ember, { x: emberX, y: emberY, fuse: fuseFor(b.n), goalX: b.x, goalY: b.y, emits: r('boom') });
       b.flat(1.2);
@@ -1082,14 +1092,16 @@ export const riftBombVault = (): Stretch => {
     both(b, r) {
       const x0 = b.x, y0 = b.y;
       b.mark(r('start'));
+      b.sign('TWO WORLDS, ONE FUSE', 0.4, 3.8);
       b.mark(r('pass1'), 7.6 * TILE);
       b.mark(r('pass2'), 15.2 * TILE);
       b.mark(r('goal'), 21.8 * TILE);
-      b.sign('PASS 1', 7.0, 4.2);
-      b.sign('PASS 2', 14.6, 4.2);
+      b.sign('PASS ACROSS!', 6.6, 4.2);
+      b.sign('CATCH IT!', 14.4, 4.2);
+      b.sign('SPECIAL DELIVERY', 20.2, 3.6);
       b.add(Ember, {
         x: x0 + 2.8 * TILE, y: y0 - 26,
-        fuse: fuseFor(b.n, 2.9, 3.4),
+        fuse: fuseFor(b.n, 3.5, 3.8),
         goalX: x0 + 21.8 * TILE, goalY: y0,
         emits: r('boom'),
       });
@@ -1162,15 +1174,20 @@ export const riftBombVault = (): Stretch => {
 
         // Wait for Dim 1 to hit sw1 and open Gate 0, then sprint Ice + RC-Car EvilLevi to Pass Window 2!
         yield* bot.until(() => bot.on(r('sw1')) || bomb.state.done);
-        if (bot.n > 1 && !bomb.ready(bot.slot, bot.w)) yield* bot.idle(0.35);
-        else if (place < bot.n - 2) yield* bot.idle((bot.n - 2 - place) * 0.25);
+        if (bot.n > 1 && !bomb.ready(bot.slot, bot.w)) yield* bot.idle(0.15);
+        else if (place < bot.n - 2) yield* bot.idle((bot.n - 2 - place) * 0.14);
         const laneTarget = bomb.ready(bot.slot, bot.w) ? pass2X : pass2X - 44;
         yield* bot.go(laneTarget, { tol: 12, max: 4.5 });
 
-        while (!bomb.state.done && (bomb.by === null || bot.w.players[bomb.by].body.dim === 1)) {
+        while (!bomb.state.done && (bomb.by === null || bot.w.players[bomb.by].body.dim === 1 || (bot.n >= 4 && bomb.passes < 4))) {
           const holder = bomb.by !== null ? bot.w.players[bomb.by] : null;
           const amReady = bomb.ready(bot.slot, bot.w);
-          const aim = amReady ? (holder ? holder.body.cx : pass2X) : pass2X - 46;
+          let aim = amReady ? (holder ? holder.body.cx : pass2X) : pass2X - 46;
+          if (holder === bot.p && bot.n >= 4 && bomb.passes < 4) {
+            const dim0Recv = bot.w.players.find((p) => p !== bot.p && p.body.dim === 0 && bomb.ready(p.slot, bot.w) && p.body.cx > pass2X - 110);
+            if (dim0Recv) aim = dim0Recv.body.cx;
+            else break;
+          }
           const dx = aim - bot.b.cx;
           if (Math.abs(dx) > 4) bot.steer(Math.sign(dx));
           yield;
@@ -1211,11 +1228,20 @@ export const riftBombVault = (): Stretch => {
             continue;
           }
           let wantX = pass2X;
+          const under = bot.w.physics.groundUnder(bot.b);
+          if (bot.p.grounded && under?.person) {
+            bot.steer(bot.b.cx >= under.cx ? 1 : -1);
+            yield;
+            continue;
+          }
           if (carrier === bot.p) {
-            const dim0Ready = bot.w.players.find((p) => p.body.dim === 0 && bomb.ready(p.slot, bot.w) && p.body.cx > pass2X - 70);
-            const dim1Ready = bot.w.players.find((p) => p !== bot.p && p.body.dim === 1 && bomb.ready(p.slot, bot.w) && p.body.cx > landX);
-            if (dim0Ready) wantX = Math.min(pass2X + 12, Math.max(landX + 20, dim0Ready.body.cx));
-            else if (dim1Ready && bomb.left < 1.8) wantX = dim1Ready.body.cx;
+            const dim0Ready = bot.w.players.find((p) => p.body.dim === 0 && bomb.ready(p.slot, bot.w) && p.body.cx > pass2X - 46);
+            const dim1Ready = bot.w.players
+              .filter((p) => p !== bot.p && p.body.dim === 1 && bomb.ready(p.slot, bot.w) && p.body.cx > landX)
+              .sort((a, b) => Math.abs(a.body.cx - bot.b.cx) - Math.abs(b.body.cx - bot.b.cx))[0];
+            if (dim1Ready && (bomb.left < 1.8 || (bot.n >= 4 && bomb.passes < 2))) wantX = dim1Ready.body.cx;
+            else if (dim0Ready) wantX = Math.min(pass2X + 12, Math.max(landX + 20, dim0Ready.body.cx));
+            else if (dim1Ready && bomb.left < 2.4) wantX = dim1Ready.body.cx;
           } else if (carrier && carrier.body.dim === 1 && bomb.ready(bot.slot, bot.w)) {
             wantX = carrier.body.cx;
           }
@@ -1246,6 +1272,7 @@ export const blackoutDefusal = (): Room => {
       b.flatPx(crowd(b.n, 0.5)).flat(0.8);
       const watchX = b.x;
       b.mark(r('start'));
+      b.sign('SPLASH IT!', -0.3, 3.1);
       const emberX = b.x + 28, emberY = b.y - 26;
       b.mark(r('bomb'), 28).flat(1.5);
 
@@ -1266,6 +1293,7 @@ export const blackoutDefusal = (): Room => {
       // Sleeping EvilLevi stealth lane + farBtn latch (sized so pad -> Goal = 14.4t = 576px -> 2.15s sprint!).
       const stealthX = b.x;
       b.mark(r('stealth'));
+      b.sign("SHHH... LEVI'S NAPPING", 0.5, 3.3);
       b.add(EvilLevi, { x: stealthX + 0.5 * TILE, to: stealthX + 4.1 * TILE, y: b.y, startX: stealthX + 2.3 * TILE, sleep: true, speed: 78 });
       b.flat(4.6).mark(r('stealthEnd'));
       button(b, r('farBtn'), 1, { latch: true, w: 56 });
@@ -1276,6 +1304,7 @@ export const blackoutDefusal = (): Room => {
       b.spikes(1.6, r('boom'));
       b.add(Ice, { x: b.x, y: b.y, w: 1.2 * TILE, slip: 0.10 }).flat(1.2);
       b.flat(0.8).mark(r('goal'), 14);
+      b.sign('DEFUSED!', -0.2, 3.1);
       b.add(Ember, { x: emberX, y: emberY, fuse: fuseFor(b.n), goalX: b.x + 14, goalY: b.y, emits: r('boom') });
       b.flat(1.4);
       gate(b, r('boom'), r('gate'), { stay: true, speed: 900 });

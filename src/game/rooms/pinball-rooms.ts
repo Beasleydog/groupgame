@@ -8,7 +8,9 @@ import { EvilLevi } from '../entities/evil-levi.ts';
 import { Glance } from '../entities/glance.ts';
 import { Hoop } from '../entities/hoop.ts';
 import { LeviLauncher } from '../entities/levi-launcher.ts';
+import { MoonZone } from '../entities/moon-zone.ts';
 import { Mover } from '../entities/mover.ts';
+import { Sign } from '../entities/sign.ts';
 import { SinkPad } from '../entities/sink-pad.ts';
 import { Spikes } from '../entities/spikes.ts';
 import { TeamBlock } from '../entities/team-block.ts';
@@ -73,11 +75,17 @@ export const pinballDrop = (): Room => ({
     b.add(Glance, { x: x0, y: yBot, w: W * TILE });
 
     // Surprise Arrival + full-width floor trapdoor (triggers once everyone is over the Plinko bumpers!)
+    b.add(Sign, { x: x0 + 3.0 * TILE, y: y0 - 2.6 * TILE, text: 'INSERT COIN!' });
+    b.add(Sign, { x: x0 + 4.9 * TILE, y: yBot - 6.3 * TILE, text: four ? 'MULTIBALL!' : 'PINBALL DROP!' });
     b.add(Arrival, { x: x0 + Math.round(3.6 * TILE), emits: r('drop') });
     b.add(Mover, { x: x0, y: y0, w: W * TILE, h: 26, dx: -W * TILE, when: r('drop'), stay: true, speed: 1400, slick: true, look: 'floor' });
 
     // Right shaft wall from sky down to Exit Gate top (yBot - 3t)
     b.block(W, 20, 0.8, 20 + DEPTH - 3);
+
+    // Upper corner neon Plinko bumpers for flashy high-bounce arcade ricochets
+    b.add(Bumper, { x: x0 + 1.5 * TILE, y: y0 + 1.75 * TILE, r: 20, power: 680, color: '#39ff14' });
+    b.add(Bumper, { x: x0 + 12.5 * TILE, y: y0 + 1.75 * TILE, r: 20, power: 680, color: '#b84dff' });
 
     // Three Neon Bumpers in a crisp V-triangle (power 730, >=10px walking headroom underneath)
     b.add(Bumper, { x: x0 + 4.4 * TILE, y: yBot - 1.65 * TILE, power: 730, color: '#ff2ec4' });
@@ -245,6 +253,11 @@ export const bankShot = (): Room => ({
 
     // Glance down into the 7t exit shaft
     b.add(Glance, { x: xDrop, y: yBot, w: (DECK + PIT) * TILE });
+    b.add(Sign, { x: xDrop + 1.3 * TILE, y: y0 - 2.3 * TILE, text: 'BANK SHOT!' });
+    b.add(Sign, { x: xLip + 3.2 * TILE, y: y0 - 4.4 * TILE, text: 'TILT!' });
+    b.add(Sign, { x: xDrop + 5.6 * TILE, y: yBot - 2.6 * TILE, text: 'JACKPOT!' });
+    // Slow-motion victory float down the 7t shaft once the bank shot latches `open`!
+    b.add(MoonZone, { x: xDrop, y: y0 - 4.5 * TILE, w: DECK * TILE, h: (DEPTH + 4.5) * TILE, gravity: 0.48, when: r('open') });
 
     // Solid left wall sealing the 4.0t Balcony from the left (-30t..-3.0t) so nobody can climb from behind
     b.block(-0.6, 30, 0.6, 30 - 3.0);
@@ -406,6 +419,12 @@ export const twinChutes = (): Room => ({
     b.add(Glance, { x: x0, y: y1, w: W * TILE });
     b.add(Glance, { x: x0, y: y2, w: W * TILE });
     b.add(Glance, { x: x0, y: y3, w: W * TILE });
+    b.add(Sign, { x: x0 + 1.2 * TILE, y: y0 - 2.6 * TILE, text: 'SPLIT BALL!' });
+    b.add(Sign, { x: x0 + 2.8 * TILE, y: y2 - 3.6 * TILE, text: 'BOUNCE!' });
+    b.add(Sign, { x: xR + 0.6 * TILE, y: y2 - 2.3 * TILE, text: "SHHH... LEVI'S NAPPING" });
+    b.add(Sign, { x: x0 + (L_W - 1.2) * TILE, y: y3 - 2.3 * TILE, text: 'REUNITED!' });
+    // Slow-motion reunion float down Sun's final chute once Moon latches `free`!
+    b.add(MoonZone, { x: x0, y: y2, w: 3.6 * TILE, h: 4.8 * TILE, gravity: 0.5, when: r('free') });
 
     // Top team sorter: TeamBlock(1) floor over [0..2.8t] (Moon walks across, Sun falls straight down to Tier 1!)
     // + solid bridge [2.8t..L_W] so Suns can NEVER drop straight onto the 2.75t shelf + TeamBlock(0) wall above divider!
@@ -712,6 +731,11 @@ export const pinballAlley = (): Room => ({
 
     // Glance down to Lower Deck
     b.add(Glance, { x: x0, y: yBot, w: W * TILE });
+    b.add(Sign, { x: ballX + 0.4 * TILE, y: y0 - 2.6 * TILE, text: 'TRICK SHOT!' });
+    b.add(Sign, { x: ballX + 2.1 * TILE, y: y0 - 6.8 * TILE, text: '3X COMBO!' });
+    b.add(Sign, { x: x0 + 4.0 * TILE, y: yBot - 2.4 * TILE, text: four ? 'WATCH THE RC!' : 'PIT CREW' });
+    // Victory float off the dissolved Upper Deck once the 3-bank shot swishes!
+    b.add(MoonZone, { x: x0, y: y0 - 1.5 * TILE, w: W * TILE, h: (DEPTH - 2.8) * TILE, gravity: 0.5, when: r('scored') });
 
     // Upper Deck TeamBlock(0, off: 'scored') — Suns stand & kick, Moons fall straight through to Lower Deck!
     b.add(TeamBlock, { x: x0, y: y0, w: W * TILE, h: 26, team: 0, off: r('scored') });
@@ -931,6 +955,9 @@ export const terminalVelocity = (): Room => ({
     // Glances showing Gantry, Pit, Updraft, and 3.8t Balcony
     b.add(Glance, { x: x0, y: yGan, w: (FAN_X + FAN_W) * TILE });
     b.add(Glance, { x: x0, y: yBot, w: (FAN_X + FAN_W + CHASM + BAL_W) * TILE });
+    b.add(Sign, { x: x0 + 0.6 * TILE, y: y0 - 2.5 * TILE, text: 'TERMINAL VELOCITY!' });
+    b.add(Sign, { x: x0 + 1.4 * TILE, y: yGan - 2.2 * TILE, text: 'FORE! HEADS UP!' });
+    b.add(Sign, { x: x0 + (FAN_X - 3.6) * TILE, y: yBot - 2.7 * TILE, text: four ? 'EXACTLY ONE -> LAUNCH!' : 'RIDE THE BLAST!' });
 
     // Surprise split trapdoor across [0..DROP_W]
     b.add(Arrival, { x: x0 + Math.round(0.35 * TILE), emits: r('split') });
@@ -976,10 +1003,16 @@ export const terminalVelocity = (): Room => ({
 
     // 3.8t-high Balcony with Latch `done` (need 1 at 2–5p, need 2 at 6–7p) + Exit Gate!
     b.rise(BAL_UP).mark(r('balcony')).flat(0.9);
+    b.add(Sign, { x: b.x - 0.6 * TILE, y: yBal - 2.7 * TILE, text: 'HIGH SCORE!' });
     const doneW = six ? 76 : 52;
     b.add(Button, { x: b.x, y: yBal, w: doneW, emits: r('done'), need: six ? 2 : 1, latch: true });
     b.mark(r('done'), doneW / 2).flatPx(doneW).flat(0.9);
-    gate(b, r('done'), r('gate'), { stay: true }).flat(2.5);
+    gate(b, r('done'), r('gate'), { stay: true });
+    // Twin celebratory high-altitude "EXTRA BALL!" neon bumpers + low-G victory zone above the exit runway
+    b.add(MoonZone, { x: b.x, y: yBal - 4.6 * TILE, w: 2.8 * TILE, h: 4.6 * TILE, gravity: 0.45, when: r('done') });
+    b.add(Bumper, { x: b.x + 0.9 * TILE, y: yBal - 3.7 * TILE, r: 20, power: 660, color: '#00e5ff', when: r('done') });
+    b.add(Bumper, { x: b.x + 2.1 * TILE, y: yBal - 3.7 * TILE, r: 20, power: 660, color: '#ffd43b', when: r('done') });
+    b.flat(2.5);
   },
   *solve(bot, r) {
     const four = bot.n >= 4, six = bot.n >= 6;

@@ -8,7 +8,7 @@ export const chainGang = defineLevel({
   id: 'chain-gang', name: 'Chain Gang', hint: 'You are tied together. Hang on a rope, press jump to climb.',
   theme: THEMES.sand, ability: 'grab', modifiers: () => [new Tether()],
   rooms: (n) => [
-    start({ room: 2 }),
+    start({ room: 2, sign: 'Tied together.\nJump to climb!' }),
     run(n >= 4 ? 'gap up gap sleeplevi' : 'gap up sleeplevi'),
     checkpoint(),
     bellWell({ roped: true }),

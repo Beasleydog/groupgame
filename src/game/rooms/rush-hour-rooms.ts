@@ -7,6 +7,7 @@ import { Ember } from '../entities/ember.ts';
 import { EvilLevi } from '../entities/evil-levi.ts';
 import { FlipBlock, Flipper } from '../entities/flip.ts';
 import { Gale } from '../entities/gale.ts';
+import { Ice } from '../entities/ice.ts';
 import { Laser } from '../entities/laser.ts';
 import { Mover } from '../entities/mover.ts';
 import { Ration } from '../entities/ration.ts';
@@ -153,12 +154,14 @@ export const expressLane = (): Room => ({
 
     // Stage 1: SinkPad 1 -> runner queue strip -> wrong-way Conveyor 1 (-275) + Toothed Crusher C1 under 2.8t roof -> Latch `mid`
     b.flat(1.5).mark(r('s1'), padW / 2);
+    b.sign('TOLL!', padW / 2 / TILE, 2.8);
     placeSinkPad(b, padW, r('p1'), { need, depth: 80, linger: 0.8, sinkSpeed: 26, perRider: 6, riseSpeed: 150, until: r('mid') });
     const stage1Queue = Math.max(1.2, runners * 0.72);
     b.flat(stage1Queue);
 
     const beltX = b.x;
     b.mark(r('belt'));
+    b.sign('WRONG WAY!', 2.4, 3.6);
     b.add(Conveyor, { x: beltX, y: floor, w: 5.5 * TILE, speed: -275, flip: `${r('p1')} | ${r('mid')}` });
     b.block(0, -0.6, 5.5, 22);
     b.block(0, 30, 5.5, 30 - 2.8);
@@ -175,6 +178,7 @@ export const expressLane = (): Room => ({
 
     // Stage 2: SinkPad 2 -> calm staging + runway -> Tailwind Gale (dir 1, push 270) across 7.0t pit under low ceiling lip -> Latch `done` -> stay:true Exit Gate
     b.mark(r('s2'), padW / 2);
+    b.sign('TURBO LANE ->', padW / 2 / TILE + 0.8, 2.8);
     placeSinkPad(b, padW, r('p2'), { need, depth: 80, linger: 1.0, sinkSpeed: 26, perRider: 6, riseSpeed: 150, until: r('done') });
     const stage2Runway = Math.max(3.2, runners * 0.8 + 1.4);
     b.flat(stage2Runway);
@@ -196,6 +200,7 @@ export const expressLane = (): Room => ({
     button(b, r('done'), 1, { latch: true, w: 52 });
     b.flat(1.0);
     gate(b, r('done'), r('gate'), { stay: true });
+    b.sign('GREEN LIGHT!', 0.8, 2.5);
     b.flat(2.2);
   },
   *solve(bot, r) {
@@ -272,11 +277,13 @@ export const carpoolLane = (): Room => ({
     // Staging outside Ration so entry lineUp never touches the jump budget
     b.flat(1.5).flatPx(crowd(b.n, 0.4));
     const zoneX = b.mark(r('line')).x;
+    b.sign('CARPOOL ONLY!', -0.4, 3.2);
 
     // West Bank + Updraft 1 + Sky Gale 1 (y: floor - 7.0t..floor - 1.5t, starts right of calm lift half!) + 5.8t Spike Pit
     const westPx = Math.max(Math.round(5.4 * TILE), crowd(b.n, 0.5));
     b.flatPx(westPx);
     const pit1X = b.mark(r('pit1')).x;
+    b.sign('TOSS PASSENGER', -1.2, 2.7);
     b.add(Updraft, { x: pit1X - 2.8 * TILE, y: floor, w: 2.8 * TILE, h: 7.0 * TILE, when: `${r('v1')} | ${r('done')}` });
     b.add(Gale, {
       x: pit1X - 1.2 * TILE, y: floor - 7.0 * TILE, w: 7.8 * TILE, h: 5.5 * TILE,
@@ -288,12 +295,14 @@ export const carpoolLane = (): Room => ({
 
     // Median Bank: Landing + Vent 1 + staging + Updraft 2 + Sky Gale 2
     b.flat(1.2);
+    b.sign('HOV EXPRESS', 0.4, 2.7);
     button(b, r('v1'), need, { linger: 0.75, until: r('done'), w: padW });
     const medianRunPx = Math.max(Math.round(4.4 * TILE), crowd(b.n, 0.5));
     b.flatPx(medianRunPx);
 
     // 5.8t Sunken RC-Car Evil Levi Trench (1.8t deep so falling in traps you with RC-Car Levi)
     const pit2X = b.mark(r('pit2')).x;
+    b.sign('ROAD RAGE BELOW!', 2.4, 2.6);
     b.add(Updraft, { x: pit2X - 2.8 * TILE, y: floor, w: 2.8 * TILE, h: 7.0 * TILE, when: r('done') });
     b.add(Gale, {
       x: pit2X - 1.2 * TILE, y: floor - 7.0 * TILE, w: 7.8 * TILE, h: 5.5 * TILE,
@@ -306,6 +315,7 @@ export const carpoolLane = (): Room => ({
     // East Bank: Landing + latched `done`
     b.flat(1.2);
     button(b, r('done'), need, { latch: true, w: padW });
+    b.sign('SMOOTH COMMUTE', 0.6, 2.6);
     b.flat(2.2);
 
     b.add(Ration, { x: zoneX, y: floor - 460, w: b.x - zoneX, h: 540, jumps: 1, off: r('done') });
@@ -444,6 +454,7 @@ export const crossingGuard = (): Room => {
       // Staging + 1.3t step onto the 2.6t Raised Traffic Control Balcony
       b.flatPx(crowd(b.n, 0.3));
       b.mark(r('entry'));
+      b.sign('TRAFFIC CONTROL ^', -0.4, 2.8);
       b.block(0.1, 1.3, 1.3, 0.35, true);
       b.flat(1.5);
 
@@ -470,6 +481,7 @@ export const crossingGuard = (): Room => {
 
       // Solid divider between SinkPad A and SinkPad B (1.5t = 60px wide: holds up to 2 Guard B players safely!)
       b.block(updraftW + gap1W + padAT, balcUp, gapMidW, 0.45, false);
+      b.sign('GATE A  |  GATE B', updraftW + gap1W + padAT + gapMidW / 2, balcUp + 1.9);
 
       // SinkPad B on Control Balcony
       const sBX = sAX + padAW + Math.round(gapMidW * TILE);
@@ -497,6 +509,7 @@ export const crossingGuard = (): Room => {
       const lane1W = 3.9, gateW = 0.7, boxW = pushN >= 3 ? 4.3 : 3.7, lane2W = 3.0, bayW = 2.4;
 
       // Lane 1 (horizontal Laser at floor - 44, stops strictly before Gate A!)
+      b.sign('LOWRIDER ONLY', 1.8, 2.4);
       b.add(Laser, { x: lane1Start + 14, y: floor - 44, aim: 'right', range: lane1W * TILE - 22 });
       const crateX = lane1Start + Math.round(1.95 * TILE);
       b.add(Box, { x: crateX, y: floor, w: 60, h: 36, need: pushN, bouncy: true });
@@ -515,6 +528,7 @@ export const crossingGuard = (): Room => {
 
       // Laser-free Intersection Box + 1.6t Pull-Off Ledge (0.85t = 34px drop-down chute on left behind crate!)
       b.mark(r('box'), (boxW * TILE) / 2);
+      b.sign('PULL OVER!', boxW / 2, 3.1);
       b.block(0.85, 1.6, boxW - 1.1, 0.35, true);
       b.flat(boxW);
 
@@ -531,6 +545,7 @@ export const crossingGuard = (): Room => {
       // Lane 2 (horizontal Laser at floor - 44, stops strictly before East Bounce Bay; RC-Car Evil Levi(s) patrol Lane 1..Lane 2!)
       const lane2Start = b.x;
       const lane2End = lane2Start + lane2W * TILE;
+      b.sign('HONK! COMING THRU!', 1.5, 2.5);
       b.add(Laser, { x: lane2End - 30, y: floor - 44, aim: 'left', range: lane2W * TILE - 38 });
       const leviCount = b.n >= 5 ? 2 : 1;
       for (let i = 0; i < leviCount; i++) {
@@ -564,6 +579,7 @@ export const crossingGuard = (): Room => {
 
       // East Overpass Exit Deck (y = overY) -> Latch `done` -> Exit Gate (`done & parked`, stay: true) -> step back to floor!
       b.rise(overUp);
+      b.sign('SCENIC OVERPASS', 0.4, 2.6);
       b.flat(0.35);
       button(b, r('done'), 1, { latch: true, w: 52 });
       b.flat(1.0);
@@ -842,6 +858,7 @@ export const mergeAhead = (): Room => {
       // Staging + 2-step stair OUTSIDE Flipper so climbing onto Upper Overpass never triggers Flipper!
       b.flatPx(crowd(b.n, 0.3));
       b.mark(r('entry'));
+      b.sign('MERGE AHEAD', -0.4, 3.0);
       b.block(0.2, 2.1, 1.5, 0.4, true);
       b.block(1.9, up, 1.5, 0.4, true);
       b.flat(3.6);
@@ -851,6 +868,12 @@ export const mergeAhead = (): Room => {
 
       for (let i = 0; i < 2; i++) {
         b.mark(r(`isl${i}`), (islW * TILE) / 2);
+        if (i === 0) {
+          b.sign('PINK = GO', islW / 2, up + 2.2);
+          b.sign('TEAL = GO', islW / 2, 2.2);
+        } else {
+          b.sign('ZIPPER MERGE!', islW / 2, up + 2.2);
+        }
         b.block(0, up, islW, 0.5, false);
         b.flat(islW);
 
@@ -886,6 +909,7 @@ export const mergeAhead = (): Room => {
 
       // Merge Deck: MergeU (floor(n/2)) & MergeL (ceil(n/2)) -> `u & l` opens both Exit Gates!
       const mergeX = b.x;
+      b.sign('MERGE OR DIE!', mergeDeckW / 2, up + 2.4);
       b.block(0, up, mergeDeckW, 0.5, false);
       const uX = mergeX + Math.round((mergeDeckW * TILE - mergeUW) / 2);
       const lX = mergeX + Math.round((mergeDeckW * TILE - mergeLW) / 2);
@@ -906,6 +930,8 @@ export const mergeAhead = (): Room => {
       b.mark(r('gate'), 16).flat(0.8);
 
       b.block(0, up, 1.2, 0.45, false);
+      b.add(Ice, { x: b.x + 0.5 * TILE, y: floor, w: 1.8 * TILE });
+      b.sign('SLICK EXIT!', 1.4, 2.3);
       b.flat(3.2).mark(r('end'), -24);
     },
     *solve(bot, r) {
@@ -996,6 +1022,7 @@ export const gridlockEscape = (): Room => ({
     // 1.6t Entry Tunnel forcing Ember pickup
     b.flat(1.0);
     const bombX = b.x + 1.1 * TILE;
+    b.sign('HOT DELIVERY!', 1.1, 2.7);
     b.block(0, 30, 2.2, 30 - 1.6);
     b.mark(r('bomb'), 1.1 * TILE).flat(2.2);
 
@@ -1006,6 +1033,7 @@ export const gridlockEscape = (): Room => ({
 
     const beltX = b.x;
     b.mark(r('belt'));
+    b.sign('RUSH HOUR!', 2.2, 3.6);
     b.add(Conveyor, { x: beltX, y: floor, w: 5.0 * TILE, speed: -275, flip: `${r('p1')} | ${r('mid')}` });
     b.block(0, -0.6, 5.0, 22);
     b.block(0, 30, 5.0, 30 - 2.8);
@@ -1023,11 +1051,13 @@ export const gridlockEscape = (): Room => ({
     // RC-Car Evil Levi #1 Median Plaza + calm bomb-handoff staging strip before SinkPad 2!
     const plazaX = b.x;
     b.mark(r('plaza'));
+    b.sign('ROAD RAGE!', 2.4, 2.8);
     b.add(EvilLevi, { x: plazaX + 4, to: plazaX + 5.2 * TILE - 4, y: floor, rc: true, speed: 120, lunge: false });
     b.flat(5.2).mark(r('plazaEnd')).flat(3.4);
 
     // Stage 2: SinkPad 2 -> calm runner queue -> Toothed Crusher C2 + Tailwind Gale (push 305) over 6.8t RC-Car Levi #2 Trench -> GOAL (`boom`) -> Exit Gate
     b.mark(r('s2'), padW / 2);
+    b.sign('JUMP THE TRAFFIC!', padW / 2 / TILE + 1.0, 2.8);
     placeSinkPad(b, padW, r('p2'), { need, depth: 80, linger: b.n <= 3 ? 0.72 : 0.85, sinkSpeed: 14, perRider: 4, riseSpeed: 200, until: r('boom') });
     const stage2Runway = Math.max(3.4, runners * 0.8 + 1.6);
     b.flat(stage2Runway);
@@ -1055,6 +1085,7 @@ export const gridlockEscape = (): Room => ({
     b.flat(1.2);
     const goalX = b.x;
     b.mark(r('goal'));
+    b.sign('DELIVERED!!', 0.4, 2.8);
     b.add(Ember, { x: bombX, y: floor - 24, fuse, goalX, goalY: floor, emits: r('boom') });
     b.flat(1.4);
     gate(b, r('boom'), r('gate'), { stay: true });

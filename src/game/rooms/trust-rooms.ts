@@ -1,6 +1,7 @@
 import { TILE } from '../core/constants.ts';
 import type { Bot, Script } from '../bots/bot.ts';
 import { Box } from '../entities/box.ts';
+import { Bumper } from '../entities/bumper.ts';
 import { Button } from '../entities/button.ts';
 import { Catapult } from '../entities/catapult.ts';
 import { Cracked } from '../entities/cracked.ts';
@@ -9,6 +10,7 @@ import { EvilLevi } from '../entities/evil-levi.ts';
 import { Key } from '../entities/key.ts';
 import { Laser } from '../entities/laser.ts';
 import { LeviLauncher } from '../entities/levi-launcher.ts';
+import { MoonZone } from '../entities/moon-zone.ts';
 import { Mover } from '../entities/mover.ts';
 import { SinkPad } from '../entities/sink-pad.ts';
 import { Spikes } from '../entities/spikes.ts';
@@ -115,6 +117,8 @@ export const tiptoeTrap = (): Room => {
       b.flat(1.5).mark(r('hall'));
       const hallX = b.x, floor = b.y;
       const trapWhen = `${r('oops')} & !${r('safe')}`;
+      b.sign("Shhh... Levi's napping", 2.6, 5.1);
+      b.sign('DO NOT JUMP', 6.8, 5.1);
 
       // 9.6t hallway: 3 trapdoors (2.1t each) interleaved with 2 solid 1.65t islands topped with 62px Red Buttons
       trapdoor(b, 2.1, trapWhen);
@@ -148,6 +152,9 @@ export const tiptoeTrap = (): Room => {
       gate(b, `${r('hold')} | ${r('safe')}`, r('gate'), { crush: true, returnSpeed: 900 });
       b.flat(0.6);
       button(b, r('safe'), runners, { latch: true, w: safeW });
+      b.sign('Safe... probably', 0.2, 2.8);
+      // Celebratory low-G victory hallway once Safe Latch locks the trapdoors shut!
+      b.add(MoonZone, { x: hallX, y: floor - 3.0 * TILE, w: Math.round(10.6 * TILE), h: Math.round(3.0 * TILE), gravity: 0.48, when: r('safe') });
       b.flat(2.0);
     },
     *solve(bot, r) {
@@ -242,6 +249,7 @@ export const shieldSpring = (): Room => {
 
       // 5.0t low ceiling (2.6t = 104px high): players fit underneath (36px), but CANNOT climb atop the 76px Trampoline Crate!
       b.block(0, 30, 5.0, 30 - 2.6);
+      b.sign('Push the shield!', 1.2, 2.0);
       const crateX = b.x + Math.round(1.6 * TILE);
       b.mark(r('crate'), crateX - b.x);
       b.add(Box, { x: crateX, y: floor, w: 72, h: 76, need, bouncy: true });
@@ -250,6 +258,7 @@ export const shieldSpring = (): Room => {
 
       // 2.4t (96px) Red Strip ending at a 0.4t (16px) solid curb -> leaves exact 24px exposed red strip behind the 72px crate!
       b.mark(r('strip'));
+      b.sign("Don't step here", 0.3, 3.0);
       b.add(Button, { x: b.x, y: floor, w: 2.4 * TILE, evil: true, emits: r('red'), linger: 0.45 });
       b.flat(2.4);
       b.mark(r('curb'));
@@ -276,10 +285,13 @@ export const shieldSpring = (): Room => {
       });
       b.flat(0.8).flat(0.5);
       button(b, r('off'), need, { latch: true, w: latchW });
+      b.sign('Low-G exit!', 0.4, 2.8);
       b.flat(1.0);
 
-      // Gentle step-down: rise(-1.5) twice back to starting floor height
+      // Gentle step-down: rise(-1.5) twice back to starting floor height, wrapped in a Victory MoonZone once Laser is off!
+      const dropStart = b.x - Math.round(1.0 * TILE);
       b.rise(-1.5).flat(2.0).rise(-1.5).flat(2.5).mark(r('end'), -20);
+      b.add(MoonZone, { x: dropStart, y: balcY - 2.6 * TILE, w: b.x - dropStart, h: Math.round(5.6 * TILE), gravity: 0.44, when: r('off') });
     },
     *solve(bot, r) {
       const need = half(bot.n), { w } = bot;
@@ -386,6 +398,7 @@ export const dropTheBass = (): Room => ({
     b.gap(2.4);
 
     // DanceFloor + 2.0t one-way DJ Booth overhead with Red Button (evil: true, emits: drop)
+    b.sign('Hide behind\nthe crate!', -2.8, 3.8);
     b.flat(1.2);
     const danceX = b.x;
     b.add(DanceFloor, { x: danceX, y: floor, w: danceW, rounds, emits: r('dance') });
@@ -395,6 +408,9 @@ export const dropTheBass = (): Room => ({
     b.block((boothX - b.x) / TILE, 2.0, boothW, 0.35, true);
     const djBtnX = boothX + Math.round(boothW * TILE - 54);
     b.add(Button, { x: djBtnX, y: floor - 2.0 * TILE, w: 48, evil: true, emits: r('drop') });
+    b.sign('DROP THE BASS', (djBtnX - b.x + 24) / TILE, 4.1);
+    // Neon disco-ball Bumper high overhead (bonkable from DJ Booth!) once dance finishes!
+    b.add(Bumper, { x: danceX + Math.round(danceW * 0.42), y: floor - Math.round(4.9 * TILE), r: 22, power: 680, color: '#ff2ec4', when: r('dance') });
     b.mark(r('dj'), djBtnX - b.x + 24);
     b.mark(r('djSafe'), boothX + 20 - b.x);
     b.flatPx(danceW).flat(1.0);
@@ -402,11 +418,14 @@ export const dropTheBass = (): Room => ({
     // BlastGate (when: dance, stay: true) -> 2.2t Doorway Trapdoor (when: drop) -> Cracked Wall (48 x 120)
     gate(b, r('dance'), r('gate'), { stay: true });
     b.mark(r('doorTrap'));
+    b.sign('No cutting!', 1.1, 3.0);
     trapdoor(b, 2.2, r('drop'));
     b.mark(r('wall'));
     const wallX = b.x;
     b.block(0, 30, 1.2, 30 - 3.0);
     b.add(Cracked, { x: wallX, y: floor, w: 48, h: 120 });
+    // VIP After-Party low-G lounge right past the Cracked Wall once the dance unlocks the club!
+    b.add(MoonZone, { x: wallX + 48, y: floor - Math.round(3.6 * TILE), w: Math.round(3.6 * TILE), h: Math.round(3.6 * TILE), gravity: 0.46, when: r('dance') });
     b.flat(3.6).mark(r('end'), -20);
 
     // Spitter on the left shooting all the way to the Cracked Wall
@@ -511,6 +530,7 @@ export const wrongLever = (): Room => {
 
       // Ground floor directly under High Loft: Red Button (oops) -> SinkPads -> Exit Gate
       b.flat(0.6).mark(r('red'));
+      b.sign('Wrong lever!', 0.65, 2.6);
       b.add(Button, { x: b.x, y: floor, w: 54, evil: true, emits: r('oops') }).flatPx(54).flat(0.8);
       for (let i = 0; i < pads; i++) {
         b.mark(r('sp' + i), padW / 2);
@@ -541,6 +561,9 @@ export const wrongLever = (): Room => {
       const latchX = deckRight - latchW - Math.round(0.4 * TILE);
       b.add(Button, { x: latchX, y: loftY, w: latchW, emits: r('open'), need: flyers, latch: true });
       b.mark(r('open'), latchX - deckRight + latchW / 2);
+      b.sign("Don't look down", (loftX + 1.5 * TILE - deckRight) / TILE, LOFT_UP + 2.4);
+      // Skydive Cushion: once Flyers latch `open`, low-G stardust lights up the 6.8t drop back to the Catapult pad!
+      b.add(MoonZone, { x: loftX - Math.round(2.6 * TILE), y: loftY - Math.round(1.6 * TILE), w: Math.round(3.6 * TILE), h: Math.round((LOFT_UP + 1.6) * TILE), gravity: 0.4, when: r('open') });
 
       // Exit Gate (when: open, stay: true)
       gate(b, r('open'), r('gate'), { stay: true }).flat(2.4);
@@ -668,6 +691,7 @@ export const doubleCross = (): Room => {
       // Left Bank: Staging -> Red Button (`fire`) -> LeviLauncher -> Blast Shield -> 2.2t throw runway
       b.flatPx(crowd(b.n, 0)).flat(0.4);
       const redX = b.x;
+      b.sign('Fire when perched!', 0.6, 3.0);
       b.add(Button, { x: redX, y: floor, w: redW, need: holders, evil: true, emits: r('fire'), linger: 0.2 });
       b.mark(r('red'), redW / 2).flatPx(redW).flat(0.35);
 
@@ -686,6 +710,7 @@ export const doubleCross = (): Room => {
 
       // Far Bank: Landing Trapdoor (`fire & !open`) + 2.0t one-way Safe Perch overhead (`ready`, linger: 2.4)
       const landW = 2.1;
+      b.sign('Trust fall!', 1.0, 1.3);
       b.add(Mover, {
         x: farX, y: floor, w: landW * TILE, h: 24, dx: landW * TILE,
         when: `${r('fire')} & !${r('open')}`, speed: 1400, returnSpeed: 300, slick: true, look: 'floor',
@@ -696,6 +721,7 @@ export const doubleCross = (): Room => {
       b.block((perchStart - b.x) / TILE, 2.0, perchW, 0.35, true);
       const pBtnW = Math.round(perchW * TILE - 8);
       b.add(Button, { x: perchStart + 4, y: floor - 2.0 * TILE, w: pBtnW, need: runners, emits: r('ready'), linger: 2.4, until: r('open') });
+      b.sign('VIP Perch', (perchStart + 4 + pBtnW / 2 - b.x) / TILE, 4.3);
       b.mark(r('perch'), perchStart + 4 + pBtnW / 2 - b.x);
 
       // Steel Gate B (`ready | open`): retracts flush to floor - 124 so Runners walk cleanly off the 2.0t Safe Perch!
@@ -706,6 +732,7 @@ export const doubleCross = (): Room => {
       // 4.0t Vault Courtyard with Evil Levi(s)
       const vaultX = b.x;
       b.mark(r('vault'));
+      b.sign('Tennis time!', 2.0, 3.2);
       if (b.n >= 4) {
         b.add(EvilLevi, { x: vaultX + 6, to: vaultX + 4.0 * TILE - 6, y: floor, startX: vaultX + 1.3 * TILE, speed: 78, lunge: false });
         b.add(EvilLevi, { x: vaultX + 6, to: vaultX + 4.0 * TILE - 6, y: floor, startX: vaultX + 2.9 * TILE, speed: 112, rc: true, lunge: false });
@@ -725,6 +752,8 @@ export const doubleCross = (): Room => {
       const latchX = b.x;
       b.add(Key, { x: latchX + latchW / 2, y: floor - 44 });
       button(b, r('open'), runners, { latch: true, w: latchW });
+      // Victory Low-G Bridge: once the Vault Latch clicks, float triumphantly across the 5.8t bridge!
+      b.add(MoonZone, { x: farX - Math.round(5.8 * TILE), y: floor - Math.round(3.6 * TILE), w: Math.round(13.2 * TILE), h: Math.round(3.6 * TILE), gravity: 0.44, when: r('open') });
       b.flat(1.5);
     },
     *solve(bot, r) {

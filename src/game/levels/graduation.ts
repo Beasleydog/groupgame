@@ -7,7 +7,7 @@ export const graduation = defineLevel({
   id: 'graduation', name: 'Graduation', hint: 'One last ride. Leave nobody behind.',
   theme: THEMES.mango, ability: 'grab', teams: true,
   rooms: () => [
-    start({ room: 2, sign: 'Final Exam!' }),
+    start({ room: 2, sign: 'Final Exam!\nLeave nobody behind.' }),
     run('ice sleeplevi beamgap'),
     checkpoint(),
     zeroGPinball(),

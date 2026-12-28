@@ -1,4 +1,4 @@
-import { breather, chase, checkpoint, defineLevel, exit, oneEach, run, start, terrain } from '../rooms/index.ts';
+import { breather, chase, checkpoint, defineLevel, exit, fakeExit, oneEach, run, start, terrain } from '../rooms/index.ts';
 import { flipTheBill, freeBounce, pennyPincher, redLightFan } from '../rooms/ration-rooms.ts';
 import { THEMES } from './themes.ts';
 
@@ -7,7 +7,7 @@ export const jumpBudget = defineLevel({
   id: 'jump-budget', name: 'Jump Budget', hint: 'There are not enough jumps for everybody.',
   theme: THEMES.bile, ability: 'grab',
   rooms: () => [
-    start(),
+    start({ sign: 'JUMP TAX IN EFFECT\nSave your hops.' }),
     run('belt sleeplevi gap spikes'),
     checkpoint(),
     pennyPincher(),
@@ -23,8 +23,9 @@ export const jumpBudget = defineLevel({
     checkpoint(),
     run('rclevi ledge spitgap poppers', { room: 3 }),
     checkpoint(),
-    chase([terrain((b) => b.flat(6)), oneEach()], { speed: () => 50 }),
+    chase([terrain((b) => b.sign('TAX COLLECTOR!\n1 jump each!', 0.4, 4.4).flat(6)), oneEach()], { speed: () => 50 }),
     checkpoint(),
+    fakeExit({ sign: 'TAX-FREE EXIT!' }),
     exit(),
   ],
 });

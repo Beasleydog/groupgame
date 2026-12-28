@@ -9,8 +9,10 @@ import { CodeLock, RUNE_W } from '../entities/code-lock.ts';
 import { EvilLevi } from '../entities/evil-levi.ts';
 import { Gale } from '../entities/gale.ts';
 import { Hat } from '../entities/hat.ts';
+import { Ice } from '../entities/ice.ts';
 import { LeviLauncher } from '../entities/levi-launcher.ts';
 import { Magpie } from '../entities/magpie.ts';
+import { MoonZone } from '../entities/moon-zone.ts';
 import { Mover } from '../entities/mover.ts';
 import { SinkPad } from '../entities/sink-pad.ts';
 import { Spikes } from '../entities/spikes.ts';
@@ -104,6 +106,7 @@ export const dontWakeTheDog = (): Room => {
       const floor = b.y;
 
       b.flatPx(crowd(b.n, 0)).flat(0.6);
+      b.sign('QUIET SHIFT', 0.4, 2.8);
       for (let i = 0; i < pads; i++) {
         b.mark(r('pad' + i), padW / 2);
         placeSinkPad(b, padW, r('p' + i), { linger: 0.72, sinkSpeed: 32, riseSpeed: 115, until: r('done') });
@@ -113,6 +116,7 @@ export const dontWakeTheDog = (): Room => {
       // 2.6t safety buffer so SinkPad hops NEVER enter Sleeping Evil Levi's wake zone (x - 40)!
       b.flat(2.6).mark(r('leviL'));
       const leviL = b.x;
+      b.sign("SHHH! LEVI'S NAPPING", 1.3, 2.6);
       b.flat(2.2).mark(r('shaft'));
       const shaftX = b.x;
       const shaftW = 2.0 * TILE;
@@ -129,12 +133,16 @@ export const dontWakeTheDog = (): Room => {
       b.rise(ATTIC_UP).mark(r('attic'));
       const stage = Math.max(2.2, runners * 0.7 + 0.25);
       b.flat(stage).mark(r('crate'));
+      b.sign('SHOVE QUIETLY', 0.8, 2.8);
       b.add(Box, { x: b.x, y: b.y, w: 64, h: 60, need: runners });
       b.flat(2.8);
       button(b, r('done'), b.n + 1, { boxes: true, latch: true, w: 84 });
       b.flat(0.6);
       gate(b, r('done'), r('gate'), { stay: true });
-      b.flat(1.2).rise(-ATTIC_UP).flat(2.5).mark(r('end'), -20);
+      b.flat(1.2).rise(-ATTIC_UP);
+      b.sign('GOOD DOG', 0.8, 2.3);
+      b.add(Ice, { x: b.x + 0.3 * TILE, y: b.y, w: 1.8 * TILE });
+      b.flat(2.5).mark(r('end'), -20);
     },
     *solve(bot, r) {
       const h = holders(bot.n), count = padCount(bot.n), runners = bot.n - h, { w } = bot;
@@ -266,6 +274,8 @@ export const spotlightPatrol = (): Room => {
       b.block((corrEnd - z0) / TILE, 30, 0.8, 30 - CAT_UP);
 
       // Upper Stage 1: Bramble 1 (wall above) -> u1 Button -> Upper Divider Gate (wall above)
+      b.sign('SPOTLIGHT CREW', 0.4, CAT_UP + 2.4);
+      b.sign('STAY IN THE BEAM', 1.6, 2.3);
       b.mark(r('b1'), b1X - z0);
       b.add(Bramble, { x: b1X, y: catY, w: 44, h: 120 });
       b.block((b1X - z0) / TILE, 30, 44 / TILE, 30 - (CAT_UP + 3.0));
@@ -281,6 +291,8 @@ export const spotlightPatrol = (): Room => {
       b.block((b2X - z0) / TILE, 30, 44 / TILE, 30 - (CAT_UP + 3.0));
       b.add(Button, { x: u2X, y: catY, w: hiBtnW, emits: r('u2'), need: hi, until: r('done') });
       b.mark(r('u2'), u2X - z0 + hiBtnW / 2);
+      b.sign('LIGHT HIM UP!', (u2X - z0) / TILE + 0.5, CAT_UP + 2.4);
+      b.sign('DROP IN!', (hatchX - z0) / TILE + 0.8, CAT_UP + 2.4);
 
       // Lower Corridor floor + Box + Crusher 1 + mid latch + RC-Car Evil Levi + Crusher 2 + done latch + Exit Gate
       b.mark(r('box'), boxX - z0);
@@ -295,6 +307,7 @@ export const spotlightPatrol = (): Room => {
       b.add(Button, { x: midX, y: floor, w: midW, emits: r('mid'), need: b.n + 1, boxes: true, latch: true });
       b.mark(r('mid'), midX - z0 + midW / 2);
 
+      b.sign('BEEP BEEP!', (leviL + leviR) / 2 / TILE - z0 / TILE, 2.3);
       b.add(EvilLevi, { x: leviL + 6, to: leviR - 6, y: floor, startX: Math.round((leviL + leviR) / 2), speed: 96, rc: true, lunge: false });
       b.mark(r('leviL'), leviL - z0).mark(r('leviR'), leviR - z0);
 
@@ -452,12 +465,14 @@ export const magpieBlackout = (): Room => {
       b.flatPx(crowd(b.n, 1)).flat(0.6);
       const crateX = b.x;
       b.mark(r('crate'));
+      b.sign('GET BEHIND IT!', -0.4, 2.9);
       // w: 80 (> Bot.dodge horizon), h: 64 (> max tennis ball center 53px + full overlap margin), bouncy: true!
       b.add(Box, { x: crateX, y: floor, w: 80, h: 64, need, bouncy: true });
       b.flat(5.6);
 
       // `cage` latch right under the 5.5t one-way landing deck
       const cageX = b.x;
+      b.sign('BOING TO NEST ^', 0.4, 2.7);
       button(b, r('cage'), b.n + 1, { boxes: true, latch: true, w: 88 });
       b.flat(0.3);
 
@@ -480,13 +495,18 @@ export const magpieBlackout = (): Room => {
       gate(b, r('cage'), r('cageGate'), { stay: true });
       b.flat(1.6).mark(r('nest'));
       const nestX = b.x;
+      b.sign('GIVE IT BACK!', -0.2, 2.5);
       const reach = Math.round(nestX - crateX + 3.0 * TILE);
       b.add(Hat, { x: nestX, y: nestY, kind: 'fire', bare: true });
       b.add(Magpie, { x: nestX, y: nestY, reach });
       b.flat(1.8).mark(r('bush'));
       b.block(0, 30, 1.4, 27);
       b.add(Bramble, { x: b.x + 2, y: nestY, w: 52, h: 120 });
-      b.flat(2.4).rise(-NEST_UP).flat(2.5).mark(r('end'), -20);
+      b.flat(2.4);
+      // Celebratory glowing stardust float-down after burning the Bramble!
+      b.add(MoonZone, { x: b.x - 0.3 * TILE, y: nestY - 1.5 * TILE, w: 2.8 * TILE, h: (NEST_UP + 1.5) * TILE, gravity: 0.42 });
+      b.sign('FLOAT HOME', 0.4, 1.6);
+      b.rise(-NEST_UP).flat(2.5).mark(r('end'), -20);
     },
     *solve(bot, r) {
       const { w } = bot;
@@ -599,6 +619,7 @@ export const phantomLanterns = (): Stretch => {
       if (d === 0) {
         // Dim 0: Zone 1 SinkPad A pair (aligned with Dim 1 Crusher 1 + RC-Car Evil Levi!)
         b.flatPx(L.x1 + Math.round(1.0 * TILE));
+        b.sign('SHINE ACROSS!', 1.2, 2.8);
         b.mark(r('a0'), padW / 2);
         placeSinkPad(b, padW, r('a0'), { linger: 0.72, sinkSpeed: 32, riseSpeed: 115, until: r('d1') });
         b.flat(0.45);
@@ -608,6 +629,7 @@ export const phantomLanterns = (): Stretch => {
         // Flat over to Zone 2 Crusher 2
         b.flatPx((startX + L.x2 + Math.round(0.8 * TILE)) - b.x);
         const c2X = b.x;
+        b.sign('FOLLOW THE GLOW', 2.2, 2.8);
         b.mark(r('c2'));
         b.add(Mover, {
           x: c2X, y: floor - 120, w: 44, h: 120, dy: -114,
@@ -630,6 +652,7 @@ export const phantomLanterns = (): Stretch => {
         // Dim 1: Zone 1 Crusher 1 + RC-Car Evil Levi + d1 latch
         b.flatPx(L.x1 + Math.round(1.0 * TILE));
         const c1X = b.x;
+        b.sign('GHOST LIGHT!', 2.2, 2.8);
         b.mark(r('c1'));
         b.add(Mover, {
           x: c1X, y: floor - 120, w: 44, h: 120, dy: -114,
@@ -645,6 +668,7 @@ export const phantomLanterns = (): Stretch => {
 
         // Zone 2 SinkPad B pair (aligned with Dim 0 Crusher 2 + RC-Car Evil Levi!)
         b.flatPx((startX + L.x2 + Math.round(0.8 * TILE)) - b.x);
+        b.sign('YOUR TURN!', 1.2, 2.8);
         b.mark(r('b0'), padW / 2);
         placeSinkPad(b, padW, r('b0'), { linger: 0.72, sinkSpeed: 32, riseSpeed: 115, until: r('d0') });
         b.flat(0.45);
@@ -751,6 +775,7 @@ export const stormLantern = (): Room => {
       b.flatPx(crowd(b.n, 1)).flat(0.6);
       const crateX = b.x;
       b.mark(r('crate'));
+      b.sign('HOLD THE SHIELD!', -0.4, 3.0);
       b.add(Box, { x: crateX, y: floor, w: 84, h: 76, need: push, bouncy: true });
       b.flat(2.0);
 
@@ -765,6 +790,7 @@ export const stormLantern = (): Room => {
       const loftBtnX = loftX + Math.round((loftW * TILE - loftBtnW) / 2);
       b.add(Button, { x: loftBtnX, y: loftY, w: loftBtnW, emits: r('loft'), need: loft, until: r('done') });
       b.mark(r('loft'), loftBtnX - windX + loftBtnW / 2);
+      b.sign('EYE OF THE STORM', (loftBtnX - windX + loftBtnW / 2) / TILE, LOFT_UP + 2.2);
 
       b.flat(8.6);
       const crushX = b.x;
@@ -781,6 +807,7 @@ export const stormLantern = (): Room => {
 
       // 76px-deep Recessed Pit (2.4t = 96px wide for the 84x76 Trampoline Crate -> settles EXACTLY flush at y = floor!)
       const pitX = b.x;
+      b.sign('SOCKET IT!', -0.4, 2.7);
       b.mark(r('pit'), 48);
       b.block(0, -76 / TILE, 2.4, 20);
       b.add(Button, { x: pitX + 4, y: floor + 76, w: 88, emits: r('done'), need: b.n + 1, boxes: true, latch: true });
@@ -789,6 +816,7 @@ export const stormLantern = (): Room => {
       // 0.4t solid pit-wall lip (stops crate snugly in the pit!)
       b.flat(0.4);
       const abyssX = b.x;
+      b.sign('FULL SEND!', -0.6, 3.1);
       b.mark(r('abyss'));
 
       // 160px-tall need: Infinity Headwind covers [windX .. abyssX + 16] (`off: done`)
@@ -801,6 +829,7 @@ export const stormLantern = (): Room => {
         dir: 1, need: 1, push: 250, when: r('done'), tint: '#9be8ff',
       });
       b.gap(6.5).mark(r('far'));
+      b.sign('NAILED IT!', 1.2, 2.6);
       b.flatPx(crowd(b.n, 1)).flat(2.0).mark(r('end'), -20);
     },
     *solve(bot, r) {
@@ -943,17 +972,20 @@ export const redEyeGallery = (): Room => {
       const left = leftNeed(b.n), floor = b.y;
       b.flatPx(crowd(b.n, 0)).flat(0.8);
       const watchStart = b.x;
+      b.sign('RED LIGHT. GREEN LIGHT.', -0.8, 3.0);
       b.mark(r('watchStart'));
 
       // Left Hold Plate (w: 204px, linger: 1.0) with ▲ (0) and ● (1) overhead
       const plateX = b.x;
       const plateW = 204;
+      b.sign('HOLD & CALL!', 2.4, 3.8);
       b.add(Button, { x: plateX, y: floor, w: plateW, emits: r('hold'), need: left, linger: 1.0, until: r('open') });
       b.mark(r('hold'), plateW / 2).flatPx(plateW);
       b.flat(0.6);
 
       // 6.0t Right Bridge (when: hold | open) with ■ (2) and ★ (3) overhead
       const bridgeX = b.x;
+      b.sign("DON'T BLINK!", 2.8, 3.8);
       b.mark(r('bridge'));
       bridge(b, 6.0, `${r('hold')} | ${r('open')}`, { speed: 520, returnSpeed: 800 });
       b.flat(0.8);
@@ -983,6 +1015,7 @@ export const redEyeGallery = (): Room => {
         x: watchStart, y: floor - 700, w: watchEnd - watchStart, h: 700,
         shut: lerpN(b.n, 3.8, 4.4), open: 1.35, off: r('safe'),
       });
+      b.sign('BLINKED FIRST!', 0.6, 2.6);
       b.flat(2.0).mark(r('end'), -20);
     },
     *solve(bot, r) {

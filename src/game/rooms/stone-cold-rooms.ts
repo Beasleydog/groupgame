@@ -1,10 +1,12 @@
 import { TILE } from '../core/constants.ts';
 import type { Bot, Script } from '../bots/bot.ts';
 import { Box } from '../entities/box.ts';
+import { Bumper } from '../entities/bumper.ts';
 import { Button } from '../entities/button.ts';
 import { EvilLevi } from '../entities/evil-levi.ts';
 import { Gale } from '../entities/gale.ts';
 import { Laser } from '../entities/laser.ts';
+import { MoonZone } from '../entities/moon-zone.ts';
 import { Mover } from '../entities/mover.ts';
 import { SinkPad } from '../entities/sink-pad.ts';
 import { Spikes } from '../entities/spikes.ts';
@@ -60,6 +62,8 @@ export const divingBell = (): Room => ({
     const gateH = 112;
 
     b.flatPx(crowd(b.n, 0.5)).mark(r('stage'));
+    b.sign('Turn STONE to sink!', -0.4, 3.3);
+    const well1X = b.x;
 
     // Always-on Updraft Well 1 (2.5t = 100px deep, bottom button d1)
     b.rise(-2.5);
@@ -68,6 +72,7 @@ export const divingBell = (): Room => ({
     b.mark(r('d1'), 40).flat(2.0).rise(2.5);
 
     if (two) {
+      b.sign('Both bells!', 0.0, 3.3);
       b.mark(r('island'), 0.9 * TILE).flat(1.8);
       // Always-on Updraft Well 2 (2.5t = 100px deep, bottom button d2)
       b.rise(-2.5);
@@ -76,8 +81,13 @@ export const divingBell = (): Room => ({
       b.mark(r('d2'), 40).flat(2.0).rise(2.5);
     }
 
+    // Starry Splash Canopy above the Updraft well(s): ignites on `done` so cork-launches soar while Stone divers drop like anvils!
+    b.add(MoonZone, { x: well1X - 8, y: floor - 6.6 * TILE, w: (two ? 6.2 : 2.4) * TILE, h: 2.2 * TILE, gravity: 0.56, when: r('done') });
+
     b.flat(0.4);
     const loftX = b.x;
+    b.sign('Release = CORK LAUNCH!', -2.4, 6.4);
+    b.sign('Sky Loft ->', 3.2, 6.4);
     b.mark(r('loft'));
 
     // Permanent Lower Exit Gate sealing the underside of the Sky Loft until `done` latches (sinks into floor!)
@@ -212,6 +222,8 @@ export const turretCart = (): Room => ({
 
     b.flatPx(crowd(b.n, 0.5)).mark(r('crate'));
     const crateX = b.x;
+    b.sign('Sit STONE on cart!', -0.6, 2.7);
+    b.sign('Heave into chimney ->', 2.4, 2.4);
     b.add(Box, { x: crateX, y: floor, w: 92, h: 24, bouncy: true, need: pushNeed });
 
     // 8.0t corridor to Sky Loft wall: 3.2t ceiling leaves a 2.9t Launch Chimney [5.1t..8.0t]
@@ -221,6 +233,8 @@ export const turretCart = (): Room => ({
     b.flat(corridorT);
 
     const loftX = b.x;
+    b.sign('Release = BLAST OFF!', -2.8, 5.4);
+    b.sign('VIP Tank Roof', 2.4, 6.8);
     b.mark(r('wall'));
 
     // Permanent Lower Exit Gate sealing the underside of the Sky Loft until `done` latches (sinks into floor!)
@@ -237,13 +251,15 @@ export const turretCart = (): Room => ({
     const laserRange = loftX + 2 - (crateX + 94);
     b.add(Laser, { x: loftX + 2, y: floor - 31, aim: 'left', range: laserRange, off: `${r('dock')} | ${r('done')}` });
 
-    // Solid 4.6t Sky Loft with Evil Levi + `done` latch
+    // Solid 4.6t Sky Loft with Evil Levi + `done` latch + celebratory Zero-G Hero Dismount!
     const loftW = two ? 8.8 : 8.2;
     b.block(0, 4.6, loftW, 0.6, false);
     b.add(EvilLevi, { x: loftX + 1.8 * TILE, to: loftX + (loftW - 2.2) * TILE, y: loftY, speed: two ? 82 : 66 });
     const doneW = two ? 80 : 58;
     const doneX = loftX + Math.round((loftW - 0.1) * TILE - doneW);
     b.add(Button, { x: doneX, y: loftY, w: doneW, emits: r('done'), need: two ? 2 : 1, latch: true });
+    b.add(MoonZone, { x: loftX, y: loftY - 4.4 * TILE, w: loftW * TILE, h: 4.4 * TILE, gravity: 0.45, when: r('done') });
+    b.add(Bumper, { x: loftX + 3.8 * TILE, y: loftY - 3.6 * TILE, r: 22, power: 680, when: r('done'), color: '#00f5d4' });
     b.mark(r('done'), doneX - loftX + doneW / 2);
 
     b.flat(loftW + 2.4).mark(r('end'), -32);
@@ -368,10 +384,12 @@ export const totemKennel = (): Room => ({
 
     b.flatPx(crowd(b.n, 0.5)).mark(r('cliff'));
     const cliffX = b.x;
+    b.sign(two ? 'Stack 2 STATUES!' : 'Drop STONE to plug!', -1.6, 3.2);
 
     // 2.3t (92px) drop into the kennel
     b.rise(-2.3);
     const kennelY = b.y;
+    b.sign('Boop RC Levi dizzy!', 2.2, 3.4);
     const btnW = Math.max(200, (b.n + 2) * 34);
     const extraW = 3.2 * TILE;
     const kennelW = btnW + extraW;
@@ -388,9 +406,13 @@ export const totemKennel = (): Room => ({
 
     // RC-Car Evil Levi patrolling across the button (`lunge: false` for predictable timing)
     b.add(EvilLevi, { x: cliffX + 1.8 * TILE, to: cliffX + kennelW - 14, y: kennelY, startX: cliffX + btnW + 24, rc: true, lunge: false });
+    // Once lasers drop, the kennel turns weightless so the Stone Totem Pole can spring into the air!
+    b.add(MoonZone, { x: cliffX, y: kennelY - 4.8 * TILE, w: kennelW, h: 4.8 * TILE, gravity: 0.45, when: r('done') });
 
     b.flatPx(kennelW);
-    gate(b, r('done'), r('exit'), { stay: true }).flat(2.4).mark(r('end'), -32);
+    gate(b, r('done'), r('exit'), { stay: true });
+    b.sign('Good boy, Levi!', 0.2, 3.0);
+    b.flat(2.4).mark(r('end'), -32);
   },
   *solve(bot, r) {
     const two = bot.n >= 4;
@@ -546,6 +568,7 @@ export const goingUnder = (): Room => ({
     const calm = two ? `${r('s1')} & ${r('s2')}` : r('s1');
 
     b.flatPx(crowd(b.n, 0.35)).mark(r('stage'));
+    b.sign('Sink as STONE!', -0.2, 3.2);
 
     // SinkPad 1 (and SinkPad 2 at 4-7p): fast sinkSpeed=64 & tiny linger=0.08 require Stone diving into Spikes!
     b.mark(r('s1'), 32);
@@ -566,6 +589,7 @@ export const goingUnder = (): Room => ({
 
     // Mouth safe zone: Stone statue at `galeEnd + 46` (`shield.x = galeEnd + 32`) shelters entire 240px Gale
     // (240 + 32 = 272px <= LEE 280px!) AND lets Divers clear `galeEnd` completely before hopping over the statue!
+    b.sign('Hold STONE here ->', 0.2, 3.2);
     b.mark(r('mouth'), 46).flat(2.4);
 
     // Evil Levi arena guarding `hoist` latch (`lunge: false` keeps RC-Car crisp and fair in the tight corridor)
@@ -573,9 +597,12 @@ export const goingUnder = (): Room => ({
     b.add(EvilLevi, { x: leviX, to: leviX + 4.4 * TILE, y: floor, rc: two, speed: two ? 108 : 66, lunge: false });
     b.flat(4.4);
 
+    b.sign('Hoist divers!', -0.8, 3.2);
     button(b, r('hoist'), 1, { latch: true }).flat(1.0);
     arrival(b, r('arr')).flat(0.6);
-    gate(b, r('arr'), r('exit'), { stay: true }).flat(2.4).mark(r('end'), -32);
+    gate(b, r('arr'), r('exit'), { stay: true });
+    b.add(MoonZone, { x: b.x, y: floor - 4.6 * TILE, w: 2.6 * TILE, h: 4.4 * TILE, gravity: 0.45, when: r('arr') });
+    b.flat(2.4).mark(r('end'), -32);
   },
   *solve(bot, r) {
     const two = bot.n >= 4;
@@ -707,11 +734,15 @@ export const lastStand = (): Room => ({
     const two = b.n >= 4;
 
     // Stage 1: 6.4t spikes with Stone stepping-stone midpoint
-    b.flat(2.0).mark(r('s1Edge')).spikes(6.4, r('s1')).mark(r('s1Far')).flat(1.0);
+    b.flat(2.0).mark(r('s1Edge'));
+    b.sign('1. Be the bridge!', -0.6, 3.2);
+    b.spikes(6.4, r('s1')).mark(r('s1Far')).flat(1.0);
     button(b, r('s1'), two ? 2 : 1, { latch: true }).flat(1.4);
 
     // Stage 2: -1.5t drop + cliff-face horizontal Laser + s2 latch
-    b.mark(r('s2Lip')).rise(-1.5);
+    b.mark(r('s2Lip'));
+    b.sign('2. Plug the beam!', -0.6, 3.2);
+    b.rise(-1.5);
     const s2Cliff = b.x;
     const s2Y = b.y;
     b.add(Laser, { x: s2Cliff + 2, y: s2Y - 20, aim: 'right', range: 9.2 * TILE, off: r('s2') });
@@ -719,12 +750,20 @@ export const lastStand = (): Room => ({
     button(b, r('s2'), 1, { latch: true }).flat(1.6);
 
     // Stage 3: always-on Updraft Well (2.2t deep, s3 latch) -> +4.0t Sky Exit Deck + permanent gate
-    b.mark(r('s3Lip')).rise(-2.2);
+    b.mark(r('s3Lip'));
+    b.sign('3. Sink & SOAR!', -0.6, 3.4);
+    const s3StartX = b.x;
+    b.rise(-2.2);
     b.add(Updraft, { x: b.x, y: b.y, w: 2.0 * TILE, h: 7.6 * TILE, speed: 360 });
     b.add(Button, { x: b.x + 12, y: b.y, w: 56, emits: r('s3'), need: 1, latch: true });
     b.mark(r('s3'), 40).flat(2.0).rise(2.2);
 
-    b.flat(0.4).rise(4.0).mark(r('skyDeck')).flat(1.6);
+    b.flat(0.4).rise(4.0).mark(r('skyDeck'));
+    const skyDeckX = b.x, skyY = b.y;
+    b.sign('ROCK SOLID!', 0.4, 3.4);
+    b.add(MoonZone, { x: s3StartX - 12, y: skyY - 4.2 * TILE, w: 7.4 * TILE, h: 4.6 * TILE, gravity: 0.5, when: r('s3') });
+    b.add(Bumper, { x: skyDeckX + 2.6 * TILE, y: skyY - 3.6 * TILE, r: 22, power: 680, when: r('s3'), color: '#ff2ec4' });
+    b.flat(1.6);
     gate(b, r('s3'), r('exit'), { stay: true }).flat(2.6).mark(r('end'), -28);
   },
   *solve(bot, r) {

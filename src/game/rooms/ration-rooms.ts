@@ -2,6 +2,7 @@ import { TICK, TILE } from '../core/constants.ts';
 import type { Bot, Script } from '../bots/bot.ts';
 import { Arrival } from '../entities/arrival.ts';
 import { Box } from '../entities/box.ts';
+import { Bumper } from '../entities/bumper.ts';
 import { Button } from '../entities/button.ts';
 import { EvilLevi } from '../entities/evil-levi.ts';
 import { FlipBlock, Flipper } from '../entities/flip.ts';
@@ -103,6 +104,7 @@ export const pennyPincher = (): Room => {
       const crew = crewOf(b.n);
       b.flat(2).flatPx(crowd(b.n, 0.5));
       const x = b.mark(r('line')).x, top = b.y;
+      b.sign('BUDGET: 1 JUMP\nThrows are tax-free!', -0.4, 4.6);
 
       // Hurdle 1: 2.8t bridge + need: crew latch
       b.flatPx(crowd(b.n, 0.8)).mark(r('edge0'));
@@ -112,12 +114,13 @@ export const pennyPincher = (): Room => {
 
       // Middle staging + Hurdle 2: 2.0t sinking wall + need: crew latch
       b.flatPx(crowd(b.n, 1.0)).mark(r('wall1'));
+      b.sign('Still 1 jump left...', -1.8, 4.6);
       b.add(Mover, {
         x: b.x + 1, y: b.y - 2 * TILE, w: 1.6 * TILE - 2, h: 6 * TILE,
         dy: 2 * TILE, when: r('open1'), stay: true, look: 'floor', speed: 130,
       }).gap(1.6).mark(r('land1'));
       b.flat(1.2);
-      button(b, r('open1'), crew, { latch: true }).flat(1.5);
+      button(b, r('open1'), crew, { latch: true }).sign('Tax refund!', 0.2, 3.6).flat(1.5);
 
       const y = top - 420;
       b.add(Ration, { x, y, w: b.x - x, h: top - y, jumps: 1, off: r('open1') });
@@ -221,12 +224,17 @@ export const freeBounce = (): Room => {
 
       b.flat(1.5).flatPx(crowd(b.n, 0.5));
       const zoneX = b.mark(r('line')).x, floor = b.y;
+      b.sign('0 JUMPS ALLOWED\nBounce for free!', -0.4, 4.8);
 
       // Zone 1: runway for conveyor throw + Trampoline Crate beneath one-way 5.3t Loft A
       const runwayPx = Math.max(Math.round(5.8 * TILE), crowd(b.n, 0.4));
       b.flatPx(runwayPx);
       const loftStart = b.x;
+      b.sign('VIP Loft', 0.8, 7.2);
       b.block(0, loftUp, loftW, 0.45, true);
+      if (b.n >= 4) {
+        b.add(Bumper, { x: loftStart + 2.2 * TILE, y: floor - 8.2 * TILE, r: 18, power: 680, color: '#ff2ec4' });
+      }
       const padAX = loftStart + Math.round((loftW * TILE - padW) / 2);
       b.add(Button, { x: padAX, y: floor - loftUp * TILE, w: padW, emits: r('loftA'), need: leftNeed, until: r('midOpen') });
       b.mark(r('loftA'), padAX - loftStart + padW / 2);
@@ -245,7 +253,7 @@ export const freeBounce = (): Room => {
       button(b, r('midOpen'), b.n + 1, { boxes: true, latch: true, w: 96 }).flat(1.6);
 
       // Recessed 2.8t x 1.5t Spike Pit: crate falls flush with top at y = floor!
-      b.mark(r('pit'));
+      b.mark(r('pit')).sign('Park crate here', -0.9, 3.6);
       b.add(Spikes, { x: b.x + 2, y: floor + pitDeep - 22, w: pitW * TILE - 4 });
       b.block(0, -pitDeep / TILE, pitW, 21);
       b.gap(pitW);
@@ -257,7 +265,9 @@ export const freeBounce = (): Room => {
       const zoneTop = floor - 480;
       b.add(Ration, { x: zoneX, y: zoneTop, w: b.x - zoneX, h: floor - zoneTop, jumps: 0, off: r('done') });
 
-      // Gentle drop back down after Ration turns off
+      // Tax-free pinball victory bounce high off the Exit Deck once Ration turns off!
+      b.add(Bumper, { x: b.x + 1.2 * TILE, y: floor - 5.4 * TILE, r: 20, power: 620, when: r('done'), color: '#39ff14' });
+      b.sign('BOING! Tax-free!', 0.4, 2.2);
       b.rise(-3.5).flat(2);
     },
     *solve(bot, r) {
@@ -371,6 +381,7 @@ export const flipTheBill = (): Room => {
 
       b.flat(1.5).flatPx(crowd(b.n, 0.5));
       const zoneX = b.mark(r('line')).x, floor = b.y;
+      b.sign("2 JUMPS TOTAL\nDon't flip early!", -0.4, 5.2);
 
       // West Bank + Pit 1 (3.8t Teal FlipBlock bridge — starts OFF!)
       b.flatPx(crowd(b.n, 0.8)).mark(r('edge1'));
@@ -379,6 +390,7 @@ export const flipTheBill = (): Room => {
 
       // Middle Courtyard with one-way 2.6t Pink FlipBlock Balcony (starts SOLID!) backed by Steel Gate upper wall
       const courtX = b.x;
+      b.sign('Pink = Safe (for now)', 0.2, 5.0);
       b.add(FlipBlock, {
         x: courtX, y: floor - balUp * TILE, w: balW * TILE, h: 18,
         when: `!${r('flip')}`, tone: 0, oneWay: true,
@@ -397,7 +409,7 @@ export const flipTheBill = (): Room => {
       b.gap(pit2).mark(r('east'));
 
       // East Bank (room for all n players to stand safely off Pit 2 before Jump #2!)
-      b.flatPx(crowd(b.n, 1.2)).mark(r('wall'));
+      b.flatPx(crowd(b.n, 1.2)).mark(r('wall')).sign('Spend jump #2 ->', -2.8, 4.4);
 
       // Full-height 14t Teal FlipBlock Exit Wall + solid ceiling cap
       b.block(0, 30, 0.8, 30 - 14);
@@ -506,15 +518,19 @@ export const redLightFan = (): Room => {
 
       b.flat(1.5).flatPx(crowd(b.n, 0.5));
       const zoneX = b.mark(r('line')).x, floor = b.y;
+      b.sign('0 JUMPS + RED LIGHT\nHold for wind!', -0.4, 5.0);
 
       // West Bank: fanA button + 3.2t Sleeping Evil Levi turf
       b.flat(0.8);
       button(b, r('fanA'), holdNeed, { w: fanAW, until: r('allOn') }).flat(0.6);
       const leviX = b.x;
+      b.sign('Shhh... Levi is napping', -0.2, 3.0);
       b.add(EvilLevi, { x: leviX, to: leviX + 3.2 * TILE, y: floor, sleep: true });
       b.flat(3.2).flat(0.6).mark(r('chasm'));
 
-      // 5.2t Wind Chasm with powered Updraft (0 jumps, never wakes Sleeping Levi!)
+      // 5.2t Wind Chasm with powered Updraft (0 jumps, never wakes Sleeping Levi!) + sky-high pinball assist
+      b.sign('FREE LIFT!', 1.2, 5.4);
+      b.add(Bumper, { x: b.x + 2.6 * TILE, y: floor - 6.8 * TILE, r: 20, power: 660, when: `${r('fanA')} | ${r('allOn')}`, color: '#4dabf7' });
       b.add(Updraft, {
         x: b.x - 0.35 * TILE, y: floor + 2.4 * TILE, w: 5.7 * TILE, h: 6.6 * TILE,
         when: `${r('fanA')} | ${r('allOn')}`, speed: 340,
@@ -522,7 +538,7 @@ export const redLightFan = (): Room => {
       b.gap(chasmW);
 
       // 3.4t East Cliff: latched allOn button + Arrival(safe) + drop back down
-      b.rise(cliffUp).mark(r('cliff')).flat(1.0);
+      b.rise(cliffUp).mark(r('cliff')).sign('Safe! Breathe!', 0.4, 3.6).flat(1.0);
       b.add(Arrival, { x: b.x - 8, emits: r('safe') });
       button(b, r('allOn'), flyNeed, { w: allOnW, latch: true });
       const extraCliffPx = Math.max(48, crowd(b.n, 0.8) - allOnW);

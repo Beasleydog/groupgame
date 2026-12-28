@@ -1,4 +1,4 @@
-import { breather, cannon, checkpoint, defineLevel, exit, hat, hatsOff, run, start, steamLift, throwGap } from '../rooms/index.ts';
+import { breather, cannon, checkpoint, defineLevel, exit, fakeExit, hat, hatsOff, run, start, steamLift, throwGap } from '../rooms/index.ts';
 import { dogWash, fireBrigade, fullWardrobe, skyServe } from '../rooms/hat-shop-rooms.ts';
 import { THEMES } from './themes.ts';
 
@@ -7,7 +7,7 @@ export const hatShop = defineLevel({
   id: 'hat-shop', name: 'Hat Shop', hint: 'Action puts a hat on. Then action uses it.',
   theme: THEMES.mint, ability: 'grab',
   rooms: (n) => [
-    start(),
+    start({ sign: 'Free Try-Ons!' }),
     run(n >= 4 ? 'levi gap popper stomper' : 'grump gap popper'),
     checkpoint(),
     hat('fire', 0),
@@ -25,7 +25,7 @@ export const hatShop = defineLevel({
     checkpoint(),
     skyServe(),
     checkpoint(),
-    run(n >= 4 ? 'launcher rclevi wide stomper' : 'launcher gap stomper'),
+    run(n >= 4 ? 'launcher ice rclevi wide stomper' : 'launcher ice gap stomper'),
     checkpoint(),
     hatsOff(),
     dogWash(),
@@ -33,6 +33,7 @@ export const hatShop = defineLevel({
     breather(),
     fullWardrobe(),
     checkpoint(),
+    fakeExit({ sign: 'Sample Sale!' }),
     exit(),
   ],
 });

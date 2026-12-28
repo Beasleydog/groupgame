@@ -4,7 +4,7 @@ import { THEMES } from './themes.ts';
 
 /** Sun shields moon, moon shields sun, sun carries moon, moon carries sun. */
 export const bodyguardLevel = defineLevel({
-  id: 'bodyguard', name: 'Bodyguard', hint: 'Orange light does nothing to sun. It does plenty to moon.',
+  id: 'bodyguard', name: 'Bodyguard', hint: 'Secret Service rules: Orange spares Sun. Blue spares Moon. Protect the VIP!',
   theme: THEMES.noon, ability: 'grab', teams: true,
   rooms: (n) => [
     start(),

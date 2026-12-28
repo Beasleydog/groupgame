@@ -61,9 +61,11 @@ export const stoneAnvil = (): Room => {
       const iceW = padL + btnW + padR;
 
       b.flat(5.5).mark(r('edge'));
+      b.sign('Be the bridge!', -3.6, 3.8);
       b.spikes(HOP * (k + 1), r('safe'));
       const far = b.x, floor = b.y;
       b.mark(r('far'));
+      b.sign('Float up...\nthen DROP ROCK!', 0.2, 6.2);
 
       // Far Ice bank bathed in an Updraft(!safe): non-stone players float skyward and cannot touch Button(safe)!
       b.add(Ice, { x: far, y: floor, w: iceW });
@@ -74,6 +76,7 @@ export const stoneAnvil = (): Room => {
 
       if (four) {
         b.flat(1.8);
+        b.sign('Bonus tennis!', -0.4, 3.6);
         b.add(LeviLauncher, { x: b.x, y: floor, dir: -1, range: iceW + 0.8 * TILE, every: 3.1, speed: 175, lob: 350 });
         b.flat(3.0);
       } else {
@@ -199,14 +202,17 @@ export const hotRift = (): Stretch => {
       const x0 = b.x, floor = b.y;
       if (d === 0) {
         // 0.0 .. 1.5: solid staging
+        b.sign('Hot potato!\nSlide to the Rift!', 0.4, 3.8);
         b.flat(1.5);
         // 1.5 .. 6.8: Ice runway (Ember sits at 2.0t, Pass Window 1 at 6.8t)
         b.add(Ice, { x: b.x, y: floor, w: 5.3 * TILE }).flat(5.3);
         // 6.8 .. 7.4: Pass Window 1 pad
+        b.sign('Pass across ->', -0.9, 3.2);
         b.flat(0.6);
         // 7.4 .. 8.2: Bulkhead Gate 0 (b1 | boom)
         gate(b, `${r('b1')} | ${r('boom')}`, r('gate0'), { stay: true });
         // 8.2 .. 14.0: Ice + patrolling EvilLevi
+        b.sign('Watch the paws!', 1.2, 3.4);
         b.add(Ice, { x: b.x, y: floor, w: 5.8 * TILE });
         b.add(EvilLevi, { x: x0 + 9.2 * TILE, to: x0 + 13.0 * TILE, y: floor, startX: x0 + 11.4 * TILE, speed: 58, lunge: false });
         b.flat(5.8);
@@ -215,6 +221,8 @@ export const hotRift = (): Stretch => {
         // 15.2 .. 16.4: Button b2 (latch)
         button(b, r('b2'), 1, { latch: true, w: 48 });
         // 16.4 .. 22.8: Sleeping EvilLevi (17.0..20.0t) -> GOAL at 20.8t
+        b.sign("Shhh... Levi's napping!", 0.3, 3.6);
+        b.sign('DUNK IT!', 4.0, 3.6);
         b.add(EvilLevi, { x: x0 + 17.0 * TILE, to: x0 + 20.0 * TILE, y: floor, startX: x0 + 18.5 * TILE, sleep: true, speed: 68 });
         b.flat(6.4);
         // 22.8 .. 23.6: Final Gate 0 (boom)
@@ -223,22 +231,28 @@ export const hotRift = (): Stretch => {
         b.flat(0.8);
       } else {
         // 0.0 .. 0.8: Launch pad
+        b.sign('Low-G vault!\nCatch across the Rift!', 0.2, 5.2);
         b.flat(0.8);
         // 0.8 .. 5.0: 4.2t MoonZone Spikes (off: boom)
         b.add(MoonZone, { x: x0 + 0.1 * TILE, y: floor - 6.0 * TILE, w: 5.6 * TILE, h: 6.2 * TILE, gravity: 0.38 });
         b.spikes(4.2, r('boom'));
         // 5.0 .. 8.2: Pass Window 1 landing pad (6.8t) + Button b1 (7.0t)
+        b.sign('Catch & hit the pad!', 0.4, 3.4);
         b.flat(2.0);
         button(b, r('b1'), 1, { latch: true, w: 48 });
         // 8.2 .. 13.4: 5.2t MoonZone + Neon Bumper Spikes (off: boom)
+        b.sign('Pinball express!', 1.2, 5.4);
         b.add(MoonZone, { x: x0 + 7.6 * TILE, y: floor - 6.6 * TILE, w: 6.6 * TILE, h: 6.8 * TILE, gravity: 0.38 });
         b.add(Bumper, { x: x0 + 10.8 * TILE, y: floor - 0.65 * TILE, r: 20, power: 680, color: '#ff2ec4' });
         b.spikes(5.2, r('boom'));
         // 13.4 .. 15.2: Pass Window 2 pad (14.6t)
+        b.sign('Toss it back!', 0.1, 3.4);
         b.flat(1.8);
         // 15.2 .. 16.0: Bulkhead Gate 1 (b2 | boom)
         gate(b, `${r('b2')} | ${r('boom')}`, r('gate1'), { stay: true });
-        // 16.0 .. 22.8: Solid runway
+        // 16.0 .. 22.8: Solid runway + optional high celebration bumper while cheering Dim A!
+        b.sign('Cheering for Dim A!', 1.4, 3.4);
+        b.add(Bumper, { x: x0 + 19.6 * TILE, y: floor - 3.6 * TILE, r: 18, power: 580, color: '#ffd43b' });
         b.flat(6.8);
         // 22.8 .. 23.6: Final Gate 1 (boom)
         gate(b, r('boom'), r('end1'), { stay: true, speed: 900 });
@@ -571,6 +585,8 @@ export const riftCodeVault = (): Stretch => {
 
       if (d === 0) {
         // 4.0 .. 14.0: Ice + two downward Lasers (off: safe0 | code) guarding ▲ (5.4t) and ■ (9.8t)
+        b.sign('Stand to disarm\nDim B spikes!', -3.4, 3.8);
+        b.sign('Wait for Dim B...', 1.4, 4.8);
         b.flat(0.2);
         b.add(Ice, { x: b.x, y: floor, w: 9.2 * TILE });
         b.add(Laser, { x: x0 + 4.6 * TILE, y: floor - 6.0 * TILE, aim: 'down', off: `${r('safe0')} | ${r('code')}` });
@@ -578,6 +594,8 @@ export const riftCodeVault = (): Stretch => {
         b.flat(9.8);
       } else {
         // 4.0 .. 14.0: Retractable flush Spikes (off: safe1 | code) + EvilLevi (rc at 4-7p) under ● (7.4t) and ★ (11.8t)
+        b.sign('Stand to kill\nDim A lasers!', -3.4, 3.8);
+        b.sign(b.n >= 4 ? 'RC Levi on patrol!' : 'Mind the floor!', 3.2, 4.8);
         b.add(Spikes, { x: x0 + 6.6 * TILE, y: floor - 22, w: 7.0 * TILE, off: `${r('safe1')} | ${r('code')}` });
         b.add(EvilLevi, {
           x: x0 + 6.6 * TILE,
@@ -813,6 +831,9 @@ export const lunarPinball = (): Stretch => {
         // Pink MoonZone + Pink Bumper (!flip & !d0) -> 3.6t Mid-Deck `fan1`
         const pinkWhen = `!${r('flip')} & !${r('d0')}`;
         const tealWhen = `${r('flip')} | ${r('d0')}`;
+        b.sign('Pink pinball ->\nAnvil-drop the fan!', 0.3, 3.8);
+        b.sign('Hold for Teal!', 4.2, 6.2);
+        b.sign('Penthouse A', 8.6, 8.8);
         b.add(MoonZone, { x: x0 + 0.4 * TILE, y: floor - 7.8 * TILE, w: 7.0 * TILE, h: 8.0 * TILE, gravity: 0.38, when: pinkWhen });
         b.add(Bumper, { x: x0 + 2.2 * TILE, y: floor - 1.75 * TILE, r: 22, power: 740, color: '#ff6f91', when: pinkWhen });
         b.mark(r('pinkBump'), 2.2 * TILE);
@@ -837,6 +858,9 @@ export const lunarPinball = (): Stretch => {
         b.flat(1.2);
       } else {
         // ONLY Dim 1 has Flipper(need: 1, emits: flip)!
+        b.sign('Shhh! Float up,\nNEVER jump down here!', 0.3, 3.8);
+        b.sign('Jump ONCE -> Teal!', 3.8, 6.2);
+        b.sign('Penthouse B', 9.2, 8.8);
         b.add(Flipper, { x: x0, y: floor - 10.5 * TILE, w: 12.8 * TILE, h: 11.0 * TILE, need: 1, emits: r('flip') });
 
         // Sleeping EvilLevi guards the entire ground floor: jumping on the floor wakes him!
@@ -1081,6 +1105,8 @@ export const ghostShift = (): Stretch => {
       if (d === 0) {
         // MoonZone + Neon Bumper launch bay up to 5.2t Sky Perch (exact x/y/w match to Dim 1's Sealed Vault!)
         const bumpX = perchX + perchW + Math.round(1.05 * TILE);
+        b.sign('Record together!', 0.4, 2.8);
+        b.sign('Perch here ->\nHaunt Dim B vault!', 0.5, 8.2);
         b.add(MoonZone, { x: x0 + 0.1 * TILE, y: floor - 9.0 * TILE, w: bumpX - x0 + Math.round(1.0 * TILE), h: 9.2 * TILE, gravity: 0.38 });
         b.add(Bumper, { x: bumpX, y: floor - 1.65 * TILE, r: 22, power: 750, color: '#ff2ec4' });
         b.mark(r('bump'), bumpX - x0);
@@ -1091,12 +1117,14 @@ export const ghostShift = (): Stretch => {
 
         // Entry floor up to abyss lip
         b.flatPx(leftBlock).mark(r('abyss'));
+        b.sign('Trust your\nghost bridge!', 0.6, 3.4);
 
         // Bottomless Abyss (6.0t / 8.8t) + permanent rescue bridge when `d0done` latches!
         bridge(b, abyssW, r('d0done'), { stay: true });
         b.mark(r('far0'));
 
         // Far bank: Latch `d0done` -> Exit Gate (`d0done & d1done`, stay: true)
+        b.sign('Two worlds...', 0.2, 3.6);
         b.flat(0.6);
         button(b, r('d0done'), 1, { latch: true, w: 52 });
         b.flat(0.9);
@@ -1106,6 +1134,8 @@ export const ghostShift = (): Stretch => {
       } else {
         // Dim 1's 4-walled Sealed Glass Vault aligned pixel-for-pixel with Dim 0's 5.2t Sky Perch!
         const pDx = (perchX - x0) / TILE, pTw = perchW / TILE;
+        b.sign('Stand on the marks!\n(Stone shields Levi!)', 0.4, 3.2);
+        b.sign('Dim A ghosts\nunlock this vault!', 0.5, 9.2);
         b.block(pDx, 5.2, pTw, 0.45); // Vault floor (exact top = floor - 5.2 * TILE!)
         b.block(pDx, 7.6, pTw, 0.45); // Vault ceiling
         b.block(pDx - 0.45, 7.6, 0.45, 2.85); // Vault left wall
@@ -1132,6 +1162,7 @@ export const ghostShift = (): Stretch => {
         b.risePx(-PLAYER.h).flatPx(Math.round(abyssW * TILE)).risePx(PLAYER.h);
 
         // Toothed Crusher Gate (crush: true, when: vault | d1done) sealing Dim 1's far bank!
+        b.sign('Dash when\nghosts arrive!', -3.2, 3.6);
         b.block(0, 30, 1.1, 30 - 3.0);
         b.add(Mover, {
           x: b.x,
@@ -1148,6 +1179,7 @@ export const ghostShift = (): Stretch => {
         b.mark(r('crusher'), 22).flat(1.1);
 
         // Latch `d1done` right past the Crusher -> Exit Gate (`d0done & d1done`, stay: true)!
+        b.sign('...one crew!', 0.2, 3.6);
         b.flat(0.2);
         button(b, r('d1done'), 1, { latch: true, w: 52 });
         b.flat(0.4);

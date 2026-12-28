@@ -125,12 +125,15 @@ describe('other-side anti-cheat checks', () => {
     const w = new World(riftLevel('sk', () => [silentKennel()]), 2);
     const entry0 = w.level.marks['1/0/entry0'];
     const sleepers = w.entities.filter((e): e is EvilLevi => e instanceof EvilLevi && !!e.props.sleep);
-    expect(sleepers.length).toBe(2);
+    expect(sleepers.length).toBe(3);
+    expect(sleepers.filter((s) => s.dim === 0).length).toBe(2);
+    expect(sleepers.filter((s) => s.dim === 1).length).toBe(1);
     expect(sleepers.every((s) => s.asleep)).toBe(true);
     w.players[0].body.dim = 0; w.players[0].body.x = entry0 + 100; w.players[0].body.y = -36;
     w.players[1].body.dim = 1; w.players[1].body.x = entry0 + 20; w.players[1].body.y = -36;
     stepFor(w, 0.5, (i, t) => (i === 0 && t === 4 ? { jump: true, jumpPressed: true } : {}));
-    expect(sleepers.some((s) => !s.asleep)).toBe(true);
+    expect(sleepers.some((s) => s.dim === 0 && !s.asleep)).toBe(true);
+    expect(sleepers.every((s) => s.dim !== 1 || s.asleep)).toBe(true);
     // Meanwhile with `fire` OFF, Shutter blocks LeviLauncher so RC-Car Evil Levi & Cracked wall stay intact
     stepFor(w, 2.5);
     const rc = w.entities.find((e): e is EvilLevi => e instanceof EvilLevi && !!e.props.rc)!;

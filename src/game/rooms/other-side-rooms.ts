@@ -8,9 +8,11 @@ import { Cracked } from '../entities/cracked.ts';
 import { EvilLevi } from '../entities/evil-levi.ts';
 import { Gale } from '../entities/gale.ts';
 import { Hoop } from '../entities/hoop.ts';
+import { Ice } from '../entities/ice.ts';
 import { Laser } from '../entities/laser.ts';
 import { LeviLauncher } from '../entities/levi-launcher.ts';
 import { Mirage, Slab } from '../entities/mirage.ts';
+import { MoonZone } from '../entities/moon-zone.ts';
 import { Mover } from '../entities/mover.ts';
 import { Portal } from '../entities/portal.ts';
 import { SinkPad } from '../entities/sink-pad.ts';
@@ -176,6 +178,7 @@ export const twinPistonsA = (): Stretch => {
       const x0 = b.x, floor = b.y, endX = x0 + W;
       const open = `${r('p1')} | ${r('p2')} | ${r('done0')}`;
       if (d === 0) {
+        b.sign('WAIT FOR THE\nOTHER SIDE!', 0.4, 3.5);
         b.flat(2.0).mark(r('gap0'));
         const bw = 6.0 * TILE;
         b.add(Mover, {
@@ -185,9 +188,11 @@ export const twinPistonsA = (): Stretch => {
         b.gap(6.0).flat(1.2);
         gate(b, open, r('crush'), { crush: true, speed: 440, returnSpeed: 380 });
         b.flat(1.0);
+        b.sign('THEIR TURN!', -0.1, 3.2);
         button(b, r('done0'), 1, { latch: true, w: 56 });
         finishTo(b, endX);
       } else {
+        b.sign('PUMP BOTH PADS!\nSAVE THEM!', 0.6, 3.5);
         b.flat(2.0).mark(r('p1'), 32);
         placeSinkPad(b, 64, r('p1'), { need: 1, depth: 80, sinkSpeed: 38, perRider: 14, riseSpeed: 135, linger: 0.65, until: r('done0') });
         b.flat(0.8).mark(r('p2'), 32);
@@ -233,6 +238,7 @@ export const twinPistonsB = (): Stretch => {
       const x0 = b.x, floor = b.y, endX = x0 + W;
       const power = `${r('q1')} | ${r('q2')} | ${r('done1')}`;
       if (d === 0) {
+        b.sign('PAYBACK TIME!\nPUMP!', 0.6, 3.5);
         b.flat(2.0).mark(r('q1'), 32);
         placeSinkPad(b, 64, r('q1'), { need: 1, depth: 80, sinkSpeed: 38, perRider: 14, riseSpeed: 135, linger: 0.65, until: r('done1') });
         b.flat(0.8).mark(r('q2'), 32);
@@ -241,10 +247,14 @@ export const twinPistonsB = (): Stretch => {
         gate(b, r('done1'), r('gate0'), { stay: true });
         finishTo(b, endX);
       } else {
+        b.sign('RIFT UPDRAFT!\nTO THE SKY!', 0.4, 3.6);
         b.flat(2.0).mark(r('pit1'));
         b.add(Updraft, { x: x0 + 1.9 * TILE, y: floor, w: 4.1 * TILE, h: 7.4 * TILE, when: power, speed: 340 });
+        // Magical Rift stardust shimmer crowning the 5.5t mirror summit once Dim 1 claims the cliff!
+        b.add(MoonZone, { x: x0 + 5.6 * TILE, y: floor - 8.2 * TILE, w: 4.8 * TILE, h: 3.2 * TILE, gravity: 0.52, when: r('done1') });
         b.spikes(4.0, r('done1'));
-        b.rise(5.5).mark(r('cliff1')).flat(1.4);
+        b.rise(5.5).mark(r('cliff1'));
+        b.sign('MIRROR SUMMIT', 0.2, 2.6).flat(1.4);
         button(b, r('done1'), 1, { latch: true, w: 56 });
         b.flat(1.0).rise(-2.75).flat(1.4).rise(-2.75);
         finishTo(b, endX);
@@ -307,9 +317,11 @@ export const portalCrate = (): Stretch => {
       const loft1Power = `${r('loft1')} | ${r('loft2')}`;
 
       if (d === 0) {
+        b.sign('SHIP IT TO\nTHE OTHER SIDE!', 0.4, 3.6);
         b.flat(2.0).mark(r('crate0'));
         b.add(Box, { x: b.x, y: floor, w: 80, h: 60, bouncy: true, need: crateNeed });
         b.flat(3.2).mark(r('cyan0'));
+        b.sign('PORTAL OUT ->', -1.2, 2.8);
         b.add(Portal, { x: b.x, y: floor, pair: r('cyan'), kind: 'floor', color: '#38d9a9', accepts: 'cargo' });
         b.flat(1.4);
         gate(b, loft1Power, r('gate1'), { crush: true, speed: 420, returnSpeed: 420 });
@@ -318,12 +330,14 @@ export const portalCrate = (): Stretch => {
         const z2 = b.x; // 7.4t
         b.block(0, 5.5, 1.0, 0.5); // 7.4t..8.4t ceiling left of Chimney 2
         b.block(3.4, 5.5, 2.6, 0.45, true); // 10.8t..13.4t Loft 2 (one-way so bouncing in is silky smooth!)
+        b.sign('LOFT DELIVERY!', 3.6, 7.6);
         const l2W = loft2Need >= 2 ? 84 : 60;
         const l2X = x0 + 11.1 * TILE;
         b.add(Button, { x: l2X, y: floor - 5.5 * TILE, w: l2W, emits: r('loft2'), need: loft2Need, latch: true });
         b.mark(r('loft2'), l2X - z2 + l2W / 2);
 
         b.flat(2.2).mark(r('orange0'));
+        b.sign('<- RETURN PARCEL', -1.3, 2.8);
         b.add(Portal, { x: b.x, y: floor, pair: r('orange'), kind: 'floor', color: '#ff922b', accepts: 'cargo', receiveOnly: true, when: loft1Power });
         b.flat(5.0); // now at 14.6t
         gate(b, r('loft2'), r('exit0'), { stay: true });
@@ -332,6 +346,7 @@ export const portalCrate = (): Stretch => {
         // Dim 1: Cyan destination under 2.4t Chimney 1 (3.0t..5.4t) + 5.5t Loft 1 (5.4t..8.8t)
         b.block(0, 5.5, 3.0, 0.5); // 0..3.0t ceiling left of Chimney 1
         b.block(5.4, 5.5, 3.4, 0.45, true); // 5.4t..8.8t Loft 1 (one-way so bouncing in is silky smooth!)
+        b.sign(b.n <= 3 ? 'UNLOCKED!\nSEND IT BACK!' : 'HOLD THE GATE!\nSEND IT BACK!', 5.6, 7.8);
         const l1X = x0 + 6.3 * TILE;
         b.add(Button, {
           x: l1X, y: floor - 5.5 * TILE, w: 68, emits: r('loft1'), need: 1,
@@ -340,8 +355,10 @@ export const portalCrate = (): Stretch => {
         b.mark(r('loft1'), l1X - x0 + 34);
 
         b.flat(4.2).mark(r('cyan1'));
+        b.sign('PARCEL ARRIVED!\nBOUNCE UP!', -1.4, 2.8);
         b.add(Portal, { x: b.x, y: floor, pair: r('cyan'), kind: 'floor', color: '#38d9a9', accepts: 'cargo', receiveOnly: true });
         b.flat(6.2).mark(r('orange1'));
+        b.sign('RETURN TO SENDER', -1.6, 2.8);
         b.add(Portal, { x: b.x, y: floor, pair: r('orange'), kind: 'floor', color: '#ff922b', accepts: 'cargo', when: loft1Power });
         b.flat(4.2); // now at 14.6t
         gate(b, r('loft2'), r('exit1'), { stay: true });
@@ -459,6 +476,7 @@ export const silentKennel = (): Stretch => {
 
       if (d === 0) {
         b.mark(r('entry0'));
+        b.sign("SILENT KENNEL!\nDON'T JUMP!", 0.4, 3.6);
         // Zone 1: Two Sleeping Evil Levis + Updraft + sealed 5.5t Catwalk
         b.add(EvilLevi, { x: x0 + 1.6 * TILE, to: x0 + 4.4 * TILE, y: floor, sleep: true, startX: x0 + 2.8 * TILE });
         b.add(EvilLevi, { x: x0 + 3.6 * TILE, to: x0 + 6.1 * TILE, y: floor, sleep: true, startX: x0 + 4.8 * TILE });
@@ -468,11 +486,13 @@ export const silentKennel = (): Stretch => {
         // Solid dividing wall (6.2t..7.0t, height 5.5t) + 5.5t Catwalk (6.2t..10.2t)
         b.block(6.2, 5.5, 0.8, 5.5);
         b.block(6.2, 5.5, 4.0, 0.5);
+        b.sign('CALL THE SHOT!\nWATCH THE DOG!', 6.4, 7.8);
         b.add(Button, { x: x0 + 7.2 * TILE, y: floor - 5.5 * TILE, w: 56, emits: r('open1'), latch: true });
         b.mark(r('open1'), 7.9 * TILE);
         b.mark(r('perch0'), 9.5 * TILE);
 
         // Zone 2: LeviLauncher + Shutter (`fire`) + RC-Car Evil Levi + Cracked wall + Latch `done`
+        b.sign('TENNIS BALL\nINCOMING!', 9.6, 3.4);
         b.add(LeviLauncher, { x: x0 + 7.1 * TILE, y: floor, dir: 1, range: 9.0 * TILE, every: 1.35, speed: 270, lob: 180 });
         // Lintel above Shutter so gunport looks crisp under the catwalk
         b.block(8.6, 5.0, 0.6, 2.6);
@@ -489,6 +509,7 @@ export const silentKennel = (): Stretch => {
         button(b, r('done'), 1, { latch: true, w: 56 });
         finishTo(b, endX);
       } else {
+        b.sign('LIFT THEM UP!\nNO NOISE!', 0.6, 3.5);
         b.flat(2.0).mark(r('p1'), 32);
         placeSinkPad(b, 64, r('p1'), { need: 1, depth: 80, sinkSpeed: 38, perRider: 14, riseSpeed: 135, linger: 0.65, until: r('open1') });
         b.flat(0.8).mark(r('p2'), 32);
@@ -496,7 +517,11 @@ export const silentKennel = (): Stretch => {
         b.flat(1.4);
         gate(b, r('open1'), r('gate1'), { stay: true });
         b.flat(1.8);
+        b.sign('HOLD TO FIRE!\nRELEASE TO STOP!', -1.1, 3.6);
         button(b, r('fire'), 1, { w: 56, until: r('done') });
+        // Comedic mirror surprise: a Sleeping Rift Evil Levi napping right by Dim 1's exit gate!
+        b.sign("SHHH! RIFT LEVI'S\nNAPPING TOO!", 0.3, 3.4);
+        b.add(EvilLevi, { x: b.x + 0.3 * TILE, to: b.x + 2.7 * TILE, y: floor, sleep: true, startX: b.x + 1.5 * TILE });
         b.flat(3.0);
         gate(b, r('done'), r('exit1'), { stay: true });
         finishTo(b, endX);
@@ -531,8 +556,13 @@ export const silentKennel = (): Stretch => {
         } else {
           yield* bot.hold(fireX - 72 - bot.role * 28, done);
         }
-        yield* bot.idle(0.25 + bot.role * 0.08);
-        yield* bot.go(bot.at(r('exit1')) + 64 - bot.role * 30, { tol: 12, max: 5 });
+        // Tiptoe silently (0 jumps!) past the Sleeping Rift Evil Levi through the open Exit Gate!
+        yield* bot.idle(0.35 + bot.role * 0.12);
+        const exitGoal = bot.at(r('exit1')) + 64 - bot.role * 30;
+        for (let t = 0; t < 240 && bot.b.cx < exitGoal - 6; t++) {
+          bot.right = true;
+          yield;
+        }
       } else {
         const shaft0 = bot.at(r('shaft0')), perch0 = bot.at(r('perch0')), doneX = bot.at(r('done'));
         const catY = floor - 5.5 * TILE;
@@ -598,10 +628,12 @@ export const portalDunk = (): Stretch => {
       const portalPower = `${r('lid')} | ${r('in')}`;
 
       if (d === 0) {
+        b.sign('OPEN THE PORTAL!', 0.4, 3.5);
         b.flat(1.6);
         button(b, r('lid'), lidNeed, { w: lidW, linger: b.n <= 3 ? 2.6 : 0.35, until: r('in') });
         const ballX = x0 + 7.2 * TILE;
         b.mark(r('ball0'), ballX - b.x);
+        b.sign('ALLEY-OOP ->\nKICK THROUGH!', (ballX - b.x) / TILE - 1.6, 3.6);
         b.add(Ball, { x: ballX, y: floor, when: r('set') });
 
         // Sliding Shutter + Wall Portal A at ballX + 3.0t (centered vertically at floor - 3.6t = floor - 144px)
@@ -609,11 +641,14 @@ export const portalDunk = (): Stretch => {
           x: ballX + 2.4 * TILE, y: floor - 4.8 * TILE, w: 18, h: 2.4 * TILE, dy: -2.4 * TILE,
           when: portalPower, look: 'gate', speed: 480, returnSpeed: 480,
         });
+        b.sign('CROSS-DIM\nPASS!', (ballX + 2.2 * TILE - b.x) / TILE, 5.4);
         b.add(Portal, {
           x: ballX + 3.0 * TILE, y: floor - 2.4 * TILE, pair: r('dunk'), kind: 'wall',
           color: '#ff6f91', accepts: 'cargo', when: portalPower,
         });
 
+        // Celebratory victory ice runway leading into Exit Gate 0!
+        b.add(Ice, { x: x0 + 11.8 * TILE, y: floor, w: 3.6 * TILE });
         finishTo(b, x0 + 15.8 * TILE);
         gate(b, r('in'), r('exit0'), { stay: true });
         finishTo(b, endX);
@@ -623,10 +658,12 @@ export const portalDunk = (): Stretch => {
         const crateNeed = Math.max(1, Math.min(2, side1));
 
         // Trampoline Crate starts at 2.4t..4.8t, pushed right onto `set` pad at 7.0t..9.4t (centered at 8.2t = portalBX + 5.0t!)
+        b.sign('PARK CRATE\nON TARGET ->', 0.6, 3.6);
         b.flat(2.4).mark(r('crate1'));
         b.add(Box, { x: b.x, y: floor, w: 96, h: 60, bouncy: true, need: crateNeed });
 
         // Wall Portal B (`receiveOnly: true`): launches ball onto Trampoline Crate at +5.0t!
+        b.sign('INCOMING!!', 0.2, 5.2);
         b.add(Portal, {
           x: portalBX, y: floor - 2.4 * TILE, pair: r('dunk'), kind: 'wall',
           color: '#ff6f91', accepts: 'cargo', receiveOnly: true, exitVx: 345, exitVy: -330,
@@ -637,13 +674,17 @@ export const portalDunk = (): Stretch => {
         button(b, r('set'), b.n + 1, { boxes: true, latch: true, w: 96 });
         b.block(0, 0.5, 0.45, 0.5); // at 9.4t: stops crate dead-on, players hop right over
 
-        // 5.5t Hoop at crateTargetCx + 6.1t (exact flight peak-to-ring arc from Trampoline Crate -860/255 bounce!)
+        // 5.5t Hoop at crateTargetCx + 6.1t + real Rift Backboard behind the far rim!
         const hoopCx = crateTargetCx + 6.1 * TILE;
+        b.sign(b.n >= 4 ? 'DOUBLE DUNK!!' : 'SLAM DUNK!!', (hoopCx - RING / 2 - b.x) / TILE, 7.6);
         b.add(Hoop, {
           x: Math.round(hoopCx - RING / 2), y: floor - 5.5 * TILE, w: RING,
           need: b.n >= 4 ? 2 : 1, emits: r('in'), floor,
         });
+        b.block((hoopCx + RING / 2 + 12 - b.x) / TILE, 7.6, 0.35, 2.2);
 
+        // Matching celebratory victory ice runway leading into Exit Gate 1!
+        b.add(Ice, { x: x0 + 11.8 * TILE, y: floor, w: 3.6 * TILE });
         finishTo(b, x0 + 15.8 * TILE);
         gate(b, r('in'), r('exit1'), { stay: true });
         finishTo(b, endX);
@@ -746,6 +787,7 @@ export const blindSpotter = (): Stretch => {
       const cut = `${r('cut1')} | ${r('cut2')} | ${r('done0')}`;
 
       if (d === 0) {
+        b.sign('HALF ARE FAKE!\nASK THE OTHER SIDE!', 0.4, 3.6);
         // Fake Mirages on the opposite height of every column!
         [...PATH].forEach((p, i) => {
           b.add(Mirage, {
@@ -763,6 +805,7 @@ export const blindSpotter = (): Stretch => {
         button(b, r('done0'), 1, { latch: true, w: 56 });
         finishTo(b, endX);
       } else {
+        b.sign('YOU SEE THE TRUTH!\nCALL TOP / LOW!', 0.4, 3.6);
         b.flat(1.0).mark(r('cut1'), 28);
         placeSinkPad(b, 56, r('cut1'), { need: 1, depth: 80, sinkSpeed: 38, perRider: 14, riseSpeed: 135, linger: 0.65, until: r('done0') });
         b.flat(0.5).mark(r('cut2'), 28);
@@ -830,6 +873,7 @@ export const tailwindRun = (): Stretch => {
       if (d === 0) {
         const gustX = x0 + Math.round(5.6 * TILE - gustW / 2);
         b.mark(r('entry0'));
+        b.sign('BOOP RC LEVI\nON THE PAD!', 2.4, 3.6);
         b.add(Button, { x: gustX, y: floor, w: gustW, emits: r('gust'), need: gustNeed, linger: 0.8, until: r('finish') });
         b.mark(r('gust'), gustX - x0 + gustW / 2);
         b.add(EvilLevi, { x: x0 + 3.0 * TILE, to: x0 + 8.2 * TILE, y: floor, rc: true, speed: 96, lunge: false, startX: x0 + 5.6 * TILE });
@@ -837,7 +881,9 @@ export const tailwindRun = (): Stretch => {
         gate(b, r('finish'), r('gate0'), { stay: true });
         finishTo(b, endX);
       } else {
+        b.sign('WAIT FOR THE\nTAILWIND!', 0.4, 3.6);
         b.flat(2.4).mark(r('canyon1'));
+        b.sign('FULL SEND!!', 1.8, 4.4);
         b.add(Gale, {
           x: x0 + 0.8 * TILE, y: floor - 6.5 * TILE, w: 10.4 * TILE, h: 6.7 * TILE,
           dir: 1, need: Infinity, push: 240, tint: '#7fd8ff', when: gustPower,

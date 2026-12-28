@@ -7,7 +7,7 @@ export const snackTime = defineLevel({
   id: 'snack-time', name: 'Snack Time', hint: 'Action eats. It wears off when it wants to.',
   theme: THEMES.candy, ability: 'grab',
   rooms: (n) => [
-    start(),
+    start({ sign: 'Order Up!' }),
     run(n >= 4 ? 'gap levi stomper' : 'gap grump stomper'),
     checkpoint(),
     heavyBalance(),
@@ -21,7 +21,7 @@ export const snackTime = defineLevel({
     breather(),
     ceilingWalk(),
     checkpoint(),
-    run(n >= 4 ? 'rclevi popper levi wide' : 'rclevi popper wide'),
+    run(n >= 4 ? 'ice rclevi popper levi wide' : 'ice rclevi popper wide'),
     checkpoint(),
     chiliCannon(),
     checkpoint(),

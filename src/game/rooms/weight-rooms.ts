@@ -227,9 +227,9 @@ function* approachAndBoop(bot: Bot, dog: EvilLevi, bounceDir: -1 | 1): Script {
 export const thinIce = (): Room => ({
   lay(b, r) {
     const pads = iceSplit(b.n), names = pads.map((_, i) => r(`scale${i}`));
-    b.flatPx(crowd(b.n, 0.5)).flat(2.4).mark(r('entry')).gap(2.3);
+    b.flatPx(crowd(b.n, 0.5)).flat(2.4).mark(r('entry')).sign('THIN ICE!\nSlide & STOP on your scale', -2.6, 4.4).gap(2.3);
     const rinkX = b.x;
-    b.mark(r('rink')).gap(1.5);
+    b.mark(r('rink')).sign('Too heavy = SQUISH!', 1.2, 4.8).gap(1.5);
     pads.forEach((need, i) => {
       const w = (need + 1) * 38 + 8;
       const padX = b.x;
@@ -283,6 +283,7 @@ export const exactFare = (): Room => ({
     // Approach & line-up area outside the Ration zone, followed by a 4.5t flat entry buffer inside Ration so nobody can jump in from outside.
     b.flatPx(crowd(b.n, 0.5)).flat(1.5).mark(r('ration'));
     const rationX = b.x;
+    b.sign(`EXACT FARE: ${n0} left • ${n1} right\n1 jump total!`, -0.2, 5.2);
     b.flat(4.5);
 
     // Left backstop wall above 2.1t (open doorway underneath so everybody walks straight in for 0 jumps).
@@ -293,7 +294,7 @@ export const exactFare = (): Room => ({
     b.mark(r('s0'), w0 / 2).flatPx(w0);
 
     // 3.6t Center Throw Floor.
-    b.mark(r('centerLeft')).mark(r('center'), 1.8 * TILE).flat(3.6).mark(r('centerRight'));
+    b.mark(r('centerLeft')).mark(r('center'), 1.8 * TILE).sign('Throw friends up!\n(0 jumps)', 0.2, 4.8).flat(3.6).mark(r('centerRight'));
 
     // Right exact balcony S1 backed directly by the closed gate wall.
     const s1X = b.x;
@@ -302,6 +303,7 @@ export const exactFare = (): Room => ({
     b.mark(r('s1'), w1 / 2).flatPx(w1);
 
     // Tall doorway (148px) so players on S1 (84px + 36px = 120px) walk straight right through when open.
+    b.sign('All aboard!', -1.4, 4.6);
     b.block(0, 30, 0.8, 30 - doorH / TILE);
     b.add(Mover, { x: b.x, y: b.y - doorH, w: 32, h: doorH, dy: -doorH + 6, when: `${r('s0')} & ${r('s1')}`, stay: true, look: 'gate', speed: 380, returnSpeed: 260 });
     b.mark(r('gate'), 16).flat(0.8).flat(1.2);
@@ -399,6 +401,7 @@ export const dogScales = (): Room => ({
       b.add(Mover, { x: x + 4, y: b.y - 168, w: w - 8, h: 36, dy: 132, crush: true, speed: 240, returnSpeed: 340, when: over, look: 'gate' });
 
     b.flatPx(crowd(b.n, 0.5)).flat(1.4);
+    b.sign('FETCH & BOOP!\nDizzy Levi = Weight 2!', -1.0, 4.8);
     b.mark(r('ball0')).add(Ball, { x: b.x, y: b.y, size: 28 }).flat(1.2);
 
     // S0 with Normal Evil Levi.
@@ -406,6 +409,7 @@ export const dogScales = (): Room => ({
     const w0 = Math.max(100, players[0] * 36 + 56);
     b.flat(0.75);
     const s0X = b.x;
+    b.sign('Good boy sits heavy', -0.4, 5.2);
     button(b, r('s0'), needs[0], { exact: true, linger: 0.45, overload: r('over0'), w: w0 });
     addSlammer(s0X, w0, r('over0'));
     b.flat(0.75);
@@ -420,7 +424,7 @@ export const dogScales = (): Room => ({
 
     if (!two) {
       // Ball 1 + S2 with RC-Car Evil Levi (1.5t after S1 keeps S2 squad clear of S1 while staying well inside PACK!).
-      b.flat(1.5).mark(r('ball1')).add(Ball, { x: b.x, y: b.y, size: 28 }).flat(0.75);
+      b.flat(1.5).sign('TURBO DOG!\nBoop the RC car!', -0.4, 5.2).mark(r('ball1')).add(Ball, { x: b.x, y: b.y, size: 28 }).flat(0.75);
       const t2Start = b.x;
       const w2 = Math.max(104, players[2] * 36 + 60);
       b.flat(0.75);
@@ -602,6 +606,7 @@ export const dogHoist = (): Room => {
       const deckW = crowd(crew, 1.4);
 
       b.flatPx(crowd(b.n, 0.5)).flat(1.5);
+      b.sign('DOG ELEVATOR\nBoop Levi onto the ice!', -1.0, 4.8);
       b.mark(r('ball')).add(Ball, { x: b.x, y: b.y, size: 28 }).flat(1.2);
 
       // Evil Levi patrol turf around the Icy Counterweight Plate.
@@ -616,6 +621,7 @@ export const dogHoist = (): Room => {
       b.flat(1.5);
 
       // Hoist shaft & deck (shallow 24px recessed pocket under deck so nobody falls to their death when Levi lifts it!).
+      b.sign(`FLOOR ${target} ONLY\nDon't hit the laser!`, -0.6, 4.4);
       b.block(0, -24 / TILE, (deckW + 4) / TILE, 22);
       b.add(Hoist, { x: b.x, y: b.y + 1, w: deckW, step: STEP, plateX, plateW, plateY: b.y, floors: target + 2, floor: target, auto: r('up'), need: crew });
       b.mark(r('deck'), deckW / 2).x += Math.round(deckW) + 4;
@@ -626,8 +632,8 @@ export const dogHoist = (): Room => {
       b.block(0, 31.4, 0.8, 30);
       b.add(Mover, { x: b.x, y: b.y - doorH, w: 32, h: doorH, dy: -doorH + 4, when: `${r('exact')} | ${r('up')}`, look: 'gate', speed: 380, returnSpeed: 260 });
       b.add(Laser, { x: b.x - 8, y: b.y - 62, aim: 'left', range: deckW + 8, off: r('up') });
-      b.mark(r('ledge')).flat(1.5);
-      button(b, r('up'), riders, { latch: true }).flat(2);
+      b.mark(r('ledge')).sign('WATCH YOUR HEAD!', -1.2, 3.2).flat(1.5);
+      button(b, r('up'), riders, { latch: true }).sign('VIP Pent-hound!', -0.2, 3.4).flat(2);
     },
     *solve(bot, r) {
       const { riders, crew, target } = split(bot.n);

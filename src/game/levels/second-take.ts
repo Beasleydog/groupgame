@@ -1,4 +1,4 @@
-import { breather, checkpoint, defineLevel, exit, run, start } from '../rooms/index.ts';
+import { breather, checkpoint, defineLevel, exit, fakeExit, run, start } from '../rooms/index.ts';
 import { againstTheTape, doubleBooked, ghostElevator, ghostUmbrella, partyOfNine, phantomBounce } from '../rooms/second-take-rooms.ts';
 import { THEMES } from './themes.ts';
 
@@ -7,7 +7,7 @@ export const secondTake = defineLevel({
   id: 'second-take', name: 'Second Take', hint: 'You are going to need more of you.',
   theme: THEMES.coral, ability: 'grab',
   rooms: (n) => [
-    start(),
+    start({ sign: 'LIGHTS! CAMERA!\nACTION!' }),
     run(n >= 4 ? 'gap beam levi popper' : 'gap beam popper'),
     checkpoint(),
     doubleBooked(),
@@ -27,6 +27,7 @@ export const secondTake = defineLevel({
     checkpoint(),
     phantomBounce(),
     checkpoint(),
+    fakeExit({ sign: 'OSCAR STAGE ->' }),
     exit(),
   ],
 });

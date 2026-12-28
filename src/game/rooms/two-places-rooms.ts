@@ -2,12 +2,14 @@ import type { Bot, Script } from '../bots/bot.ts';
 import type { Dim } from '../core/body.ts';
 import { TILE } from '../core/constants.ts';
 import { Box } from '../entities/box.ts';
+import { Bumper } from '../entities/bumper.ts';
 import { Button } from '../entities/button.ts';
 import { CodeLock, RUNE_W } from '../entities/code-lock.ts';
 import { Echo } from '../entities/echo.ts';
 import { EvilLevi } from '../entities/evil-levi.ts';
 import { FakeExit } from '../entities/fake-exit.ts';
 import { LeviLauncher } from '../entities/levi-launcher.ts';
+import { MoonZone } from '../entities/moon-zone.ts';
 import { Mover } from '../entities/mover.ts';
 import { Rift } from '../entities/rift.ts';
 import { SinkPad } from '../entities/sink-pad.ts';
@@ -111,6 +113,9 @@ export const phantomSteps = (): Room => {
 
       // Dimension 0: Rec, 1.6t perch with Rift({ to: 1 }), safe pillars over harmless 1.2t troughs, dead-end wall
       b.inDim(0, () => {
+        b.sign('ACT I: Film your bridges!', (recX - startX) / TILE - 0.4, 3.6);
+        b.sign('Warp ->', (perchX - startX) / TILE - 0.8, 3.7);
+        b.sign('Dead end! Use Mirror!', (wallX - startX) / TILE - 3.6, 3.2);
         b.flatPx(chasmX - startX);
         b.add(Button, { x: recX, y: y0, w: recW, emits: r('rec'), need: n, live: true, stop: true });
         // 1.6t one-way perch with Rift({ to: 1 }) safely above walking players' heads
@@ -130,6 +135,9 @@ export const phantomSteps = (): Room => {
 
       // Dimension 1: Return Rift at start, spike pit under 4.6t ceiling + rescue bridge, Blast Gate BEFORE OpenBtn, Latch done
       b.inDim(1, () => {
+        b.sign('Walk on your ghosts!', (chasmX - startX) / TILE - 1.8, 3.4);
+        b.sign('Rescue bridge ->', (doneX - startX) / TILE - 1.4, 3.2);
+        b.add(MoonZone, { x: chasmX, y: y0 - 4.4 * TILE, w: exitRiftX - chasmX, h: 4.4 * TILE, gravity: 0.45, when: r('done') });
         b.flatPx(chasmX - startX);
         b.add(Rift, { x: startX + 0.5 * TILE, y: y0, to: 0, h: 84 });
         // 4.6t ceiling framing the spike pit
@@ -337,6 +345,7 @@ export const hotlineCode = (): Stretch => {
       const codeSig = r('code');
 
       // Entry deck
+      b.sign(d === 0 ? "Hop! Don't sink!" : 'Keep partner afloat!', 1.2, 3.2);
       b.flatPx(ENTRY);
       // SinkPad over spike pit
       const padX = b.x;
@@ -371,6 +380,8 @@ export const hotlineCode = (): Stretch => {
         speed: 460,
         returnSpeed: 220,
       });
+      b.add(MoonZone, { x: pitX, y: y0 - 5.0 * TILE, w: PIT + LAND, h: 4.8 * TILE, gravity: 0.44, when: codeSig });
+      b.add(Bumper, { x: pitX + PIT / 2, y: y0 - 3.8 * TILE, r: 22, power: 680, when: codeSig, color: '#ff2ec4' });
       b.risePx(-160).flatPx(PIT).risePx(160);
 
       // Far landing + stay:true Exit Gate + tail
@@ -394,6 +405,7 @@ export const hotlineCode = (): Stretch => {
       const startX = b.x;
       const pitX = startX + ENTRY + pw + LIP;
       const xs = runeOffsets.map((dx) => pitX + dx);
+      b.sign('ACT II: HOTLINE CODE', (pitX - startX) / TILE + 0.6, 5.4);
       b.mark(r('pad'), ENTRY + pw / 2);
       b.mark(r('lip'), ENTRY + pw + LIP * 0.55);
       b.mark(r('pit'), ENTRY + pw + LIP);
@@ -520,6 +532,8 @@ export const kennelShift = (): Stretch => {
       if (d === 0) {
         const sitX = startX + LEAD;
         const exitGateX = sitX + sw + GATE + Math.round(2.8 * TILE);
+        b.sign('ACT III: Boop RC Levi onto pad!', LEAD / TILE - 0.6, 3.4);
+        b.sign('Good boy!', (exitGateX - startX) / TILE + 1.0, 3.2);
         b.flatPx(totalW);
         // SitPad: needs all Dim 0 players PLUS dazed RC-Car EvilLevi (weight 2)!
         b.add(Button, {
@@ -562,6 +576,8 @@ export const kennelShift = (): Stretch => {
         const latchW = Math.max(56, side(n, 1) * 34 + 14);
         const latchX = wallX + Math.round((OVER - latchW) / 2);
 
+        b.sign('SHHH! Zero jumps!', (hallX - startX) / TILE - 0.2, 3.1);
+        b.sign('Free Dim 0!', (wallX - startX) / TILE + 0.4, 5.8);
         b.flatPx(totalW);
         // Dim 1 Toothed Crusher Gate (`d0sat | d1latch`)
         b.block((gateX - (startX + totalW)) / TILE, 30, GATE / TILE, 30 - 3.0);
@@ -585,7 +601,7 @@ export const kennelShift = (): Stretch => {
           startX: hallX + HALL / 2,
           sleep: true,
         });
-        // Silent Updraft lifting Dim 1 smoothly onto the 3.8t overpass without waking Sleeping Levi
+        // Silent Updraft + dreamy Lunar Draft lifting Dim 1 smoothly onto the 3.8t overpass without waking Sleeping Levi
         b.add(Updraft, {
           x: upX,
           y: y0,
@@ -593,6 +609,14 @@ export const kennelShift = (): Stretch => {
           h: Math.round(4.9 * TILE),
           when: power,
           speed: 330,
+        });
+        b.add(MoonZone, {
+          x: upX - 8,
+          y: y0 - 6.0 * TILE,
+          w: uw + 2.4 * TILE,
+          h: 2.5 * TILE,
+          gravity: 0.62,
+          when: power,
         });
         // Solid 3.8t wall + overpass holding d1latch
         b.block((wallX - (startX + totalW)) / TILE, OVER_H, OVER / TILE, OVER_H);
@@ -795,6 +819,8 @@ export const paradoxVault = (): Stretch => {
       const pitX = holdX + pw + LIP;
       const xs = runeOffsets.map((dx) => pitX + dx);
 
+      b.sign('ACT IV: Film on Hold!', (recX - startX) / TILE - 0.4, 3.4);
+      b.sign('PARADOX VAULT', (pitX - startX) / TILE + 1.0, 5.4);
       b.mark(r('rec'), recX + pw / 2 - startX);
       b.mark(r('hold'), holdX + pw / 2 - startX);
       b.mark(r('lip'), holdX + pw + LIP * 0.55 - startX);
@@ -826,7 +852,7 @@ export const paradoxVault = (): Stretch => {
         speed: 480,
         returnSpeed: 240,
       });
-      // Split CodeLock over the 7.6t spike pit
+      // Split CodeLock over the 7.6t spike pit + celebratory Paradox Halo on unlock!
       b.add(CodeLock, {
         xs,
         y: y0 - 86,
@@ -835,6 +861,8 @@ export const paradoxVault = (): Stretch => {
         emits: r('code'),
         dims: [0, 1, 0, 1],
       });
+      b.add(MoonZone, { x: pitX, y: y0 - 5.0 * TILE, w: PIT + LAND, h: 4.8 * TILE, gravity: 0.45, when: r('code') });
+      b.add(Bumper, { x: pitX + PIT / 2, y: y0 - 3.8 * TILE, r: 22, power: 680, when: r('code'), color: '#c084fc' });
     },
     *solve(bot, d, place, r) {
       const t = tape(bot, r);
@@ -923,6 +951,7 @@ export const curtainCall = (): Room => {
       // Calm runway -> FakeExit + flush prank button aligned with FakeExit trigger
       b.flat(2.4).flatPx(crowd(n, 0));
       const prankX = b.x;
+      b.sign('THE END! Take a bow!', -0.4, 3.4);
       b.add(FakeExit, { x: prankX, y: y0 });
       b.add(Button, { x: prankX + 16, y: y0, w: 48, emits: r('prank'), need: 1, latch: true });
       b.mark(r('prank'), 40);
@@ -930,6 +959,7 @@ export const curtainCall = (): Room => {
 
       // False Backstage Wall (200px tall, sealed overhead, rises smoothly when FakeExit prank triggers!)
       const wallX = b.x;
+      b.sign('PSYCH! ENCORE!!', 1.4, 4.4);
       b.block(0, 30, 0.9, 30 - 5.0);
       b.add(Mover, {
         x: wallX,
@@ -947,6 +977,7 @@ export const curtainCall = (): Room => {
 
       // Trampoline Crate
       const crateX = b.x;
+      b.sign('Duck balls! Shove ->', -0.2, 3.3);
       b.mark(r('crate'));
       b.add(Box, { x: crateX, y: y0, w: CRATE_W, h: CRATE_H, need: pushNeed, bouncy: true });
       b.flat(5.6);
@@ -983,8 +1014,12 @@ export const curtainCall = (): Room => {
         lob: 160,
       });
 
-      // 5.6t sheer cliff -> gate(real, stay: true) -> real exit!
-      b.rise(CLIFF).flat(2.4);
+      // 5.6t sheer cliff -> Victory MoonZone + Encore Bumper + gate(real, stay: true) -> real exit!
+      b.rise(CLIFF);
+      b.sign('NOW take a bow!', 0.4, 3.4);
+      b.add(MoonZone, { x: cliffX, y: y0 - (CLIFF + 4.4) * TILE, w: 5.4 * TILE, h: 4.4 * TILE, gravity: 0.48, when: r('real') });
+      b.add(Bumper, { x: cliffX + 1.6 * TILE, y: y0 - (CLIFF + 3.6) * TILE, r: 22, power: 680, when: r('real'), color: '#ff2ec4' });
+      b.flat(2.4);
       gate(b, r('real'), r('gate'), { stay: true }).flat(2.2);
     },
     *solve(bot, r) {

@@ -2,12 +2,15 @@ import { TILE } from '../core/constants.ts';
 import type { Bot, Script } from '../bots/bot.ts';
 import type { Team } from '../core/player.ts';
 import { Box } from '../entities/box.ts';
+import { Bumper } from '../entities/bumper.ts';
 import { Button } from '../entities/button.ts';
 import { Drum } from '../entities/drum.ts';
 import { EvilLevi } from '../entities/evil-levi.ts';
 import { FakeExit } from '../entities/fake-exit.ts';
 import { Laser } from '../entities/laser.ts';
+import { MoonZone } from '../entities/moon-zone.ts';
 import { Mover } from '../entities/mover.ts';
+import { Sign } from '../entities/sign.ts';
 import { SinkPad } from '../entities/sink-pad.ts';
 import { Spikes } from '../entities/spikes.ts';
 import { TeamBlock } from '../entities/team-block.ts';
@@ -69,6 +72,7 @@ export const eclipseChimney = (): Room => ({
     const topY = floor - Math.round(12.1 * TILE);
 
     // --- Stage 1: Sun Perch (+2.0t) -> Orange Laser -> Split TeamBlock(0) -> Shaft 1 -> Mid-Deck (+5.8t) ---
+    b.add(Sign, { x: x0 + 1.1 * TILE, y: floor - 3.8 * TILE, text: 'SUNS BLOCK ORANGE!' });
     b.block(0.2, 3.0, 0.5, 1.0); // Laser mount turret (80px headroom underneath)
     b.block(0.7, 2.0, 4.6, 0.45, true); // One-way Sun Perch
     const f1Cx = x0 + Math.round(3.0 * TILE);
@@ -100,6 +104,7 @@ export const eclipseChimney = (): Room => ({
 
     // --- Stage 2: Moon Perch (+7.8t) -> Blue Laser -> Split TeamBlock(1) -> Shaft 2 -> Upper Ridge (+12.1t) ---
     // Moon Perch sits cleanly RIGHT of Shaft 1 (x = 8.4t .. 13.0t, zero overlap with Updraft 1!)
+    b.add(Sign, { x: x0 + 8.6 * TILE, y: midY - 3.8 * TILE, text: 'NOW MOONS BLOCK BLUE!' });
     b.block(0.2, 2.0, 4.6, 0.45, true);
     b.block(4.8, 3.0, 0.5, 1.0); // Blue laser mount turret (80px headroom underneath)
     const f2Cx = x0 + Math.round(10.7 * TILE);
@@ -126,6 +131,7 @@ export const eclipseChimney = (): Room => ({
 
     // Finish Mid-Deck flat to 14.0t, then rise +6.3t (+12.1t total) to Upper Ridge exit gate!
     b.flat(5.8).rise(6.3);
+    b.add(Sign, { x: b.x - 3.8 * TILE, y: topY - 2.4 * TILE, text: 'ALTITUDE: 1,200 FT' });
     gate(b, r('s2'), r('gate'), { stay: true }).flat(2.0);
   },
   *solve(bot, r) {
@@ -255,6 +261,7 @@ export const bounceAndSink = (): Room => ({
     const pitY = floor + 48; // 1.2t recessed Moon Booth so Moons easily hop 48px back up to floor
 
     // --- Left Moon-only Booth under flush TeamBlock(0, off: sunDone) bridge ---
+    b.add(Sign, { x: x0 + 1.0 * TILE, y: floor - 2.5 * TILE, text: 'MOON BASEMENT' });
     const boothLeftSafe = 2.4 * TILE;
     const boothRightSafe = 1.4 * TILE;
     const boothW = Math.round(boothLeftSafe + padMW + boothRightSafe);
@@ -279,6 +286,7 @@ export const bounceAndSink = (): Room => ({
     const westLoftW = hatchSX - westLoftX;
     b.block((westLoftX - z1X) / TILE, 5.5 + 3.0, 0.5, 3.0); // Left backstop on West Loft
     b.block((westLoftX - z1X) / TILE, 5.5, westLoftW / TILE, 0.45);
+    b.add(Sign, { x: westLoftX + 1.4 * TILE, y: loftY - 2.4 * TILE, text: 'BOUNCE & SINK!' });
     const sunDoneCx = westLoftX + Math.round(westLoftW / 2) + 10;
     b.add(Button, { x: Math.round(sunDoneCx - sunDoneW / 2), y: loftY, w: sunDoneW, emits: r('sunDone'), need: sunN, latch: true });
     b.mark(r('sunDone'), sunDoneCx - z1X);
@@ -320,6 +328,7 @@ export const bounceAndSink = (): Room => ({
     const eastW = Math.round(sunLeftSafe + padSW + sunRightSafe);
 
     // Solid East Cliff ceiling/deck directly above Right Sun-only Booth
+    b.add(Sign, { x: eastX + 1.2 * TILE, y: floor - 2.4 * TILE, text: 'SUN BASEMENT' });
     b.block(0, 5.5, eastW / TILE, 0.45);
     const doneCx = eastX + Math.round(eastW / 2);
     b.add(Button, { x: Math.round(doneCx - doneW / 2), y: loftY, w: doneW, emits: r('done'), need: moonN, latch: true });
@@ -335,6 +344,7 @@ export const bounceAndSink = (): Room => ({
 
     // Rise terrain to +5.5t East Cliff + sealed Exit Gate
     b.rise(5.5);
+    b.add(Sign, { x: b.x - 4.4 * TILE, y: loftY - 2.5 * TILE, text: 'ALTITUDE: 2,400 FT' });
     gate(b, r('done'), r('gate'), { stay: true }).flat(2.0);
   },
   *solve(bot, r) {
@@ -532,7 +542,10 @@ export const moonbrellaSkywalk = (): Room => ({
     b.flat(1.8).flatPx(b.n * 54 + 40).mark(r('edge'));
     const edge = b.x, floor = b.y;
 
-    // 10.5t Sun Skywalk (solid to Sun, ghost to Moon)
+    // 10.5t Sun Skywalk (solid to Sun, ghost to Moon) wrapped in a Cosmic Lunar Canopy!
+    b.add(Sign, { x: edge - 3.6 * TILE, y: floor - 2.6 * TILE, text: 'MOONBRELLA REQUIRED!' });
+    b.add(Sign, { x: edge + 3.2 * TILE, y: floor - 4.5 * TILE, text: 'COSMIC SKYWALK' });
+    b.add(MoonZone, { x: edge, y: floor - 6.2 * TILE, w: Math.round(10.5 * TILE), h: Math.round(4.4 * TILE), gravity: 0.40 });
     b.add(TeamBlock, { x: edge, y: floor, w: Math.round(10.5 * TILE), h: 26, team: 0 });
     // 3 downward Blue Moon Lasers (harmless & blocked by Moon, deadly to Sun!)
     for (const dx of [2.0, 5.25, 8.5]) {
@@ -545,6 +558,7 @@ export const moonbrellaSkywalk = (): Room => ({
     b.add(EvilLevi, { x: edge + Math.round(2.3 * TILE), to: edge + Math.round(10.3 * TILE), y: floor + Math.round(5.5 * TILE), rc: true, speed: 120 });
 
     b.gap(10.5).mark(r('far')).flat(0.6);
+    b.add(Sign, { x: b.x + 0.2 * TILE, y: floor - 2.6 * TILE, text: 'LASERS OFF!' });
     button(b, r('clear'), latchNeed, { latch: true, w: latchW }).flat(0.8);
     gate(b, r('clear'), r('gate'), { stay: true }).flat(2.2);
   },
@@ -621,11 +635,13 @@ export const doghouseScales = (): Room => ({
     const secY = floor - Math.round(3.8 * TILE);
 
     // Moon stairs (TeamBlock(1)) at +1.9t (76px) leading up to +3.8t Second Floor
+    b.add(Sign, { x: x0 + 0.5 * TILE, y: floor - 3.2 * TILE, text: 'BEWARE OF DOGS (X2)' });
     b.add(TeamBlock, { x: x0 + Math.round(1.8 * TILE), y: floor - Math.round(1.9 * TILE), w: 2 * TILE, h: 22, team: 1 });
     b.mark(r('step1'), Math.round(2.8 * TILE));
 
     // Second Floor (+3.8t): TeamBlock(1) deck + Exact Pad B + RC-Car EvilLevi
     const deckX = x0 + Math.round(4.2 * TILE), deckW = Math.round(7.2 * TILE);
+    b.add(Sign, { x: deckX + 1.2 * TILE, y: secY - 2.4 * TILE, text: 'PENTHOUSE KENNEL' });
     b.add(TeamBlock, { x: deckX, y: secY, w: deckW, h: 24, team: 1 });
     const padX = x0 + Math.round(5.1 * TILE), padW = Math.round(5.4 * TILE);
     b.add(Button, { x: padX, y: secY, w: padW, emits: r('pB'), need: moonN + 2, exact: true, linger: 0.85 });
@@ -633,6 +649,7 @@ export const doghouseScales = (): Room => ({
     b.add(EvilLevi, { x: x0 + Math.round(4.4 * TILE), to: x0 + Math.round(11.2 * TILE), y: secY, rc: true, speed: 106, lunge: false });
 
     // Ground Floor (0t): Exact Pad A + Normal EvilLevi
+    b.add(Sign, { x: padX + 0.7 * TILE, y: floor - 2.2 * TILE, text: 'BOOP TO WEIGH!' });
     b.add(Button, { x: padX, y: floor, w: padW, emits: r('pA'), need: sunN + 2, exact: true, linger: 0.85 });
     b.mark(r('pA'), Math.round(7.8 * TILE));
     b.add(EvilLevi, { x: x0 + Math.round(4.4 * TILE), to: x0 + Math.round(11.2 * TILE), y: floor, speed: 68, lunge: false });
@@ -647,6 +664,7 @@ export const doghouseScales = (): Room => ({
 
     // Rise +5.4t + stay: true Cliff Gate
     b.rise(5.4);
+    b.add(Sign, { x: b.x + 0.4 * TILE, y: floor - Math.round(5.4 * TILE) - 2.4 * TILE, text: 'GOOD BOY!' });
     gate(b, both, r('gate'), { stay: true }).flat(2.0);
   },
   *solve(bot, r) {
@@ -880,7 +898,10 @@ export const falseSummit = (): Room => ({
     const plazaY = b.y;
     b.mark(r('plaza'));
 
-    // 11t False Summit Plaza with FakeExit at +7.5t (blasts leader ~6.8t back onto safe plaza!)
+    // 11t False Summit Plaza with classic Mario Wonder FakeExit prank & punchline!
+    const plazaX = b.x;
+    b.add(Sign, { x: plazaX + 0.6 * TILE, y: plazaY - 2.6 * TILE, text: '...NOPE! KEEP CLIMBING!' });
+    b.add(Sign, { x: plazaX + 4.3 * TILE, y: plazaY - 2.6 * TILE, text: 'DEFINITELY THE SUMMIT!' });
     b.add(FakeExit, { x: b.x + Math.round(7.5 * TILE), y: plazaY }).mark(r('fake'), Math.round(7.5 * TILE));
     b.flat(11.0);
 
@@ -900,6 +921,7 @@ export const falseSummit = (): Room => ({
     const westCloudW = Math.round(westW * TILE);
     b.add(TeamBlock, { x: westCloudX, y: cloudY, w: westCloudW, h: 24, team: 0 });
     const sunTopCx = westCloudX + Math.round(westCloudW / 2);
+    b.add(Sign, { x: westCloudX + 0.4 * TILE, y: cloudY - 2.4 * TILE, text: 'SUN PEAK!' });
     b.add(Button, { x: Math.round(sunTopCx - sunPadW / 2), y: cloudY, w: sunPadW, emits: r('sunTop'), need: sunN, latch: true });
     b.mark(r('sunTop'), sunTopCx - actBX);
 
@@ -911,6 +933,7 @@ export const falseSummit = (): Room => ({
 
     // Center Grand Summit Drum (lift: 8.3*TILE + 68 = 400px)
     const drumBX = westEnd + Math.round(gap * TILE);
+    b.add(Sign, { x: drumBX - 0.6 * TILE, y: plazaY - 3.6 * TILE, text: 'SUN LEFT / MOON RIGHT!' });
     b.add(Drum, { x: drumBX, y: plazaY, w: drumBW, need: b.n, lift: Math.round(8.3 * TILE + 68) });
     b.mark(r('drumB'), drumBX - actBX + drumBW / 2);
 
@@ -919,6 +942,7 @@ export const falseSummit = (): Room => ({
     const eastCloudW = Math.round(eastW * TILE);
     b.add(TeamBlock, { x: eastCloudX, y: cloudY, w: eastCloudW, h: 24, team: 1 });
     const moonTopCx = eastCloudX + Math.round(eastCloudW / 2);
+    b.add(Sign, { x: eastCloudX + 0.4 * TILE, y: cloudY - 2.4 * TILE, text: 'MOON PEAK!' });
     b.add(Button, { x: Math.round(moonTopCx - moonPadW / 2), y: cloudY, w: moonPadW, emits: r('moonTop'), need: moonN, latch: true });
     b.mark(r('moonTop'), moonTopCx - actBX);
 
@@ -932,8 +956,13 @@ export const falseSummit = (): Room => ({
     b.add(Mover, { x: eastCliffX, y: cloudY, w: bridgeW, h: 22, dx: -bridgeW, when: victory, stay: true, slick: true, look: 'platform', speed: 560 });
     b.mark(r('bridgeEnd'), bridgeTargetX - eastCliffX);
 
+    // Cosmic True Summit Celebration MoonZone + golden celebratory star bumper when both peaks latch!
+    b.add(MoonZone, { x: eastCliffX, y: cloudY - 5.5 * TILE, w: 4.6 * TILE, h: 5.5 * TILE, gravity: 0.44, when: victory });
+    b.add(Bumper, { x: eastCliffX + 3.0 * TILE, y: cloudY - 3.6 * TILE, r: 20, power: 680, color: '#ffd43b', when: victory });
+
     // Rise permanently +8.3t (+13.8t total) onto Summit Cliff + Summit Gate to exit()!
     b.rise(8.3).mark(r('summit')).flat(2.4);
+    b.add(Sign, { x: eastCliffX + 0.3 * TILE, y: cloudY - 2.6 * TILE, text: 'THE REAL SUMMIT!' });
     gate(b, victory, r('gate'), { stay: true }).flat(2.2);
   },
   *solve(bot, r) {

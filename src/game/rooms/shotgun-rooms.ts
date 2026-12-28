@@ -1,6 +1,7 @@
 import { TILE, TICK } from '../core/constants.ts';
 import type { Bot, Script } from '../bots/bot.ts';
 import { BigGuy } from '../entities/big-guy.ts';
+import { Bumper } from '../entities/bumper.ts';
 import { Button } from '../entities/button.ts';
 import { Chaser } from '../entities/chaser.ts';
 import { Escort } from '../entities/escort.ts';
@@ -37,6 +38,7 @@ export const shotgunCrossfire = (): Room => ({
     // Staging area left of the rear Moon laser emitter
     b.flat(2).flatPx(crowd(b.n, 2)).mark(r('rear'));
     const rearX = b.x;
+    b.sign('SUN IN FRONT\nMOON IN BACK', 0.2, 3.4);
 
     // Staging bay between rear emitter and tunnel entry latch so Moon rear-guard can step past rearX before arming
     b.flatPx(bayPx).mark(r('latch'));
@@ -44,6 +46,7 @@ export const shotgunCrossfire = (): Room => ({
     b.add(Button, { x: latchX, y: floor, w: 48, emits: r('armed'), latch: true });
 
     // Low 2.2t (88px) tunnel (11t long) with Sleeping Evil Levi in the center
+    b.sign('SHHH... LEVI\nIS NAPPING!', 3.2, 4.0);
     b.block(0, 30, 11, 30 - 2.2);
     b.add(EvilLevi, {
       x: latchX + 3.0 * TILE,
@@ -55,6 +58,7 @@ export const shotgunCrossfire = (): Room => ({
     b.flat(11).mark(r('tunnelEnd'));
 
     // Arrival zone shuts off both lasers once everyone is through
+    b.sign('ALL ABOARD!', 0.4, 3.2);
     arrival(b, r('done')).flat(0.8);
     const frontX = b.x;
     b.block(0, 1.6, 1, 1.6);
@@ -147,6 +151,8 @@ export const fireDrill = (): Room => {
       const w = guyW(b.n), lead = extra(b.n), tiles = 20 + lead, floor = b.y;
       b.flat(4.5).flatPx(crowd(b.n, 1)).mark(r('board'));
       const board = b.x;
+      b.sign('CALL SHOTGUN!', -2.8, 3.6);
+      b.sign('SWAP SEATS!', lead + 6.8, 4.8);
       b.add(BigGuy, {
         x: board + 10,
         y: floor + TILE,
@@ -196,6 +202,8 @@ export const fireDrill = (): Room => {
         phase: 6.5,
         off: r('there'),
       });
+      b.sign('NICE DRIVING!', 2.2, 3.6);
+      b.add(Bumper, { x: shore + 2.8 * TILE, y: floor - 3.8 * TILE, r: 20, power: 660, color: '#ff922b', when: r('there') });
       b.flat(4.5).mark(r('end'), -20);
     },
     *solve(bot, r) {
@@ -367,6 +375,7 @@ export const doubleDecker = (): Room => {
       // Staging for Leg 1
       b.flat(2).flatPx(g * 116 + 70).mark(r('edge1'));
       const edge1 = b.x;
+      b.sign('DOUBLE DECKER!\nMOON ON TOP', -3.6, 3.6);
       b.add(Escort, { x: edge1 + 3.75 * TILE, y: floor, mode: 'ride' });
       // Leg 1 ceiling (4.0t) + 2 downward Moon lasers + Sun TeamBlock(0) bridge
       b.block(0, 30, 7.5, 30 - 4.0);
@@ -377,14 +386,18 @@ export const doubleDecker = (): Room => {
       // Mid-Island landing + always-on Updraft (h: 5.6t)
       b.mark(r('mid')).flat(3.6);
       const fanX = b.x, fanW = 2.4 * TILE;
+      b.sign('NEXT STOP:\nUPPER DECK', -2.8, 4.2);
       b.add(Updraft, { x: fanX, y: floor, w: fanW, h: 5.6 * TILE });
       b.mark(r('fan'), fanW / 2).flatPx(fanW);
 
       // Upper Landing (+4.5t): invert stacks!
       b.rise(4.5).mark(r('upper'));
       const upperY = b.y;
+      // High-sky pinball bumper above the Mid-Island Updraft catches joyous over-jumpers onto Upper Deck!
+      b.add(Bumper, { x: fanX + fanW / 2, y: upperY - 3.8 * TILE, r: 18, power: 580, color: '#ff2ec4' });
       b.flat(2.0).flatPx(g * 116 + 70).mark(r('edge2'));
       const edge2 = b.x;
+      b.sign('SWITCH SEATS!\nSUN ON TOP', -3.6, 3.6);
 
       // Leg 2 ceiling (4.0t above upperY) + 2 downward Sun lasers + Moon TeamBlock(1) bridge
       b.block(0, 30, 7.5, 30 - 4.0);
@@ -394,6 +407,7 @@ export const doubleDecker = (): Room => {
 
       // Far Upper Shore + gentle step down back to floor height
       b.mark(r('far2')).flat(2.2).flatPx(g * 76);
+      b.sign('VIP SEATING!', -2.6, 3.4);
       b.rise(-2.25).flat(2.0).rise(-2.25).flat(2.5).mark(r('end'), -20);
     },
     *solve(bot, r) {
@@ -526,6 +540,7 @@ export const tollPlaza = (): Room => {
       // Staging + BigGuy
       b.flat(4.5).flatPx(crowd(b.n, 1)).mark(r('board'));
       const board = b.x;
+      b.sign('EXACT CHANGE\nAHEAD!', -2.8, 3.6);
       const gateX = board + (lead + leg1) * TILE;
       const shore = board + tiles * TILE;
 
@@ -581,6 +596,7 @@ export const tollPlaza = (): Room => {
       const wingL = hubL - wingW;
 
       // Solid step wall & tray underneath Left Wing SinkPads (bottom at floor - 90, clear above BigGuy riders at floor - 80!)
+      b.sign('SUN TOLL BOOTH', (wingL - board) / TILE + 0.6, wingUp + 3.0);
       const trayTopUp = (floor - (wingY + TOLL_DEPTH + 20)) / TILE; // (168 - 64)/40 = 2.6t -> bottom at 2.6 - 0.35 = 2.25t = floor - 90!
       b.block((wingL - board) / TILE, trayTopUp, wingW / TILE, 0.35);
       // Left end wall & ceiling above Left Wing
@@ -648,7 +664,8 @@ export const tollPlaza = (): Room => {
         look: 'gate',
       });
 
-      // Evil Levi patrolling the front 3.1t of the Right Wing arena (rc: n >= 4)
+      // Evil Levi toll-booth attendant patrolling Right Wing (upgrades to RC-Car on wheels at 4–7p!)
+      b.sign(b.n >= 4 ? 'TOLL GUARD\nON WHEELS!' : 'PAY THE TOLL!', (arenaL - board) / TILE + 0.4, hubUp + 4.3);
       b.add(EvilLevi, {
         x: arenaL + 4,
         to: arenaL + 3.1 * TILE,
@@ -658,6 +675,8 @@ export const tollPlaza = (): Room => {
         speed: b.n >= 4 ? 100 : 66,
         lunge: false,
       });
+      b.sign('MOON SHOTGUN!', (gateX - board) / TILE + 9.2, 3.8);
+      b.add(Bumper, { x: gateX + 13.0 * TILE, y: floor - 4.8 * TILE, r: 20, power: 660, color: '#ffd43b', when: r('toll') });
 
       // Master Toll Latch: on floor at 2-3p; on a 3.0t (120px) Moon balcony at 4-7p (requires 2-Moon stack!)
       const latchW = 52;
@@ -962,6 +981,11 @@ export const shotgunFinale = (): Room => {
       b.flat(4.5).flatPx(crowd(b.n, 1)).mark(r('board'));
       const board = b.x;
       const x0 = board + lead * TILE;
+      b.sign('ROAD TRIP\nFINALE!', -2.8, 3.6);
+      b.sign('HOP TOGETHER!', lead + 0.5, 3.8);
+      b.sign('HUDDLE UP!', lead + 7.8, 4.8);
+      b.sign('SWAP SHOTGUN!', lead + 14.3, 4.8);
+      b.sign('FULL SPEED!', lead + 19.6, 4.8);
 
       b.add(BigGuy, {
         x: board + 10,
@@ -1041,6 +1065,9 @@ export const shotgunFinale = (): Room => {
         off: r('there'),
       });
 
+      b.sign('MADE IT!!', 2.2, 3.6);
+      b.add(Bumper, { x: shore + 2.4 * TILE, y: floor - 4.0 * TILE, r: 20, power: 680, color: '#ffd43b', when: r('there') });
+      b.add(Bumper, { x: shore + 3.9 * TILE, y: floor - 4.6 * TILE, r: 20, power: 680, color: '#ff2ec4', when: r('there') });
       b.flat(4.5).mark(r('end'), -20);
 
       // Act 7 Chaser sweeping from behind!

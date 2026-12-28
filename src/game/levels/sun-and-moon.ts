@@ -7,7 +7,7 @@ export const sunAndMoon = defineLevel({
   id: 'sun-and-moon', name: 'Sun and Moon', hint: 'Half of you are sun. Half are moon. Check your badge.',
   theme: THEMES.noon, ability: 'grab', teams: true,
   rooms: () => [
-    start(),
+    start({ sign: 'CHECK YOUR BADGE!\nSun = Gold • Moon = Blue' }),
     run('levi gap launcher ledge'),
     checkpoint(),
     splitDecision(),

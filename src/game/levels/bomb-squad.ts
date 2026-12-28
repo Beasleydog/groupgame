@@ -4,7 +4,7 @@ import { THEMES } from './themes.ts';
 
 /** Pass the lit bomb through lunar chasms, black ice, neon pinball, rifts, and blackout red light. */
 export const bombSquad = defineLevel({
-  id: 'bomb-squad', name: 'Bomb Squad', hint: 'Keep the fuse moving across gravity, ice, pinball, rifts, and the dark.',
+  id: 'bomb-squad', name: 'Bomb Squad', hint: 'Pass the lit fuse across gravity, black ice, pinball, rifts, and the dark — splash it to buy time!',
   theme: THEMES.night, otherSide: THEMES.rift, ability: 'grab',
   rooms: (n) => [
     start(),

@@ -8,7 +8,7 @@ import { THEMES } from './themes.ts';
 export const musicalChairs = defineLevel({
   id: 'musical-chairs',
   name: 'Musical Chairs',
-  hint: 'Grab a seat before you become someone else.',
+  hint: 'Grab a seat before the music stops — and before you become someone else!',
   theme: THEMES.bile,
   ability: 'grab',
   teams: true,

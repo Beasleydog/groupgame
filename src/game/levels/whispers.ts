@@ -1,5 +1,5 @@
 import { lerpN } from '../level/scale.ts';
-import { breather, checkpoint, codeLock, defineLevel, exit, run, start, swapped } from '../rooms/index.ts';
+import { breather, checkpoint, codeLock, defineLevel, exit, fakeExit, run, start, swapped } from '../rooms/index.ts';
 import { dontOpenThat, emergencyBroadcast, flipCode, silentDisco, whisperBridge } from '../rooms/whispers-rooms.ts';
 import { THEMES } from './themes.ts';
 
@@ -8,7 +8,7 @@ export const whispers = defineLevel({
   id: 'whispers', name: 'Whispers', hint: 'Everybody knows one thing. Nobody knows everything.',
   theme: THEMES.lilac, ability: 'grab',
   rooms: (n) => [
-    start(),
+    start({ sign: 'TOP SECRET:\nCHECK YOUR PHONE' }),
     run('levi launcher spikes popper'),
     checkpoint(),
     codeLock(),
@@ -26,6 +26,7 @@ export const whispers = defineLevel({
     checkpoint(),
     dontOpenThat(),
     checkpoint(),
+    fakeExit({ sign: 'DEFINITELY\nTHE EXIT' }),
     emergencyBroadcast(),
     checkpoint(),
     exit(),

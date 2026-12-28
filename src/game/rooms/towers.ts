@@ -95,11 +95,12 @@ const skylitCount = (n: number) => (n <= 3 ? 1 : n <= 5 ? 2 : 3);
  * throw into: stand on a friend's head and hop straight up. Every attic switch must be held at the same time to latch
  * the ground gate open.
  */
-export const skylight = (): Room => ({
+export const skylight = (o: { sign?: string } = {}): Room => ({
   lay(b, r) {
     b.uses('stack');
     const count = skylitCount(b.n), floorUp = 126 / TILE, slabH = 32 / TILE, hole = 1.6, cell = 5.0;
     const total = count * cell + 1.5;
+    if (o.sign) b.sign(o.sign, 0.5, 4.2);
     b.flatPx(crowd(b.n)).flat(1.5);
     const startX = b.x;
     // Left closing wall above the ceiling so nobody can jump onto the attic from outside.
@@ -187,11 +188,12 @@ const standingPadW = (cols: number) => (cols === 1 ? 48 : cols === 2 ? 72 : 100)
  * The counter asks for n - 1 people, which cannot fit side-by-side without stepping on the red — so players stack on
  * each other's heads on the white strip to open the hatch for the last friend to leap into the attic.
  */
-export const standingRoom = (): Room => ({
+export const standingRoom = (o: { sign?: string } = {}): Room => ({
   lay(b, r) {
     b.uses('stack');
     const cols = standingCols(b.n), padW = standingPadW(cols), holeW = Math.max(64, padW);
     const floorUp = 126 / TILE, slabH = 16 / TILE, redW = 2.5 * TILE;
+    if (o.sign) b.sign(o.sign, 0.5, 4.2);
     b.flatPx(crowd(b.n)).flat(1.5);
     const startX = b.x;
     const padX = startX + redW;

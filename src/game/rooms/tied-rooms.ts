@@ -7,6 +7,7 @@ import { EvilLevi } from '../entities/evil-levi.ts';
 import { FlipBlock, Flipper } from '../entities/flip.ts';
 import { Gale } from '../entities/gale.ts';
 import { LeviLauncher } from '../entities/levi-launcher.ts';
+import { MoonZone } from '../entities/moon-zone.ts';
 import { Mover } from '../entities/mover.ts';
 import { Rift } from '../entities/rift.ts';
 import { SinkPad } from '../entities/sink-pad.ts';
@@ -66,6 +67,7 @@ export const plumbBob = (): Room => {
 
       b.flatPx(crowd(b.n, 0.5)).flat(0.6).mark(r('pit'));
       const pitX = b.x;
+      b.sign('ACT I: PLUMB-BOB', -0.6, 3.0);
 
       // Recessed spiked pit (0.4t drop so walking off y0 stays clear of spikes and immediately catches Updraft!)
       b.block(0, -16 / TILE, pitW / TILE, 22);
@@ -73,6 +75,7 @@ export const plumbBob = (): Room => {
       const lowX = pitX + pitW - lowW - 2;
       b.add(Button, { x: lowX, y: pitY, w: lowW, emits: r('low'), need: k, linger: 0.45, until: r('done') });
       b.mark(r('low'), lowX - pitX + lowW / 2);
+      b.sign('DROP LIKE A ROCK!', (lowX - pitX + lowW / 2) / TILE, 3.8);
       b.add(Updraft, { x: pitX, y: pitY, w: pitW, h: 6.2 * TILE });
       b.gap(pitW / TILE);
 
@@ -87,9 +90,11 @@ export const plumbBob = (): Room => {
       b.mark(r('gate'), 16).flat(0.8);
       b.flatPx(4);
       button(b, r('done'), flyers, { latch: true, w: doneW });
+      b.sign('HEAVE HO!', 2.6, 2.7);
       b.flat(10.0).mark(r('winch'), -20);
 
-      // Gentle step-down back to y0
+      // Celebratory circus aerialist low-G float-down back to y0!
+      b.add(MoonZone, { x: b.x - 0.2 * TILE, y: deckY - 1.5 * TILE, w: 4.8 * TILE, h: 4.6 * TILE, gravity: 0.45 });
       b.rise(-1.4).flat(2.2).rise(-1.4).flat(2.4).mark(r('end'), -20);
     },
     *solve(bot, r) {
@@ -184,10 +189,12 @@ export const galeDog = (): Room => ({
 
     b.flatPx(crowd(b.n, 0.8)).flat(0.8).mark(r('gale'));
     const galeX = b.x;
+    b.sign('ACT II: STONE WALL', -0.6, 3.0);
     b.flat(0.5).mark(r('pad'));
     const padX = b.x;
 
     // `n + 2` button (w = 256 < LEE 280) patrolled by Evil Levi (rc at 4-7p)
+    b.sign('BOOP THE DOG!', 2.6, 3.4);
     b.add(Button, { x: padX, y: floor, w: padW, emits: r('open'), need: b.n + 2, linger: 4.5, until: r('done') });
     b.add(EvilLevi, { x: padX + 6, to: padX + padW - 6, y: floor, startX: padX + 28, rc: b.n >= 4, speed: b.n >= 4 ? 114 : 68, lunge: false });
     b.flatPx(padW);
@@ -200,6 +207,7 @@ export const galeDog = (): Room => ({
     gate(b, `${r('open')} | ${r('done')}`, r('gate'), { crush: true, speed: 520, returnSpeed: 700 });
     b.flat(0.45);
     button(b, r('done'), 1, { latch: true, w: 56 });
+    b.sign('SIT! STAY!', 0.6, 2.6);
     b.flat(3.0).mark(r('end'), -20);
   },
   *solve(bot, r) {
@@ -370,6 +378,7 @@ export const silentFan = (): Room => {
 
       // Left wall above the Updraft shaft so nobody can climb onto the Sky-Loft from outside
       const shaftX = b.x, shaftW = 2.0 * TILE;
+      b.sign('ACT III: NO JUMPING!', -1.2, 2.8);
       b.block(-0.6, 30, 0.6, 30 - 2.45);
       b.mark(r('shaft'), shaftW / 2);
       b.add(Updraft, { x: shaftX, y: floor, w: shaftW, h: 4.6 * TILE, when: `${r('fan')} | ${r('done')}` });
@@ -379,6 +388,7 @@ export const silentFan = (): Room => {
 
       // SinkPad directly under the 2.45t-headroom Sky-Loft ceiling (`need: anchors`, `until: done`)
       const sinkX = b.x;
+      b.sign('ROCK STEADY', padW / 2 / TILE, 1.8);
       b.mark(r('sink'), padW / 2);
       placeSinkPad(b, padW, r('fan'), { need: anchors, depth: 68, sinkSpeed: 18, perRider: 4, riseSpeed: 120, linger: 0.7, until: r('done') });
 
@@ -389,6 +399,7 @@ export const silentFan = (): Room => {
       const loftR = Math.max(sinkX + padW + 0.4 * TILE, doneR + 0.5 * TILE);
       const loftW = loftR - shaftR;
       b.block((shaftR - b.x) / TILE, 2.9, loftW / TILE, 0.45);
+      b.sign('SHHH... FLOATING!', (shaftR + 36 - b.x) / TILE, 2.9 + 2.3);
       b.add(Button, { x: doneL, y: loftY, w: doneW, emits: r('done'), need: flyers, latch: true });
       b.mark(r('done'), doneL + doneW / 2 - b.x);
       b.add(EvilLevi, { x: shaftR + 6, to: doneR, y: loftY, startX: shaftR + 22, sleep: true, rc: b.n >= 4, speed: b.n >= 4 ? 120 : 72, lunge: false });
@@ -484,6 +495,7 @@ export const ghostWinch = (): Room => {
       // Tight entry staging (`<= 115px` from Rift to Stage 1 start!)
       b.flatPx(crowd(b.n, 0.5)).flat(0.6);
       const riftX = b.x + 1.4 * TILE;
+      b.sign('ACT IV: GHOST WINCH', -0.2, 3.2);
       b.block(0.2, 1.8, 2.4, 0.4, true);
       b.mark(r('rift'), 1.4 * TILE).add(Rift, { x: riftX, y: y0 - 1.8 * TILE, to: 1, room: a });
       b.flat(4.0); // riftX -> s1X is 2.6t = 104px <= 115px!
@@ -496,12 +508,13 @@ export const ghostWinch = (): Room => {
       b.inDim(0, () => {
         b.add(Updraft, { x: s1X, y: y0, w: 2.2 * TILE, h: 4.8 * TILE });
         b.flat(2.2).rise(3.0).flat(0.8);
-        b.rise(0.5).flat(12.6).rise(-0.5).flat(0.8);
+        b.rise(0.5).sign('PULL YOUR GHOSTS!', 3.2, 2.6).flat(12.6).rise(-0.5).flat(0.8);
         gate(b, r('mid1'), r('midGate'), { stay: true });
         b.flat(1.0);
       });
       b.inDim(1, () => {
         b.flat(LAUNCH);
+        b.sign('STONE OVER SPIKES!', 1.2, 2.6);
         // 4.6t recessed spike chasm + continuous solid pit floor under the one-way deck so nobody can ever fall into void!
         b.block(0, -16 / TILE, STAGE_W - LAUNCH, 22);
         b.add(Spikes, { x: b.x, y: y0 - 6, w: 4.6 * TILE });
@@ -527,7 +540,7 @@ export const ghostWinch = (): Room => {
       // Stage 2 (-3.0t -> -6.0t): Exact mirror! Dim 1 has Updraft + 0.5t Winch Terrace, Dim 0 has 4.6t spike chasm + pure one-way deck!
       b.inDim(1, () => {
         b.add(Updraft, { x: s2X, y: y1, w: 2.2 * TILE, h: 4.8 * TILE });
-        b.flat(2.2).rise(3.0).flat(0.8).rise(0.5).flat(13.6).rise(-0.5).flat(STAGE_W - 16.6);
+        b.flat(2.2).rise(3.0).flat(0.8).rise(0.5).sign('NOW PULL THEM!', 3.2, 2.6).flat(13.6).rise(-0.5).flat(STAGE_W - 16.6);
       });
       b.inDim(0, () => {
         b.flat(LAUNCH);
@@ -545,7 +558,7 @@ export const ghostWinch = (): Room => {
       b.y = y2;
 
       // Reunion Rift (both dimensions meet at -6.0t -> everyone returns to Dim 0) + generous winch runway + gentle step-down back to y0
-      b.flat(0.8).add(Rift, { x: b.x, y: y2, to: 0, h: 150 }).mark(r('home')).flat(9.0);
+      b.flat(0.8).add(Rift, { x: b.x, y: y2, to: 0, h: 150 }).sign('REUNITED!', 1.2, 2.8).mark(r('home')).flat(9.0);
       b.rise(-2.0).flat(2.0).rise(-2.0).flat(2.0).rise(-2.0).flat(2.4).mark(r('end'), -20);
     },
     *solve(bot, r) {
@@ -727,6 +740,7 @@ export const echoJetstream = (): Room => ({
 
     b.flatPx(crowd(b.n, 0.5)).flat(1.0);
     const studioX = b.x - 28;
+    b.sign('ACT V: ACTION!', -0.4, 3.2);
     button(b, r('rec'), b.n, { live: true, stop: true }).flat(1.5);
     button(b, r('fan'), b.n, { linger: 0.9, until: r('done') }).flat(1.0);
 
@@ -743,11 +757,13 @@ export const echoJetstream = (): Room => ({
     gate(b, `${r('fan')} | ${r('done')}`, r('gate'), { crush: true, returnSpeed: 650 });
 
     const galeStart = b.x;
+    b.sign('STONE SHIELD UP!', 2.2, 2.8);
     b.add(Gale, { x: galeStart, y: runY - 220, w: 9.2 * TILE, h: 230, need: 1, dir: 1, push: 155, off: r('done') });
     b.flat(6.8);
     button(b, r('done'), 1, { latch: true, w: 56 });
     b.flat(0.9).mark(r('launcher'));
     b.add(LeviLauncher, { x: b.x, y: runY, dir: -1, range: 10.5 * TILE, every: 1.9, speed: 215, lob: 230 });
+    b.sign('ACE SERVE!', 1.2, 2.6);
     b.flat(3.2);
 
     // Gentle step-down back to y0
@@ -840,10 +856,12 @@ export const flipTrapeze = (): Room => ({
     const roomStart = b.x, y0 = b.y, y1 = y0 - 4.2 * TILE, y2 = y0 - 8.4 * TILE;
 
     // Ground staging
+    b.sign('GRAND FINALE: TRAPEZE!', 0.4, 3.2);
     b.flatPx(crowd(b.n, 0.8)).flat(1.0);
 
     // Socketed Flush Trampoline Crate #1 (top flush at y0 -> 0 jumps = 0 Flipper votes!)
     const sock1X = b.x;
+    b.sign('FLIP TEAL, NO JUMP!', -0.3, 2.8);
     b.mark(r('c1'));
     b.block(0, -60 / TILE, crateW / TILE, 22);
     b.add(Box, { x: sock1X, y: y0 + 60, w: crateW, h: 60, need: 99, bouncy: true });
@@ -857,6 +875,7 @@ export const flipTrapeze = (): Room => ({
     b.rise(4.2).mark(r('mid'));
     b.flatPx(crowd(b.n, 0.5));
     const leviX = b.x;
+    b.sign('BOOP -> FLIP PINK!', 1.6, 2.8);
     b.mark(r('levi'));
     b.add(EvilLevi, { x: leviX + 6, to: leviX + 4.4 * TILE - 6, y: y1, startX: leviX + 2.4 * TILE, rc: b.n >= 4, speed: b.n >= 4 ? 116 : 68, lunge: false });
     b.flat(4.4).flat(0.8);
@@ -874,6 +893,7 @@ export const flipTrapeze = (): Room => ({
 
     // Solid 8.4t Top Exit Deck (wide enough for all 7 players to land comfortably!)
     b.rise(4.2).mark(r('top'));
+    b.sign('TA-DA!!', 1.4, 2.8);
     const topDeckW = Math.max(3.6 * TILE, crowd(b.n, 1.5));
     b.flatPx(topDeckW).mark(r('end'), -20);
 

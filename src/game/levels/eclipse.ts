@@ -5,11 +5,11 @@ import { THEMES } from './themes.ts';
 
 /** Better Halves, in the dark. */
 export const eclipse = defineLevel({
-  id: 'eclipse', name: 'Eclipse', hint: 'Sun, moon, and no light at all.',
+  id: 'eclipse', name: 'Eclipse', hint: 'Sun, moon, and pitch dark — huddle close to see, split up to shine.',
   theme: THEMES.night, ability: 'grab', teams: true, modifiers: () => [new Dark()],
-  rooms: () => [
+  rooms: (n) => [
     start(),
-    run('grump popper beamgap'),
+    run(n >= 4 ? 'ice sleeplevi beamgap' : 'sleeplevi beamgap'),
     checkpoint(),
     umbraLeap(),
     checkpoint(),
@@ -17,14 +17,14 @@ export const eclipse = defineLevel({
     hatsOff(),
     checkpoint(),
     breather(),
-    run('stomper crumble spitgap'),
+    run(n >= 4 ? 'launcher ice crumble' : 'launcher crumble'),
     checkpoint(),
     eclipsePhalanx(),
     checkpoint(),
     breather(),
     midnightKennels(),
     checkpoint(),
-    run('beam spitter grump'),
+    run(n >= 4 ? 'rclevi ice beam' : 'beam rclevi'),
     checkpoint(),
     eclipseFinale(),
     checkpoint(),

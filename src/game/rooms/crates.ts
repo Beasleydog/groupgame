@@ -3,6 +3,7 @@ import type { Bot, Script } from '../bots/bot.ts';
 import { Box } from '../entities/box.ts';
 import { Button } from '../entities/button.ts';
 import { Cord } from '../entities/cord.ts';
+import { Ice } from '../entities/ice.ts';
 import { Laser } from '../entities/laser.ts';
 import { Spikes } from '../entities/spikes.ts';
 import { crowd, share } from '../level/scale.ts';
@@ -17,8 +18,9 @@ export function* heave(bot: Bot, x: number, done: (crate: Box['crate']) => boole
 }
 
 /** Push a crate to a ledge that is too high without it. */
-export const crateStep = (o: { fraction?: number } = {}): Room => ({
+export const crateStep = (o: { fraction?: number; sign?: string } = {}): Room => ({
   lay(b, r) {
+    if (o.sign) b.sign(o.sign, 0.4, 4.2);
     b.flat(0.5).mark(r('crate')).add(Box, { x: b.x, y: b.y, w: 76, h: 76, need: share(b.n, o.fraction ?? 0.6) });
     b.flat(9).mark(r('ledge')).risePx(156).mark(r('top')).flat(4);
   },
@@ -100,8 +102,8 @@ export const stopgap = (o: { fraction?: number } = {}): Room => {
   const PIT = 6, DEEP = 60, W = 100;
   return {
     lay(b, r) {
-      b.flatPx(crowd(b.n)).mark(r('crate')).add(Box, { x: b.x, y: b.y, w: W, h: DEEP, need: share(b.n, o.fraction ?? 0.6) }).flat(6).mark(r('edge'));
-      b.block(-2, 6.6, PIT + 3, 3).add(Spikes, { x: b.x, y: b.y + DEEP - 22, w: PIT * TILE }).block(0, -DEEP / TILE, PIT, 10).gap(PIT).flat(4);
+      b.flatPx(crowd(b.n)).sign('Fill the pothole!', 0.4, 4.4).mark(r('crate')).add(Box, { x: b.x, y: b.y, w: W, h: DEEP, need: share(b.n, o.fraction ?? 0.6) }).flat(6).mark(r('edge'));
+      b.block(-2, 6.6, PIT + 3, 3).add(Spikes, { x: b.x, y: b.y + DEEP - 22, w: PIT * TILE }).block(0, -DEEP / TILE, PIT, 10).gap(PIT).sign('Nailed it.', 0.6, 3.3).flat(4);
     },
     *solve(bot, r) {
       const floor = bot.floorAt(r('edge'));
@@ -119,9 +121,13 @@ export const scaffold = (o: { linger?: number } = {}): Room => {
   return {
     lay(b, r) {
       const bells = bellList(b.n);
-      b.flatPx(crowd(b.n)).mark(r('crate')).add(Box, { x: b.x, y: b.y, w: 90, h: TALL, need: share(b.n - 1, 0.6) }).flat(5);
-      for (const i of bells) b.mark(r('bell' + i)).add(Cord, { x: b.x, y: b.y - BELL, top: b.y - BELL - 170, emits: r('ring' + i), linger: o.linger ?? (b.n >= 5 ? 6.8 : 5.4) }).flat(i < bells.length - 1 ? APART : 4.5);
-      gate(b, bells.map((i) => r('ring' + i)).join(' & '), r('gate'), { stay: true }).flat(3);
+      b.flatPx(crowd(b.n)).sign("Don't stop pushing!", 0.2, 4.4).mark(r('crate')).add(Box, { x: b.x, y: b.y, w: 90, h: TALL, need: share(b.n - 1, 0.6) }).flat(5);
+      for (const i of bells) {
+        if (i === 1) b.sign(b.n >= 5 ? '4-bell solo!' : 'Ring them all!', -0.4, 8.2);
+        b.mark(r('bell' + i)).add(Cord, { x: b.x, y: b.y - BELL, top: b.y - BELL - 170, emits: r('ring' + i), linger: o.linger ?? (b.n >= 5 ? 6.8 : 5.4) }).flat(i < bells.length - 1 ? APART : 4.5);
+      }
+      gate(b, bells.map((i) => r('ring' + i)).join(' & '), r('gate'), { stay: true });
+      b.sign('Victory slide!', 0.2, 3.4).add(Ice, { x: b.x + 8, y: b.y, w: 2.2 * TILE }).flat(3);
     },
     *solve(bot, r) {
       const bells = bellList(bot.n), { w } = bot, crate = w.entities.find((e): e is Box => e instanceof Box && e.props.x === bot.at(r('crate')))!.crate, rider = w.players[bot.n - 1], last = bot.at(r('bell' + (bells.length - 1)));
@@ -158,21 +164,22 @@ export const movingDay = (o: { crush?: boolean } = {}): Room => ({
     b.flatPx(crowd(b.n, 0)).flat(1);
     // Zone 1 + Loft A (one-way so players bounce cleanly up through the floor from the Trampoline Crate)
     const z1 = b.x;
-    b.block(0.8, up, loftW, 0.45, true);
+    b.block(0.8, up, loftW, 0.45, true).sign('Upstairs!', 1.2, up + 2.3);
     const padAX = z1 + (0.8 + loftW / 2) * TILE - padW / 2;
     b.add(Button, { x: padAX, y: b.y - up * TILE, w: padW, emits: r('a'), need: leftNeed, until: r('b') });
     b.mark(r('a'), padAX - z1 + padW / 2);
-    b.flat(1.5).mark(r('crate')).add(Box, { x: b.x, y: b.y, w: 96, h: 60, need: pushNeed, bouncy: true }).flat(6.5);
+    b.flat(1.5).sign('BOING!', 0.2, 3.6).mark(r('crate')).add(Box, { x: b.x, y: b.y, w: 96, h: 60, need: pushNeed, bouncy: true }).flat(6.5);
     // Crate Gate (3t tall opening)
+    b.sign('Push it through!', -1.8, 4.8);
     gate(b, `${r('a')} | ${r('b')}`, r('mid'), { returnSpeed: 420, crush: o.crush });
     // Zone 2 + Loft B (one-way)
     const z2 = b.x;
-    b.block(1.2, up, loftW, 0.45, true);
+    b.block(1.2, up, loftW, 0.45, true).sign(b.n >= 4 ? 'Penthouse crew!' : 'Moving in!', 1.5, up + 2.3);
     const padBX = z2 + (1.2 + loftW / 2) * TILE - padW / 2;
     b.add(Button, { x: padBX, y: b.y - up * TILE, w: padW, emits: r('b'), need: rightNeed, latch: true });
     b.mark(r('b'), padBX - z2 + padW / 2);
     b.flat(8);
-    gate(b, r('b'), r('gate'), { stay: true }).flat(2);
+    gate(b, r('b'), r('gate'), { stay: true }).sign('Lease signed!', 0.3, 3.4).flat(2);
   },
   *solve(bot, r) {
     const leftNeed = Math.max(1, Math.floor(bot.n / 2)), crateStart = bot.at(r('crate'));

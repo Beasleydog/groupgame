@@ -5,6 +5,7 @@ import { Button } from '../entities/button.ts';
 import { EvilLevi } from '../entities/evil-levi.ts';
 import { FlipBlock, Flipper } from '../entities/flip.ts';
 import { Gale } from '../entities/gale.ts';
+import { Ice } from '../entities/ice.ts';
 import { Laser } from '../entities/laser.ts';
 import { Mover } from '../entities/mover.ts';
 import { SinkPad } from '../entities/sink-pad.ts';
@@ -95,6 +96,7 @@ export const safariBus = (): Room => ({
     const penW = w + 136;
 
     b.flat(3.5).flatPx(crowd(b.n) * 0.4).mark(r('board'));
+    b.sign(dogs === 2 ? 'Safari Bus!\nWake & herd BOTH Levis!' : 'Safari Bus!\nWake & herd Evil Levi!', -2.2, 5.4);
     const boardX = b.x, shoreY = b.y;
     const penY = shoreY + TILE; // Solid yard & pen floor (spiked so players cannot walk here)
     const trackY = penY - 8; // 8px-raised one-way steel track for BigGuy (92px < 95px EvilLevi lure range; BigGuy never presses penY button!)
@@ -107,8 +109,10 @@ export const safariBus = (): Room => ({
     b.add(Spikes, { x: boardX, y: penY - 22, w: totalW });
     b.block(0, -1, totalW / TILE, 900 / TILE);
 
-    // BigGuy spawns on the track at boardX + 10
-    b.add(BigGuy, { x: boardX + 10, y: trackY, w, h: TALL, hop: share(b.n, 0.6) });
+    // BigGuy spawns on the track at boardX + 10 (Safari Bus Yellow!)
+    b.add(BigGuy, { x: boardX + 10, y: trackY, w, h: TALL, hop: share(b.n, 0.6), tint: '#ffd166' });
+    b.sign('Hop once to\nwake the dogs!', w / TILE + 2.4, 4.6);
+    b.sign('Doggy Daycare', (penGateX - boardX) / TILE + 1.0, 5.0);
 
     // Sleeping Evil Levi(s) prowling [boardX + 16, exitGateX - 10] on penY
     if (dogs === 1) {
@@ -136,6 +140,7 @@ export const safariBus = (): Room => ({
     b.block(0, 30, 0.8, 30 - 3.6);
     b.add(Mover, { x: exitGateX, y: shoreY - 144, w: 32, h: 144, dy: -136, when: r('caged'), stay: false, speed: 460, returnSpeed: 1200, look: 'gate' });
     b.mark(r('exitGate'), 16);
+    b.sign('Good boys!', 1.2, 4.2);
     b.flat(4.5);
   },
   *solve(bot, r) {
@@ -212,14 +217,16 @@ export const flipEscalator = (): Room => ({
     const pitTiles = dx * 3 + apronW - stepW; // spikes pit between Step 0 and Step 3's solid cliff
 
     b.flat(3.0).flatPx(crowd(b.n) * 0.4).mark(r('board'));
+    b.sign('Giant Escalator!\nHop to flip steps!', -1.8, 5.4);
     const x0 = b.x, floor = b.y;
 
     // Flipper sits strictly above floor - 76 so ground boarding jumps NEVER trigger it, only riders on BigGuy!
     const totalFlipW = (dx * 3 + apronW + 1.0) * TILE;
     b.add(Flipper, { x: x0 - 16, y: floor - 10 * TILE, w: totalFlipW + 32, h: 10 * TILE - 76, need: share(b.n, 0.6), emits: r('flip') });
 
-    // Step 0: solid floor at 0t where BigGuy starts
-    b.add(BigGuy, { x: x0 + 10, y: floor, w, h: TALL, hop: share(b.n, 0.6) });
+    // Step 0: solid floor at 0t where BigGuy starts (Escalator Lavender!)
+    b.add(BigGuy, { x: x0 + 10, y: floor, w, h: TALL, hop: share(b.n, 0.6), tint: '#b892ff' });
+    b.sign('Going up!', dx * 2 + 0.6, stepH * 2 + 3.2);
     b.mark(r('s0'));
     b.flat(stepW);
 
@@ -238,12 +245,14 @@ export const flipEscalator = (): Room => ({
     b.add(FlipBlock, { x: b.x - Math.round(apronW * TILE), y: floor - Math.round(stepH * 3 * TILE), w: Math.round(apronW * TILE), h: 20, when: `${r('flip')} | ${r('open')}`, tone: 1, oneWay: true });
     b.rise(stepH * 3).mark(r('s3'));
     b.flat(0.8);
+    b.sign('Heavyweight VIP', -0.2, 4.4);
     b.add(Button, { x: b.x, y: b.y, w: 96, emits: r('open'), need: b.n + 1, boxes: true, latch: true });
     b.mark(r('open'), 48).flatPx(96).flat(1.0);
     gate(b, r('open'), r('gate'), { stay: true });
 
-    // Gentle 3-step descent back to standard floor height
-    b.flat(1.4).rise(-stepH).flat(2.0).rise(-stepH).flat(2.0).rise(-stepH).flat(2.0);
+    // Gentle 3-step descent back to standard floor height with a playful ice slide finish!
+    b.flat(1.4).rise(-stepH).flat(2.0).rise(-stepH).flat(2.0).rise(-stepH);
+    b.add(Ice, { x: b.x, y: b.y, w: 2.0 * TILE }).flat(2.0);
   },
   *solve(bot, r) {
     const { w } = bot;
@@ -321,10 +330,11 @@ export const giantDoorstop = (): Room => ({
   lay(b, r) {
     const w = guyWidth(b.n);
     b.flat(3.0).flatPx(crowd(b.n) * 0.4).mark(r('board'));
+    b.sign('Giant Doorstop!\nPark him in the jaws!', -1.8, 5.4);
     const boardX = b.x, floor = b.y;
 
-    // BigGuy spawns cleanly on floor before the 1.7t grate
-    b.add(BigGuy, { x: boardX + 10, y: floor, w, h: TALL, hop: share(b.n, 0.6) });
+    // BigGuy spawns cleanly on floor before the 1.7t grate (Industrial Tangerine!)
+    b.add(BigGuy, { x: boardX + 10, y: floor, w, h: TALL, hop: share(b.n, 0.6), tint: '#ff9f43' });
 
     const grateX = boardX + 10 + w + 16;
     const liftX = grateX + 20;
@@ -345,6 +355,7 @@ export const giantDoorstop = (): Room => ({
 
     // Crusher A (orange crusher gate)
     b.add(Mover, { x: crusherX, y: floor - 216, w: 88, h: 216, dy: -204, when: r('lift'), crush: true, speed: 520, returnSpeed: 900, look: 'gate' });
+    b.sign('Hold the door!', (crusherX - boardX) / TILE - 0.6, 6.2);
 
     // Solid Stop Wall from 1.7t up to sky so BigGuy parks squarely inside Crusher A's jaws
     b.block((grateEnd - boardX) / TILE, 30, 0.8, 30 - 1.7);
@@ -352,7 +363,11 @@ export const giantDoorstop = (): Room => ({
     // Lower Gate B drops flush into the floor ONLY when !lift (so you must wedge Crusher A with BigGuy!)
     b.add(Mover, { x: grateEnd, y: floor - 68, w: 32, h: 68, dy: 70, when: `!${r('lift')}`, speed: 180, returnSpeed: 900, look: 'gate' });
 
-    b.flatPx(grateEnd - boardX + 32).flat(4.0);
+    // Wonder gag: slick Ice belly-slide underpass right beneath BigGuy's wedged grate!
+    b.add(Ice, { x: grateX, y: floor, w: grateW + 32 });
+    b.flatPx(grateEnd - boardX + 32);
+    b.sign('Thanks, buddy!', 0.6, 4.2);
+    b.flat(4.0);
   },
   *solve(bot, r) {
     const { w } = bot;
@@ -434,6 +449,7 @@ export const shieldConvoy = (): Room => ({
     if (two) b.uses('stack');
 
     b.flat(2.8).flatPx(crowd(b.n) * 0.4).mark(r('entry'));
+    b.sign('Laser Umbrella!\nPark Big Guy in the bay!', -1.6, 5.4);
     const roomX = b.x, floor = b.y;
 
     // Left shaft wall above ground headroom (2.4t..30t) blocks climbing up outside the shaft
@@ -449,9 +465,9 @@ export const shieldConvoy = (): Room => ({
     });
     b.mark(r('updraft'), shaftW / 2);
 
-    // BigGuy starts at roomX + 2.4t (clear of Updraft, immediately shielding the left side, strictly left of SinkPads!)
+    // BigGuy starts at roomX + 2.4t (Shield Cobalt-Blue! Clear of Updraft, immediately shielding the left side, strictly left of SinkPads!)
     const guyStartX = roomX + Math.round(2.4 * TILE);
-    b.add(BigGuy, { x: guyStartX, y: floor, w, h: TALL, hop: share(b.n, 0.6) });
+    b.add(BigGuy, { x: guyStartX, y: floor, w, h: TALL, hop: share(b.n, 0.6), tint: '#4ea8de' });
     b.mark(r('guyStart'), guyStartX - roomX);
 
     // Floor up to s0 (strictly right of BigGuy's starting right edge so SinkPads are in the laser until BigGuy moves!)
@@ -467,6 +483,7 @@ export const shieldConvoy = (): Room => ({
 
     // Parking Bay right of last SinkPad: wide enough for BigGuy with 24px buffer
     b.flat(0.4).mark(r('park'));
+    b.sign('Valet Parking', 0.4, 4.2);
     b.flatPx(w + 20);
     const turretX = b.x;
 
@@ -478,6 +495,7 @@ export const shieldConvoy = (): Room => ({
       // 2–3p: Master Latch sits right on the 5.2t Penthouse
       const openX = roomX + Math.round(4.4 * TILE);
       b.add(Button, { x: openX, y: floor - 5.2 * TILE, w: 52, emits: r('open'), need: 1, latch: true });
+      b.sign('Lasers OFF!', (openX - turretX) / TILE - 0.8, 7.4);
       b.mark(r('open'), openX - turretX + 26);
     } else {
       // 4–7p: Ceiling lip (+2.4t above 5.2t = 7.6t) + 8.2t one-way Crown Shelf requiring 1-step stack!
@@ -486,6 +504,7 @@ export const shieldConvoy = (): Room => ({
       b.block((lipX + 2.0 * TILE - turretX) / TILE, 8.2, 3.2, 0.45, true);
       const openX = lipX + Math.round(3.4 * TILE);
       b.add(Button, { x: openX, y: floor - 8.2 * TILE, w: 52, emits: r('open'), need: 1, latch: true });
+      b.sign('Stack for\nthe off switch!', (openX - turretX) / TILE - 1.2, 10.6);
       b.mark(r('open'), openX - turretX + 26);
     }
 
@@ -658,17 +677,22 @@ export const galeConvoy = (): Room => {
     lay(b, r) {
       const w = guyWidth(b.n), lead = extra(b.n), tiles = 22 + lead;
       b.flat(3.5).flatPx(crowd(b.n) * 0.4).mark(r('board'));
+      b.sign('EYE OF THE STORM!\nHuddle on his back!', -2.0, 5.6);
       const boardX = b.x, shoreY = b.y;
 
-      b.add(BigGuy, { x: boardX + 10, y: shoreY + TILE, w, h: TALL, hop: share(b.n, 0.6), endX: boardX + tiles * TILE, emits: r('there') });
+      b.add(BigGuy, { x: boardX + 10, y: shoreY + TILE, w, h: TALL, hop: share(b.n, 0.6), endX: boardX + tiles * TILE, emits: r('there'), tint: '#ffbe0b' });
       // Headwind Gale on tiles 1..9 (need: n -> riders must huddle tight on BigGuy's back!)
-      b.add(Gale, { x: boardX + (lead + 1) * TILE, y: shoreY - 260, w: 8 * TILE, h: 270, need: b.n });
+      b.add(Gale, { x: boardX + (lead + 1) * TILE, y: shoreY - 260, w: 8 * TILE, h: 270, need: b.n, tint: '#7fd8ff' });
+      b.sign('HOLD ON TIGHT!', lead + 3.0, 5.6);
       // 1.2t wall at 11.5, blinking downward Laser at 15.5, 1.2t wall at 19.5
       b.block(lead + 11.5, 0.2, 1, 1.2);
+      b.sign('Laser! Wait for it...', lead + 12.6, 5.4);
       b.add(Laser, { x: boardX + (lead + 15.5) * TILE, y: shoreY - 7 * TILE, aim: 'down', on: 1.3, pause: (w + 90) / 150 + 2.1, phase: 15.5 });
       b.block(lead + 19.5, 0.2, 1, 1.2);
 
-      b.spikes(tiles).mark(r('shore')).flat(4);
+      b.spikes(tiles).mark(r('shore'));
+      b.sign('Safe & sound!', 0.6, 4.4);
+      b.flat(4);
     },
     *solve(bot, r) {
       const { w } = bot, board = bot.at(r('board')), shore = bot.at(r('shore'));

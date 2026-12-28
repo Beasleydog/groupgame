@@ -22,6 +22,8 @@ export interface ThrowProps {
   far?: 'switch' | 'gong' | 'bush';
   /** Falling in does no harm: there is a floor down there and a step back out. The switch brings the floor up. */
   soft?: boolean;
+  /** Optional painted sign above the launch runway. */
+  sign?: string;
 }
 /** Who has to go: whoever can do something about thorns, and otherwise whoever is in front. */
 const crewOrder = (bot: Bot) => {
@@ -42,6 +44,7 @@ function softPit(b: LevelBuilder, when: string) {
     b.add(Mover, { x: b.x + x * TILE, y: b.y - dy, w: (i < floors ? wide : THROW_GAP - x) * TILE, h: 1000, dy, when, stay: true, look: 'wall', speed: 130 * i });
   }
   b.add(Glance, { x: b.x, y: b.y + floors * up * TILE, w: THROW_GAP * TILE, until: when });
+  b.sign('Cozy down here', 1.8, -3.2);
   return b.gap(THROW_GAP);
 }
 
@@ -92,6 +95,7 @@ function* throwOver(bot: Bot, r: Ref, far: ThrowProps['far'] = 'switch'): Script
 export const throwGap = (o: ThrowProps = {}): Room => ({
   lay(b, r) {
     const { far = 'switch' } = o, landing = o.landing ?? 2;
+    if (o.sign) b.sign(o.sign, 0.8, 4.2);
     launch(b, r, far, o.soft).flat(far === 'bush' ? 3.6 : landing);
     if (far === 'bush') { b.mark(r('bush')).block(0, 30, 1.6, 27); b.add(Bramble, { x: b.x + 2, y: b.y, w: 60, h: 120 }).flat(1.6).flat(1); }
     if (far !== 'gong') { button(b, r('over'), 1, { latch: true }).flat(landing); return; }
@@ -182,10 +186,11 @@ export const throwForKey = (o: { sign?: string } = {}): Room => ({
  * The door ahead is already open, until anybody steps on the red carpet in front of it. No pit, no spikes:
  * throw a friend clean over the red floor and through the open doorway so they can hold the far pad for the rest.
  */
-export const redCarpet = (o: { tiles?: number; crush?: boolean } = {}): Room => ({
+export const redCarpet = (o: { tiles?: number; crush?: boolean; sign?: string } = {}): Room => ({
   lay(b, r) {
     const tiles = o.tiles ?? 5.4, w = tiles * TILE, h = 140;
     b.uses('throw');
+    if (o.sign) b.sign(o.sign, 0.5, 3.6);
     b.flatPx(crowd(b.n)).flat(2).mark(r('edge'));
     // A low roof over the approach and carpet fits a full throw arc (4.2 tiles) while stopping high head-towers.
     b.block(-2.5, 30, tiles + 2.5, 30 - 4.4);

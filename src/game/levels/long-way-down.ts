@@ -4,7 +4,7 @@ import { THEMES } from './themes.ts';
 
 /** A neon pinball plunge where Sun & Moon fall, ricochet, and reunite on the way down. */
 export const longWayDown = defineLevel({
-  id: 'long-way-down', name: 'Long Way Down', hint: 'The way on is down. Bounce, bank, and catch each other.',
+  id: 'long-way-down', name: 'Long Way Down', hint: 'INSERT COIN. Bounce, bank, and catch each other.',
   theme: THEMES.slate, ability: 'grab', teams: true,
   rooms: () => [
     start(),

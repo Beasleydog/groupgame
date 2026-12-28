@@ -6,7 +6,7 @@ import { THEMES } from './themes.ts';
 export const airMail = defineLevel({
   id: 'air-mail', name: 'Air Mail', hint: 'Some gaps are for sun, some for moon, some for throwing.',
   theme: THEMES.candy, ability: 'grab', teams: true,
-  rooms: () => [
+  rooms: (n) => [
     start(),
     run('popper launcher wide'),
     checkpoint(),
@@ -22,7 +22,7 @@ export const airMail = defineLevel({
     checkpoint(),
     dark([safetyNet()]),
     checkpoint(),
-    run('rclevi spitter poppers'),
+    run(n >= 4 ? 'rclevi spitter poppers' : 'rclevi spitter popper'),
     checkpoint(),
     expressPost(),
     exit(),

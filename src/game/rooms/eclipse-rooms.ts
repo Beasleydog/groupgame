@@ -128,6 +128,7 @@ export const umbraLeap = (): Room => ({
     // Upward Orange Sun Laser Cap on floor - 2 (snuffed completely when a Sun stands over it!)
     const laserX = b.x + Math.round(1.3 * TILE);
     b.mark(r('cap'), Math.round(1.3 * TILE));
+    b.sign('CAP THE SUN!', 0.2, 3.0);
     b.add(Laser, { x: laserX, y: floor - 2, aim: 'up', team: 0, range: 14 * TILE, off: r('arch') });
     b.flat(2.6);
 
@@ -172,7 +173,9 @@ export const umbraLeap = (): Room => ({
     b.flat(roofW);
 
     // Open drop shaft right after the roof -> Arrival(safe) -> 1.6t pedestal with Horizontal Blue Moon Laser
-    b.mark(r('drop')).flat(1.2);
+    b.mark(r('drop'));
+    b.sign('SHIELD THE TUNNEL!', -0.4, 3.2);
+    b.flat(1.2);
     arrival(b, r('safe'));
     b.flat(0.7);
     const pedX = b.x;
@@ -365,12 +368,15 @@ export const starlightRicochet = (): Room => ({
 
     b.flat(1.8).flatPx(crowd(b.n, 0));
     b.mark(r('entry'));
-    b.flat(0.8).mark(r('hat')).add(Hat, { x: b.x, y: b.y, kind: 'fire' }).flat(5.2);
+    b.flat(0.8).mark(r('hat'));
+    b.sign('LIGHT THE WAY', -0.4, 3.0);
+    b.add(Hat, { x: b.x, y: b.y, kind: 'fire' }).flat(5.2);
 
     const pitX = b.x, floor = b.y;
     const skyY = floor - 5.4 * TILE;
     const midY = floor - 2.4 * TILE;
     b.mark(r('pit'));
+    b.sign('STARLIGHT BOUNCE!', -0.8, 3.2);
 
     // TeamBlock(0) stairs up to +5.4t Sun Skywalk (non-overlapping horizontally for crisp jumps; Moons pass right through!)
     b.add(TeamBlock, { x: pitX - 3.6 * TILE, y: floor - 1.8 * TILE, w: 1.4 * TILE, h: 20, team: 0 });
@@ -384,6 +390,7 @@ export const starlightRicochet = (): Room => ({
     b.mark(r('b1'), 2.0 * TILE + 30);
 
     // Bramble blocking the Skywalk (sealed overhead so Fire Hat is required!)
+    b.sign('BURN IT DOWN!', 4.2, 7.6);
     b.block(5.8, 30, 1.4, 30 - 8.2);
     b.add(Bramble, { x: pitX + 5.8 * TILE, y: skyY, w: 56, h: 112 });
     b.mark(r('bush'), 5.8 * TILE);
@@ -433,6 +440,7 @@ export const starlightRicochet = (): Room => ({
 
     // +3.6t Far Platform with `done` Latch (`need: moonCount, latch: true`), then step cleanly back down to floor
     b.rise(3.6).mark(r('far'));
+    b.sign('NICE SHOT!', 0.2, 3.0);
     const doneW = Math.max(56, moonCount * 34 + 14);
     b.flat(0.9);
     button(b, r('done'), moonCount, { latch: true, w: doneW });
@@ -644,6 +652,7 @@ export const eclipsePhalanx = (): Room => ({
     b.flat(2.0).flatPx(crowd(b.n, 1));
     const x0 = b.x, floor = b.y;
     b.mark(r('entry'));
+    b.sign('SUN FRONT! MOON BACK!', -2.8, 3.4);
 
     // Left vertical lip wall sealing tunnel top (3.0t..30t) so nobody can climb over the tunnel
     b.block(-0.5, 30, 0.5, 30 - 2.3);
@@ -681,6 +690,7 @@ export const eclipsePhalanx = (): Room => ({
     const watchX = b.x;
     b.flat(1.2);
     const leviX = b.x;
+    b.sign('SHHH... RED LIGHT!', 0.8, 4.2);
     b.add(EvilLevi, {
       x: leviX,
       to: leviX + 5.2 * TILE,
@@ -793,6 +803,7 @@ export const midnightKennels = (): Room => ({
     const x0 = b.x, floor = b.y;
     const mezY = floor - 5.4 * TILE;
     b.mark(r('entry'));
+    b.sign('MOONS UP! SUNS DOWN!', -0.6, 3.4);
 
     // MoonZone lifts Moons from floor onto the +5.4t Mezzanine (stops just past left lip so booping is crisp 1.0g!)
     b.add(MoonZone, {
@@ -807,6 +818,8 @@ export const midnightKennels = (): Room => ({
 
     const arenaX = b.x;
     b.mark(r('arena'));
+    b.sign('BOOP TOGETHER!', 1.2, 3.2);
+    b.sign('BOOP TOGETHER!', 1.2, 8.6);
 
     // +5.4t Mezzanine solid deck (thickness 0.6t -> bottom at floor - 4.8t leaving 192px Ground Arena below)
     b.block(0, 5.4, arenaW, 0.6);
@@ -878,7 +891,9 @@ export const midnightKennels = (): Room => ({
       look: 'gate',
       speed: 380,
     });
-    b.mark(r('gate'), 16).flat(0.8).flat(3.6).mark(r('out'), -20);
+    b.mark(r('gate'), 16).flat(0.8);
+    b.sign('GOOD BOY!', 0.2, 3.2);
+    b.flat(3.6).mark(r('out'), -20);
   },
   *solve(bot, r) {
     const { n, slot, w } = bot;
@@ -1043,6 +1058,7 @@ export const eclipseFinale = (): Room => ({
     b.flat(1.8).flatPx(crowd(b.n, 0));
     const floor = b.y;
     b.mark(r('entry'));
+    b.sign('TOTAL ECLIPSE!', -0.4, 3.4);
     b.flat(1.2);
 
     // Stage 1 Left Bank: 2 juggled SinkPads at 2p; 1 wide SinkPad (`need: sunCount - 1`) + upward Sun Laser Cap at 3–7p
@@ -1084,6 +1100,7 @@ export const eclipseFinale = (): Room => ({
 
     const pitX = b.x;
     b.mark(r('pit'));
+    b.sign('TO THE OBSERVATORY!', -1.4, 3.8);
 
     // MoonZone (team: 1, gravity: 0.46 -> solo jump peaks at 5.75t < 6.8t!) + Neon Bumper (-3.6t)
     b.add(MoonZone, {
@@ -1167,6 +1184,7 @@ export const eclipseFinale = (): Room => ({
     const altarW = Math.max(112, sunCount * 32 + 34);
     const courtW = Math.max(8.2, Math.ceil((altarW / TILE + 4.4) * 2) / 2);
     b.mark(r('court'));
+    b.sign('SOLAR ALTAR', 0.6, 3.2);
 
     const altarX = courtX + Math.round((courtW * TILE - altarW) * 0.56);
     b.add(Button, { x: altarX, y: floor, w: altarW, emits: r('clear'), need: sunCount + 2, latch: true });
@@ -1231,6 +1249,7 @@ export const eclipseFinale = (): Room => ({
       until: r('clear'),
     });
     b.mark(r('moonShield'), shieldX - b.x + shieldW / 2);
+    b.sign('HOLD THE SHIELD!', -0.3, 3.2);
     b.flat(alcoveW);
 
     // Horizontal Blue Moon Laser firing LEFT from Final Eclipse Gate across Moon Shield Alcove & Solar Courtyard
@@ -1244,6 +1263,7 @@ export const eclipseFinale = (): Room => ({
       off: r('clear'),
     });
     gate(b, r('clear'), r('finalGate'), { stay: true });
+    b.sign('DAWN BREAKS!', 0.2, 3.2);
     b.flat(2.4).mark(r('out'), -20);
   },
   *solve(bot, r) {

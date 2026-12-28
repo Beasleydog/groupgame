@@ -6,7 +6,7 @@ import { THEMES } from './themes.ts';
 export const weatherWarning = defineLevel({
   id: 'weather-warning', name: 'Weather Warning', hint: 'Hold Action to anchor in the storm.',
   theme: THEMES.storm, ability: 'stone',
-  rooms: () => [
+  rooms: (n) => [
     start(),
     run('ice levi spikes'),
     checkpoint(),
@@ -19,7 +19,7 @@ export const weatherWarning = defineLevel({
     checkpoint(),
     stormCellar(),
     checkpoint(),
-    run('rclevi popper ice'),
+    run(n >= 4 ? 'rclevi poppers ice' : 'rclevi popper ice'),
     checkpoint(),
     eyeOfTheStorm(),
     checkpoint(),

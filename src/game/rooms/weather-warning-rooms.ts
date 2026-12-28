@@ -1,9 +1,11 @@
 import { TILE } from '../core/constants.ts';
 import type { Bot, Script } from '../bots/bot.ts';
+import { Bumper } from '../entities/bumper.ts';
 import { Button } from '../entities/button.ts';
 import { EvilLevi } from '../entities/evil-levi.ts';
 import { FlipBlock, Flipper } from '../entities/flip.ts';
 import { Gale } from '../entities/gale.ts';
+import { Ice } from '../entities/ice.ts';
 import { LeviLauncher } from '../entities/levi-launcher.ts';
 import { Mover } from '../entities/mover.ts';
 import { SinkPad } from '../entities/sink-pad.ts';
@@ -36,6 +38,7 @@ export const dropAnchor = (): Room => {
 
       b.flatPx(crowd(b.n, 0.35)).mark(r('start'));
       const floor = b.y;
+      b.sign('GALE WARNING!\nHOLD ACTION', -0.6, 3.6);
 
       // Always-on Updraft Shaft 1 + bottom Stone anchor button `a1`
       const s1X = b.x;
@@ -61,6 +64,7 @@ export const dropAnchor = (): Room => {
       b.mark(r('shutter1'), shut1W / 2);
 
       const s2X = midX + shut1W;
+      b.sign('DROP ANCHOR!', 0.7, 6.2);
       b.add(Updraft, { x: s2X, y: midY, w: w2, h: 6.8 * TILE });
       b.add(Button, { x: s2X + 4, y: midY, w: w2 - 8, emits: r('a2'), need: n2, linger: 0.45, until: r('done') });
       b.mark(r('a2'), shut1W + w2 / 2);
@@ -86,6 +90,7 @@ export const dropAnchor = (): Room => {
 
       const doneX = penX + shut2W + Math.round(0.4 * TILE);
       const doneW = Math.round(2.0 * TILE);
+      b.sign('CALM BUTTON!', 0.8, 8.8);
       b.add(Button, { x: doneX, y: penY, w: doneW, emits: r('done'), need: 1, latch: true });
       b.mark(r('done'), doneX - penX + doneW / 2);
       const spkX = doneX + doneW + Math.round(0.2 * TILE);
@@ -101,8 +106,9 @@ export const dropAnchor = (): Room => {
         dir: 1, need: Infinity, push: 230, tint: '#38c6c0', off: r('done'),
       });
 
-      // Drop Chute right of High Penthouse back down to floor
+      // Drop Chute right of High Penthouse back down to floor + slick storm-ice runway out!
       b.block(2.6, 12.0, 0.6, 9.0); // Backstop wall so nobody overshoots the chute
+      b.add(Ice, { x: b.x + Math.round(0.4 * TILE), y: floor, w: Math.round(2.4 * TILE) });
       b.flat(3.6).mark(r('out'), -24);
     },
     *solve(bot, r) {
@@ -246,6 +252,8 @@ export const windVane = (): Room => {
       // Flipper bay strictly left of Launch Strip (0.4t..2.5t, under the roof)
       b.add(Flipper, { x: x0 + 0.4 * TILE, y: floor - 3.6 * TILE, w: 2.1 * TILE, h: 3.6 * TILE, need: 1, emits: r('flip') });
       b.mark(r('flipBay'), 1.45 * TILE);
+      b.sign('LIVE RADAR:\nJUMP TO FLIP', 0.2, 2.7);
+      b.sign('STORM HQ', 0.7, 6.1);
 
       // Decorative sky wind-vane flags high above showing Pink vs Teal clearly
       b.add(FlipBlock, { x: x0 + (roofW + 1.8) * TILE, y: floor - 8.4 * TILE, w: 1.6 * TILE, h: 20, when: `!${r('flip')} & !${r('open')}`, tone: 0 });
@@ -279,13 +287,15 @@ export const windVane = (): Room => {
       b.flat(roofW).mark(r('chasmL'));
       const chasmL = b.x;
 
-      // 5.2t Chasm with permanent ground Bridge when `open` latches
+      // 5.2t Chasm with permanent ground Bridge when `open` latches + celebratory neon sky-vane bumper!
       b.add(Mover, { x: chasmL + 5.2 * TILE, y: floor, w: 5.2 * TILE, h: 22, dx: -5.2 * TILE, when: r('open'), stay: true, look: 'platform', speed: 560 });
+      b.add(Bumper, { x: chasmL + 2.6 * TILE, y: floor - 3.6 * TILE, r: 20, power: 680, color: '#38c6c0', when: r('open') });
       b.gap(5.2).mark(r('chasmR'));
       const chasmR = b.x;
 
       // Mid Loft Tier 1 (-1.2t): 2.2t safe landing + 2.0t retracting spikes (punishes failing to Stone-brake!)
       const tier1Y = floor - 1.2 * TILE;
+      b.sign('BRAKE IN STONE!', 0.4, 4.4);
       b.add(Spikes, { x: chasmR + 2.2 * TILE, y: tier1Y - 22, w: 2.0 * TILE, off: r('open') });
       // Return Perch (-2.6t, one-way shelf right over Tier 1 safe zone so Sky Gap LEFT is exactly 5.2t!)
       b.block(0, 2.6, 2.4, 0.35, true);
@@ -449,6 +459,7 @@ export const stormCellar = (): Room => {
       b.flatPx(crowd(b.n, 0.35)).mark(r('start'));
       const floor = b.y;
       const cellarY = floor + 180; // 4.5t deep -> 140px (3.5t) full-jump headroom under 40px surface slab!
+      b.sign('TORNADO SHELTER\nGOING DOWN!', -0.5, 3.6);
 
       // Spike-free SinkPad Foxhole Elevator (`depth: 76` -> sinks to floor + 92px, jumpable straight back out!)
       const foxX = b.x;
@@ -483,6 +494,7 @@ export const stormCellar = (): Room => {
       const arenaL = surfX + 1.2 * TILE, arenaR = surfX + 8.2 * TILE;
       const calmW = Math.max(Math.round(3.6 * TILE), (C + 1) * 36 + 20);
       const calmX = Math.round((arenaL + arenaR) / 2 - calmW / 2);
+      b.sign('DOG IN\nTHE BUNKER!', 3.4, -1.6);
       b.add(Button, { x: calmX, y: cellarY, w: calmW, emits: r('calm'), need: C + 2, latch: true, linger: 0.45 });
       b.mark(r('calm'), (calmX + calmW / 2) - surfX);
       b.add(EvilLevi, {
@@ -492,6 +504,7 @@ export const stormCellar = (): Room => {
 
       // Surface Crew station: `sPad` (`need: S`) in Gusting Pink Headwind + `LeviLauncher`
       const sPadX = surfX + Math.round(0.6 * TILE);
+      b.sign('LIVE REPORT:\nVERY WINDY!', 0.4, 3.6);
       b.add(Button, { x: sPadX, y: floor, w: sPadW, emits: r('sPad'), need: S, linger: 0.5, until: r('calm') });
       b.mark(r('sPad'), (sPadX + sPadW / 2) - surfX);
 
@@ -523,11 +536,13 @@ export const stormCellar = (): Room => {
 
       // Underground Escape Updraft (`when: r('done')`) lifting Cellar Crew straight up to the surface!
       const escX = surfX + Math.round(slabTiles * TILE);
+      b.sign('ALL CLEAR!', slabTiles + 0.2, 3.6);
       b.add(Updraft, { x: escX, y: cellarY, w: 2.2 * TILE, h: 6.4 * TILE, when: r('done') });
       b.mark(r('escape'), (slabTiles + 1.1) * TILE);
 
-      // Advance cursor past surface slab + Escape shaft to solid exit ground
+      // Advance cursor past surface slab + Escape shaft to icy exit ground
       b.x = escX + Math.round(2.2 * TILE);
+      b.add(Ice, { x: b.x + Math.round(0.2 * TILE), y: floor, w: Math.round(2.2 * TILE) });
       b.flat(3.0).mark(r('out'), -24);
     },
     *solve(bot, r) {
@@ -699,6 +714,7 @@ export const eyeOfTheStorm = (): Room => {
       b.flatPx(crowd(b.n, 0.3)).mark(r('start')).flat(0.6);
       const floor = b.y;
       const zoneStart = b.x;
+      b.sign('EYE OF THE STORM\nFREEZE ON RED!', -0.4, 4.2);
 
       // Arena 0 (4.8t): Normal Evil Levi + Pad 0 (`need: L + 2`)
       const a0 = b.x;
@@ -714,6 +730,7 @@ export const eyeOfTheStorm = (): Room => {
 
       if (two) {
         // 3.4t separation so Arena 1 is strictly outside Windbreak 0's 7.0t (280px) shadow!
+        b.sign('NO SHELTER!', 0.4, 3.8);
         b.flat(3.4);
         const a1 = b.x;
         const p1W = Math.round(5.0 * TILE);
@@ -728,6 +745,7 @@ export const eyeOfTheStorm = (): Room => {
 
       const openExpr = two ? `${r('p0')} & ${r('p1')}` : r('done');
       b.flat(0.6).mark(r('bridgeL'));
+      b.sign('SKIES CLEARING', 0.2, 3.6);
       bridge(b, 3.0, openExpr, { stay: true });
       gate(b, openExpr, r('gate'), { stay: true });
       b.flat(0.8);
@@ -746,6 +764,7 @@ export const eyeOfTheStorm = (): Room => {
         shut: 3.6, open: 1.6, off: r('done'),
       });
 
+      b.add(Ice, { x: b.x + Math.round(0.2 * TILE), y: floor, w: Math.round(1.9 * TILE) });
       b.flat(2.4).mark(r('out'), -20);
     },
     *solve(bot, r) {
@@ -910,6 +929,7 @@ export const blackoutGale = (): Room => {
 
       b.flatPx(crowd(b.n, 0.25)).mark(r('start'));
       const floor = b.y;
+      b.sign('POWER OUTAGE!\nANCHOR LEFT', -0.4, 3.6);
 
       // Left Updraft (`!open`) recessed 1.2t below floor so Stone anchors never cast a LEE wind shadow over Launch Lip!
       const uX = b.x;
@@ -926,6 +946,10 @@ export const blackoutGale = (): Room => {
 
       // Spike Sea: 6.0t (2p) or 9.2t (3–7p, requires 1 Stone Stepping Stone Anvil-Drop at 4.6t!)
       b.mark(r('midStone'), 4.6 * TILE);
+      b.sign(hasStone ? 'STEPPING STONE!' : 'SUPER JUMP!', hasStone ? 2.8 : 1.4, 4.2);
+      // Neon lightning-rod bumpers ignite over the retracted Spike Sea once the blackout storm clears!
+      b.add(Bumper, { x: edge + seaTiles * 0.35 * TILE, y: floor - 3.6 * TILE, r: 20, power: 680, color: '#38c6c0', when: r('open') });
+      b.add(Bumper, { x: edge + seaTiles * 0.68 * TILE, y: floor - 3.6 * TILE, r: 20, power: 680, color: '#ffd43b', when: r('open') });
       b.spikes(seaTiles, r('open'));
       const farX = b.x;
       b.mark(r('far'));
@@ -950,6 +974,7 @@ export const blackoutGale = (): Room => {
       const openX = penX + Math.round((penTiles * TILE - openW) / 2);
 
       // Dark Pen: Normal (2-3p) or RC-Car (4-7p) Evil Levi + `open` latch (`need: boopers + 2`)
+      b.sign('CALM THE STORM!', 0.6, 3.8);
       b.add(Button, { x: openX, y: floor, w: openW, emits: r('open'), need: boopers + 2, latch: true, linger: 0.45 });
       b.mark(r('open'), (openX + openW / 2) - penX);
       b.add(EvilLevi, {

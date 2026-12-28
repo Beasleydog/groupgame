@@ -6,6 +6,7 @@ import { Button } from '../entities/button.ts';
 import { Cord } from '../entities/cord.ts';
 import { EvilLevi } from '../entities/evil-levi.ts';
 import { Hoop } from '../entities/hoop.ts';
+import { MoonZone } from '../entities/moon-zone.ts';
 import { Mover } from '../entities/mover.ts';
 import { SinkPad } from '../entities/sink-pad.ts';
 import { Spikes } from '../entities/spikes.ts';
@@ -37,7 +38,10 @@ export const bungeeBounce = (): Room => {
       b.mark(r('crate')).add(Box, { x: b.x, y: b.y, w: crateW, h: crateH, need: share(b.n, 0.6), bouncy: true });
       // Solid 2.6t Low Ceiling over the push runway prevents bouncing before the crate drops into the pit.
       b.block(-0.5, 30, runToPit + 0.5, 30 - 2.6);
+      b.sign('Push into pit!', 1.2, 2.0);
       b.flat(runToPit).mark(r('edge'));
+      const pitX = b.x, pitFloor = b.y;
+      b.sign('Bounce on 3!', 1.4, 2.6);
       // 2.8t (112px) wide, 1.5t (60px) deep spike pit: Trampoline Crate drops flush at y = 0.
       b.add(Spikes, { x: b.x, y: b.y + pitDeep - 22, w: pitW * TILE });
       b.block(0, -pitDeep / TILE, pitW, 10);
@@ -45,6 +49,9 @@ export const bungeeBounce = (): Room => {
       b.block(0.4, loftUp, loftW, 0.45, true);
       const padX = b.x + Math.round((0.4 + loftW / 2) * TILE - padW / 2);
       b.add(Button, { x: padX, y: b.y - loftUp * TILE, w: padW, emits: r('open'), need, latch: true });
+      b.sign('Squad lift!', 0.4 + loftW / 2, loftUp + 2.2);
+      // Zero-G Bungee Celebration once the squad latches the 4.2t Loft together!
+      b.add(MoonZone, { x: pitX, y: pitFloor - Math.round((loftUp + 2.4) * TILE), w: Math.round((pitW + 3.4) * TILE), h: Math.round((loftUp + 2.4) * TILE), gravity: 0.44, when: r('open') });
       b.mark(r('pad'), padX - b.x + padW / 2);
       b.gap(pitW).flat(3.6);
       gate(b, r('open'), r('gate'), { stay: true }).flat(2.5);
@@ -112,12 +119,14 @@ export const wreckingBall = (): Room => {
       const spikeY = b.y + (k === 1 ? 204 : 354);
       b.uses('careful');
       b.flatPx(crowd(b.n, 0.5)).mark(r('shaft'));
+      b.sign('Drop in, wrecking ball!', 1.1, 3.0);
       // Under-bridge chamber & spikes across the full 16.9t span.
       b.block(0, -(spikeY - b.y + 22) / TILE, totalSpan, 8);
       b.add(Spikes, { x: b.x, y: spikeY, w: totalSpan * TILE });
       // 2.4t Entry Shaft gap.
       b.gap(shaftW).mark(r('cat'));
       const catX = b.x;
+      b.sign('Watch your step!', 5.7, 3.0);
       // 11.5t catwalk: 3.0 + 1.2 + 3.1 + 1.2 + 3.0 = 11.5t, with 2 Red Buttons (w: 38) on thin deck slabs.
       trapdoor(b, 3.0, r('oops'));
       b.block(0, 0, 1.2, 0.65).add(Button, { x: b.x + 5, y: b.y, w: 38, emits: r('oops'), evil: true }).mark(r('rb0'), 24).gap(1.2);
@@ -131,7 +140,13 @@ export const wreckingBall = (): Room => {
       b.add(Cord, { x: b1X, y: bell1Y, top: b.y + 26, emits: r('b1'), linger: 9.0 });
       b.marks[r('b0')] = b0X; b.marks[r('b1')] = b1X;
       // 3.0t one-way Exit Hatch flush at y = 0 so danglers climb straight up from underneath.
-      b.mark(r('hatch')).block(0, 0, hatchW, 0.45, true).gap(hatchW).mark(r('far'));
+      b.mark(r('hatch')).sign("Haul 'em up!", 1.5, 3.0);
+      // Lunar Extraction Beam: ringing both under-bridge bells lights up anti-gravity in the Exit Hatch shaft!
+      b.add(MoonZone, {
+        x: b.x, y: b.y - Math.round(1.4 * TILE), w: Math.round(hatchW * TILE), h: spikeY - b.y + Math.round(1.2 * TILE),
+        gravity: 0.48, when: `${r('b0')} & ${r('b1')} | ${r('done')}`,
+      });
+      b.block(0, 0, hatchW, 0.45, true).gap(hatchW).mark(r('far'));
       b.flat(2.4);
       gate(b, `${r('b0')} & ${r('b1')} | ${r('done')}`, r('gate'), { stay: false, returnSpeed: 340 });
       b.flat(1.2);
@@ -272,6 +287,7 @@ export const hookLineLevi = (): Room => {
       const btnX = hatchX - 8 - padW;
       // Left 2.0t solid ceiling slab over the Dog Den + HatchBtn flush at y = 0.
       b.block(0, 0, 2.0, 0.65);
+      b.sign("Gone fishin'!", 0.4, 3.0);
       b.add(Button, { x: btnX, y: floor, w: padW, emits: r('hatch'), need: anchors, until: r('done') });
       b.marks[r('btn')] = btnX + padW / 2;
       b.marks[r('btnLeft')] = btnX;
@@ -281,8 +297,14 @@ export const hookLineLevi = (): Room => {
         when: `${r('hatch')} | ${r('levi')} | ${r('done')}`, speed: 560, returnSpeed: 360, slick: true, look: 'floor',
       });
       b.mark(r('hatch'), 2.0 * TILE);
+      b.sign('Boop the dog!', 3.3, 3.0);
       // Right 2.0t one-way exit grate over the Dog Den: solid from above, lets hauled danglers pop straight up toward the Exit Gate!
       b.block(4.6, 0, 2.0, 0.45, true);
+      // Victory Low-G Catch Celebration over the Exit Grate & Gate once `done` latches!
+      b.add(MoonZone, {
+        x: hatchX + Math.round(2.4 * TILE), y: floor - Math.round(3.6 * TILE), w: Math.round(5.2 * TILE), h: Math.round(3.6 * TILE),
+        gravity: 0.48, when: r('done'),
+      });
       // Underground Dog Den floor, 1.0t corner spikes (40px clear of Hatch!), need: 2 pad, and Evil Levi!
       b.block(0, -denDepth / TILE, denW, 10);
       b.add(Spikes, { x: denLeft, y: floor + denDepth - 22, w: TILE });
@@ -298,7 +320,7 @@ export const hookLineLevi = (): Room => {
       b.gap(denW).mark(r('denRight')).flat(1.6);
       gate(b, `${r('levi')} | ${r('done')}`, r('gate'), { stay: false, returnSpeed: 340 });
       b.flat(1.2);
-      button(b, r('done'), 1, { latch: true });
+      button(b, r('done'), 1, { latch: true }).sign('Good catch!', 0.4, 2.8);
       b.flatPx(crowd(b.n, 0.5) + 180);
     },
     *solve(bot, r) {
@@ -417,8 +439,9 @@ export const pitShot = (): Room => {
       const k = chain(b.n), anchors = b.n - k, deep = k === 1 ? 128 : 272;
       const padW = Math.max(52, anchors * 34 + 12);
       b.flatPx(crowd(b.n) + k * HAUL - 20);
-      button(b, r('lid'), anchors, { w: padW, linger: 0.12, until: r('in') }).flat(0.35).mark(r('edge'));
+      button(b, r('lid'), anchors, { w: padW, linger: 0.12, until: r('in') }).sign('Hold the lid!', -0.8, 3.0).flat(0.35).mark(r('edge'));
       const edge = b.x, floor = b.y;
+      b.sign('Dangle & kick!', 1.3, 3.0);
       // 8.2t canyon spikes + floor at y + deep + 64.
       b.add(Spikes, { x: edge, y: floor + deep + 64, w: canyonW * TILE });
       b.block(0, -(deep + 86) / TILE, canyonW, 8);
@@ -443,6 +466,12 @@ export const pitShot = (): Room => {
       b.add(Mover, {
         x: edge + canyonW * TILE, y: floor, w: bridgeW * TILE, h: 22,
         dx: -Math.round(bridgeW * TILE), when: r('in'), stay: true, look: 'platform', speed: 480,
+      });
+      b.sign('Canyon swish!', (hoopCx - edge) / TILE, 3.2);
+      // Swish Crossing: once the ball scores, low-G stardust lights up the shaft & canyon bridge for a floaty roped leap!
+      b.add(MoonZone, {
+        x: edge, y: floor - Math.round(3.2 * TILE), w: Math.round(canyonW * TILE), h: deep + Math.round(3.2 * TILE),
+        gravity: 0.48, when: r('in'),
       });
       b.gap(canyonW).mark(r('far')).flat(3.0);
     },
@@ -553,10 +582,12 @@ export const winchVault = (): Room => {
       b.add(Spikes, { x: padX + 2, y: floor + sinkDepth, w: padW - 4, off: r('done') });
       b.block(0, -(sinkDepth + 22) / TILE, padW / TILE, 14);
       b.mark(r('pad'), padW / 2);
+      b.sign('Lower the winch!', padW / (2 * TILE), 3.0);
       b.x += Math.round(padW);
       b.flat(1.0).mark(r('edge'));
       // 2.6t flush Mover Hatch slides past the 1.0t one-way exit grate into the solid far bank when open!
       const hatchX = b.x;
+      b.sign('Ring the deep bell!', 1.4, 3.0);
       b.add(Mover, {
         x: hatchX, y: floor, w: hatchW * TILE, h: 26, dx: (hatchW + 1.0) * TILE,
         when: `${r('winch')} | ${r('bell')} | ${r('done')}`, speed: 780, returnSpeed: 420, slick: true, look: 'floor',
@@ -567,12 +598,17 @@ export const winchVault = (): Room => {
       b.mark(r('bell'), 0.85 * TILE);
       b.add(Spikes, { x: hatchX, y: floor + bellDepth + 52, w: (hatchW + 1.0) * TILE });
       b.block(0, -(bellDepth + 74) / TILE, hatchW + 1.0, 6);
+      // Victory Low-G Heist Celebration above the shaft & gate once `done` latches!
+      b.add(MoonZone, {
+        x: hatchX, y: floor - Math.round(3.4 * TILE), w: Math.round((hatchW + 4.4) * TILE), h: Math.round(3.4 * TILE),
+        gravity: 0.48, when: r('done'),
+      });
       b.gap(hatchW).mark(r('far'));
       b.block(0, 0, 1.0, 0.45, true).gap(1.0).flat(1.6);
       // Toothed Crusher Gate -> latched `done` button!
       gate(b, `${r('bell')} | ${r('done')}`, r('gate'), { crush: true, stay: false, returnSpeed: 340 });
       b.flat(1.2);
-      button(b, r('done'), 1, { latch: true });
+      button(b, r('done'), 1, { latch: true }).sign('Heist complete!', 0.4, 2.8);
       b.flatPx(crowd(b.n, 0.5) + 180);
     },
     *solve(bot, r) {

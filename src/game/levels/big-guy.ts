@@ -6,18 +6,18 @@ import { THEMES } from './themes.ts';
 export const bigGuyLevel = defineLevel({
   id: 'big-guy', name: 'Big Guy', hint: 'Lean and he walks. Jump together and he jumps.',
   theme: THEMES.mint, ability: 'grab',
-  rooms: () => [
-    start({ room: 4 }),
-    run('sleeplevi popper wide'),
+  rooms: (n) => [
+    start({ room: 4, sign: 'All aboard the\nSafari Express!' }),
+    run(n >= 4 ? 'sleeplevi popper wide ice' : 'sleeplevi popper wide'),
     checkpoint(),
-    bigGuy({ tiles: 14, walls: [8] }),
+    bigGuy({ tiles: 14, walls: [8], sign: 'Lean to drive!\nJump together to hop!' }),
     checkpoint(),
     safariBus(),
     checkpoint(),
     breather(),
     flipEscalator(),
     checkpoint(),
-    run('rclevi gap launcher'),
+    run(n >= 4 ? 'rclevi gap launcher ice' : 'rclevi gap launcher'),
     checkpoint(),
     giantDoorstop(),
     checkpoint(),
@@ -25,6 +25,7 @@ export const bigGuyLevel = defineLevel({
     checkpoint(),
     chase([terrain((b) => b.flat(4)), galeConvoy()], { speed: () => 38 }),
     checkpoint(),
+    terrain((b) => b.sign('Best bus driver ever!', 0.4, 4.4).flat(1.5)),
     exit(),
   ],
 });

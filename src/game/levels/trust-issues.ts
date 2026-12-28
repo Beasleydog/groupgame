@@ -7,7 +7,7 @@ export const trustIssues = defineLevel({
   id: 'trust-issues', name: 'Trust Issues', hint: 'Every red button here is a choice. Pull a face to answer one.',
   theme: THEMES.bile, ability: 'grab',
   rooms: (n) => [
-    start(),
+    start({ sign: 'Trust your friends.\nMostly.' }),
     run(n >= 4 ? 'spitter levi wide' : 'spitter gap wide'),
     checkpoint(),
     cannonDoor(),

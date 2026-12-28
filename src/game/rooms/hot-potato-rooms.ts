@@ -54,6 +54,7 @@ export const hotGrate = (): Room => {
       const botY = b.y; // topY + 112px
 
       // 2.2t drop-in pit with 1.0t x 1.4t left re-entry step
+      b.sign('Bunk beds!', -0.4, 6.4);
       b.block(0, 1.4, 1.0, 1.4);
 
       // Solid 0.25t (10px) floor grate separating Top (topY) and Bottom (botY, headroom 102px)
@@ -67,6 +68,7 @@ export const hotGrate = (): Room => {
       b.add(Ember, { x: bombX, y: bombY, fuse, goalX, goalY, emits: r('boom') });
 
       // Section 1: Bottom Sleeping Evil Levi (3.4t..6.6t), Top topBtn, Bottom GateB (retracts DOWN!)
+      b.sign("Shhh... Levi's napping", 3.6, 1.9);
       b.add(EvilLevi, { x: dropX + 3.4 * TILE, to: dropX + 6.6 * TILE, y: botY, sleep: true, lunge: true });
       b.add(Button, { x: dropX + 5.6 * TILE, y: topY, w: 48, emits: r('topBtn'), need: 1, linger: 0.6, until: r('boom') });
       b.mark(r('topBtn'), 5.6 * TILE + 24);
@@ -77,6 +79,7 @@ export const hotGrate = (): Room => {
       b.mark(r('gateB'), 7.2 * TILE);
 
       // Pass Window 1 (8.2t..9.0t, >40px past Sleeping Levi) + Top GateT (9.2t) with solid wall to sky
+      b.sign('Pass through!', 7.8, 6.6);
       b.mark(r('win1'), 8.6 * TILE);
       b.add(Mover, {
         x: dropX + 9.2 * TILE, y: topY - 120, w: 32, h: 120, dy: -114,
@@ -86,6 +89,7 @@ export const hotGrate = (): Room => {
       b.mark(r('gateT'), 9.2 * TILE);
 
       // Section 2: Bottom Evil Levi (RC at 4–7p, lunge: false), latched botBtn, Pass Window 2, ExitGateB
+      b.sign(b.n >= 4 ? 'Vroom vroom!' : 'Fetch!', 10.8, 1.9);
       b.add(EvilLevi, {
         x: dropX + 10.0 * TILE, to: dropX + 14.0 * TILE, y: botY,
         rc: b.n >= 4, speed: b.n >= 4 ? 114 : 72, lunge: false,
@@ -285,6 +289,7 @@ export const chompPass = (): Room => ({
 
     b.flatPx(crowd(b.n, 0)).flat(0.8);
     // 1.6t low entry tunnel over Ember
+    b.sign('Chomp! Chomp!', -1.4, 3.6);
     b.block(0, 30, 1.6, 30 - 1.6);
     const bombX = b.x + 0.8 * TILE, bombY = b.y - 26;
     b.mark(r('bomb'), 0.8 * TILE).flat(2.2);
@@ -335,6 +340,7 @@ export const chompPass = (): Room => ({
       b.flat(2.2).mark(r('goal'));
     }
 
+    b.sign('BOOM!', -1.2, 3.6);
     b.add(Ember, { x: bombX, y: bombY, fuse, goalX: b.x, goalY: b.y, emits: r('boom') });
     b.flat(1.4);
     gate(b, r('boom'), r('gate'), { stay: true, speed: 900 }).flat(1.8);
@@ -537,7 +543,7 @@ export const hotBounce = (): Room => {
       b.mark(r('bomb'), 0.8 * TILE).flat(2.0);
 
       const p1X = b.x, floor = b.y;
-      b.mark(r('p1'));
+      b.mark(r('p1')).sign('Boing delivery!', 0.4, 3.8);
 
       // One-way Platform 1 (up = 5.5t, w = 3.2t) with `roof` latch
       b.block(0, up, 3.2, 0.45, true);
@@ -563,10 +569,12 @@ export const hotBounce = (): Room => {
       b.mark(r('goalGate'), 9.9 * TILE);
 
       const goalX = p1X + 12.2 * TILE, goalY = floor - up * TILE;
+      b.sign('Sky dunk!', 10.6, up + 3.0);
       b.mark(r('goal'), 12.2 * TILE);
       b.add(Ember, { x: bombX, y: bombY, fuse, goalX, goalY, emits: r('boom') });
 
       // Floor CratePad directly beneath Platform 2's landing bay (7.5t..9.9t) + 0.7t x 0.7t floor stopper
+      b.sign('Park crate here!', 7.6, 3.0);
       b.add(Button, { x: p1X + 7.5 * TILE, y: floor, w: 96, emits: r('pad'), need: b.n + 1, boxes: true, latch: true });
       b.mark(r('pad'), 7.5 * TILE + 48);
       b.block(9.9, 0.7, 0.7, 0.7);
@@ -719,7 +727,7 @@ export const carryOn = (): Room => ({
     b.mark(r('bomb'), 0.8 * TILE).flat(1.6);
 
     // Open grabbing vestibule before PairDoor
-    b.flat(3.2);
+    b.sign('Carry-on only!', 0.4, 3.6).flat(3.2);
     const doorX = b.x;
     b.block(0, 30, 0.8, 30 - 84 / TILE);
     b.add(PairDoor, { x: doorX, y: b.y, w: 32, h: 84 }).mark(r('door')).flatPx(32);
@@ -733,7 +741,7 @@ export const carryOn = (): Room => ({
 
     // 5.4t runway patrolled by Evil Levi (RC Car at 4–7p, lunge: false), leaving 0.6t entry landing & 2.2t safe throw deck
     const runX = b.x;
-    b.mark(r('runway'));
+    b.mark(r('runway')).sign(b.n >= 4 ? 'Beep beep!' : 'Watch toes!', 0.8, 3.6);
     b.add(EvilLevi, {
       x: runX + 0.6 * TILE, to: runX + 3.2 * TILE, y: b.y,
       rc: b.n >= 4, speed: b.n >= 4 ? 116 : 74, lunge: false,
@@ -741,7 +749,7 @@ export const carryOn = (): Room => ({
     b.flat(5.4);
 
     // 6.6t throw pit (bridge ONLY on boom, stay: true — tucked inside the far right cliff so it never pokes into the 2.4t pit!)
-    b.mark(r('edge'));
+    b.mark(r('edge')).sign('Express airmail!', -1.8, 4.2);
     const bridgeW = 6.6 * TILE;
     b.add(Mover, {
       x: b.x + bridgeW, y: b.y + 1, w: bridgeW, h: 22, dx: -bridgeW,
