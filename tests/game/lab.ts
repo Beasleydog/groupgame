@@ -325,6 +325,11 @@ export const ROOMS: Record<string, { room: (n: number) => R.Room; ability?: Abil
   stormCellar: { room: () => R.stormCellar(), ability: 'stone' },
   eyeOfTheStorm: { room: () => R.eyeOfTheStorm(), ability: 'stone' },
   blackoutGale: { room: () => R.dark([R.blackoutGale()]), ability: 'stone' },
+  shotgunCrossfire: { room: () => R.shotgunCrossfire() },
+  fireDrill: { room: () => R.fireDrill() },
+  doubleDecker: { room: () => R.doubleDecker() },
+  tollPlaza: { room: () => R.tollPlaza() },
+  shotgunFinale: { room: () => R.shotgunFinale() },
   newMail: { room: () => R.hatMail() },
   riftCode: { room: () => R.rift([splitCode()]) },
 };

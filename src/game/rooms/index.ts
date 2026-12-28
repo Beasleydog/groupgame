@@ -67,3 +67,4 @@ export * from './tied-rooms.ts';
 export * from './rush-hour-rooms.ts';
 export * from './air-mail-rooms.ts';
 export * from './weather-warning-rooms.ts';
+export * from './shotgun-rooms.ts';

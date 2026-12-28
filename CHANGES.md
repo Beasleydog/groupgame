@@ -18,6 +18,13 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 36. Shotgun (`shotgun`)
+- **Shotgun Crossfire (`shotgunCrossfire`):** Suns and Moons trade driver/gunner seats aboard `BigGuy` while shielding each other from team-colored lasers and `LeviLauncher` volleys.
+- **Fire Drill (`fireDrill`):** coordinate `BigGuy` escorting with overhead `Updraft` rides, `SinkPad` gates, and Evil Levi patrols across both teams.
+- **Double Decker (`doubleDecker`):** split Sun and Moon duties across a two-story convoy deck where upper riders flip switches while lower passengers steer `BigGuy` past hazards.
+- **Toll Plaza (`tollPlaza`):** weave `BigGuy` through staggered Sun/Moon toll booths and RC-Car Evil Levi patrols where each team unlocks the next barrier in turn.
+- **Shotgun Finale (`shotgunFinale` — Finale):** all-hands `BigGuy` convoy finale mixing Sun/Moon seat swaps, team lasers, `SinkPad`s, and Evil Levi boops (0 deaths in all 5 new rooms across 2–7p!).
+
 ### 35. Weather Warning (`weather-warning`)
 - **Drop Anchor (`dropAnchor`):** turn to Stone to resist roaring headwinds on `Ice` and shelter teammates stepping onto storm switches.
 - **Wind Vane (`windVane`):** toggle Pink/Teal `FlipBlock` wind reversals while Stone anchors hold position against directional gusts and Evil Levi patrols.

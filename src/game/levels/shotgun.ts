@@ -1,36 +1,33 @@
-import { bigGuy, bodyguard, breather, bully, cannonDoor, ceilingWalk, chase, checkpoint, dark, defineLevel, exit, highHoop, piggyback, run, start, swapped, terrain, umbrella } from '../rooms/index.ts';
+import { breather, checkpoint, defineLevel, exit, run, start } from '../rooms/index.ts';
+import { doubleDecker, fireDrill, shotgunCrossfire, shotgunFinale, tollPlaza } from '../rooms/shotgun-rooms.ts';
 import { THEMES } from './themes.ts';
 
-/** Big Guy with a seating plan. */
+/** Sun calls shotgun. Until it is Moon's turn. */
 export const shotgun = defineLevel({
-  id: 'shotgun', name: 'Shotgun', hint: 'Sun rides up front. For everyone\'s sake.',
-  theme: THEMES.peach, ability: 'grab', teams: true,
-  rooms: () => [
+  id: 'shotgun',
+  name: 'Shotgun',
+  hint: "Sun calls shotgun. Until it is Moon's turn.",
+  theme: THEMES.peach,
+  ability: 'grab',
+  teams: true,
+  rooms: (n) => [
     start(),
-    run('popper spitter spikes perch'),
+    run(n >= 4 ? 'launcher levi spikes perch' : 'launcher spikes perch'),
     checkpoint(),
-    bodyguard({ tiles: 9 }),
+    shotgunCrossfire(),
     checkpoint(),
-    bigGuy({ tiles: 16, escort: true }),
+    fireDrill(),
     checkpoint(),
-    run('stomper crumble spikes'),
+    run(n >= 4 ? 'stomper rclevi crumble beamgap' : 'stomper crumble beamgap'),
     checkpoint(),
     breather(),
-    highHoop(),
+    doubleDecker(),
     checkpoint(),
-    swapped([umbrella({ count: 3 })]),
+    run(n >= 4 ? 'launcher sleeplevi poppers' : 'launcher sleeplevi popper'),
     checkpoint(),
-    bully(),
+    tollPlaza(),
     checkpoint(),
-    run('spitgap popper beamgap'),
-    checkpoint(),
-    dark([ceilingWalk()]),
-    checkpoint(),
-    dark([piggyback({ tiles: 9 })]),
-    checkpoint(),
-    cannonDoor(),
-    checkpoint(),
-    chase([terrain((b) => b.flat(6)), bigGuy({ tiles: 24, walls: [6, 16] })], { speed: (n) => Math.max(40, 90 - 7 * n) }),
+    shotgunFinale(),
     checkpoint(),
     exit(),
   ],
