@@ -84,7 +84,8 @@ export const overhangStairs = ({ toss = false }: { toss?: boolean } = {}): Room 
       // One head at a time: up close behind whoever stands on this one, and hop.
       const at = level(bot.p);
       if (at < goal) {
-        const next = who(at).body;
+        const next = who(at)?.body;
+        if (!next) { yield; continue; }
         yield* creep(bot, next.x - WIDE - 3);
         bot.jump = true; yield;
         while (!bot.p.grounded || bot.b.vy < 0) { bot.jump = bot.b.vy < 0; if (bot.b.bottom <= next.y && bot.b.x < next.x - 14) bot.right = true; yield; }
@@ -92,6 +93,7 @@ export const overhangStairs = ({ toss = false }: { toss?: boolean } = {}): Room 
       }
       if (me < k) { yield* creep(bot, x(me)); continue; }
       if (toss) {
+        if (!who(k - 1)) { yield; continue; }
         yield* creep(bot, who(k - 1).body.x);
         yield* bot.until(() => bot.p.heldBy !== null || level(bot.p) !== k);
         yield* bot.until(() => bot.p.heldBy === null);

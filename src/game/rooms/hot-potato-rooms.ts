@@ -710,7 +710,8 @@ export const hotBounce = (): Room => {
  */
 export const carryOn = (): Room => ({
   lay(b, r) {
-    const fuse = b.n >= 4 ? 3.1 : 3.4;
+    // Seven people get in each other's way enough as it is: a longer fuse, room to stand, and sooner your turn again.
+    const fuse = b.n >= 7 ? 4.2 : b.n >= 4 ? 3.1 : 3.4;
     b.uses('throw');
 
     b.flatPx(crowd(b.n, 0)).flat(0.8);
@@ -739,7 +740,7 @@ export const carryOn = (): Room => ({
       x: runX + 0.6 * TILE, to: runX + 3.2 * TILE, y: b.y,
       rc: b.n >= 4, speed: b.n >= 4 ? 116 : 74, lunge: false,
     });
-    b.flat(5.4);
+    b.flat(b.n >= 7 ? 7.6 : 5.4);
 
     // 6.6t throw pit (bridge ONLY on boom, stay: true — tucked inside the far right cliff so it never pokes into the 2.4t pit!)
     b.mark(r('edge'));
@@ -754,7 +755,7 @@ export const carryOn = (): Room => ({
     b.mark(r('far')).flat(1.2);
     gate(b, `${r('all')} | ${r('boom')}`, r('goalGate'), { stay: true, speed: 600 });
     b.flat(2.2).mark(r('goal'));
-    b.add(Ember, { x: bombX, y: bombY, fuse, goalX: b.x, goalY: b.y, emits: r('boom') });
+    b.add(Ember, { x: bombX, y: bombY, fuse, goalX: b.x, goalY: b.y, emits: r('boom'), memory: b.n >= 7 ? 1 : undefined });
     b.flat(1.4);
     gate(b, r('boom'), r('exitGate'), { stay: true, speed: 900 }).flat(2.0);
   },

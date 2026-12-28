@@ -8,9 +8,9 @@ import type { World } from '../core/world.ts';
 
 /**
  * A lit bomb. Whoever carries it has `fuse` seconds to touch somebody else, who starts afresh.
- * Each present player gets a turn before a previous carrier can catch it again. Bring it to `goalX` and it blows a hole in whatever listens to `emits`.
+ * Each present player gets a turn before a previous carrier can catch it again. With `memory`, only the last so many carriers have to wait. Bring it to `goalX` and it blows a hole in whatever listens to `emits`.
  */
-export class Ember extends Entity<{ x: number; y: number; fuse: number; goalX: number; goalY: number; emits: string }, { done: boolean }> {
+export class Ember extends Entity<{ x: number; y: number; fuse: number; goalX: number; goalY: number; emits: string; memory?: number }, { done: boolean }> {
   override state = { done: false };
   override persistent = true;
   override z = 60;
@@ -77,6 +77,7 @@ export class Ember extends Entity<{ x: number; y: number; fuse: number; goalX: n
     const next = w.playersIn(reach).find(o => this.ready(o.slot, w));
     if (next) {
       this.used.add(p.slot);
+      if (this.used.size > (this.props.memory ?? Infinity)) this.used.delete([...this.used][0]);
       this.left = fuse;
       this.passes++;
       this.take(next.slot, w);

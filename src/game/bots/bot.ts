@@ -286,6 +286,8 @@ export class Bot {
       if (!this.p.grounded || Math.abs(b.cx - last) > 6) { stuck = 0; last = b.cx; } else stuck++;
       if (stuck > 60 && Math.abs(d) < 45 && !o.tol && typeof to === 'number') return;
       const s = Math.sign(d);
+      // Held here by the edge of the screen, because the others have gone on. Catch up instead.
+      if (stuck > 30 && s < 0 && this.p.pinned && !this.roped && Math.abs(d) < 60 && !o.tol && typeof to === 'number') return;
       // Roped to people who have gone on: no amount of pulling gets us back there.
       if (s < 0 && typeof to === 'number' && this.roped) { if (b.cx < least - 8) { least = b.cx; tugged = 0; } else if (++tugged > 200 && this.p.grounded) return; }
       rising = rising && b.vy < 0;

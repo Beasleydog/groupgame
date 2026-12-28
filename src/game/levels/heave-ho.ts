@@ -1,6 +1,6 @@
 import { TILE } from '../core/constants.ts';
 import { EvilLevi } from '../entities/evil-levi.ts';
-import { checkpoint, defineLevel, exit, hoop, movingDay, run, scaffold, skyHook, start, stopgap, terrain, walkTheDog } from '../rooms/index.ts';
+import { checkpoint, defineLevel, exit, expressBelts, hoop, movingDay, run, scaffold, skyHook, start, stopgap, terrain, walkTheDog } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
 /** Crates, balls, and Evil Levis: push together, bounce together, walk the dog, and sky-hook it home. */
@@ -30,7 +30,7 @@ export const heaveHo = defineLevel({
     checkpoint(),
     walkTheDog(),
     checkpoint(),
-    run(n >= 4 ? 'spitter grump ice stomper' : 'spitter grump ice'),
+    expressBelts(),
     checkpoint(),
     terrain((b) => b.flat(2)),
     skyHook(),

@@ -1,6 +1,6 @@
 import { Tether } from '../modifiers/tether.ts';
 import { bungeeBounce, hookLineLevi, pitShot, winchVault, wreckingBall } from '../rooms/chain-rooms.ts';
-import { bellWell, breather, checkpoint, defineLevel, exit, run, start } from '../rooms/index.ts';
+import { bellWell, breather, checkpoint, defineLevel, exit, run, start, thinAir } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
 /** With a rope, plain gaps stop being a solo job. */
@@ -18,7 +18,7 @@ export const chainGang = defineLevel({
     wreckingBall(),
     checkpoint(),
     breather(),
-    run(n >= 4 ? 'down gap grumps' : 'down gap grump'),
+    thinAir({ kite: true, sign: 'Lovely day for a kite' }),
     checkpoint(),
     hookLineLevi(),
     checkpoint(),

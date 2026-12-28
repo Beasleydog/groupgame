@@ -1,5 +1,5 @@
 import { Spring } from '../entities/spring.ts';
-import { checkpoint, curbService, defineLevel, exit, humanStairs, overhangStairs, run, skylight, start, terrain } from '../rooms/index.ts';
+import { checkpoint, curbService, defineLevel, exit, humanStairs, overhangStairs, run, skylight, skyline, start, terrain } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
 /** Heads are floors: a chimney to climb, a doorstep to get scooped off, stairs made of people, and stairs that hang out over the pit. */
@@ -16,7 +16,7 @@ export const standOnMe = defineLevel({
     terrain((b) => b.flat(2)),
     curbService(),
     terrain((b) => b.flat(0.5)),
-    run(n >= 4 ? 'ice grump wide' : 'ice gap'),
+    skyline(),
     checkpoint(),
     terrain((b) => b.flat(0.5)),
     humanStairs(),

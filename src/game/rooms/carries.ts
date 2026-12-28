@@ -140,7 +140,7 @@ export const lastPassenger = (): Room => ({
       while (bot.p.heldBy) { bot.jump = w.ticks % 6 < 3; yield; }
       while (!bot.p.grounded) { bot.right = true; yield; }
     };
-    yield* bot.lineUp(x - 28, order);
+    yield* bot.lineUp(x - 28, order, undefined, true);
     const odd = n % 2 === 1, last = n - 1;
     if (odd && place === last) {
       yield* bot.until(() => who(last - 1).body.right < x && who(last - 1).grounded && over(last - 2));

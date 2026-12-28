@@ -2,7 +2,7 @@ import { TILE } from '../core/constants.ts';
 import { Bumper } from '../entities/bumper.ts';
 import { Ice } from '../entities/ice.ts';
 import { carryOn, chompPass, hotBounce, hotGrate } from '../rooms/hot-potato-rooms.ts';
-import { bombMail, breather, checkpoint, defineLevel, exit, hotPotato, run, start, terrain } from '../rooms/index.ts';
+import { bombMail, breather, checkpoint, defineLevel, exit, hotPotato, rooftops, run, start, terrain } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
 /** Learn to pass, bounce, leapfrog crushers, and throw a live fuse across the finale. */
@@ -24,7 +24,7 @@ export const hotPotatoLevel = defineLevel({
     hotGrate(),
     checkpoint(),
     breather(),
-    run(n >= 4 ? 'spitgrump crumble popper' : 'spitgrump crumble'),
+    rooftops(),
     checkpoint(),
     chompPass(),
     checkpoint(),

@@ -34,6 +34,7 @@ export * from './balls.ts';
 export * from './rules.ts';
 export * from './skills.ts';
 export * from './runs.ts';
+export * from './joyrides.ts';
 export * from './perils.ts';
 export * from './flights.ts';
 export * from './carries.ts';

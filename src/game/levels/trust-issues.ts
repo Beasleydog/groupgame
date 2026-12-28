@@ -1,4 +1,4 @@
-import { breather, cannonDoor, checkpoint, defineLevel, exit, fakeExit, redButtons, run, start } from '../rooms/index.ts';
+import { breather, cannonDoor, checkpoint, shootingRange, defineLevel, exit, fakeExit, redButtons, run, start } from '../rooms/index.ts';
 import { doubleCross, dropTheBass, shieldSpring, tiptoeTrap, wrongLever } from '../rooms/trust-rooms.ts';
 import { THEMES } from './themes.ts';
 
@@ -17,7 +17,7 @@ export const trustIssues = defineLevel({
     tiptoeTrap(),
     checkpoint(),
     breather(),
-    run(n >= 4 ? 'spitgap grump stomper spitter' : 'spitgap stomper spitter'),
+    shootingRange(),
     checkpoint(),
     shieldSpring(),
     checkpoint(),

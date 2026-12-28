@@ -1,4 +1,4 @@
-import { airlock, breather, checkpoint, defineLevel, exit, fakeExit, lastPassenger, redCarpet, relay, run, start, terrain, throwGap } from '../rooms/index.ts';
+import { airlock, breather, checkpoint, defineLevel, exit, fakeExit, lastPassenger, redCarpet, relay, run, springHills, start, terrain, throwGap } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
 /** Nobody gets left behind: a friend is somebody to wait for, something to throw, and somebody you have to come back for. */
@@ -11,7 +11,7 @@ export const babySteps = defineLevel({
     relay({ latch: true, away: 5 }),
     checkpoint(),
     terrain((b) => b.flat(0.5)),
-    run(n >= 4 ? 'gap grump wide' : 'gap grump'),
+    springHills(),
     checkpoint(),
     throwGap({ soft: true }),
     checkpoint(),

@@ -2,6 +2,13 @@ STATUS: DONE
 
 # Changes
 
+## New stretches between the puzzles
+- **Ten running sections from Martin's version** of the game, one in each of the first ten levels, in place of a plain one of ours (`src/game/rooms/joyrides.ts`): spring hills, a high road, a jump-rope of clouds, conveyor belts, a mountain railway, shots along the floor, tennis balls, icy rooftops, and hardly any gravity in Going Up and Chain Gang.
+- **Every puzzle is still there.** Signs that told people what to do stayed behind.
+- **About as hard as before.** No two levels have the same one.
+- **Hot Potato's finale with seven** is kinder: a longer runway and fuse, and whoever passed the bomb on can have it back after one other person (`memory` on `Ember`).
+- **Bots:** they no longer get tangled at the airlock doors when somebody lands on a head, or push against the edge of the screen for a place they cannot get back to.
+
 ## Phone controls: one joystick
 - **One stick on the left side.** It is wherever your thumb lands. The further you drag left or right, the faster you go, up to the usual running speed. It comes along behind a thumb that wanders off, so turning round is always close.
 - **Drag up a little to jump**, standing or running. A Jump sign fades in as your thumb rises and turns solid gold when it counts. Jump is held while the thumb stays up; bring it down a little for the next one.

@@ -1,4 +1,4 @@
-import { airTraffic, checkpoint, defineLevel, drumLedge, exit, gong, goodBoy, popTheLid, run, splitTheSky, start, terrain, throwGap } from '../rooms/index.ts';
+import { airTraffic, checkpoint, defineLevel, drumLedge, exit, gong, goodBoy, jumpRope, popTheLid, run, splitTheSky, start, terrain, throwGap } from '../rooms/index.ts';
 import { THEMES } from './themes.ts';
 
 /** Counting to three: jump together, fly through shutters, pop ceiling lids, boop Evil Levi, and split the sky. */
@@ -16,7 +16,7 @@ export const onThree = defineLevel({
     airTraffic(),
     checkpoint(),
     terrain((b) => b.flat(1.5)),
-    run(n >= 4 ? 'spikes grump gap poppers' : 'spikes grump gap popper'),
+    jumpRope(),
     checkpoint(),
     popTheLid(),
     checkpoint(),

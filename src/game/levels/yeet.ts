@@ -1,4 +1,4 @@
-import { breather, checkpoint, defineLevel, exit, fakeExit, leapLaunch, rocketStages, run, start } from '../rooms/index.ts';
+import { breather, checkpoint, defineLevel, exit, fakeExit, leapLaunch, rocketStages, run, start, tennisAlley } from '../rooms/index.ts';
 import { alleyOop, bucketBrigade, slingshotSquad, vipBooth } from '../rooms/yeet-rooms.ts';
 import { THEMES } from './themes.ts';
 
@@ -23,7 +23,7 @@ export const yeet = defineLevel({
     checkpoint(),
     fakeExit({ sign: 'VIP Exit\n(Thrown guests only)' }),
     checkpoint(),
-    run(n >= 4 ? 'rclevi poppers crumble wide' : 'sleeplevi popper crumble wide'),
+    tennisAlley(),
     checkpoint(),
     slingshotSquad(),
     checkpoint(),

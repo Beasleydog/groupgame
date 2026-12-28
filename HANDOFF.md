@@ -1,5 +1,7 @@
 # Handoff: make the levels properly hard, for every group size
 
+> **Newer than the rest of this file:** do not make the levels much harder. Seven people are already a handful.
+
 Work on the branch `pleaseimprove`, not `main`. The job before this one, physical puzzles, is done: `docs/handoff-physical-puzzles.md` has it, with the owner's taste, the measured numbers (jump heights, throw distances) and how to build and test rooms. Read "What makes a puzzle good here", "Numbers" and "How to work" there first. They all still hold.
 
 ## What the owner said
