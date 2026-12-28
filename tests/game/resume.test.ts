@@ -24,10 +24,10 @@ vi.setConfig({ testTimeout: 60_000 });
 
 describe('people coming and going halfway through', () => {
   it.each([[2, [0, 1, null]], [4, [0, 1, 2, 3, null, null, null]], [3, [0, 2]], [7, [1, 2, 3, 4, 5, 6]]])('%i people turn into %j and still finish', (n, was) => {
-    const old = toFlag('hat-shop', n, 2), w = resume(old, was);
+    const old = toFlag('hat-shop', n, 3), w = resume(old, was);
     expect(w.players).toHaveLength(was.length);
     expect(w.time).toBe(old.time);
-    const flag = w.entities.filter((e) => e instanceof Checkpoint)[1];
+    const flag = w.entities.filter((e) => e instanceof Checkpoint)[2];
     expect(flag.state).toMatchObject({ done: true });
     for (const p of w.players) expect(p.body.cx).toBeGreaterThan(flag.props.x - 200);
     // The fire and the water are both still wanted.
