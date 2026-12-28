@@ -1,32 +1,33 @@
-import { apiece, breather, checkpoint, crateButton, danceFloor, defineLevel, exit, flipBridge, headwind, hoop, hotPotato, overbooked, rift, run, shared, start, steppingStones, swapped, terrain, tied, watched } from '../rooms/index.ts';
+import { breather, checkpoint, defineLevel, exit, rift, run, start } from '../rooms/index.ts';
+import { ghostShift, hotRift, lunarPinball, riftCodeVault, stoneAnvil } from '../rooms/parallel-lives-rooms.ts';
 import { THEMES } from './themes.ts';
 
-/** The hardest rooms, across two dimensions. */
+/** The penultimate gauntlet: two parallel dimensions, Stone anvils, and cross-dimensional ghosts. */
 export const parallelLives = defineLevel({
-  id: 'parallel-lives', name: 'Parallel Lives', hint: 'Two worlds, one bomb.',
-  theme: THEMES.lagoon, ability: 'stone', otherSide: THEMES.rift,
+  id: 'parallel-lives',
+  name: 'Parallel Lives',
+  hint: 'Two worlds, one ghost.',
+  theme: THEMES.lagoon,
+  ability: 'stone',
+  otherSide: THEMES.rift,
   rooms: () => [
     start(),
-    run('spitgap beam wide'),
+    run('ice launcher wide'),
     checkpoint(),
-    rift([shared(hotPotato([terrain((b) => b.flat(14).rise(1).flat(12).gap(2).flat(12).rise(-1).flat(20))]))]),
+    stoneAnvil(),
     checkpoint(),
-    run('stomper ledge'),
+    rift([hotRift()]),
     checkpoint(),
-    rift([shared(danceFloor({ secret: true }))]),
+    run('stomper rclevi ice'),
     checkpoint(),
     breather(),
-    steppingStones(),
+    rift([riftCodeVault()]),
     checkpoint(),
-    rift([shared(watched([terrain((b) => b.flat(9).gap(2.4).flat(4))]))]),
+    run('poppers sleeplevi beamgap'),
     checkpoint(),
-    run('poppers gap'),
+    rift([lunarPinball()]),
     checkpoint(),
-    rift([shared(hoop({ lid: 'echo' }))]),
-    checkpoint(),
-    swapped([tied([crateButton()])]),
-    checkpoint(),
-    rift([apiece(flipBridge(), headwind({ tiles: 9 })), shared(overbooked())]),
+    rift([ghostShift()]),
     checkpoint(),
     exit(),
   ],

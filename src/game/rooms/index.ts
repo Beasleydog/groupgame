@@ -69,3 +69,7 @@ export * from './air-mail-rooms.ts';
 export * from './weather-warning-rooms.ts';
 export * from './shotgun-rooms.ts';
 export * from './bomb-squad-rooms.ts';
+export * from './musical-chairs-rooms.ts';
+export * from './eclipse-rooms.ts';
+export * from './parallel-lives-rooms.ts';
+export * from './graduation-rooms.ts';

@@ -1,37 +1,36 @@
+import { lerpN } from '../level/scale.ts';
 import { Swap } from '../modifiers/swap.ts';
-import { bigGuy, breather, chase, checkpoint, danceFloor, dark, defineLevel, exit, highHoop, hoist, humanStairs, run, scales, shelled, start, teamWalls, terrain, tied, watched } from '../rooms/index.ts';
+import { breather, chase, checkpoint, defineLevel, exit, run, start } from '../rooms/index.ts';
+import { hotSeats, lastCall, lunarLounge, musicalThinIce, seatStealer } from '../rooms/musical-chairs-rooms.ts';
 import { THEMES } from './themes.ts';
 
-/** Swapping bodies means swapping sides. */
+/** Swapping bodies means swapping seats — and teams. */
 export const musicalChairs = defineLevel({
-  id: 'musical-chairs', name: 'Musical Chairs', hint: 'You will not be who you were.',
-  theme: THEMES.bile, ability: 'grab', teams: true, modifiers: () => [new Swap(14)],
-  rooms: () => [
+  id: 'musical-chairs',
+  name: 'Musical Chairs',
+  hint: 'Grab a seat before you become someone else.',
+  theme: THEMES.bile,
+  ability: 'grab',
+  teams: true,
+  modifiers: (n) => [new Swap(lerpN(n, 11, 13))],
+  rooms: (n) => [
     start({ room: 3 }),
-    run('gap belt grump stomper'),
+    run(n >= 4 ? 'ice levi popper launcher' : 'ice levi gap stomper'),
     checkpoint(),
-    teamWalls(),
+    musicalThinIce(),
     checkpoint(),
-    watched([humanStairs({ toss: true })]),
+    hotSeats(),
     checkpoint(),
-    run('spitter beam wide'),
-    checkpoint(),
-    shelled([scales()]),
+    run(n >= 4 ? 'rclevi beamgap ice popper' : 'rclevi beam ice'),
     checkpoint(),
     breather(),
-    watched([teamWalls({ count: 2 })]),
+    seatStealer(),
     checkpoint(),
-    hoist(),
+    lunarLounge(),
     checkpoint(),
-    run('popper spitter ledge perch'),
+    run(n >= 4 ? 'ice sleeplevi launcher wide' : 'ice sleeplevi gap'),
     checkpoint(),
-    highHoop(),
-    checkpoint(),
-    chase([terrain((b) => b.flat(6)), bigGuy({ tiles: 15, walls: [8] })], { speed: () => 45 }),
-    checkpoint(),
-    run('stomper crumble spikes'),
-    checkpoint(),
-    dark([tied([danceFloor({ secret: true })])]),
+    chase([lastCall()], { speed: (n) => lerpN(n, 44, 34) }),
     checkpoint(),
     exit(),
   ],

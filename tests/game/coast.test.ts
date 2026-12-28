@@ -88,7 +88,11 @@ describe('two leaders and five passengers', () => {
     'dropAnchor', 'windVane', 'stormCellar', 'eyeOfTheStorm', 'blackoutGale',
     'shotgunCrossfire', 'fireDrill', 'doubleDecker', 'tollPlaza', 'shotgunFinale',
     'lunarRelay', 'blackIce', 'pinballRelay', 'riftBombVault', 'blackoutDefusal',
+    'musicalThinIce', 'hotSeats', 'seatStealer', 'lunarLounge', 'lastCall',
+    'umbraLeap', 'starlightRicochet', 'eclipsePhalanx', 'midnightKennels', 'eclipseFinale',
+    'stoneAnvil', 'hotRift', 'riftCodeVault', 'lunarPinball', 'ghostShift',
+    'zeroGPinball', 'blackIceEye', 'lunarExpress', 'leviBoss', 'gradCeremony',
   ];
-  // Not here: teamWalls and sieve. Each side has to open the way for the other, but walking on is all it takes.
+  // Not here: teamWalls, sieve, and gradFakeout (pure comedy fakeout room). Each side has to open the way for the other, but walking on is all it takes.
   it.each(names)('%s blocks or requires the passengers to contribute', name => expect(coast(name)).toBe(false), 15000);
 });

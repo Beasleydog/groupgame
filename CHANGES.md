@@ -18,6 +18,35 @@ STATUS: DONE
 - **Curb Service (`curbService`):** replaced `pinGrump` with Level 1's `PairDoor` atop a 50 px curb and 28 px doorstep, forcing head-scooping (`above` grab) before the finale.
 - **Top-Floor Toss (`humanStairs({ toss: true, key: true })`):** tightened 3–4 player loft geometry against floor jump-throws and placed the exit Key on the loft as the finale, retiring the anticlimactic `keyShelf` repeat.
 
+### 41. Graduation (`graduation`)
+- **Zero-G Pinball (`zeroGPinball`):** Sun/Moon teams bank shots off neon `Bumper`s inside `MoonZone` low-gravity chambers to trigger overhead team locks.
+- **Black Ice Eye (`blackIceEye`):** combine `Ice`, a red-light `Watcher` eye, `SinkPad` blast doors, and `MoonZone` arcs across a synchronized Sun/Moon gauntlet.
+- **Lunar Express (`lunarExpress`):** board `BigGuy` through low-gravity `MoonZone` ramps, team barriers, and Evil Levi patrols.
+- **Evil Levi Boss Arena (`leviBoss`):** face a multi-phase Evil Levi gauntlet combining normal, RC-Car, and Sleeping Evil Levis with `LeviLauncher` volleys and coordinated boop-to-sit button pins.
+- **Graduation Fakeout (`gradFakeout`):** a celebratory decoy finish line that drops the floor into a surprise last-second rescue puzzle!
+- **Graduation Ceremony (`gradCeremony` — Grand Finale):** all-hands cooperative celebration bringing together Sun/Moon teamwork, throws, switches, and final victory march (fixed all 5–7p baseline failures with 0 RESET across 2–7p!).
+
+### 40. Parallel Lives (`parallel-lives`)
+- **Stone Anvil (`stoneAnvil`):** turn to Stone to drop fast through heavy crushers and pin industrial `SinkPad`s before entering the Rift.
+- **Hot Rift (`hotRift`):** pass a live `Ember` fuse across Rift Pass Windows while Stone anchors hold down opposing-dimension bridges and doors.
+- **Rift Code Vault (`riftCodeVault`):** read secret code cues visible only on one side of the Rift and drop Stone weights onto matching vault pads in the other dimension.
+- **Lunar Pinball (`lunarPinball`):** combine Stone drops, `MoonZone` low-gravity rebounds, and `Bumper` banks split across the Rift.
+- **Ghost Shift (`ghostShift` — Finale):** record Stone `Echo` statues across dimensions to hold open twin Rift vaults with 0 deaths across 2–7p.
+
+### 39. Eclipse (`eclipse`)
+- **Umbra Leap (`umbraLeap`):** cross a pitch-`Dark` Sun/Moon chasm using glowing team switches, `SinkPad`s, and timed lantern-lit leaps.
+- **Starlight Ricochet (`starlightRicochet`):** bank neon `Bumper` shots and hat powers through dark Sun/Moon corridors to illuminate and unlock distant team gates.
+- **Eclipse Phalanx (`eclipsePhalanx`):** Sun and Moon shields advance in formation through dark laser gates and `Mover` crossings.
+- **Midnight Kennels (`midnightKennels`):** sneak past Sleeping and patrolling Evil Levis in the dark while teams trade glowing hold buttons.
+- **Eclipse Finale (`eclipseFinale` — Finale):** full-dark Sun/Moon relay culminating in a synchronized eclipse gate breach across 2–7p.
+
+### 38. Musical Chairs (`musical-chairs`)
+- **Musical Thin Ice (`musicalThinIce`):** slippery `Ice` crossings and `SinkPad` bridges under periodic `Swap` body-trading so every seat shift turns into instant improvisation.
+- **Hot Seats (`hotSeats`):** `Swap` chaos paired with `Ember` hot-potato passing and `Hoist` lifts—whoever inherits the fuse has to sprint and tag!
+- **Seat Stealer (`seatStealer`):** Evil Levi patrols and team-gated booths where a mid-climb `Swap` trades roles right as the gate opens.
+- **Lunar Lounge (`lunarLounge`):** low-gravity `MoonZone` vaults and neon `Bumper` arcs scrambled by periodic `Swap` teleports.
+- **Last Call (`lastCall` — Finale):** chased `Swap` finale racing a rising hazard across multi-stage holds and Evil Levi boops to the exit.
+
 ### 37. Bomb Squad (`bomb-squad`)
 - **Lunar Relay (`lunarRelay`):** juggle a live `Ember` fuse across two `SinkPad`-powered `MoonZone` low-gravity chasms rising +5.2 tiles into a Goal Vault.
 - **Black Ice (`blackIce`):** sprint a ticking fuse across slippery `Ice` spikes, dual `SinkPad` toothed blast doors, an RC-Car Evil Levi Ice Rink, and a periodic Laser.
