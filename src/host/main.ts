@@ -14,6 +14,7 @@ import { Net } from './net';
 import { Keyboard } from './input/keyboard';
 import { Gamepads } from './input/gamepads';
 import { Audio } from './audio';
+import { skipper, step } from './skip';
 import { Save } from './save';
 import { Prize } from './prize';
 import { PRIZES, wear } from './wardrobe';
@@ -85,8 +86,10 @@ let best = false,
 /** ?bots=people: bots that fumble and mess about, instead of ones that know what they are doing. */
 const people = options.get('bots') === 'people';
 const practice = () => options.has('bots') || team.some(dummy);
-/** Every level anybody can play yet, in order. The rest are not even hinted at. */
-const reached = () => LEVELS.map((_, i) => i).filter(playable);
+/** Every level `by` can pick, in order: what the group has got to, or all of them for the skipper. The rest are not even hinted at. */
+const reached = (by?: PlayerSource) => LEVELS.map((_, i) => i).filter((i) => skipper(by) || playable(i));
+/** The levels on the big screen. */
+const shown = () => reached(all.find(skipper));
 function playable(i: number) {
   if (watch) return true;
   const ids = LEVELS.map((d) => d.id);
@@ -165,11 +168,11 @@ function tell() {
 }
 /** The same choices as on the big screen, for thumbs. Ids are what `choose` takes, but for quieter. */
 const QUIETER = 7;
-function phoneMenu(): PadMenu | null {
+function phoneMenu(s: PlayerSource): PadMenu | null {
   const settings = save.settings;
   if (screen === 'lobby') return { kind: 'extra', item: { id: 0, label: 'Pick a level' } };
   if (screen === 'select') {
-    const levels = reached().map((id) => ({ id, name: LEVELS[id].name, color: LEVELS[id].theme.sky, cleared: save.level(LEVELS[id].id).cleared }));
+    const levels = reached(s).map((id) => ({ id, name: LEVELS[id].name, color: LEVELS[id].theme.sky, cleared: save.level(LEVELS[id].id).cleared }));
     return { kind: 'levels', title: 'Pick a level', at: { id: cursor, label: LEVELS[cursor]?.name ?? 'Back to lobby' }, levels };
   }
   if (screen === 'pause') {
@@ -206,19 +209,18 @@ function phoneMenu(): PadMenu | null {
   return null;
 }
 function offer() {
-  const m = { t: 'menu' as const, id: visit, menu: phoneMenu() };
-  for (const s of all) s.send(m);
+  for (const s of all) s.send({ t: 'menu', id: visit, menu: phoneMenu(s) });
 }
-function pick(menu: number, id: number) {
+function pick(by: PlayerSource, menu: number, id: number) {
   // The first tap wins. Anybody else's was for a screen that has gone.
   if (menu !== visit) return;
   if (screen === 'lobby') {
     audio.ui('pick');
     show('select');
   } else if (screen === 'select') {
-    if (id === LEVEL_PICKS.go) choose(cursor);
-    else if (id === LEVEL_PICKS.back || id === LEVEL_PICKS.on) move(id === LEVEL_PICKS.on ? 1 : -1);
-    else if (playable(id) && LEVELS[id]) look(id);
+    if (id === LEVEL_PICKS.go) choose(cursor, by);
+    else if (id === LEVEL_PICKS.back || id === LEVEL_PICKS.on) move(id === LEVEL_PICKS.on ? 1 : -1, by);
+    else if (reached(by).includes(id)) look(id);
   } else if (screen === 'pause' && id === QUIETER) {
     save.settings.volume = Math.max(0, Math.round(save.settings.volume * 10 - 1) / 10);
     audio.setVolume(save.settings.volume);
@@ -245,10 +247,9 @@ function look(i: number) {
   offer();
 }
 /** One step along whatever menu is up. The level screen has ends; the short lists go round. */
-function move(dir: number) {
+function move(dir: number, by?: PlayerSource) {
   if (screen === 'select' && !watch) {
-    const stops = [...reached(), LEVELS.length];
-    look(stops[Math.max(0, Math.min(stops.length - 1, stops.indexOf(cursor) + dir))]);
+    look(step([...reached(by), LEVELS.length], cursor, dir));
   } else look((cursor + buttons.length + dir) % buttons.length);
 }
 function show(next: Screen) {
@@ -385,7 +386,7 @@ const keyboard = new Keyboard(events);
 const pads = new Gamepads(events);
 const net = new Net({
   ...events,
-  pick: (_, menu, id) => pick(menu, id),
+  pick,
   online(up) {
     online = up;
     render();
@@ -405,11 +406,11 @@ const net = new Net({
   },
 });
 if (!watch) net.start();
-function choose(i: number) {
+function choose(i: number, by?: PlayerSource) {
   audio.ui('pick');
   if (screen === 'select') {
     if (i === LEVELS.length) refreshLobby();
-    else if (playable(i)) start(i);
+    else if (reached(by).includes(i)) start(i);
   } else if (screen === 'pause') {
     if (i === 0) show('play');
     if (i === 1) {
@@ -496,15 +497,17 @@ function levels() {
 }
 /** One big picture at a time. It is only built once, so that it can slide. */
 function shelf() {
-  const open = reached(),
-    d = LEVELS[cursor],
+  const open = shown();
+  // The skipper left while looking at something only they can pick.
+  if (LEVELS[cursor] && !open.includes(cursor)) cursor = landing();
+  const d = LEVELS[cursor],
     // On the way out, the last level stays where it was.
     at = d ? open.indexOf(cursor) : open.length - 1,
     now = LEVELS[open[at]];
   let box = ui.querySelector<HTMLElement>('.shelf');
-  if (!box) {
+  if (!box || Number(box.dataset.n) !== open.length) {
     ui.innerHTML =
-      '<div class="shelf"><h1>Pick a level</h1>' +
+      '<div class="shelf" data-n="' + open.length + '"><h1>Pick a level</h1>' +
       open
         .map((i) => {
           const l = LEVELS[i];
@@ -731,13 +734,15 @@ function tick() {
     return;
   }
   if (screen !== 'lobby' && screen !== 'play') {
-    const dir = [...reads.values()].map(dirOf).find(Boolean) ?? 0;
+    const mover = [...reads.keys()].find((s) => dirOf(reads.get(s)!)),
+      dir = mover ? dirOf(reads.get(mover)!) : 0;
     // Held, it runs along the levels, and stops at the last one rather than on the way out.
     held = dir && dir === lastDir ? held + 1 : 0;
-    const run = screen === 'select' && held > 24 && held % 6 === 0 && (watch || dir < 0 || cursor !== reached().at(-1));
-    if (dir && (dir !== lastDir || run)) move(dir);
+    const run = screen === 'select' && held > 24 && held % 6 === 0 && (watch || dir < 0 || cursor < reached(mover).at(-1)!);
+    if (dir && (dir !== lastDir || run)) move(dir, mover);
     lastDir = dir;
-    if ([...reads.values()].some((i) => i.jumpPressed)) choose(cursor);
+    const chooser = [...reads.keys()].filter((s) => reads.get(s)!.jumpPressed).sort((a, b) => +skipper(b) - +skipper(a))[0];
+    if (chooser) choose(cursor, chooser);
     return;
   }
   lastDir = 0;

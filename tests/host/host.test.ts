@@ -4,6 +4,7 @@ import { Net } from '../../src/host/net';
 import { Gamepads, decode } from '../../src/host/input/gamepads';
 import { Keyboard } from '../../src/host/input/keyboard';
 import type { PlayerSource } from '../../src/host/source';
+import { skipper, step } from '../../src/host/skip';
 
 function storage(initial = '') {
   let data = initial;
@@ -215,4 +216,14 @@ it('joins keyboard seats independently and releases on blur', () => {
   expect(e.emote).toHaveBeenLastCalledWith(p, 0);
   target.dispatchEvent(new Event('blur'));
   expect(p.read().jump).toBe(false);
+});
+it('lets one name skip ahead, on a phone only, and leaves everybody else where they are', () => {
+  for (const label of ['Sam', ' sam ', 'SAM']) expect(skipper({ kind: 'phone', label })).toBe(true);
+  expect(skipper({ kind: 'phone', label: 'Samir' })).toBe(false);
+  expect(skipper({ kind: 'keyboard', label: 'Sam' })).toBe(false);
+  expect(skipper()).toBe(false);
+  // Levels 0 to 2, and 9 for the lobby. Somebody else left the screen on 5.
+  const stops = [0, 1, 2, 9];
+  expect([step(stops, 1, 1), step(stops, 2, 1), step(stops, 9, 1), step(stops, 0, -1)]).toEqual([2, 9, 9, 0]);
+  expect([step(stops, 5, -1), step(stops, 5, 1)]).toEqual([2, 9]);
 });
