@@ -90,7 +90,8 @@ class Phone extends Buttons implements PlayerSource {
       m.s < 0 ||
       (this.last && m.s <= this.last.s) ||
       ![m.b, m.j, m.a].every((n) => Number.isInteger(n) && n >= 0 && n <= 255) ||
-      m.b > 15
+      m.b > 15 ||
+      (m.v !== undefined && !(m.v >= 0 && m.v <= 100))
     )
       return;
     const last = this.returning && m.j === 0 && m.a === 0 ? undefined : this.last;
@@ -100,6 +101,7 @@ class Phone extends Buttons implements PlayerSource {
       last ? delta(m.j, last.j) : Number(!!(m.b & 4)),
       last ? delta(m.a, last.a) : Number(!!(m.b & 8)),
     );
+    this.pace = (m.v ?? 100) / 100;
     this.last = m;
     this.when = performance.now();
     this.link.via = via;

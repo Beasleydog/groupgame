@@ -97,11 +97,11 @@ export class Player {
     if (this.emote && (this.emote.until < w.time || dir || i.jumpPressed)) this.emote = null;
     if (dir) this.facing = dir;
     const hot = this.snack?.kind === 'chili' && !this.stone, fall = this.upside ? -1 : 1;
-    const top = PLAYER.speed * (this.holding ? 0.8 : 1) * (hot ? HOT : 1);
+    const full = PLAYER.speed * (this.holding ? 0.8 : 1) * (hot ? HOT : 1), top = full * (hot ? 1 : i.pace ?? 1);
     const groundFric = PLAYER.friction * this.slip;
     const groundAccel = PLAYER.accelGround * (this.slip < 1 ? Math.max(0.24, this.slip * 2.8) : 1);
-    // Already going faster than running (thrown, bounced): steering that way must not slow you down.
-    if (dir && b.vx * dir > top) b.vx = approach(b.vx, dir * top, (this.grounded ? groundFric : PLAYER.airFriction * 0.3) * TICK);
+    // Already going faster than running (thrown, bounced): steering that way must not slow you down. Easing off a run does.
+    if (dir && b.vx * dir > top) b.vx = approach(b.vx, dir * top, (this.grounded ? groundFric : PLAYER.airFriction * (b.vx * dir > full ? 0.3 : 1)) * TICK);
     else if (dir) b.vx = approach(b.vx, dir * top, (this.grounded ? groundAccel : PLAYER.accelAir) * TICK);
     else if (this.thrown <= 0) b.vx = approach(b.vx, 0, (this.grounded && this.stun <= 0 ? groundFric : PLAYER.airFriction) * TICK);
 

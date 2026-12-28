@@ -2,7 +2,7 @@ import '@fontsource/darumadrop-one/latin-400.css';
 import '@fontsource/m-plus-rounded-1c/latin-800.css';
 import './style.css';
 import { CODE_ALPHABET, CODE_LENGTH, MAX_NAME, type PadMenu } from '../shared/protocol';
-import { bind } from './input';
+import { bind, REACH } from './input';
 import { drawMenu } from './panel';
 import { haptics } from './haptic';
 import { connect } from './link';
@@ -22,7 +22,8 @@ const form = document.querySelector('form')!;
 let link: ReturnType<typeof connect> | undefined;
 let line = '',
   online = false;
-const walk = get('walk'),
+const stick = get('stick'),
+  knob = get('knob'),
   hop = get('hop'),
   secret = get('secret');
 const panel = get('panel'),
@@ -31,22 +32,26 @@ const panel = get('panel'),
 let asked: { id: number; menu: PadMenu | null } = { id: 0, menu: null };
 const tick = haptics(buttons);
 let held = 0;
-const clear = bind(pad, document.querySelector('header')!, get('gap'), {
+const clear = bind(pad, document.querySelector('header')!, {
   live: () => !!panel.hidden,
-  change(bits) {
+  change(bits, pace) {
     if (bits & ~held & 8) tick();
     held = bits;
-    link?.change(bits);
-    if (trying()) say(['Left', 'Right', 'Jump', 'Action'].filter((_, i) => bits & (1 << i)).join(' + '));
+    link?.change(bits, pace);
+    if (trying()) say(['Left', 'Right', 'Jump', 'Action'].filter((_, i) => bits & (1 << i)).join(' + ') + (bits & 3 && pace < 100 ? ` ${pace}%` : ''));
     get('action').classList.toggle('down', !!(bits & 8));
-    walk.dataset.go = [bits & 1 && 'left', bits & 2 && 'right', bits & 4 && 'up'].filter(Boolean).join(' ');
+    stick.dataset.go = [bits & 1 && 'left', bits & 2 && 'right', bits & 4 && 'up'].filter(Boolean).join(' ');
   },
   // Also felt, where there is anything to feel it with, because nobody is looking.
   felt: () => tick(),
   show(s) {
-    // Fades in above the thumb as it slides up, and is solid once that is a jump. Kept on screen for a thumb near the top.
+    stick.classList.toggle('held', !!s);
+    stick.style.translate = s ? `${s.x}px ${s.y}px` : '';
+    // No further than the rim.
+    const k = s ? Math.min(1, REACH / (Math.hypot(s.lean.x, s.lean.y) || 1)) : 0;
+    knob.style.translate = s ? `${s.lean.x * k}px ${s.lean.y * k}px` : '';
+    // Fades in above the stick as the thumb slides up, and is solid once that is a jump.
     hop.style.opacity = s ? `${s.rise}` : '';
-    if (s) hop.style.translate = `0 ${Math.max(48, s.line - buttons.offsetTop - walk.offsetTop)}px`;
   },
 });
 /** Shows the pad, or a menu in its place. */

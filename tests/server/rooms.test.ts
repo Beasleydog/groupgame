@@ -88,6 +88,7 @@ it('drops malformed, unauthorized and oversized data then relays both ways', () 
     null,
     { ...m, j: 256 },
     { ...m, b: -1 },
+    { ...m, v: 101 },
     { ...m, s: 1.5 },
     { t: 'rtc', signal: { kind: 'ice', candidate: [] } },
   ])

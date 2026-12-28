@@ -60,8 +60,8 @@ export function connect(
     if (active !== channel) return;
     heartbeat = window.setTimeout(beat, channel?.readyState === 'open' ? (packet.b ? 50 : 250) : 1000);
   }
-  function change(bits: number) {
-    if (!input.set(bits)) return;
+  function change(bits: number, pace?: number) {
+    if (!input.set(bits, pace)) return;
     beat();
     if (channel?.readyState === 'open') {
       const active = channel;

@@ -337,60 +337,83 @@ header > #menu {
   position: relative;
   padding-bottom: var(--bottom);
 }
-#walk {
-  /* Left and right each count all the way to the edges of their side, wherever the finger lands. */
+.buttons::before {
+  /* A thumb can land anywhere on this side. */
+  content: '';
   position: absolute;
   inset: 14px 51% calc(14px + var(--bottom)) max(14px, var(--l));
-  display: grid;
-  grid-template-columns: 1fr 44px 1fr;
-  overflow: hidden;
+  border: 3px dashed #1d1a2b30;
   border-radius: 48px;
+}
+#stick {
+  /* Moved with `translate` from the top left of the pad to wherever a thumb lands. */
+  --size: 176px;
+  position: fixed;
+  z-index: 1;
+  left: 0;
+  top: 0;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2);
+  translate: calc(25vmax + var(--l) / 2) calc(50vmin + 32px);
+  display: grid;
+  place-items: center;
+  border: 5px solid var(--ink);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--player) 45%, white);
   pointer-events: none;
 }
-#walk u {
-  width: 7vmax;
-  height: 9vmax;
-  background: currentColor;
+#stick::before,
+#stick::after,
+#stick u {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 22px;
+  left: 9px;
+  background: var(--ink);
   clip-path: polygon(0 50%, 100% 0, 100% 100%);
-}
-#walk .right u {
-  transform: rotate(180deg);
-}
-#gap {
-  display: grid;
-  place-items: center;
-}
-#gap u {
-  width: 20px;
-  height: 26px;
-  transform: rotate(90deg);
   opacity: 0.35;
 }
-#walk[data-go~='left'] .left,
-#walk[data-go~='right'] .right {
-  transform: scale(0.95);
+#stick::after {
+  left: auto;
+  right: 9px;
+  transform: rotate(180deg);
+}
+#stick u {
+  left: auto;
+  top: 6px;
+  transform: rotate(90deg);
+}
+#stick[data-go~='left']::before,
+#stick[data-go~='right']::after,
+#stick[data-go~='up'] u {
+  opacity: 1;
+}
+#knob {
+  width: 84px;
+  height: 84px;
+  border: 5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--player);
+  z-index: 1;
+}
+.held #knob {
   background: var(--ink);
-  color: white;
 }
 #hop {
-  /* Its bottom edge is moved with `translate` to where sliding up becomes a jump. */
   position: absolute;
-  left: 0;
-  right: 0;
-  top: -84px;
-  height: 84px;
-  display: grid;
-  place-items: center;
-  padding-bottom: 1vmax;
+  bottom: calc(100% - 14px);
+  padding: 6px 22px 12px;
   border: 5px solid var(--ink);
-  border-radius: 32px;
+  border-radius: 26px;
   background: white;
-  font: 5vmax/1 var(--face);
+  font: 32px/1 var(--face);
   text-transform: uppercase;
   opacity: 0;
   transition: opacity 0.2s;
 }
-#walk[data-go~='up'] #hop {
+#stick[data-go~='up'] #hop {
   opacity: 1 !important;
   background: var(--gold);
   transition: none;

@@ -2,10 +2,10 @@ STATUS: DONE
 
 # Changes
 
-## Phone controls: left, right, and slide up
-- **Two big buttons on the left side**, left and right. Landing on one runs at once; slide across to turn round, lift to stop. No more nudging.
-- **Slide up from either to jump.** A Jump sign fades in above your thumb as it rises and turns solid gold when it counts. Jump is held while the thumb stays up; bring it down a little and slide up again for the next.
-- **The small gap in the middle** is for standing still, and for jumping on the spot.
+## Phone controls: one joystick
+- **One stick on the left side.** It is wherever your thumb lands. The further you drag left or right, the faster you go, up to the usual running speed. It comes along behind a thumb that wanders off, so turning round is always close.
+- **Drag up a little to jump**, standing or running. A Jump sign fades in as your thumb rises and turns solid gold when it counts. Jump is held while the thumb stays up; bring it down a little for the next one.
+- **Walking slowly** is new in the game itself (`Input.pace`). Keys, gamepads and bots still go flat out.
 
 ## Old rooms worth having back, and skipping ahead
 - **Went through every room no level used.** Three were too good to leave out:

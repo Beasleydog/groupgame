@@ -35,6 +35,8 @@ export interface InputPacket {
   s: number;
   /** BTN bits held right now. */
   b: number;
+  /** How hard LEFT or RIGHT is being pushed, in percent. Flat out if it is left out. */
+  v?: number;
   /** Jump press counter, 0-255. */
   j: number;
   /** Action press counter, 0-255. */

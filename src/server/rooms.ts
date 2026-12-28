@@ -119,7 +119,7 @@ function payload(m: any, host: boolean): boolean {
     case 'emote':
       return shape(m, 't id') && uint(m.id, 5);
     case 'i':
-      return shape(m, 't s b j a') && uint(m.s) && uint(m.b, 15) && uint(m.j, 255) && uint(m.a, 255);
+      return shape(m, 't s b v j a') && (m.v === undefined || uint(m.v, 100)) && uint(m.s) && uint(m.b, 15) && uint(m.j, 255) && uint(m.a, 255);
     default:
       return false;
   }

@@ -1,6 +1,8 @@
 import type { Input } from '../../game/core/input';
 export class Buttons {
   bits = 0;
+  /** 0 to 1, for sticks. */
+  pace = 1;
   jumps = 0;
   actions = 0;
   set(bits: number, j = Number(!!(bits & ~this.bits & 4)), a = Number(!!(bits & ~this.bits & 8))) {
@@ -10,6 +12,7 @@ export class Buttons {
   }
   clear() {
     this.bits = this.jumps = this.actions = 0;
+    this.pace = 1;
   }
   read(): Input {
     const b = this.bits;
@@ -24,6 +27,7 @@ export class Buttons {
       action: !!(b & 8),
       jumpPressed,
       actionPressed,
+      pace: this.pace,
     };
   }
 }

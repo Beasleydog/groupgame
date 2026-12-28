@@ -133,6 +133,15 @@ it('wraps, caps queued presses and ignores counter reset and stale packets', () 
   vi.advanceTimersByTime(1501);
   expect(p.read().right).toBe(false);
 });
+it('passes on how hard a stick is pushed, and takes a phone that does not say for flat out', () => {
+  const { p, from } = host();
+  from({ t: 'i', s: 1, b: 2, v: 40, j: 0, a: 0 });
+  expect(p.read()).toMatchObject({ right: true, pace: 0.4 });
+  from({ t: 'i', s: 2, b: 2, v: 900, j: 0, a: 0 });
+  expect(p.read().pace).toBe(0.4);
+  from({ t: 'i', s: 3, b: 2, j: 0, a: 0 });
+  expect(p.read().pace).toBe(1);
+});
 it('merges RTC and relay packets in sequence order', async () => {
   const { p, input, from, ws } = host();
   input(1, 0);
