@@ -167,7 +167,7 @@ function bodyPath(c: CanvasRenderingContext2D, l: Look) {
 }
 
 /** One player, feet at the origin. `landed`: when they last hit the ground. */
-export function drawHero(g: Gfx, w: World, p: Player, hue: string, landed: number, rig = new Rig(), outfit: readonly string[] = [], toll?: number) {
+export function drawHero(g: Gfx, w: World, p: Player, hue: string, landed: number, rig = new Rig(), outfit: readonly string[] = [], toll?: number, name = '') {
   const c = g.c, t = g.time, b = p.body, look = LOOKS[p.slot % LOOKS.length];
   const act = p.emote && p.emote.until > t ? p.emote : null;
   const kind = act ? REACTIONS[act.id].id : null, at = act ? t - act.from : 0;
@@ -252,17 +252,22 @@ export function drawHero(g: Gfx, w: World, p: Player, hue: string, landed: numbe
   c.save(); c.translate(kind ? rig.face * 1.5 : rig.face * 3, -24.6); wears('face'); c.restore();
   if (!p.power) { c.save(); c.translate(0, -34); c.rotate(rig.sway * 0.25); c.scale(rig.face < 0 ? -1 : 1, 1); wears('head'); c.restore(); }
   // A badge on the chest, where the level cares which side you are on.
-  if (w.def.teams && !act) { g.circle(-rig.face * 6, -9, 6.4, PAPER, 1.6); g.emblem(p.team, -rig.face * 6, -9, 4.6, 1); }
+  if (w.def.teams && !act) { const y = name ? -4.5 : -9; g.circle(-rig.face * 6, y, 6.4, PAPER, 1.6); g.emblem(p.team, -rig.face * 6, y, 4.6, 1); }
   if (p.power) { c.save(); c.translate(0, -34); c.rotate(rig.sway * 0.35); drawHat(g, p.power, t); c.restore(); }
   if (both) arm(far);
   arm(1 - far);
-  // How often they have died, ever: a small number on the shirt.
-  if (toll !== undefined) {
-    c.font = '800 8.5px "M PLUS Rounded 1c", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
-    const at = w.def.teams ? rig.face * 5 : 0;
-    c.lineWidth = 2.2; c.strokeStyle = edge(fill) + '99'; c.strokeText(String(toll), at, -7.5);
-    c.fillStyle = '#ffffff'; c.fillText(String(toll), at, -7.5);
-  }
+  // Who they are, and under it how often they have died, ever.
+  const print = (text: string, x: number, y: number, size: number, widest = Infinity) => {
+    c.font = `800 ${size}px "M PLUS Rounded 1c", sans-serif`;
+    const k = Math.min(1, widest / (c.measureText(text).width || 1));
+    c.save(); c.translate(x, y); c.scale(k, p.upside ? -k : k);
+    c.lineWidth = 2.4 / k; c.strokeStyle = edge(fill); c.strokeText(text, 0, 0);
+    c.fillStyle = '#ffffff'; c.fillText(text, 0, 0);
+    c.restore();
+  };
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+  if (toll !== undefined) print(String(toll), w.def.teams ? rig.face * 5 : 0, name ? -5.2 : -7.5, name ? 7.5 : 8.5);
+  if (name) print(name, 0, -13.5, 11.5, 36);
   c.restore();
   c.restore();
   c.restore();

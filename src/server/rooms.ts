@@ -102,6 +102,8 @@ function payload(m: any, host: boolean): boolean {
         );
       case 'menu':
         return shape(m, 't id menu') && uint(m.id) && (m.menu === null || (typeof m.menu === 'object' && str(m.menu.kind)));
+      case 'world':
+        return shape(m, 't d') && str(m.d);
       case 'buzz':
         return (
           shape(m, 't ms') && (Array.isArray(m.ms) ? m.ms : [m.ms]).every((n: number) => uint(n, 10000))
@@ -112,6 +114,8 @@ function payload(m: any, host: boolean): boolean {
   switch (m.t) {
     case 'menu':
       return shape(m, 't');
+    case 'watch':
+      return shape(m, 't id') && uint(m.id);
     case 'pick':
       return shape(m, 't menu id') && uint(m.menu) && uint(m.id, 999);
     case 'profile':

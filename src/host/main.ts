@@ -12,7 +12,11 @@ import { HumanCrew } from '../game/bots/human';
 import { SOLVERS } from '../game/bots/solvers';
 import { Net } from './net';
 import { Keyboard } from './input/keyboard';
+import { Namer } from './namer';
+import { Touch } from './input/touch';
 import { Gamepads } from './input/gamepads';
+import { Share, compose } from './share';
+import { Recorder, type Scene } from './feed';
 import { Audio } from './audio';
 import { skipper, step } from './skip';
 import { Save } from './save';
@@ -260,6 +264,11 @@ function show(next: Screen) {
   tell();
   render();
 }
+const feed = new Recorder();
+function respawn() {
+  world.respawn();
+  feed.add(['r']);
+}
 function refreshLobby() {
   if (watch) {
     location.href = '/';
@@ -279,6 +288,7 @@ function refreshLobby() {
       b.vy = prev.body.vy;
     } else b.y -= 210;
   });
+  feed.add(['l', world.n, world.players.map(({ body: b }) => [b.x, b.y, b.vx, b.vy])]);
   crew = undefined;
   dressUp();
   show('lobby');
@@ -295,6 +305,7 @@ function start(i: number) {
   // A new seed each time, so codes and paths cannot be learned by heart.
   const seed = Number(options.get('seed')) || (Math.random() * 2 ** 31) | 0;
   world = new World(def, team.length, save.settings.mode, seed);
+  feed.add(['s', def.id, team.length, save.settings.mode, seed]);
   audio.ui('start');
   if (!practice()) save.played(def.id);
   hire(seed);
@@ -329,7 +340,9 @@ function regroup() {
   }
   const before = team;
   team = [...all];
-  world = resume(world, team.map((s) => (before.includes(s) ? before.indexOf(s) : null)));
+  const was = team.map((s) => (before.includes(s) ? before.indexOf(s) : null));
+  world = resume(world, was);
+  feed.add(['g', was]);
   drive = 0;
   hire(world.seed);
   crew?.event({ type: 'respawn' });
@@ -354,11 +367,17 @@ function menu() {
   else if (screen === 'pause') show('play');
   else if (screen === 'select') refreshLobby();
 }
+const namer = new Namer(() => {
+  dressUp();
+  tell();
+  render();
+});
 const events: SourceEvents = {
   join(s) {
     if (watch || all.includes(s)) return;
+    namer.greet(s);
     audio.ui('join');
-    if (screen === 'play' && s.kind === 'keyboard' && team.every(dummy)) {
+    if (screen === 'play' && (s.kind === 'keyboard' || s.kind === 'touch') && team.every(dummy)) {
       all[all.indexOf(team[0])] = s;
       team[0] = s;
       drive = 0;
@@ -372,6 +391,7 @@ const events: SourceEvents = {
     const i = all.indexOf(s);
     if (i < 0) return;
     audio.ui('leave');
+    namer.forget(s);
     all.splice(i, 1);
     if (team.includes(s) && ['play', 'pause', 'lost'].includes(screen)) regroup();
     else change();
@@ -379,14 +399,35 @@ const events: SourceEvents = {
   menu,
   emote(s, id) {
     const player = world.controls.indexOf(team.indexOf(s));
-    world.players[player]?.react(world, id);
+    if (!world.players[player]) return;
+    world.players[player].react(world, id);
+    feed.add(['e', player, id]);
   },
 };
 const keyboard = new Keyboard(events);
 const pads = new Gamepads(events);
+/** Hosting on a phone or tablet, which has no keys to press. */
+const handheld = matchMedia('(pointer: coarse)').matches;
+if (!watch) new Touch(events, document.querySelector('#touch')!, () => ['lobby', 'play', 'prize'].includes(screen));
+if (handheld) {
+  const wake = () => document.hidden || navigator.wakeLock?.request('screen').catch(() => {});
+  document.addEventListener('visibilitychange', wake);
+  void wake();
+  if (/Android/i.test(navigator.userAgent))
+    document.addEventListener('click', () => document.documentElement.requestFullscreen?.().catch(() => {}), { once: true });
+}
+const share = new Share();
 const net = new Net({
   ...events,
   pick,
+  history() {
+    // Hours of messing about in the lobby are not worth doing again.
+    if (screen === 'lobby' && feed.ticks > 60 * 120) refreshLobby();
+    net.tell(feed.take());
+    sent = JSON.stringify(scene());
+    return [...feed.history(), ['v', scene()]];
+  },
+  picture: () => share.track(),
   online(up) {
     online = up;
     render();
@@ -414,7 +455,7 @@ function choose(i: number, by?: PlayerSource) {
   } else if (screen === 'pause') {
     if (i === 0) show('play');
     if (i === 1) {
-      world.respawn();
+      respawn();
       show('play');
     }
     if (i === 2) start(index);
@@ -425,6 +466,7 @@ function choose(i: number, by?: PlayerSource) {
         settings.mode === 'together' ? 'gentle' : settings.mode === 'gentle' ? 'brutal' : 'together';
       // World reads this field on each death. Preserve the current checkpoint.
       Object.assign(world, { mode: settings.mode });
+      feed.add(['m', settings.mode]);
     }
     if (i === 5) {
       settings.volume =
@@ -540,7 +582,8 @@ function roster() {
   return all
     .map(
       (s, i) =>
-        '<span class="person"><i style="background:' +
+        (namer.can(s) ? '<button class="person" title="Change name" data-who="' + s.id + '">' : '<span class="person">') +
+        '<i style="background:' +
         color(i) +
         '"></i>' +
         escapeText(s.label) +
@@ -553,8 +596,11 @@ function roster() {
               ? 'Practice'
               : s.kind === 'keyboard'
                 ? 'Keyboard'
+                : s.kind === 'touch'
+                  ? 'This screen'
                 : 'Pad') +
-        '</small></span>',
+        '</small>' +
+        (namer.can(s) ? ' ✎</button>' : '</span>'),
     )
     .join('');
 }
@@ -566,7 +612,7 @@ function render() {
   let html = '';
   if (screen === 'lobby') {
     html =
-      '<div class="lobby"><section><h1>Group Game</h1><p>Join on your phone</p><div class="invite">' +
+      '<div class="lobby"><section><h1>Group Game</h1><p>Join on a phone or computer</p><div class="invite">' +
       (qr ? '<img src="' + qr + '">' : '') +
       '<div><strong>' +
       join +
@@ -576,7 +622,13 @@ function render() {
       all.length +
       '</h2><div id="roster">' +
       roster() +
-      '</div><p>Press a face button or W, ↑, I to join. Press down to react.</p></section></div><footer>Meet at the door <span>or press Enter</span></footer>';
+      '</div><p>' +
+      (handheld
+        ? 'Playing on this one too? Touch the screen.'
+        : 'Playing on this computer too? Press W or Space.<br>↑ and I are for a second and third person. Gamepads: any face button.') +
+      '</p></section></div><footer>Meet at the door ' +
+      (handheld ? '<button id="pick">or pick a level</button>' : '<span>or press Enter</span>') +
+      '</footer>';
   } else if (screen === 'play') {
     const waiting = all.filter((s) => !team.includes(s)).length;
     html =
@@ -664,10 +716,12 @@ function hud() {
 ui.onclick = (e) => {
   const b = (e.target as HTMLElement).closest('button');
   if (!b) return;
-  if (b.id === 'speed') {
+  if (b.dataset.who) namer.ask(all.find((s) => s.id === b.dataset.who)!);
+  else if (b.id === 'speed') {
     speed = speed >= 3 ? 1 : Math.floor(speed) + 1;
     render();
-  } else if (b.id === 'pause') {
+  } else if (b.id === 'pick') show('select');
+  else if (b.id === 'pause') {
     if (watch) show('select');
     else menu();
   }
@@ -675,11 +729,11 @@ ui.onclick = (e) => {
   else choose(Number(b.dataset.i));
 };
 window.addEventListener('keydown', (e) => {
-  if (e.repeat) return;
+  if (e.repeat || (e.target as HTMLElement).closest?.('input')) return;
   if (e.code === 'Enter' && screen === 'lobby') {
     show('select');
   }
-  if (e.code === 'KeyR' && screen === 'play') world.respawn();
+  if (e.code === 'KeyR' && screen === 'play') respawn();
   if (e.code === 'KeyF') copy = !copy;
   if (e.code === 'Tab') {
     e.preventDefault();
@@ -761,9 +815,11 @@ function tick() {
       if (s === first && target && !copy) inputs[i] = NO_INPUT;
     });
   }
-  if ((people || watch) && crew?.stuck) world.respawn();
+  if ((people || watch) && crew?.stuck) respawn();
   view.before(world);
+  feed.step(world, inputs);
   world.step(inputs);
+  feed.check(world);
   const now = [...world.secrets].join() + world.players.map((p) => p.power).join();
   if (now !== told) {
     told = now;
@@ -816,6 +872,35 @@ function tick() {
   // Not while the world is still telling us what happened in it.
   if (again) regroup();
 }
+/** What is on this screen besides the world, for computers that draw it themselves. What can be chosen is in their own menu. */
+function scene(): Scene {
+  const words = document.createElement('div'),
+    said = screen === 'play' && world.time < until;
+  return {
+    screen,
+    names: names(),
+    outfits: view.outfits,
+    tolls: view.tolls,
+    aloud: team.map((s) => s.kind !== 'phone'),
+    level: screen === 'select' ? (LEVELS[cursor]?.id ?? null) : undefined,
+    banner: said ? banner.split('<br>').map((l) => ((words.innerHTML = l), words.textContent!)) : undefined,
+    until: said ? until : undefined,
+    prize: screen === 'prize' ? { level: prize!.level, n: team.length, by: prize!.by, at: prize!.since, t: prize!.t } : undefined,
+  };
+}
+let sent = '';
+function broadcast() {
+  const ops = feed.take();
+  if (!net.followed) return;
+  const now = scene(),
+    // The clock runs by itself over there.
+    key = JSON.stringify(now.prize ? { ...now, prize: { ...now.prize, t: 0 } } : now);
+  if (key !== sent) {
+    sent = key;
+    ops.push(['v', now]);
+  }
+  net.tell(ops);
+}
 let then = performance.now(),
   acc = 0;
 function frame(now: number) {
@@ -835,6 +920,8 @@ function frame(now: number) {
     hud();
     const stage = screen === 'prize' && document.querySelector<HTMLCanvasElement>('#prize');
     if (stage) prize!.draw(stage, world, names(), view.outfits);
+    broadcast();
+    if (net.watched) share.draw(document.querySelector<HTMLCanvasElement>('#game')!, screen === 'prize' ? document.querySelector<HTMLCanvasElement>('#prize') : null, compose(scene(), world), world);
   }
   requestAnimationFrame(frame);
 }
@@ -842,9 +929,12 @@ document.addEventListener('visibilitychange', () => {
   then = performance.now();
   acc = 0;
 });
+let listed = '';
 setInterval(() => {
-  const r = document.getElementById('roster');
-  if (r) r.innerHTML = roster();
+  const r = document.getElementById('roster'),
+    now = roster();
+  // Left alone while it says the same, or a click on it could land on something that has just been replaced.
+  if (r && (now !== listed || !r.firstChild)) r.innerHTML = listed = now;
 }, 1000);
 const initial = LEVELS.findIndex((d) => d.id === options.get('level'));
 const count = Math.min(12, Math.max(0, Number(options.get('n')) || (watch ? 7 : initial >= 0 ? 2 : 0)));

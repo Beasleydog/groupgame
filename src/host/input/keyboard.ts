@@ -4,10 +4,11 @@ import { Buttons } from './buttons';
 
 /** Pressing down goes through the reactions. WASD can also pick one with 1 to 6. */
 const REACT: Record<string, string> = { WASD: 'KeyS', Arrows: 'ArrowDown', IJKL: 'KeyK' };
-const layouts = [
-  ['WASD', 'KeyA', 'KeyD', 'KeyW', 'KeyE'],
-  ['Arrows', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ShiftRight', 'Slash'],
-  ['IJKL', 'KeyJ', 'KeyL', 'KeyI', 'KeyO'],
+const JUMP = 4;
+const layouts: [string, Record<string, number>][] = [
+  ['WASD', { KeyA: 1, KeyD: 2, KeyW: JUMP, Space: JUMP, KeyE: 8 }],
+  ['Arrows', { ArrowLeft: 1, ArrowRight: 2, ArrowUp: JUMP, ShiftRight: 8, Slash: 8 }],
+  ['IJKL', { KeyJ: 1, KeyL: 2, KeyI: JUMP, KeyO: 8 }],
 ];
 export class Keyboard {
   readonly sources: PlayerSource[] = [];
@@ -24,8 +25,8 @@ export class Keyboard {
         events.menu(this.sources[0]);
         return;
       }
-      for (const [label, ...codes] of layouts) {
-        const seat = this.sources.find((s) => s.label === label);
+      for (const [label, codes] of layouts) {
+        const seat = this.sources.find((s) => s.id === label);
         if (seat && down && e.code === REACT[label]) {
           e.preventDefault();
           const id = next.get(label) ?? 0;
@@ -34,11 +35,11 @@ export class Keyboard {
         }
         const pick = label === 'WASD' && /^Digit\d$/.test(e.code) ? Number(e.code[5]) - 1 : -1;
         if (seat && down && pick >= 0 && pick < REACTIONS.length) events.emote(seat, pick);
-        if (!codes.includes(e.code)) continue;
+        if (!(e.code in codes)) continue;
         e.preventDefault();
         if (down) held.add(e.code);
         else held.delete(e.code);
-        if (down && e.code === codes[2] && !states.has(label)) {
+        if (down && codes[e.code] === JUMP && !states.has(label)) {
           const state = new Buttons();
           states.set(label, state);
           const s: PlayerSource = {
@@ -60,7 +61,7 @@ export class Keyboard {
         }
         states
           .get(label)
-          ?.set(codes.reduce((b, c, i) => (held.has(c) ? b | (1 << Math.min(i, 3)) : b), 0));
+          ?.set(Object.keys(codes).reduce((b, c) => (held.has(c) ? b | codes[c] : b), 0));
       }
     };
     target.addEventListener('keydown', update);

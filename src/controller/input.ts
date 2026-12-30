@@ -126,6 +126,10 @@ export interface Hooks {
   show(s: Thumb): void;
   /** The thumb slid up far enough to jump. */
   felt(): void;
+  /** False where a mouse has nothing to drag. */
+  mouse?(): boolean;
+  /** On the big screen itself: it is never turned on its side, and keys and mouse are somebody else's. */
+  touchOnly?: boolean;
 }
 
 export function bind(pad: HTMLElement, strip: HTMLElement, on: Hooks) {
@@ -142,6 +146,7 @@ export function bind(pad: HTMLElement, strip: HTMLElement, on: Hooks) {
     ShiftRight: 8,
   };
   const down = new Set<string>();
+  const tall = () => (on.touchOnly ? Math.min(innerWidth, innerHeight) : innerHeight);
   const stick = new Stick();
   /** The finger that walks keeps doing so wherever it wanders, and Action stays down until its own finger lifts. */
   let thumb: number | null = null;
@@ -188,9 +193,9 @@ export function bind(pad: HTMLElement, strip: HTMLElement, on: Hooks) {
     update();
   };
   function at(id: number, p: { clientX: number; clientY: number }, first: boolean, time: number) {
-    const t = turn(p.clientX, p.clientY, innerWidth, innerHeight);
+    const t = turn(p.clientX, p.clientY, innerWidth, tall());
     if (first && on.live()) {
-      const z = zone(p.clientX, p.clientY, innerWidth, innerHeight, strip.offsetHeight);
+      const z = zone(p.clientX, p.clientY, innerWidth, tall(), strip.offsetHeight);
       if (z === 'action') fingers.add(id);
       else if (z === 'stick' && thumb === null) {
         thumb = id;
@@ -223,8 +228,11 @@ export function bind(pad: HTMLElement, strip: HTMLElement, on: Hooks) {
     update();
   }, { passive: true });
   pad.addEventListener('touchcancel', clear);
+  window.addEventListener('blur', clear);
+  document.addEventListener('visibilitychange', clear);
+  if (on.touchOnly) return clear;
   pad.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'mouse' && !e.button && on.live() && zone(e.clientX, e.clientY, innerWidth, innerHeight, strip.offsetHeight) !== 'strip') {
+    if (e.pointerType === 'mouse' && !e.button && on.live() && on.mouse?.() !== false && zone(e.clientX, e.clientY, innerWidth, innerHeight, strip.offsetHeight) !== 'strip') {
       pad.setPointerCapture(e.pointerId);
       at(MOUSE, e, true, e.timeStamp);
       update();
@@ -246,14 +254,12 @@ export function bind(pad: HTMLElement, strip: HTMLElement, on: Hooks) {
   });
   for (const type of ['keydown', 'keyup'] as const)
     window.addEventListener(type, (e) => {
-      if (pad.hidden || !keys[e.code]) return;
+      if (pad.hidden || !keys[e.code] || (e.type === 'keydown' && (e.ctrlKey || e.metaKey))) return;
       e.preventDefault();
       if (e.type === 'keydown') down.add(e.code);
       else down.delete(e.code);
       update();
     });
-  window.addEventListener('blur', clear);
-  document.addEventListener('visibilitychange', clear);
   return clear;
 }
 /** Finger numbers are never negative. */

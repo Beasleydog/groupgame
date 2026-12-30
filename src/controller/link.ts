@@ -3,6 +3,7 @@ import {
   WS_PATH,
   STUN,
   RTC_CHANNEL,
+  WORLD_CHANNEL,
   type RtcSignal,
   type HostMessage,
   type ClientToServer,
@@ -19,6 +20,14 @@ export function connect(
     status: (online: boolean) => void;
     message: (m: HostMessage) => void;
     failed: (reason: string) => void;
+    /** Part of the game, for drawing it here. */
+    world: (text: string) => void;
+    /** Whether to ask for the big screen as a video. */
+    wants: () => boolean;
+    /** The direct connection went, and whatever was on its way with it. */
+    broken: () => void;
+    /** The big screen, or null once it has gone. */
+    picture: (stream: MediaStream | null) => void;
   },
 ) {
   const key = 'seat:' + code;
@@ -31,6 +40,7 @@ export function connect(
     stopped = false,
     delay = 300;
   let retry: number, rtcRetry: number, heartbeat: number, deadline: number;
+  let seeing = false;
   let candidates: RTCIceCandidateInit[] = [];
   function send(m: ClientToServer) {
     if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(m));
@@ -76,6 +86,9 @@ export function connect(
     clearTimeout(deadline);
     const old = pc;
     pc = channel = undefined;
+    if (old) ui.broken();
+    seeing = false;
+    ui.picture(null);
     candidates = [];
     old?.close();
   }
@@ -105,11 +118,23 @@ export function connect(
     let peer: RTCPeerConnection | undefined;
     try {
       pc = peer = new RTCPeerConnection({ iceServers: STUN });
+      if (ui.wants()) {
+        seeing = true;
+        const { receiver } = peer.addTransceiver('video', { direction: 'recvonly' });
+        // As little waiting as possible: a late frame is worse than a missing one.
+        if ('jitterBufferTarget' in receiver) receiver.jitterBufferTarget = 0;
+        receiver.track.onunmute = () => {
+          if (peer === pc) ui.picture(new MediaStream([receiver.track]));
+        };
+      }
       const dc = (channel = peer.createDataChannel(RTC_CHANNEL, { ordered: false, maxRetransmits: 0 }));
       const lost = () => {
         if (channel === dc) fallback();
       };
       deadline = window.setTimeout(lost, 12000);
+      peer.createDataChannel(WORLD_CHANNEL).onmessage = (e) => {
+        if (dc === channel) ui.world(e.data);
+      };
       dc.onclose = dc.onerror = lost;
       dc.onopen = () => {
         if (dc === channel) {
@@ -162,6 +187,7 @@ export function connect(
         break;
       case 'msg':
         if (m.m.t === 'rtc') void signal(m.m.signal);
+        else if (m.m.t === 'world') ui.world(m.m.d);
         else if (m.m.t === 'ping') relay({ t: 'pong', at: m.m.at });
         else ui.message(m.m);
         break;
@@ -222,5 +248,9 @@ export function connect(
     packet.s = Math.max(packet.s, s ?? 0);
   }
   open();
-  return { change, relay };
+  /** Asks for the big screen, if the last connection was made without. */
+  function look() {
+    if (!seeing && ui.wants() && channel?.readyState === 'open') void offer();
+  }
+  return { change, relay, look };
 }

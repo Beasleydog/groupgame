@@ -8,7 +8,7 @@ import type { HostMessage } from '../shared/protocol.ts';
 export interface PlayerSource {
   /** Stable for as long as the same person holds the same thing, across dropouts. */
   readonly id: string;
-  readonly kind: 'phone' | 'gamepad' | 'keyboard';
+  readonly kind: 'phone' | 'gamepad' | 'keyboard' | 'touch';
   /** What to call this device on screen: 'Sam', 'Joy-Con (left half)', 'WASD'. */
   readonly label: string;
   /** False while a phone is locked or a gamepad is asleep. The game pauses and waits. */

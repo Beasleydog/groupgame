@@ -66,12 +66,23 @@
         <div id="badge"><span></span><b></b><em id="team"></em></div>
         <div id="note"></div>
         <div id="faces"></div>
+        <button id="sound"></button>
         <button id="menu" aria-label="Menu">☰</button>
       </header>
+      <div id="view">
+        <canvas id="game"></canvas><canvas id="over"></canvas>
+        <video id="screen" muted playsinline disablepictureinpicture aria-label="The game"></video>
+      </div>
       <div class="buttons">
         <div id="stick" aria-label="Move, and up to jump"><u></u><div id="knob"></div><div id="hop">Jump</div></div>
         <div id="secret" hidden><small>Only you can see this. Tell them.</small><span></span></div>
         <div id="action"><strong>Action</strong></div>
+        <div id="keys">
+          <div><p><kbd data-bit="1">A</kbd><kbd data-bit="2">D</kbd></p>Move</div>
+          <div><p><kbd data-bit="4">W</kbd><kbd data-bit="4" class="wide">Space</kbd></p>Jump</div>
+          <div><p><kbd data-bit="8">E</kbd></p><span id="act">action</span></div>
+          <small>Arrow keys and Shift work too. S or 1 to 6 to react, Esc for the menu.</small>
+        </div>
       </div>
       <div id="panel" hidden></div>
     </main>

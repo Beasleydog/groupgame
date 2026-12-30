@@ -19,6 +19,9 @@ export class Prize {
   /** Not until it has landed, so that whoever was still mashing buttons has no head start. */
   get open() { return this.by === null && this.t >= DROP; }
   get over() { return this.by !== null ? this.t - this.at > SHOW : this.t > GIVE_UP; }
+  /** As it is on the big screen, for somebody watching elsewhere. */
+  sync(t: number, by: number | null, at: number) { this.t = t; this.by = by; this.at = at; }
+  get since() { return this.at; }
   claim(seat: number) { if (this.open) { this.by = seat; this.at = this.t; } }
 
   draw(canvas: HTMLCanvasElement, w: World, names: string[], outfits: readonly (readonly string[])[]) {

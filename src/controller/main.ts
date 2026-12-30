@@ -34,12 +34,14 @@ const tick = haptics(buttons);
 let held = 0;
 const clear = bind(pad, document.querySelector('header')!, {
   live: () => !!panel.hidden,
+  mouse: () => !pad.classList.contains('desk'),
   change(bits, pace) {
     if (bits & ~held & 8) tick();
     held = bits;
     link?.change(bits, pace);
     if (trying()) say(['Left', 'Right', 'Jump', 'Action'].filter((_, i) => bits & (1 << i)).join(' + ') + (bits & 3 && pace < 100 ? ` ${pace}%` : ''));
     get('action').classList.toggle('down', !!(bits & 8));
+    for (const k of document.querySelectorAll<HTMLElement>('#keys [data-bit]')) k.classList.toggle('down', !!(bits & Number(k.dataset.bit)));
     stick.dataset.go = [bits & 1 && 'left', bits & 2 && 'right', bits & 4 && 'up'].filter(Boolean).join(' ');
   },
   // Also felt, where there is anything to feel it with, because nobody is looking.
@@ -80,6 +82,67 @@ REACTIONS.forEach((r, id) => {
   button.append(canvas);
   button.onclick = () => (trying() ? say(r.label) : link?.relay({ t: 'emote', id }));
   faces.append(button);
+});
+/** A computer shows its keys and a phone its stick. Whatever was used last decides, for computers with both. */
+const desk = (on: boolean) => {
+  if (pad.classList.contains('desk') === on) return;
+  pad.classList.toggle('desk', on);
+  follow();
+};
+/** The game, drawn here: only on computers, because phones have a big screen to look at. */
+let mirror: import('./mirror').Mirror | undefined,
+  loading = false,
+  /** This browser does not come to the same game as the host's, so it gets a video of it. */
+  video = false;
+async function follow() {
+  if (!online || !link || video || !pad.classList.contains('desk')) return mirror?.stop();
+  if (!mirror) {
+    if (loading) return;
+    loading = true;
+    try {
+      const { Mirror } = await import('./mirror');
+      mirror = new Mirror(get('game') as HTMLCanvasElement, get('over') as HTMLCanvasElement, {
+        ask: (id) => link?.relay({ t: 'watch', id }),
+        ready: () => pad.classList.add('seen'),
+        lost() {
+          video = true;
+          pad.classList.remove('seen');
+          link?.look();
+        },
+      });
+      sound();
+    } finally {
+      loading = false;
+    }
+    return follow();
+  }
+  mirror.start();
+}
+const screen = get('screen') as HTMLVideoElement;
+function sound(flip = false) {
+  const on = (localStorage.getItem('sound') === 'on') !== flip;
+  localStorage.setItem('sound', on ? 'on' : 'off');
+  get('sound').textContent = on ? '🔊' : '🔇';
+  get('sound').setAttribute('aria-label', on ? 'Turn sound off' : 'Turn sound on');
+  if (mirror) mirror.sound = on;
+}
+get('sound').onclick = () => sound(true);
+sound();
+// Browsers stay quiet until somebody presses something.
+addEventListener('keydown', () => { if (mirror && localStorage.getItem('sound') === 'on') mirror.sound = true; }, { once: true });
+desk(matchMedia('(hover: hover) and (pointer: fine)').matches);
+addEventListener('touchstart', () => desk(false), { passive: true, capture: true });
+let reaction = 0;
+addEventListener('keydown', (e) => {
+  if (pad.hidden || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  desk(true);
+  const digit = /^Digit\d$/.test(e.code) ? Number(e.code[5]) - 1 : -1;
+  if (e.code === 'Escape') get('menu').click();
+  else if (e.code === 'KeyS' || e.code === 'ArrowDown') {
+    e.preventDefault();
+    (faces.children[reaction] as HTMLElement).click();
+    reaction = (reaction + 1) % REACTIONS.length;
+  } else (faces.children[digit] as HTMLElement | undefined)?.click();
 });
 get('menu').onclick = () => (trying() ? (location.hash = '') : link?.relay({ t: 'menu' }));
 /** The pad on its own, with no game behind it: #controller. A hash, so the back button leaves it too. */
@@ -181,6 +244,15 @@ function start() {
       document.body.classList.add('playing');
       void wake();
     },
+    world: (text) => mirror?.receive(text),
+    broken: () => void follow(),
+    wants: () => video && pad.classList.contains('desk'),
+    picture(stream) {
+      screen.srcObject = stream;
+      pad.classList.toggle('video', !!stream);
+      if (video) pad.classList.toggle('seen', !!stream);
+      if (stream) void screen.play().catch(() => {});
+    },
     failed(reason) {
       clear();
       asked = { id: 0, menu: null };
@@ -195,6 +267,7 @@ function start() {
     status(value) {
       online = value;
       showNote();
+      void follow();
     },
     message(m) {
       if (m.t === 'you') {
@@ -203,6 +276,7 @@ function start() {
       } else if (m.t === 'state') {
         get('action').classList.toggle('off', m.action === null);
         get('action').firstElementChild!.textContent = m.action ?? 'Action';
+        get('act').textContent = (m.action ?? 'Action').toLowerCase();
         if (secret.lastElementChild!.textContent !== (m.secret ?? '')) {
           secret.lastElementChild!.textContent = m.secret ?? '';
           if (m.secret) navigator.vibrate?.(60);

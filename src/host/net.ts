@@ -3,6 +3,8 @@ import {
   WS_PATH,
   STUN,
   RTC_CHANNEL,
+  WORLD_CHANNEL,
+  type FeedMessage,
   type ServerToClient,
   type ClientToServer,
   type HostMessage,
@@ -11,6 +13,7 @@ import {
   type PadInfo,
 } from '../shared/protocol';
 import type { PlayerSource, SourceEvents } from './source';
+import type { Op } from './feed';
 import { Buttons } from './input/buttons';
 
 type Events = SourceEvents & {
@@ -18,6 +21,10 @@ type Events = SourceEvents & {
   online(up: boolean): void;
   /** Somebody chose something in the menu with this id, on their phone. */
   pick?(s: PlayerSource, menu: number, id: number): void;
+  /** The big screen, for a computer that asks to see it. */
+  picture?(): MediaStreamTrack | undefined;
+  /** Everything it takes to get to where the world is now, for a computer that starts to follow along. */
+  history?(): Op[];
 };
 const delta = (n: number, old: number) => {
   const d = (n - old + 256) % 256;
@@ -32,6 +39,11 @@ class Phone extends Buttons implements PlayerSource {
   label = '';
   private last?: InputPacket;
   private returning = false;
+  /** Follows along by itself, under this number, and has had this many messages. */
+  private feed = { id: 0, n: 0 };
+  private world?: RTCDataChannel;
+  /** Has the big screen as a video. */
+  watching = false;
   private when = 0;
   private peer?: RTCPeerConnection;
   private dc?: RTCDataChannel;
@@ -52,6 +64,9 @@ class Phone extends Buttons implements PlayerSource {
   }
   close() {
     this.clear();
+    this.watching = false;
+    this.feed.id = 0;
+    this.world = undefined;
     this.dc = undefined;
     this.peer?.close();
     this.peer = undefined;
@@ -68,6 +83,53 @@ class Phone extends Buttons implements PlayerSource {
     if (m.t === 'menu' && old && old !== m && JSON.stringify(old) === JSON.stringify(m)) return;
     if (m.t === 'you' || m.t === 'state' || m.t === 'menu') this.cache.set(m.t, m);
     if (this.connected) this.net.send({ t: 'to', to: this.id, m });
+  }
+  get follows() {
+    return this.connected && this.feed.id > 0;
+  }
+  get near() {
+    return this.world?.readyState === 'open';
+  }
+  follow(id: number, history: Op[]) {
+    this.feed = { id, n: 0 };
+    this.kept = [];
+    if (id) this.tell(history);
+  }
+  private kept: Op[] = [];
+  keep(ops: Op[]) {
+    // One at a time: a long history is more than fits in the arguments of a call.
+    for (const op of ops) this.kept.push(op);
+  }
+  flush(ops: Op[]) {
+    this.keep(ops);
+    const all = this.kept;
+    this.kept = [];
+    this.tell(all);
+  }
+  /** In pieces small enough for the relay. Which way each goes does not matter: they are numbered. */
+  tell(ops: Op[]) {
+    let some: string[] = [],
+      size = 0;
+    const post = () => {
+      const m: Omit<FeedMessage, 'o'> = { w: this.feed.id, n: this.feed.n++ };
+      const d = JSON.stringify(m).slice(0, -1) + ',"o":[' + some.join() + ']}';
+      some = [];
+      size = 0;
+      if (this.near) {
+        try {
+          this.world!.send(d);
+          return;
+        } catch {}
+      }
+      this.net.send({ t: 'to', to: this.id, m: { t: 'world', d } });
+    };
+    for (const op of ops) {
+      const s = JSON.stringify(op);
+      if (size && size + s.length > 6000) post();
+      some.push(s);
+      size += s.length + 1;
+    }
+    if (some.length) post();
   }
   ping() {
     if (!this.connected) return;
@@ -122,6 +184,8 @@ class Phone extends Buttons implements PlayerSource {
       if (s.kind !== 'offer' || typeof RTCPeerConnection === 'undefined') return;
       this.peer?.close();
       this.dc = undefined;
+      this.watching = false;
+      this.world = undefined;
       const peer = (this.peer = new RTCPeerConnection({ iceServers: STUN }));
       peer.onicecandidate = (e) => {
         if (peer === this.peer)
@@ -129,6 +193,7 @@ class Phone extends Buttons implements PlayerSource {
       };
       peer.ondatachannel = (e) => {
         const dc = e.channel;
+        if (dc.label === WORLD_CHANNEL && peer === this.peer) this.world = dc;
         if (dc.label !== RTC_CHANNEL || peer !== this.peer) return;
         this.dc = dc;
         dc.onmessage = (event) => {
@@ -143,7 +208,20 @@ class Phone extends Buttons implements PlayerSource {
       await peer.setRemoteDescription({ type: 'offer', sdp: s.sdp });
       if (peer !== this.peer) return;
       for (const c of this.ice.splice(0)) await peer.addIceCandidate(c);
+      const screen = peer.getTransceivers?.().find((t) => t.receiver.track.kind === 'video');
+      const track = screen && this.net.picture();
+      if (track) {
+        screen.direction = 'sendonly';
+        await screen.sender.replaceTrack(track);
+        this.watching = true;
+      }
       await peer.setLocalDescription(await peer.createAnswer());
+      if (track) {
+        // Browsers start out stingy, and flat colours with hard edges show it.
+        const how = screen.sender.getParameters();
+        for (const e of how.encodings) e.maxBitrate = 6_000_000;
+        await screen.sender.setParameters(how).catch(() => {});
+      }
       if (peer === this.peer)
         this.send({ t: 'rtc', signal: { kind: 'answer', sdp: peer.localDescription!.sdp } });
     } catch {
@@ -160,6 +238,25 @@ export class Net {
   constructor(private events: Events) {}
   get phones(): readonly PlayerSource[] {
     return [...this.pads.values()];
+  }
+  picture() {
+    return this.events.picture?.();
+  }
+  private frames = 0;
+  get followed() {
+    return [...this.pads.values()].some((p) => p.follows);
+  }
+  /** Once a frame: passes on what happened. Through the server it goes in bigger pieces, which has a limit. */
+  tell(ops: Op[]) {
+    const all = [...this.pads.values()].filter((p) => p.follows),
+      far = all.filter((p) => !p.near);
+    if (ops.length) for (const p of all) if (p.near) p.flush(ops);
+    for (const p of far) p.keep(ops);
+    if (++this.frames % Math.max(4, far.length) === 0) for (const p of far) p.flush([]);
+  }
+  /** Whether anybody has the big screen as a video. */
+  get watched() {
+    return [...this.pads.values()].some((p) => p.watching);
   }
   start() {
     this.url = location.origin;
@@ -259,6 +356,9 @@ export class Net {
             break;
           case 'pong':
             p.pong(msg.at);
+            break;
+          case 'watch':
+            p.follow(msg.id, msg.id ? (this.events.history?.() ?? []) : []);
             break;
           case 'menu':
             this.events.menu(p);

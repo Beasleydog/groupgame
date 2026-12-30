@@ -15,6 +15,7 @@ import { drawHero, Rig } from './hero';
 import { POWERS } from '../game/core/powers';
 import { backdrop, ground } from './scenery';
 import { Wires } from './wires';
+import { Tags, type Tag } from './tags';
 
 /** One camera. The screen has two while the group is in two dimensions. */
 interface View {
@@ -60,7 +61,9 @@ export class Renderer {
   private shake = 0;
   private showUntil = 4;
   private wires = new Wires();
-  constructor(private canvas: HTMLCanvasElement) {}
+  private tags = new Tags();
+  /** `size`: how big it is shown, where that is not the whole window. */
+  constructor(private canvas: HTMLCanvasElement, private size: () => readonly [number, number] = () => [innerWidth, innerHeight]) {}
   before(w: World) {
     for (const b of w.physics.bodies) {
       if (!b.owner) continue;
@@ -111,8 +114,7 @@ export class Renderer {
 
   draw(w: World, names: string[], alpha: number, dt: number, whisper: (slot: number) => string | undefined = () => undefined) {
     const canvas = this.canvas,
-      W = innerWidth,
-      H = innerHeight,
+      [W, H] = this.size(),
       d = devicePixelRatio;
     if (canvas.width !== Math.round(W * d) || canvas.height !== Math.round(H * d)) {
       canvas.width = Math.round(W * d);
@@ -127,7 +129,9 @@ export class Renderer {
       this.landed.clear();
       this.rigs.clear();
       this.ghosts.clear();
+      this.tags.clear();
     }
+    this.tags.update(w, dt);
     this.wires.update(w);
     const alive = w.players.filter((p) => p.present);
     const count = (dim: Dim) => alive.filter((p) => p.body.dim === dim).length;
@@ -171,7 +175,7 @@ export class Renderer {
     fresh: boolean,
     whisper: (slot: number) => string | undefined,
   ) {
-    const W = innerWidth,
+    const [W] = this.size(),
       theme = cam.dim ? (w.def.otherSide ?? w.def.theme) : w.def.theme,
       g = new Gfx(c, theme, w.time);
     g.dim = cam.dim;
@@ -286,6 +290,7 @@ export class Renderer {
       }
     layer(22, 50);
     this.wires.lamps(g, w, cam, minX, maxX);
+    const still: Tag[] = [];
     const whispers: { x: number; y: number; text: string }[] = [];
     const labels: { x: number; y: number; text: string; slot: number }[] = [];
     if (names.length)
@@ -340,16 +345,21 @@ export class Renderer {
         c.translate(x, y);
         let rig = this.rigs.get(p.slot);
         if (!rig) this.rigs.set(p.slot, (rig = new Rig()));
-        drawHero(g, w, p, color(p.slot), this.landed.get(p.slot) ?? -1, rig, this.outfits[p.slot], this.tolls[w.controls[p.slot]]);
+        drawHero(g, w, p, color(p.slot), this.landed.get(p.slot) ?? -1, rig, this.outfits[p.slot], this.tolls[w.controls[p.slot]], this.tags.shown(p.slot) > 0.5 ? '' : names[w.controls[p.slot]]);
         c.restore();
+        const text = names[w.controls[p.slot]] ?? '';
+        if (this.tags.shown(p.slot)) still.push({ slot: p.slot, x, y, text, color: color(p.slot) });
         const secret = whisper(p.slot);
         if (secret) whispers.push({ x, y, text: secret });
-        else if (lobby || w.time < this.showUntil)
-          labels.push({ x, y: y - 65, text: names[w.controls[p.slot]] ?? '', slot: p.slot });
+        else if (!this.tags.shown(p.slot) && (lobby || w.time < this.showUntil)) labels.push({ x, y: y - 65, text, slot: p.slot });
       }
     layer(50, Infinity);
     for (const m of w.modifiers) m.draw?.(g, w);
     for (const p of this.particles) g.circle(p.x, p.y, Math.min(p.size ?? 5, p.life * 0.42), p.color, p.g === undefined ? 1 : 0);
+    // Clear of the clock along the top, and in the lobby of the code and the list.
+    const tall = H / scale;
+    this.tags.draw(c, w, cam.dim, still, alive.filter((p) => !still.some((s) => s.slot === p.slot)).map((p) => ({ x: p.body.cx, y: p.body.bottom })),
+      { left: cam.x - cam.width / 2 + 6, right: cam.x + cam.width / 2 - 6, top: cam.y - tall / 2 + (lobby ? tall * 0.44 : 76 / scale), bottom: cam.y + tall / 2 - 6, scale }, dt);
     const placed = alive.map((p) => ({ x: p.body.cx, y: p.body.cy, w: p.body.w }));
     for (const l of labels) {
       c.font = '800 13px "M PLUS Rounded 1c"';

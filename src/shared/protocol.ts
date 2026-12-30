@@ -54,6 +54,8 @@ export type PadMessage =
   /** An index into REACTIONS. */
   | { t: 'emote'; id: number }
   | { t: 'menu' }
+  /** Send me the game to draw myself, under this number. 0 is no longer. */
+  | { t: 'watch'; id: number }
   /** Something in the menu on show. `menu` is the id it came with, so a tap on one that has gone does nothing. */
   | { t: 'pick'; menu: number; id: number }
   | { t: 'profile'; name: string }
@@ -82,6 +84,8 @@ export type HostMessage =
   | { t: 'buzz'; ms: number | number[] }
   | { t: 'menu'; id: number; menu: PadMenu | null }
   | { t: 'ping'; at: number }
+  /** A FeedMessage, as text, for somebody watching without a direct connection. */
+  | { t: 'world'; d: string }
   | { t: 'rtc'; signal: RtcSignal };
 
 export type ErrorCode = 'no-room' | 'room-full' | 'bad-message' | 'rate-limited' | 'version' | 'replaced';
@@ -122,3 +126,7 @@ export interface ServerInfo { joinUrl: string }
 export const STUN: RTCIceServer[] = [{ urls: 'stun:stun.cloudflare.com:3478' }];
 /** The pad creates this channel: { ordered: false, maxRetransmits: 0 }. */
 export const RTC_CHANNEL = 'input';
+/** And this one, reliable and in order, from host to pad: FeedMessages. */
+export const WORLD_CHANNEL = 'world';
+/** `w` is the number that was asked for, `n` counts from 0, and `o` are the Ops of src/host/feed.ts. */
+export interface FeedMessage { w: number; n: number; o: unknown[] }

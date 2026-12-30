@@ -660,3 +660,146 @@ strong {
   border-radius: 10px;
   font: 800 14px 'M PLUS Rounded 1c', sans-serif;
 }
+/* On a computer: the keys, instead of somewhere to put your thumbs. Never turned on its side. */
+#keys {
+  display: none;
+}
+#pad.desk {
+  width: 100vw;
+  height: 100dvh;
+  transform: none;
+}
+.desk .buttons::before,
+.desk #stick,
+.desk #action,
+.desk .tick,
+.desk .under {
+  display: none;
+}
+.desk #keys {
+  height: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 28px 6vw;
+  padding: 90px 20px 20px;
+  text-align: center;
+  font: clamp(22px, 2.6vw, 36px)/1.2 var(--face);
+}
+#keys span {
+  text-transform: capitalize;
+}
+#keys p {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 14px;
+}
+#keys small {
+  width: 100%;
+  font: 800 16px 'M PLUS Rounded 1c', sans-serif;
+}
+kbd {
+  display: grid;
+  place-items: center;
+  width: clamp(64px, 8vw, 110px);
+  height: clamp(64px, 8vw, 110px);
+  padding-bottom: 6px;
+  border: 5px solid var(--ink);
+  border-bottom-width: 12px;
+  border-radius: 20px;
+  background: var(--player);
+  color: var(--text);
+  font: clamp(28px, 3.6vw, 50px)/1 var(--face);
+}
+kbd.wide {
+  width: clamp(130px, 17vw, 240px);
+}
+kbd.down {
+  background: var(--ink);
+  color: white;
+  border-bottom-width: 5px;
+  translate: 0 7px;
+}
+/* The game itself, on a computer, with the keys in a row beneath. */
+#view,
+#screen,
+#sound {
+  display: none;
+}
+.desk #sound {
+  display: block;
+}
+.desk.seen #view {
+  display: block;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: var(--ink);
+  pointer-events: none;
+}
+#view > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.video #screen {
+  display: block;
+  object-fit: contain;
+  background: var(--ink);
+}
+.desk.seen .buttons {
+  flex: none;
+  border-top: 3px solid;
+}
+.desk.seen #keys {
+  height: auto;
+  padding: 7px 16px 9px;
+  gap: 4px 28px;
+  align-items: center;
+  font-size: 19px;
+}
+.seen #keys div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.seen #keys p {
+  margin: 0;
+  gap: 5px;
+}
+.seen #keys small {
+  width: auto;
+  font-size: 13px;
+}
+.seen kbd {
+  width: 34px;
+  height: 34px;
+  padding-bottom: 2px;
+  border-width: 3px 3px 5px;
+  border-radius: 9px;
+  font-size: 18px;
+}
+.seen kbd.wide {
+  width: 74px;
+}
+.seen kbd.down {
+  border-bottom-width: 3px;
+  translate: 0 2px;
+}
+.desk.seen #secret {
+  top: auto;
+  bottom: calc(100% + 14px);
+}
+.desk.seen #panel {
+  flex: none;
+  height: min(210px, 34vh);
+  border-top: 3px solid;
+}
+@media (max-width: 760px) {
+  .desk #faces {
+    display: none;
+  }
+}

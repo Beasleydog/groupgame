@@ -30,7 +30,7 @@ Host at http://localhost:5180/host. Phones on the same wifi use the address on t
 
 ## Joining, names and prizes
 
-Phones ask for a name, and deaths are announced by it. Anyone can join at any time: they come in at the next flag, the next death or the next level. Each finished level puts up one thing to wear, and whoever presses Action first gets it. The host's browser remembers what each name wears.
+Phones ask for a name, and so does the host's own screen when somebody plays on it (click the name in the lobby to change it). Deaths are announced by it. Anyone can join at any time: they come in at the next flag, the next death or the next level. Each finished level puts up one thing to wear, and whoever presses Action first gets it. The host's browser remembers what each name wears.
 
 ## Trying things alone
 
@@ -45,9 +45,11 @@ Phones ask for a name, and deaths are announced by it. Anyone can join at any ti
 | | Move | Jump (also joins) | Action |
 | --- | --- | --- | --- |
 | Phone | Thumb anywhere on the left half | Push up | Anywhere on the right half |
-| Keyboard 1 | A D | W | E |
+| Keyboard 1 | A D | W or Space | E |
 | Keyboard 2 | ← → | ↑ | Right Shift or / |
 | Keyboard 3 | J L | I | O |
+
+Join with the code on a computer and you see the game there too, drawn by that computer itself from what everybody presses, with keys instead of a stick: WASD or the arrows, Space to jump, E or Shift for action. Host on a phone or tablet and touching the screen joins you, with the same stick and button on top of the game.
 
 **Code locks** give everyone a turn. Read your clue on your phone or above your character if you use a keyboard or gamepad. When you see **Action!**, tap Action to arm a symbol. Anyone who can reach it can jump into the block. Secret dances use the same clue locations.
 
@@ -62,6 +64,7 @@ Gamepads join by pressing a button. Pressing both shoulder buttons splits one pa
 - `src/game` is the whole game, with no DOM. It runs at a fixed 60 steps a second and gives the same result for the same input.
 - `src/host` is the big screen: drawing, sound, menus, saves (localStorage), input.
 - `src/controller` is the phone pad. `src/server` only passes messages and hands out room codes.
+- Computers that join run the same world themselves (`src/host/feed.ts`, `src/controller/mirror.ts`), so nothing may change the world outside `step` without telling the `Recorder`. If one ever comes out differently, it gets a video of the host instead.
 - `src/shared/protocol.ts` is what phones and host say to each other.
 
 To add levels, rooms or mechanics, read [docs/building.md](docs/building.md). For things worth adding, [docs/ideas.md](docs/ideas.md). To have an agent improve the levels one by one, [docs/improve-all.md](docs/improve-all.md).
